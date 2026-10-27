@@ -6,13 +6,11 @@
    art, and the full story from `STORY.md`: Chronicle pages, ranks, act
    endings, Pip's secret, the epilogue. Finished = a learner can go from first
    `print` to writing whole programs and see the story end.
-2. **Heart events and relationships.** Friendship hearts with every
-   villager, gifts and daily chats, and heart scenes built on each
-   villager's personal want (`STORY.md`, writing rules). Some heart events
-   are small optional Python puzzles (help Odo sort his books, fix Tock's
-   gadget). **Started:** hearts, daily chats, questions, personalities and
-   the Friends journal are in; the heart events themselves are planned in
-   `HEARTS.md`.
+2. **Relationships.** Friendship hearts with every villager, gifts, daily
+   chats, questions, personalities and the Friends journal are in. Heart
+   events (cutscenes at 2, 4, 6, 8 and 10 hearts) were dropped: making one
+   for every villager was too much. Bram's five that were written, their
+   engine and the plan are kept in `archive/heart-events/`, out of the game.
 3. **Atmosphere and animation.** Day/night (the Clock Tower story beat
    turns it on), weather, villagers walking daily routines, idle and emote
    animations, ambient sound and music, more life in the valley.

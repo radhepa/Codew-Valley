@@ -1,0 +1,189 @@
+/* ---- the heart-event theater (?theater, src/scenes/theater.ts) ---- */
+
+/* the quest plate means nothing in the sandbox; the list takes its corner */
+#ui.theater-mode .quest,
+.theater[hidden],
+.theater-readout[hidden] {
+  display: none;
+}
+.theater {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 15;
+  width: min(380px, calc(100vw - 24px));
+  max-height: calc(100vh - 24px);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font: 500 0.85rem var(--font);
+  transition: opacity 0.3s;
+}
+.theater.away {
+  opacity: 0;
+  pointer-events: none;
+}
+.theater header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+.theater header b {
+  display: block;
+  font-size: 1.05rem;
+}
+.theater header span,
+.theater .when {
+  display: block;
+  color: var(--ink-3);
+  font-size: 0.76rem;
+}
+.theater .t-list {
+  overflow-y: auto;
+  min-height: 0;
+  flex: 1;
+  margin-right: -8px;
+  padding-right: 8px;
+}
+.theater .label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 4px 0 6px;
+  font-weight: 700;
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+.theater ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.theater li {
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  gap: 8px;
+  align-items: start;
+  padding: 6px;
+  background: rgba(138, 90, 50, 0.08);
+  border: 1px solid rgba(138, 90, 50, 0.2);
+}
+.theater li.seen {
+  background: rgba(47, 138, 114, 0.1);
+}
+.theater li code {
+  font: 400 0.7rem "JetBrains Mono", monospace;
+  color: var(--ink-3);
+}
+.theater .hearts {
+  color: var(--ember);
+}
+.theater .tick {
+  color: var(--rune);
+}
+.theater .t-play,
+.theater .t-btn {
+  font: 700 0.78rem var(--font);
+  color: #fff1d6;
+  background: var(--wood);
+  border: 2px solid var(--wood-dark);
+  box-shadow: 0 2px 0 var(--wood-dark);
+  cursor: pointer;
+}
+.theater .t-play {
+  width: 34px;
+  height: 34px;
+  font-size: 0.9rem;
+}
+.theater .t-btn {
+  padding: 4px 10px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.theater button:hover:not(:disabled) {
+  background: var(--wood-light);
+}
+.theater button:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+.theater button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.theater .t-status:empty {
+  display: none;
+}
+.theater .t-status {
+  padding: 6px 8px;
+  font-size: 0.78rem;
+  border: 1px solid currentColor;
+}
+.theater .t-status.good {
+  color: var(--rune);
+}
+.theater .t-status.bad {
+  color: var(--ember);
+}
+.theater .t-flags .rows {
+  display: grid;
+  gap: 4px;
+}
+.theater .t-flags label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.theater .t-flags code {
+  font: 400 0.74rem "JetBrains Mono", monospace;
+}
+.theater select {
+  font: 500 0.8rem var(--font);
+  color: var(--ink);
+  background: var(--paper-2);
+  border: 1px solid var(--rule);
+  padding: 2px 4px;
+}
+.theater footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.theater footer label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.theater-chip {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 15;
+  font: 700 0.8rem var(--font);
+  cursor: pointer;
+}
+/* the step readout sits in the top letterbox bar, over the fades, so a shot can be named */
+.theater-readout {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 220px;
+  height: 9vh;
+  z-index: 61;
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  color: var(--cream-2);
+  font: 400 0.75rem "JetBrains Mono", monospace;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}

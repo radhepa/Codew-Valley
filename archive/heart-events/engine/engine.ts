@@ -75,6 +75,10 @@ class Missing extends Error {}
 export class Director {
   /** The scene playing now, if any. */
   playing: Scene | null = null;
+  /** Called as each step starts, nested ones included (the theater's step readout). */
+  onStep: ((s: Step) => void) | null = null;
+  /** Why the last scene stopped early, or null if it played to the end. */
+  lastError: string | null = null;
   private skipping = false;
   private actors = new Map<Actor, Live>();
   private props = new Map<string, THREE.Object3D>();
@@ -103,6 +107,7 @@ export class Director {
     if (this.playing) return;
     this.playing = scene;
     this.skipping = false;
+    this.lastError = null;
     const w = this.world;
     const ui = this.ctx.app.ui;
     const prev = { hold: w.hold, weatherHold: w.weather.hold };
@@ -140,8 +145,12 @@ export class Director {
         // not ready after all (a villager hasn't arrived): it can play another time
         aborted = true;
         store.data.scenes = store.data.scenes.filter((id) => id !== scene.id);
+        this.lastError = e.message;
         console.warn(`Scene ${scene.id}: ${e.message}`);
-      } else console.error(`Scene ${scene.id} stopped`, e);
+      } else {
+        this.lastError = e instanceof Error ? e.message : String(e);
+        console.error(`Scene ${scene.id} stopped`, e);
+      }
     } finally {
       try {
         this.skipping = false;
@@ -177,6 +186,7 @@ export class Director {
   }
 
   private async step(s: Step): Promise<void> {
+    this.onStep?.(s);
     if ("fade" in s) return this.fade(s.fade, s.t ?? 0.9);
     if ("bars" in s) return void this.layer.classList.toggle("bars-on", s.bars);
     if ("cam" in s) {

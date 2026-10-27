@@ -1,9 +1,9 @@
-import type { Conditions, Scene } from "../content/scenes/types.ts";
+import type { Conditions, Scene, Step } from "../content/scenes/types.ts";
 import { SCENES, sceneById } from "../content/scenes/index.ts";
 import type { LifeCtx, LifeSystem } from "../life/context.ts";
 import { bond, hearts, PER_HEART } from "../friends.ts";
 import { weatherState } from "../game/weather-state.ts";
-import { store } from "../state.ts";
+import { store, THEATER } from "../state.ts";
 import { esc } from "../ui/md.ts";
 import { Director } from "./engine.ts";
 import { keepsakeArt } from "./keepsakes.ts";
@@ -52,7 +52,8 @@ function calm(c: LifeCtx) {
 
 function check() {
   const c = ctx;
-  if (!c || !director || director.playing) return;
+  // in the theater scenes only play from its list
+  if (!c || !director || director.playing || THEATER) return;
   const p = c.world.playerPos;
   let start: Scene | null = null;
   for (const s of SCENES) {
@@ -126,3 +127,19 @@ export const sceneDev = {
     return director?.playing?.id ?? null;
   },
 };
+
+/** For the theater: play a scene to its end in its own light and weather; the error that stopped it, or null. */
+export async function playScene(id: string, onStep: ((s: Step) => void) | null = null): Promise<string | null> {
+  const s = sceneById.get(id);
+  if (!s || !director || !ctx) return `No scene "${id}"`;
+  if (director.playing) return "A scene is already playing";
+  if (s.devTime !== undefined) ctx.world.weather.setTime(s.devTime);
+  if (s.when.weather) ctx.world.weather.force(s.when.weather, true);
+  director.onStep = onStep;
+  try {
+    await director.play(s);
+  } finally {
+    director.onStep = null;
+  }
+  return director.lastError;
+}

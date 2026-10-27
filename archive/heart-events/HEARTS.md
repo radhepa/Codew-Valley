@@ -1,3 +1,6 @@
+> **Archived.** Heart events were taken out of the game on 2026-10-27; see
+> `README.md` in this folder. Paths below are where things lived in the game.
+
 # Heart events roadmap
 
 The plan for Phase 2's heart events. The scene engine is built and **Bram's
@@ -269,6 +272,14 @@ wipe, give, read, sigh, toast, point, stir, sway), `emote.ts` and `hum.ts`.
 - **No character models** for anyone without one: stage them off-screen
   (voices, props, wide shots). The chibi heads are big, so keep the camera
   2.5 m or more from faces and nobody between the camera and the subject.
+- **Theater:** open the game with `?theater` (`http://localhost:5190/?theater`)
+  to watch any scene for quality control. It lists every scene by villager
+  with a Play button (and Play all, in order). It runs on a save of its own
+  (`pyvillage.theater.v1`) with every building finished and everyone at 10
+  hearts, so the real save is never touched. Scenes play in their own light
+  and only start from the list. Flags carry from one play to the next and can
+  be set by hand to try either branch. A step readout in the top bar names
+  each step as it runs, and a scene that stops early says why.
 - **Dev:** `__pv.hearts("innkeeper", 6)`, `__pv.scene("bram-letters")`,
   `__pv.scenes()`, `__pv.flags()` (`flags({})` clears them). Hold Esc (or the
   Skip chip) to skip: flags and the keepsake still land, and choices take

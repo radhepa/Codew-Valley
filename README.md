@@ -31,7 +31,7 @@ idea, so you never need to search the web.
   Wren's daily practice that keeps old topics fresh. Python questions turn up
   at the pond and the kitchen too.
 - **Villagers to befriend.** About a hundred everyday sayings each, gifts,
-  heart levels, and heart events with their own little cutscenes.
+  questions and heart levels.
 - **A living valley.** Day and night, weather, wind in the grass, music and
   sound.
 

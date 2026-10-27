@@ -152,7 +152,7 @@ when unsure.
 - **Beat:** Act II begins: the King's charter needs proof of a real town,
   starting with bread for the royal envoy. The envoy's feast. Bram and Hazel
   thaw over a loaf (her braided festival loaf, stage 14). Small seeds only;
-  their full reconciliation is a heart event.
+  their full reconciliation plays out in their sayings.
 - **Chronicle V:** *Bread and Runes*: the old harvest festival.
 - **Codex pages:** `for-loops`, `range`, `accumulators`, `loop-search`,
   `building-lists`, `enumerate`, `zip`, `nested-loops`, `string-building`.

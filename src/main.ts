@@ -18,7 +18,7 @@ import { music } from "./game/music.ts";
 import { soundscape } from "./game/soundscape.ts";
 import { allItems, bag } from "./life/items.ts";
 import { clock } from "./life/clock.ts";
-import { sceneDev } from "./scenes/index.ts";
+import { bond, hearts, PER_HEART } from "./friends.ts";
 
 // Python starts loading straight away (in its worker) while the world builds.
 const runner = new PythonRunner();
@@ -77,9 +77,13 @@ window.__pv = {
   item: (id: string, n = 1) => bag.add(id, n),
   items: () => allItems().map((d) => d.id),
   day: () => clock.advance(),
-  /** Heart events (src/scenes): scene("bram-ledger") plays one now; hearts("innkeeper", 6); flags() (flags({}) clears); scenes() lists them. */
-  scene: (id: string) => sceneDev.scene(id),
-  hearts: (id: string, n: number) => sceneDev.hearts(id, n),
-  flags: (reset?: object) => sceneDev.flags(reset),
-  scenes: () => sceneDev.scenes(),
+  /** Friendship: hearts("innkeeper", 6) sets hearts with a villager (milestone lines up to there count as said). */
+  hearts(id: string, n: number) {
+    const b = bond(id);
+    b.points = Math.max(0, Math.min(10, n)) * PER_HEART;
+    b.milestones = Math.min(5, Math.floor(n / 2));
+    b.met = true;
+    store.changed();
+    return hearts(id);
+  },
 };

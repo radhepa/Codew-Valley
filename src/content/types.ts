@@ -117,7 +117,7 @@ export interface Person {
   likes: string[];
   /** Revealed at 4 hearts. */
   dislikes: string[];
-  /** Their personal want, revealed at 6 hearts; heart events grow from it. */
+  /** Their personal want, revealed at 6 hearts. */
   want: string;
   /** Everyday lines by friendship tier: 0–1 hearts, 2–4, 5–7, 8–10. */
   talk: [string[], string[], string[], string[]];
@@ -125,7 +125,7 @@ export interface Person {
   rain: string[];
   evening: string[];
   questions: Question[];
-  /** Said once on reaching 2, 4, 6, 8 and 10 hearts (until heart events exist). */
+  /** Said once on reaching 2, 4, 6, 8 and 10 hearts. */
   milestones: [string, string, string, string, string];
   /** The big pool of everyday lines, each with the moments it fits (see Saying). */
   sayings?: Saying[];
@@ -146,8 +146,6 @@ export interface Saying {
   /** Only once this building (id) is finished, or only while it isn't yet. */
   after?: string;
   before?: string;
-  /** Only once a heart-event choice set this flag: "bram.song", "bram.song=sang" for one answer, "!bram.song" until it's set. */
-  flag?: string;
 }
 
 export interface Building {

@@ -48,7 +48,7 @@ a forge, kept records, a healer and a hall.
 
 | # | Building | Villager | Story beat | Chronicle page |
 |---|---|---|---|---|
-| 5 | Hearth Bakery | **Hazel**, Bram's younger sister; they haven't spoken in ten years | The envoy's feast. Bram and Hazel's quarrel thaws over a loaf (a seed for their heart events). | V. *Bread and Runes*: the old harvest festival |
+| 5 | Hearth Bakery | **Hazel**, Bram's younger sister; they haven't spoken in ten years | The envoy's feast. Bram and Hazel's quarrel thaws over a loaf. | V. *Bread and Runes*: the old harvest festival |
 | 6 | Forge | **Ingrid**, a smith who quit the Vane Company in disgust | She knows Vane's plan: drain the pond, quarry the hills. Tools for the town. | VI. *The Speakers Leave*: the experts take their knowledge to the cities |
 | 7 | Scribe's Library | **Odo**, an absent-minded scholar with ink on everything | Under the library: Ysolde's sealed vault and journal. **Midpoint reveal:** the Long Quiet happened because only a few spoke the Old Tongue, and when they left nobody could teach it. Pip goes very quiet. | VII. *A Language Lives While It Is Taught* |
 | 8 | Apothecary | **Mirela**, a herbalist who talks to plants (and they listen) | **The Hush**, a grey hush-fog from the north hill, starts dimming runes. Pip grows faint. Mirela's tonic and your code keep the stone lit. | VIII. *The Hush*: what grows where no one speaks |
