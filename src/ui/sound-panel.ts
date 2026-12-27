@@ -1,6 +1,6 @@
 // The sound panel (off the HUD sound button) and the small UI sounds that
 // follow panels, tabs and buttons without each call site wiring its own.
-import { settings, setSetting, onSettings, sfx, type Bus } from "../game/audio.ts";
+import { settings, setSetting, onSettings, play, sfx, type Bus } from "../game/audio.ts";
 import { music, CREDITS } from "../game/music.ts";
 import { esc, el } from "./md.ts";
 import { icon } from "./icons.ts";
@@ -67,7 +67,10 @@ export function buildPanel(): HTMLElement {
       out.textContent = input.value;
     });
     // a sample of the bus at its new level
-    input.addEventListener("change", () => (k === "sfx" ? sfx.pickup() : k === "amb" ? sfx.step("grass") : undefined));
+    input.addEventListener("change", () => {
+      if (k === "sfx") sfx.pickup();
+      if (k === "amb") play("grass", { bus: "amb", vol: .32, lowpass: 3800 });
+    });
     sliders.append(row);
   }
   const mute = p.querySelector<HTMLButtonElement>(".mute-all")!;

@@ -122,7 +122,7 @@ export class App {
       <button class="icon-btn menu-btn" data-key="Esc" data-name="Menu" data-short="Menu" aria-label="Menu">${itemSprite("signpost")}</button>
     </div>`);
     buttons.addEventListener("click", e => {
-      if (world.hold) e.stopPropagation();
+      if (world.hold && !(e.target as Element).closest(".mute-btn")) e.stopPropagation();
     }, true);
     buttons.querySelector(".menu-btn")!.addEventListener("click", () => this.openMenu());
     buttons.querySelector(".codex-btn")!.addEventListener("click", () => this.openCodex());
@@ -139,6 +139,11 @@ export class App {
     this.syncVillagers(true);
     installLife({ world, app: this.lifeApp() });
     window.addEventListener("keydown", (e) => {
+      if (e.key.toLowerCase() === "m" && !e.ctrlKey && !e.metaKey && !e.altKey &&
+          !(e.target as HTMLElement).closest?.("input:not([type=range]), textarea, .cm-editor, [contenteditable=true]")) {
+        if (!e.repeat) sfx.toggleMute();
+        return;
+      }
       if ((e.target as HTMLElement).closest?.("input, textarea, .cm-editor")) return;
       if (world.hold && !this.modal && !this.dialogEl) return;
       if (e.key === "Escape") {
@@ -149,7 +154,6 @@ export class App {
       else if (e.key.toLowerCase() === "f" && !this.modal && !this.dialogEl && !this.world.paused) this.openFriends();
       else if (e.key.toLowerCase() === "b" && !this.modal && !this.dialogEl && !this.world.paused) this.openBag();
       else if (!this.modal && !this.dialogEl && !this.world.paused && this.hotkeys.has(e.key.toLowerCase())) this.hotkeys.get(e.key.toLowerCase())!();
-      else if (e.key.toLowerCase() === "m") sfx.toggleMute();
     });
   }
 
