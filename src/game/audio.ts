@@ -142,6 +142,7 @@ const range = (name: string, n: number) => Array.from({ length: n }, (_, i) => `
 const SFX_FILES = {
   grass: range("step-grass", 5),
   path: range("step-path", 5),
+  wet: range("step-wet", 4),
   chop: ["sfx/chop.mp3"],
   wood: range("wood", 3),
   mine: range("mine", 4),
@@ -361,9 +362,11 @@ export const sfx = {
     play("tick", { vol: 0.12, rate: 1.15, spread: 0.12 });
   },
   /** Footstep on grass or on the dirt paths. */
-  step(surface: "grass" | "path", vol = 1) {
-    if (surface === "grass") play("grass", { vol: 0.32 * vol, spread: 0.1, lowpass: 3800 });
-    else play("path", { vol: 0.3 * vol, spread: 0.08, lowpass: 3200 });
+  step(surface: "grass" | "path", wet = 0) {
+    const dry = 1 - .55 * wet;
+    if (surface === "grass") play("grass", { vol: .32 * dry, spread: .1, lowpass: 3800 });
+    else play("path", { vol: .3 * dry, spread: .08, lowpass: 3200 });
+    if (wet > .08) play("wet", { vol: wet * (surface === "path" ? .41 : .24), spread: .12 });
   },
   /** A paper sheet (rune stone, workbench) slides open. */
   open() {

@@ -43,6 +43,9 @@ def sable_head(body):
     m = skull(K, body, rows, [(250, 2.6, .4), (258, 4, 5), (264.5, 5.8, 11.5), (268.5, 5, 7), (271.5, 3.4, .2)], lambda i, y: y >= 222 and i <= 5 if y < 266 else i <= 6 if y < 296 else True)
     m.__class__ = Worn
     eye(m, SHEETS[K]["lids"])
+    from drawn_parts import brows       # that module builds on this one
+    brows(m, [(40, 230), (35, 225.5), (26, 224.2), (17, 227.6), (9, 234)],
+          [(39.6, 231), (34.6, 228.8), (26, 229), (17.6, 232.4), (9.6, 237.4)], "2a1622", out=(1.4, 2.6))
     ear(m, 57.5, 4, 247, 1.0)
     for s, _ in SIDES:
         # Two gold beads and a cut drop hang from each lobe.

@@ -10,6 +10,7 @@ import type { Resource, World } from "../game/world.ts";
 import { codexBook } from "./codexbook.ts";
 import { esc, md, el } from "./md.ts";
 import { icon } from "./icons.ts";
+import { expression } from "../game/face.ts";
 import { portrait } from "./portrait.ts";
 import { modelOf, nameTag, toLine, toLines, type Line } from "./speakers.ts";
 import { workbench } from "./workbench.ts";
@@ -235,11 +236,14 @@ export class App {
       const step = () => {
         const line = lines[i];
         const active = i;
-        void portrait(modelOf(line.who)).then((u) => {
+        const id = modelOf(line.who);
+        const mood = expression(id, line.text);
+        this.world.dialogue(id, mood, Math.max(1.45, line.text.length / 24));
+        void portrait(id, mood).then((u) => {
           if (i === active && u) img.src = u;
         });
         img.alt = nameTag(line.who);
-        const person = personById.get(modelOf(line.who));
+        const person = personById.get(id);
         who.textContent = nameTag(line.who);
         head.innerHTML = `<span>${person ? esc(person.title) : ""}</span>${person && bond(person.id).met ? heartRow(hearts(person.id)) : ""}`;
         full = line.text;
@@ -304,6 +308,7 @@ export class App {
 
   private closeDialog() {
     if (!this.dialogEl) return;
+    this.world.dialogue();
     this.dialogEl.dispatchEvent(new Event("dialog:close"));
     this.dialogEl.remove();
     this.dialogEl = null;

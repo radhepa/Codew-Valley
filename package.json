@@ -9,7 +9,8 @@
     "prebuild": "node scripts/copy-pyodide.mjs",
     "build": "tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit",
-    "test": "node scripts/test-content.mjs"
+    "test": "node scripts/test-content.mjs",
+    "test:combat": "node --experimental-transform-types --test scripts/test-combat.mjs"
   },
   "dependencies": {
     "@codemirror/commands": "^6.11.1",

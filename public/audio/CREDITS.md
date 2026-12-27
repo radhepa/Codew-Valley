@@ -1,9 +1,28 @@
 # Audio credits
 
-Every sound in `public/audio` comes from the sources below. Licences were checked on
-each source page on 2026-10-23. The files were trimmed, loudness-matched and
-re-encoded to MP3 (music 128 kbps stereo, nature and effects 96 kbps mono).
-No AI-generated music or voices are used.
+## Original Codew Valley recordings
+
+Created with OpenAI Sound for the game. The three instrumental themes open
+the first visit to their respective scenes, then join the music rotation.
+
+| File | Title or sound | Use |
+|---|---|---|
+| music/mill-lane.mp3 | Mill Lane | Daytime walks |
+| music/last-lantern.mp3 | The Last Lantern | Dusk and night |
+| music/under-the-eaves.mp3 | Under the Eaves | Rainy days |
+| amb/rain-leaves.mp3 | Rain on leaves and meadow grass | Outdoor shower layer |
+| amb/rain-shingles.mp3 | Raindrops on wood and drips from the eaves | Near finished roofs |
+| amb/hearth.mp3 | Wood fire with popping embers | Tavern hearth, bakery oven and forge |
+| sfx/step-wet-0..3.mp3 | Four wet boot steps | Water underfoot during and after rain |
+
+The themes were trimmed, equalized and level matched. The stereo rain layers
+use peak limiting and overlapping loops. The footsteps were cut from a longer
+foley performance and mixed with the grass or path sounds.
+
+## Licensed recordings
+
+Licences for the following recordings were checked on each source page on
+2026-10-23. These files were trimmed, loudness-matched and encoded to MP3.
 
 The CC-BY pieces are also credited in the game (sound button › Credits), as the
 licence requires.
@@ -47,7 +66,7 @@ and the rune shimmer are synthesized in `src/game/audio.ts` and `src/game/music.
 
 ## Sound effects
 
-All from Kenney (kenney.nl), CC0.
+The following effects are from Kenney (kenney.nl), CC0.
 
 | Files | Pack | Original files |
 |---|---|---|

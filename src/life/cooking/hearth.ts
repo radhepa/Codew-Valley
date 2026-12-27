@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { model, preload } from "../../game/models.ts";
-import { reserveArea, siteInfo, type World } from "../../game/world.ts";
+import { HEARTH, reserveArea, siteInfo, type World } from "../../game/world.ts";
 import { clock } from "../clock.ts";
 import { KitchenFx } from "./fx.ts";
 import { cookSfx } from "./sound.ts";
@@ -10,8 +10,7 @@ import { cookSfx } from "./sound.ts";
 // owns their 3D side: placing the hearth, its fire and light, the pot's steam and bubbles, the
 // soup's colour, the food in the pan, and the dish that comes out at the end.
 
-/** Bram's hearth, world position: tucked against the tavern's east wall, fire facing the camera. */
-export const HEARTH = new THREE.Vector3(6.45, 0, -5.4);
+export { HEARTH };
 // keep the meadow grass and decor off the cooking patch (at import, before the world builds)
 reserveArea({ x: HEARTH.x + 0.25, z: HEARTH.z - 0.05, hw: 2.5, hd: 1.15 });
 
@@ -166,12 +165,13 @@ export class Hearth {
     if (Math.random() < dt * (0.6 + 4 * Math.max(this.potHeat, this.panHeat))) this.fx.sparks(at(Math.random() < 0.5 ? -0.36 : 0.47, 0, 0.25), 1);
     // a wisp of wood smoke above the fire
     if (Math.random() < dt * 1.2) this.world.fx.smoke(at(0.1, 0, 1.0));
-    // the fire's crackle, heard close by
+    // A hotter fire pops over the steady crackle from the soundscape.
     this.crackleT -= dt;
-    if (this.crackleT <= 0) {
+    const heat = Math.max(this.potHeat, this.panHeat);
+    if (heat > 0 && this.crackleT <= 0) {
       this.crackleT = 0.08 + Math.random() * 0.35;
       const d = this.world.playerPos.distanceTo(HEARTH);
-      cookSfx.crackle(Math.max(0, 1 - d / 9) * 0.8);
+      cookSfx.crackle(Math.max(0, 1 - d / 9) * heat * 0.65);
     }
   }
 }

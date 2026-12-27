@@ -1,3 +1,4 @@
+import type { Mood } from "./face.ts";
 import type { Animator } from "./anim.ts";
 
 // Poses and keyframes, shared by the animator (anim.ts), the move sets (cast.ts) and village life.
@@ -142,6 +143,14 @@ export function keyed(keys: Key[]) {
 
 export interface Clip {
   dur: number;
+  /** Leg tracks supply pitch, yaw, plant weight and XYZ ankle offsets in metres. */
+  footwork?: boolean;
+  /** Begin easing toward this expression on the beat. */
+  mood?: Mood;
+  /** A second drawing on a particular beat, e.g. waking with a start. */
+  reaction?: [seconds: number, mood: Mood];
+  /** Form a round mouth during the eyes-shut part of a yawn. */
+  yawn?: boolean;
   /** Parts the clip drives; the loop keeps the rest (so a wave works while walking). */
   parts: readonly PartName[];
   pose(t: number, P: Pose, a: Animator): void;

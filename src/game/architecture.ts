@@ -80,6 +80,42 @@ export function batchArchitecture(root: THREE.Object3D, stages: THREE.Object3D[]
   };
 }
 
+/** The height of everything visible under root, on a grid of half a metre. Poles and ropes slip between its points. */
+export function roofHeights(root: THREE.Object3D): (x: number, z: number) => number {
+  const cell = 0.5;
+  const box = new THREE.Box3().setFromObject(root);
+  const x0 = Math.floor(box.min.x / cell), z0 = Math.floor(box.min.z / cell);
+  const w = Math.ceil(box.max.x / cell) - x0 + 1, d = Math.ceil(box.max.z / cell) - z0 + 1;
+  const top = new Float32Array(w * d);
+  const p = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()] as const;
+  root.traverseVisible((o) => {
+    const { isMesh, geometry, matrixWorld } = o as THREE.Mesh;
+    if (!isMesh) return;
+    const { position } = geometry.attributes;
+    const index = geometry.index;
+    const end = Math.min(index?.count ?? position.count, geometry.drawRange.start + geometry.drawRange.count);
+    for (let i = geometry.drawRange.start; i + 2 < end; i += 3) {
+      p.forEach((v, k) => v.fromBufferAttribute(position, index ? index.getX(i + k) : i + k).applyMatrix4(matrixWorld).divideScalar(cell));
+      const [a, b, c] = p;
+      const area = (b.x - a.x) * (c.z - a.z) - (c.x - a.x) * (b.z - a.z);
+      if (Math.abs(area) < 1e-6) continue;
+      for (let z = Math.ceil(Math.min(a.z, b.z, c.z)); z <= Math.max(a.z, b.z, c.z); z++) {
+        for (let x = Math.ceil(Math.min(a.x, b.x, c.x)); x <= Math.max(a.x, b.x, c.x); x++) {
+          const u = ((x - a.x) * (c.z - a.z) - (c.x - a.x) * (z - a.z)) / area;
+          const v = ((b.x - a.x) * (z - a.z) - (x - a.x) * (b.z - a.z)) / area;
+          if (u < 0 || v < 0 || u + v > 1) continue;
+          const at = (z - z0) * w + x - x0;
+          top[at] = Math.max(top[at], (a.y + (b.y - a.y) * u + (c.y - a.y) * v) * cell);
+        }
+      }
+    }
+  });
+  return (x, z) => {
+    const i = Math.round(x / cell) - x0, j = Math.round(z / cell) - z0;
+    return i < 0 || j < 0 || i >= w || j >= d ? 0 : top[j * w + i];
+  };
+}
+
 // Only cut through architecture along the viewing ray to the player. A stepped
 // edge keeps the opening readable without transparent layers sorting incorrectly.
 export function revealPlayer(root: THREE.Object3D, target: THREE.Vector3, minHeight: number) {

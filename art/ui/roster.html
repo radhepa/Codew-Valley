@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Codew Valley · Sword trials</title>
+<!-- Open through Vite. The full-page screenshot is art/screens/sword-trials.png. -->
+<style>
+  * { box-sizing: border-box; }
+  body {
+    width: 1500px; margin: 0; padding: 16px; color: #fff1ce;
+    font: 700 30px/1 "Pixelify Sans", sans-serif;
+    background: url("/src/ui/px/linen.svg"), #152c35;
+  }
+  main { border: 19px solid transparent; border-image: url("/src/ui/px/inlay.svg") 24 stretch; }
+  header, h2 { display: flex; align-items: center; margin: 0; }
+  header { justify-content: space-between; padding: 9px 36px 27px; }
+  h1 { font-size: 66px; margin: 0; color: #ffdd92; }
+  header span { text-align: right; font-size: 28px; color: #8de5cc; line-height: 1.2; }
+  header small { display: block; font: 600 20px "Figtree"; color: #f8e8c1; }
+  section {
+    display: grid; grid-template-columns: repeat(5,1fr); padding: 17px 17px 26px;
+    gap: 17px 0; background: url("/src/ui/px/linen.svg"), linear-gradient(#e4ce97,#f5e8c0 30%,#edd7a9); color: #3e291e;
+  }
+  section + section {
+    background: url("/src/ui/px/linen.svg"), linear-gradient(#225056,#193840);
+    color: #ffefca; border-top: 4px solid #cb9655;
+  }
+  h2 { grid-column: 1/-1; text-align: center; gap: 18px; margin: 0 14px; font-size: 33px; color: #693b18; }
+  section + section h2 { color: #98e8d0; }
+  h2::before, h2::after { content: ""; flex: 1; border-top: 2px solid; border-bottom: 1px solid; opacity: .55; height: 4px; }
+  figure { margin: 0; position: relative; text-align: center; }
+  figure::before {
+    content: ""; background: #5f351737; position: absolute; bottom: 45px; left: 26%;
+    height: 28px; width: 48%; border-radius: 50%;
+  }
+  section + section figure::before { background: #07132488; }
+  canvas { position: relative; display: block; margin: 0 auto 3px; }
+  figcaption { font-size: 26px; }
+</style>
+<main>
+  <header><h1>Sword trials</h1><span>Codew Valley<small>Guild field guide</small></span></header>
+  <section id="grove"><h2>The Grove</h2></section>
+  <section id="hollow"><h2>The Hollow</h2></section>
+</main>
+<script type="module">
+  import "@fontsource/pixelify-sans/700.css";
+  import "@fontsource/figtree/600.css";
+  import * as T from "three";
+  import { TRIALS } from "../../src/combat/roster.ts";
+  import { grove, isGrove } from "../../src/combat/grove.ts";
+  import { hollow } from "../../src/combat/hollow.ts";
+
+  const renderer = new T.WebGLRenderer({ alpha: true, antialias: false });
+  renderer.setSize(270, 220);
+  renderer.toneMapping = T.AgXToneMapping;
+  renderer.toneMappingExposure = 1.35;
+  const scene = new T.Scene();
+  const camera = new T.OrthographicCamera(-1, 1, 1, -1, .01, 50);
+  const sun = new T.DirectionalLight(0xfff3d6, 2.6);
+  sun.position.set(-4, 6, 4);
+  const rim = new T.DirectionalLight(0xabefff, 2.4);
+  rim.position.set(2, 2, -4);
+  scene.add(sun, rim, new T.HemisphereLight(0xfffced, 0xffdac9, 1.56));
+  const roster = new Map(TRIALS.flatMap(t => t.foes.map(f => [f.id, f])));
+  for (const [id, spec] of roster) {
+    const panel = document.getElementById(isGrove(id) ? "grove" : "hollow");
+    const actor = isGrove(id) ? grove(id) : hollow(id);
+    const col = (panel.children.length - 1) % 5;
+    actor.rotation.y = [.43, .23, -.12, -.29, -.42][col];
+    scene.add(actor);
+    camera.position.set(0, 3.9, 12);
+    camera.lookAt(0, 0, 0);
+    camera.updateMatrixWorld();
+    actor.updateMatrixWorld();
+    const bounds = new T.Box3();
+    actor.traverse(m => {
+      if (!m.isMesh) return;
+      const p = m.geometry.attributes.position;
+      const matrix = camera.matrixWorldInverse.clone().multiply(m.matrixWorld);
+      for (let j = 0; j < p.count; j++) bounds.expandByPoint(new T.Vector3().fromBufferAttribute(p, j).applyMatrix4(matrix));
+    });
+    const size = bounds.getSize(new T.Vector3()), x = bounds.getCenter(new T.Vector3()).x;
+    const scale = Math.max(size.x / 253, size.y / 196, .00665);
+    const floor = bounds.min.y - scale * (spec.flying ? 21 : 11);
+    Object.assign(camera, { left: x - 135 * scale, right: x + 135 * scale, top: floor + 220 * scale, bottom: floor });
+    camera.updateProjectionMatrix();
+    renderer.render(scene, camera);
+    const tile = document.createElement("figure");
+    const art = document.createElement("canvas");
+    art.width = 270;
+    art.height = 220;
+    const ctx = art.getContext("2d");
+    ctx.filter = "saturate(130%) contrast(110%)";
+    ctx.drawImage(renderer.domElement, 0, 0);
+    const label = document.createElement("figcaption");
+    label.textContent = spec.name;
+    tile.append(art, label);
+    panel.append(tile);
+    scene.remove(actor);
+  }
+  renderer.dispose();
+</script>
+</html>

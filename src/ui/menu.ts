@@ -12,6 +12,7 @@ function controls() {
     ["W A S D", "Move · or click to walk"],
     ["Shift", "Run while moving"],
     ["E", "Talk, gather or interact"],
+      ["T", "Sword trials · choose a bout"],
     ["B", "Bag"],
     ["F", "Friends"],
     ["C", "Codex"],

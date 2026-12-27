@@ -52,7 +52,7 @@ to reopen all 15 sources and check the skeletons, skin weights, paint and game e
 - `drawn_cast.py` builds Hazel and Rook facet by facet from `art/specs/sheets/<id>.png`. `drawn_player.py`, `drawn_bram.py` and `drawn_sable.py` build the founder, Bram and Myriam the same way.
 - The other nine each have two files of their own: `drawn_<id>.py` for the mesh and `paint_<id>.py` for the paint. `drawn_parts.py` holds what they share.
 - `drawn_sheets.py` writes every human atlas, and `drawn_paint.py` holds the painted cloth, hair and faces of the founder, Bram and Myriam, and the shared brushes. Run `python art/scripts/drawn_sheets.py [ids]` before Blender when the paint changes.
-- Pip sets the style: pixel art on a 3D model. The 14 human characters follow it with hard-edged pixels about 7 mm wide, a small fixed palette and ragged horizontal streaks where two tones meet. Do not blur, dither or smooth the paint.
+- Pip sets the style: pixel art on a 3D model. The 14 human characters follow it with hard-edged pixels, a small fixed palette and ragged horizontal streaks where two tones meet. Folds and hair are shaded in flat steps on a grid of about 15 mm (`Cloth.tones` and `BLOCK`), and `weave()` in `drawn_sheets.py` draws what each material is made of: herringbone for cloth, V stitches for knitwear, strands for hair, creases for leather, sheen for metal. Never use random tone: it looks like static. Stitches and the embroidered hems (`HEMS`) keep 7 mm pixels. Judge the result in the game beside a building, because their texels are 36 to 39 mm. Do not blur, dither or smooth the paint. Skin is the exception, by the owner's decision: faces, necks, arms, hands and chests are smooth and have no pattern (`Cloth.smooth`), brows are sculpted, and eyes and lips are drawn with soft edges and filtered smoothly (`face_light()`, `painted_eye()` and `src/game/face.ts`). Pixels belong on clothes, hair and gear only.
 - `FIGURE` in `drawn_cast.py` gives the six women their bust, waist and hips after the costume is built, so cloth, beads, straps and braids move together. Myriam has the fullest chest, which is part of her design; her bodice covers it.
 - `check_hair.py` looks at each human head from 144 directions. It fails if skin shows where hair belongs or touches the rim of a hat, or if hair comes through a hat. Run it after any change to a head.
 - `turn_patterns.py` stores the drawing landmarks and world heights. The sagittal plane is at X = 0. `turn_models.py` and the portrait functions in `valley_cast.py` are the previous builders and no longer make any character.
@@ -82,3 +82,45 @@ The six human mesh names stay available for selection and inspection. Rotate the
   share rim normals and weights. The head mesh is `pip_head`.
 - The two painted patches on `head` or `pip_head` use `eye_dark`. Keep them on opposite
   sides of X = 0. `src/game/blink.ts` closes each eye onto the dark upper row of its UV island.
+
+### Human animation
+
+- `cast.ts` holds the move sets and `STANCE` gives each model a supported hip, lean,
+  shoulder turn, head tilt and preferred step. `rig.ts` holds the matching elbow and
+  palm positions in millimetres at a 557 mm hip height. Keep these keyed by model
+  when reassigning `FOUNDER`. The rig releases resting arms during reaches, pulls
+  cuffs clear of the costume and stows a carried item if another action needs that palm.
+- `Animator` runs breath, weight shifts, glances and short reactions between personal
+  clips. Change the foot target when the opposite leg carries the weight. The foot
+  solver lifts the boot before moving it and locks it again on landing.
+  For a hop, the solver measures the front of each boot from sole vertices
+  under 4 mm in bind space and pivots about the toe until the boot lifts off.
+- `gestures.ts` holds the shared replies, job routines and extra founder idles.
+  `DELIVERY` maps line moods to a first gesture. A repeated sentiment can use
+  the speaker's own hand gestures. `WORK` is keyed by model, and runs between
+  personal idles while the player is away. A nearby player takes precedence
+  over a neighbour exchange. A borrowed `FOUNDER` keeps its own idles.
+- A clip can specify a starting `mood`, a `reaction` pair of seconds and new mood,
+  and the `shut` and `joy` ranges. Set `yawn` to round the mouth during `shut`.
+  `Face.on` in `src/game/face.ts` runs once on a fresh human clone. Keep the indexed
+  `head_1` mesh and the `head_2` eye patches. The 512 x 640 atlas uses its upper
+  left 256 x 128 region for the face and the first 256 pixels of rows 600 through
+  639 for the eyes. Keep the separate 46 x 32 lid and iris drawings at (58, 600)
+  and (108, 600). Gaze moves the iris under the lids in single atlas pixels.
+  Each instance keeps its own face and eyes. The head adds one material group.
+- Preserve the two adjacent sculpted eyebrow strips on every human. After a head
+  edit, check the lowest point and total vertex count against the profile in
+  `face.ts`. Keep the strip of bare skin at (256, 600) aligned with the mouth.
+  The animator restores the lip area from this strip, then draws the resting,
+  expressive and speaking mouths with the same smooth stroke on a 512 x 256
+  canvas. Check colour and line weight through a full speech cycle, including
+  the transition back to idle and the area under beards.
+- Dialogue chooses a mood from the line and uses the same drawing in the portrait
+  cache and on the speaker. Only the speaker gets the syllable cycle. The optional
+  camera push tests the path and skips reduced-motion playback. Pip continues
+  to use the original eye and portrait paths.
+- The face eases from its current shape for 260 ms, including when interrupted.
+  A zero-time update selects a finished drawing for the cached portrait. Set
+  the preferred side, brow amplitude and grin width in `manner`. A signed
+  squint affects one lid, with both lids still free to blink. A wink releases
+  after one beat even if the line stays on screen.

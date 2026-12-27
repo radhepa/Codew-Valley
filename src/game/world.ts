@@ -1,10 +1,12 @@
 import * as THREE from "three";
 import { dressFooting, footShadow, loadLandscape, pondMaterial, shoreline, terrainMaterial, trailStones, waterLilies } from "./landscape.ts";
 import { villageLights, lanternStrength } from "./lanterns.ts";
-import { batchArchitecture, constructionView, revealPlayer } from "./architecture.ts";
+import { batchArchitecture, constructionView, revealPlayer, roofHeights } from "./architecture.ts";
 import { model, preload, realModels } from "./models.ts";
 import { Particles } from "./particles.ts";
 import { Animator, SWING, lineup, type AnyAnim } from "./anim.ts";
+import { TalkCamera } from "./talk-camera.ts";
+import type { Mood } from "./face.ts";
 import { Blinker } from "./blink.ts";
 import { SerpentRig, Spring, steer } from "./rig.ts";
 import { sfx } from "./audio.ts";
@@ -107,6 +109,8 @@ const MILL_POS = new THREE.Vector3(-9, 0, -19);
 const SPAWN = new THREE.Vector3(0, 0, 9);
 /** The pond: centre and radius on the ground. */
 export const POND = { x: 13, z: 9, r: 4.2 };
+/** Bram's outdoor hearth, against the east wall of the tavern. */
+export const HEARTH = new THREE.Vector3(TAVERN_POS.x + 6.45, 0, TAVERN_POS.z + 1.6);
 /** Dirt paths (polyline points on the ground). */
 const PATHS: [number, number][][] = [
   [
@@ -271,6 +275,19 @@ const SITES: Record<string, Site> = {
   observatory: site(0, -37, { x: 0, z: 0.2, hw: 5.9, hd: 6.2 }, { x: 0, z: 0.2, hw: 4.4, hd: 4.4 }, 16, [2.8, 5.8, -0.3]),
 };
 
+// The day that rain starts tapping on each roof, from the build scripts.
+const ROOFS = Object.entries({
+  tavern: 9, mill: 8, dock: 7, market: 5, bakery: 9, forge: 8,
+  library: 11, apothecary: 6, townhall: 9, clocktower: 8, guildhall: 8, observatory: 10,
+});
+
+/** The hearth, oven and forge each start burning at a different build stage. */
+export const FIRES = [
+  { id: "tavern", stage: 12, pos: HEARTH },
+  { id: "bakery", stage: SITES.bakery.litAt, pos: SITES.bakery.pos.clone().add(new THREE.Vector3(4.1, 0, 2.1)) },
+  { id: "forge", stage: SITES.forge.litAt, pos: SITES.forge.pos.clone().add(new THREE.Vector3(-.6, 0, -1.36)) },
+];
+
 /** 1 inside a site's (or reserved) area, fading to 0 four metres out. */
 function siteMask(x: number, z: number) {
   let m = 0;
@@ -368,7 +385,7 @@ export class World {
   /** Lantern glows and lights that brighten at dusk and in rain (base strength in userData.glow / userData.base). */
   private glows = new Set<THREE.MeshStandardMaterial>();
   private lamps = new Set<THREE.PointLight>();
-  private refreshLamps = () => {};
+  private villageLight?: ReturnType<typeof villageLights>;
   private butterflyShow = 1;
   private particles: Particles;
   private player!: THREE.Object3D;
@@ -385,6 +402,11 @@ export class World {
   private stepIn: { from: THREE.Vector3; to: THREE.Vector3; t: number } | null = null;
   /** Who the player is talking to while a dialogue is open. */
   private talkTo: string | null = null;
+  private conversation = new TalkCamera();
+
+  dialogue(id = "", mood: Mood = "neutral", seconds = 0) {
+    this.conversation.line(id, mood, seconds, this.player, this.pip, this.animators, this.camera, this.sites, this.fadeables);
+  }
   /** When each villager last waved hello. */
   private greeted = new Map<string, number>();
   private pip!: THREE.Object3D;
@@ -400,6 +422,7 @@ export class World {
     glow: THREE.MeshStandardMaterial[];
     panes: Set<THREE.MeshStandardMaterial>;
     settle: (stage: number) => void;
+    roof?: { stage: number; at: (x: number, z: number) => number };
   }>();
   /** Named moving parts from the building specs (sails, clock hands, gears, bellows). */
   private special = new Map<string, THREE.Object3D>();
@@ -416,7 +439,9 @@ export class World {
   private pendingInteract: Node | Npc | Spot | null = null;
   private facing = Math.PI;
   private cooldown = 0;
-  private zoom = 1.05;
+  private zoom = 1;
+  /** 0: the low walking view, 1: raised to see over a building that stands in the way. */
+  private lift = 0;
   /** Foreground trees and posts that can obscure the player. */
   private fadeables: { obj: THREE.Object3D; mats: THREE.MeshStandardMaterial[]; opacity: number; post: boolean; bounds: THREE.Box3 }[] = [];
   private sightLine = new THREE.Ray();
@@ -430,6 +455,7 @@ export class World {
   private nearest: Node | Npc | Spot | null = null;
   private spots = new Map<string, Spot>();
   private frameHooks = new Set<(dt: number, time: number) => void>();
+  private activity?: (dt: number, animator: Animator) => void;
   /** Freezes walking (a minigame is running) while the world keeps animating. */
   hold = false;
   private composer: EffectComposer;
@@ -464,10 +490,17 @@ export class World {
     await this.placeCharacters();
     await this.placeResources();
     await this.placeDecor();
-    this.refreshLamps = villageLights(this.scene);
-    this.refreshLamps();
+    this.villageLight = villageLights(this.scene, Object.entries(SITES).map(([id, site]) => ({
+      ...site.solid, x: site.solid.x + site.pos.x, z: site.solid.z + site.pos.z,
+      stages: () => this.stagesShown(id),
+    })));
+    this.villageLight.refresh();
     this.weather = new Weather(
-      { scene: this.scene, sun: this.sun, hemi: this.hemi, ground: this.groundMat, grassWet: (w) => this.tickMeadow(w), pond: { ...POND, y: -0.18 }, puddles: puddleSpots() },
+      {
+        scene: this.scene, sun: this.sun, hemi: this.hemi, ground: this.groundMat,
+        grassWet: w => this.tickMeadow(w), pond: { ...POND, y: -.18 }, puddles: puddleSpots(),
+        grove: this.nodes.filter(n => n.kind === "wood").map(n => n.obj), rune: RUNE_POS,
+      },
       this.camera,
     );
     // cloud shadows and the rainbow on everything lit; collect the lanterns for dusk
@@ -480,7 +513,7 @@ export class World {
         addWeather(mt);
       }
       const mt = m.material as THREE.MeshStandardMaterial | undefined;
-      if (m.isMesh && mt?.name.toLowerCase().startsWith("glow")) {
+      if (m.isMesh && mt?.name?.toLowerCase().startsWith("glow")) {
         if (mt.name === "glow") mt.emissive.set("#ffc457");
         mt.userData.glow ??= mt.emissiveIntensity;
         this.glows.add(mt);
@@ -681,6 +714,24 @@ export class World {
     return this.sites.get(id)?.shown ?? 0;
   }
 
+  /** Distance from the listener to the nearest completed roof or awning. */
+  distanceToEaves(x: number, z: number) {
+    let nearest = Infinity;
+    for (const [id, stage] of ROOFS) {
+      const built = this.stagesShown(id);
+      if (built < stage) continue;
+      const { pos, solid } = SITES[id];
+      const dx = Math.max(0, Math.abs(x - pos.x - solid.x) - solid.hw);
+      const dz = Math.max(0, Math.abs(z - pos.z - solid.z) - solid.hd);
+      nearest = Math.min(nearest, Math.hypot(dx, dz));
+      if (id === "market" && built >= 7) {
+        const u = Math.abs(x - pos.x), v = z - pos.z;
+        nearest = Math.min(nearest, Math.hypot(Math.max(0, u - 6), v + 4), Math.hypot(u - 5, v));
+      }
+    }
+    return nearest;
+  }
+
   showStages(id: string, n: number) {
     const site = this.sites.get(id);
     if (!site) return;
@@ -690,7 +741,7 @@ export class World {
     const lit = n >= SITES[id].litAt;
     for (const l of site.lights) l.intensity = l.userData.base = lit ? 5 : 0;
     for (const m of site.glow) m.emissiveIntensity = m.userData.glow = lit ? 1.35 : 0.15;
-    this.refreshLamps();
+    this.villageLight?.refresh();
   }
 
   /** Reveal stage n of a building with a building animation and a short camera move. */
@@ -987,7 +1038,8 @@ export class World {
     window.addEventListener("keyup", (e) => this.keys.delete(e.key.toLowerCase()));
     window.addEventListener("blur", () => this.keys.clear());
     canvas.addEventListener("wheel", (e) => {
-      this.zoom = Math.min(1.45, Math.max(0.6, this.zoom + Math.sign(e.deltaY) * 0.08));
+      if (this.activity) return;
+      this.zoom = Math.min(2, Math.max(0.6, this.zoom + Math.sign(e.deltaY) * 0.1));
     }, { passive: true });
     canvas.addEventListener("pointerdown", (e) => {
       if (this.paused || this.cinematic || e.button !== 0) return;
@@ -1100,8 +1152,37 @@ export class World {
 
   // ---- loop ---------------------------------------------------------------------
 
-  private camOffset() {
-    return new THREE.Vector3(0, 9.15, 13.6).multiplyScalar(this.zoom);
+  /** From the player to the camera: low and close by default, higher the farther out it zooms. */
+  private camOffset(lift = this.lift) {
+    const pitch = THREE.MathUtils.lerp(THREE.MathUtils.lerp(0.35, 0.6, (this.zoom - 0.6) / 1.4), 1.2, lift);
+    // a narrow phone screen needs more distance to show the same width
+    const distance = 11.8 * this.zoom * (1 + 0.3 * lift) * (this.camera.aspect < 1 ? 1.35 : 1);
+    return new THREE.Vector3(0, 1 + Math.sin(pitch) * distance, Math.cos(pitch) * distance);
+  }
+
+  /** How far the camera has to rise (0..1) to look over the building in front of the player. */
+  private liftNeeded() {
+    const { x, z } = this.player.position;
+    const near = Object.entries(SITES).filter(([id, { pos, solid }]) =>
+      // the market's well is too small to hide anyone
+      solid.hw >= 1 && this.sites.get(id)?.shown && Math.abs(x - pos.x - solid.x) < solid.hw + 3 && z < pos.z + solid.z + solid.hd && z > pos.z - 20);
+    if (!near.length) return 0;
+    const roofs = near.map(([id]) => {
+      const site = this.sites.get(id)!;
+      if (site.roof?.stage !== site.shown) site.roof = { stage: site.shown, at: roofHeights(site.root) };
+      return site.roof!.at;
+    });
+    for (let lift = 0; lift < 1; lift += 0.125) {
+      const to = this.camOffset(lift);
+      let clear = true;
+      // the eaves right above the player are left to the round window in the roof
+      for (let d = 1.2; clear && d < to.z + 1; d += 0.5) {
+        const y = 1 + (to.y - 1) * Math.min(1, d / to.z);
+        clear = !roofs.some((at) => [-1.5, 0, 1.5].some((side) => at(x + side, z + d) > y - 0.2));
+      }
+      if (clear) return lift;
+    }
+    return 1;
   }
 
   private resize() {
@@ -1134,7 +1215,8 @@ export class World {
       this.hit(this.pendingHit.node);
       this.pendingHit = null;
     }
-    if (!this.cinematic && !this.paused && !this.hold) this.movePlayer(dt);
+    if (this.activity) this.activity(dt, this.anim);
+    else if (!this.cinematic && !this.paused && !this.hold) this.movePlayer(dt);
     else {
       this.velocity.set(0, 0, 0);
       this.animatePlayer(dt, 0);
@@ -1144,7 +1226,7 @@ export class World {
     this.weather.update(dt, this.player.position);
     this.updateAmbient(dt);
     this.updateBuild(dt);
-    this.updateCamera(dt);
+    if (!this.activity) this.updateCamera(dt);
     this.updateFades(dt);
     this.updatePrompt();
     for (const f of this.frameHooks) f(dt, this.time);
@@ -1285,10 +1367,12 @@ export class World {
     }
     this.particles.wind.set(dir.x, 0, dir.y).multiplyScalar(0.2 + w * 2.6);
     // lanterns glow brighter at dusk, at night and under rain clouds
-    const boost = 1.14 + this.weather.lamps * .78;
+    const boost = .82 + this.weather.lamps * (1.32 + .045 * Math.sin(t * 4.4));
     lanternStrength.value = this.weather.lamps;
+    this.villageLight?.tick(t);
     for (const [id, site] of this.sites) {
-      const interior = site.shown >= SITES[id].litAt ? this.weather.lamps * 1.22 : 0;
+      const interior = site.shown >= SITES[id].litAt
+        ? this.weather.lamps * (1.12 + .13 * Math.sin(SITES[id].pos.x * 7 + t * .34)) : 0;
       for (const pane of site.panes) pane.emissiveIntensity = interior;
     }
     for (const m of this.glows) m.emissiveIntensity = m.userData.glow > 1 ? m.userData.glow * boost : m.userData.glow;
@@ -1326,12 +1410,12 @@ export class World {
     // hello when the player comes close (the player waves back) and gesture while talking
     for (const [id, v] of this.villagers) {
       const d = this.player.position.distanceTo(v.position);
-      const near = d < 5;
-      const to = Math.atan2(this.player.position.x - v.position.x, this.player.position.z - v.position.z);
-      v.rotation.y = (v.userData.heading as Spring).turn(near ? to : v.userData.rot, dt);
       const a = this.animators.get(id);
       if (!a) continue;
-      a.lookAt(near ? to - v.rotation.y : null);
+      const to = Math.atan2(this.player.position.x - v.position.x, this.player.position.z - v.position.z);
+      const attention = a.attend(d, to, this.animators, this.paused || !!this.cinematic);
+      v.rotation.y = (v.userData.heading as Spring).turn(attention ?? v.userData.rot, dt);
+      a.lookAt(attention === null ? null : attention - v.rotation.y);
       const talking = this.talkTo === `v:${id}`;
       if (talking !== !!v.userData.talking) a.setLoop((v.userData.talking = talking) ? "talk" : "idle");
       if (d < 4.2 && !talking && !this.paused && !this.cinematic && t - (this.greeted.get(id) ?? -1e9) > 60) {
@@ -1412,6 +1496,7 @@ export class World {
       look = c.look;
       if (c.t > c.dur) this.cinematic = null;
     } else {
+      this.lift = THREE.MathUtils.lerp(this.lift, this.liftNeeded(), Math.min(1, dt * 3));
       look = this.player.position.clone().add(new THREE.Vector3(0, 1, 0));
       pos = this.player.position.clone().add(this.camOffset());
     }
@@ -1429,6 +1514,7 @@ export class World {
     const curLook = (this.camera.userData.look ??= look.clone()) as THREE.Vector3;
     curLook.lerp(look, Math.min(1, dt * (c ? 2 : 6)));
     this.camera.lookAt(curLook);
+    if (!c) this.conversation.apply(dt, this.camera, curLook);
     this.sightTarget.copy(c ? this.camera.position : look);
   }
 
@@ -1475,6 +1561,31 @@ export class World {
   }
 
   // ---- for village life (src/life) ------------------------------------------------
+
+  /** Give an activity its own player motion and camera until it returns us
+   * to the same place. Leave weather, lighting and the rest of the village live. */
+  takeStage(clip: string, frame: (dt: number, animator: Animator) => void) {
+    if (this.paused || this.hold || this.cinematic || this.building || this.pendingHit || this.stepIn) return;
+    const home = this.playerPos;
+    const rotation = this.player.rotation.y;
+    this.hold = this.paused = true;
+    this.keys.clear();
+    this.target = this.pendingInteract = this.nearest = null;
+    this.velocity.set(0, 0, 0);
+    this.anim.beginActivity(clip);
+    this.playerLoop = "idle";
+    this.activity = frame;
+    return () => {
+      this.activity = undefined;
+      this.anim.stop();
+      this.player.position.copy(home);
+      this.player.rotation.y = rotation;
+      this.camera.position.copy(this.cam);
+      this.camera.lookAt(this.camera.userData.look ?? home);
+      this.hold = this.paused = false;
+      this.keys.clear();
+    };
+  }
 
   addSpot(spot: Spot) {
     this.spots.set(spot.id, spot);

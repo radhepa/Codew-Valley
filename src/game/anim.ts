@@ -1,8 +1,11 @@
 import * as THREE from "three";
 import { model, preload, realModels } from "./models.ts";
+import { Face, type Mood } from "./face.ts";
+import { weatherState } from "./weather-state.ts";
+import { DELIVERY, REPLIES, WORK } from "./gestures.ts";
 import { Blinker } from "./blink.ts";
 import { HumanRig, Motion, Spring } from "./rig.ts";
-import { BUILDS, FOUNDER, MOVES, PLAIN, type Build } from "./cast.ts";
+import { BUILDS, FOUNDER, MOVES, PLAIN, STANCE, type Build } from "./cast.ts";
 import { ease, keyed, Pose, PARTS, type Clip, type Gesture, type MoveSet, type PartName } from "./pose.ts";
 
 export * from "./pose.ts";
@@ -18,7 +21,7 @@ export { MOVES, SWING } from "./cast.ts";
 // What each character does (its clips, idle touches and gestures) is in cast.ts.
 
 export type LoopName = "idle" | "talk" | "cast";
-export type ClipName = keyof MoveSet["clips"] | "fidget";
+export type ClipName = keyof MoveSet["clips"] | "fidget" | "work";
 export type AnimName = LoopName | ClipName | "walk" | "run" | "blink";
 /** An animation name, including clips other modules add with registerClip ("till", "cast_rod", ...). */
 export type AnyAnim = AnimName | (string & {});
@@ -61,6 +64,8 @@ export function registerTool(name: string, grip: ToolGrip) {
   TOOL_GRIPS[name] = grip;
 }
 
+// Closed beats between the three voiced drawings break up the cadence.
+const syllables = [1, 2, 1, 0, 3, 1, 0, 2, 0, 1, 3, 0, 0];
 const NO_EYES: Pick<Clip, "shut" | "joy"> = {};
 
 // ---- the animator ---------------------------------------------------------------
@@ -93,6 +98,7 @@ export class Animator {
   /** Set by a clip every frame it needs them: the left hand helps to hold the tool (0..1), a spin about the feet (rad). */
   grab = 0;
   spin = 0;
+  hipTurn = 0;
   private joints: Partial<Record<PartName, Joint>> = {};
   private hipY: number;
   private time = Math.random() * 100;
@@ -124,6 +130,23 @@ export class Animator {
   private glanceGoal = 0;
   private nextGlance = 3 + Math.random() * 4;
   private idleT = 0;
+  private nextSmall = .6 + Math.random() * 1.7;
+  private smallT = 0;
+  private small = 0;
+  private side = 1;
+  private foot = 0;
+  private chores = Math.floor(Math.random() * 2);
+  private nearby = false;
+  private neighbour?: Animator;
+  private nextChat = this.time + 4 + Math.random() * 14;
+  private listening = 0;
+  private goodbye = 0;
+  private lastReply = "";
+  private shifted = false;
+  readonly face: Face | null;
+  private speech: Mood | null = null;
+  private speaking = 0;
+  private voiceTime = 0;
   private nextIdle: number;
   private lastIdle = -1;
   private talkCur = new Pose();
@@ -154,7 +177,8 @@ export class Animator {
     if (root.getObjectByName("hips") instanceof THREE.Bone) this.rig = new HumanRig(root, id);
     this.hipY = this.rig?.hipY ?? this.joints.leg_l?.p.y ?? 0.36;
     this.size = this.hipY / (this.rig ? 0.535 : 0.36);
-    this.eyes = Blinker.on(this.joints.head?.o);
+    this.face = Face.on(root, id);
+    this.eyes = this.face?.eyes ?? Blinker.on(this.joints.head?.o);
     this.lastX = root.position.x;
     this.lastZ = root.position.z;
     this.lastYaw = root.rotation.y;
@@ -176,6 +200,17 @@ export class Animator {
     return this.action !== null;
   }
 
+  /** Hand control to a continuous, externally timed activity. Drop any village
+   * gestures and stow the last tool before the activity attaches its own prop. */
+  beginActivity(name: string) {
+    this.queued = null;
+    this.tool = null;
+    for (const h of this.tools.values()) h.visible = false;
+    this.setLoop("idle");
+    this.lookAt(0);
+    this.play(name);
+  }
+
   /** Play an animation: a loop (idle, talk, cast; walk/run in place) or a one-shot clip. */
   play(name: AnyAnim, opts: { big?: boolean; aim?: number } = {}) {
     if (name === "blink") {
@@ -191,7 +226,8 @@ export class Animator {
       this.setLoop(name as LoopName);
       return;
     }
-    const clip = name === "fidget" ? this.pickIdle() : (this.moves.clips[name as keyof MoveSet["clips"]] ?? EXTRA_CLIPS[name]);
+    const clip = name === "fidget" ? this.pickIdle() : name === "work" ? WORK[this.id] :
+      this.moves.clips[name as keyof MoveSet["clips"]] ?? EXTRA_CLIPS[name] ?? REPLIES[name];
     if (!clip) return;
     this.big = !!opts.big;
     this.aim = opts.aim ?? 0;
@@ -212,6 +248,78 @@ export class Animator {
   /** Play an animation after a delay (replaces anything already queued). */
   queue(name: AnyAnim, delay: number, opts: { big?: boolean } = {}) {
     this.queued = { name, at: this.time + delay, big: !!opts.big };
+  }
+
+  /** Only the current speaker articulates. Keep the expression through the reading pause. */
+  speak(mood: Mood | null, duration = 0) {
+    if (this.loop === "idle" && !!mood !== !!this.speech) this.blend(.32);
+    this.speech = mood;
+    this.speaking = duration;
+    this.voiceTime = 0;
+    if (this.action && REPLIES[this.action.name]) this.stop();
+    if (!mood) return;
+    if (this.queued && (this.queued.name === "wave" || REPLIES[this.queued.name])) this.queued = null;
+    if (this.action?.name === "fidget" || this.action?.name === "wave" || this.action?.name === "work") this.stop();
+    if (this.action) return;
+    // One accent at the start of a line. On repeated sentiments let
+    // the speaker's own conversational hand gestures take a turn.
+    const reply = DELIVERY[mood];
+    if (reply !== this.lastReply) {
+      this.play(reply);
+      this.lastReply = reply;
+    } else this.lastReply = "";
+  }
+
+  /** Resolve a villager's attention. Only search the neighbourhood
+   * when starting an exchange. The player always takes precedence. */
+  attend(distance: number, bearing: number, cast: Map<string, Animator>, paused: boolean) {
+    const near = distance < (this.nearby ? 5.35 : 5);
+    if (near) {
+      if (!this.nearby && this.action?.name === "work") this.stop();
+      this.nearby = true;
+      this.neighbour = undefined;
+      this.nextChat = this.time + 8;
+      return bearing;
+    }
+    if (this.nearby) {
+      this.nearby = false;
+      if (!paused && this.time > this.goodbye && distance < 6) {
+        this.goodbye = this.time + 24;
+        this.play("farewell");
+        this.listening = this.time + 1.47;
+      }
+    }
+    if (this.time < this.listening) {
+      const other = this.neighbour;
+      if (!other) return bearing;
+      const p = this.root.position, q = other.root.position;
+      return Math.atan2(q.x - p.x, q.z - p.z);
+    }
+    this.neighbour = undefined;
+    if (paused || this.time < this.nextChat || this.busy || this.queued || this.speech) return null;
+    this.nextChat = this.time + 19 + Math.random() * 18;
+    let closest = 16 * 16;
+    let partner: Animator | undefined;
+    for (const [key, other] of cast) {
+      if (other === this || key.startsWith("dev:") || other.nearby || other.busy || other.queued ||
+        other.speech || other.time < other.listening || !other.root.visible) continue;
+      const d = this.root.position.distanceToSquared(other.root.position);
+      if (d < closest) {
+        closest = d;
+        partner = other;
+      }
+    }
+    if (partner) {
+      this.neighbour = partner;
+      partner.neighbour = this;
+      this.listening = this.time + 3.88;
+      partner.listening = partner.time + 4.09;
+      partner.nextChat = partner.time + 21 + Math.random() * 14;
+      const wave = Math.random() < .48;
+      this.queue(wave ? "wave" : "point", .8);
+      partner.queue(wave ? "nod" : "shrug", 1.67);
+    }
+    return null;
   }
 
   setLoop(name: LoopName) {
@@ -300,8 +408,9 @@ export class Animator {
     else this.phase = 0;
 
     // loop layer
+    m.weight = m.stance = 0;
     const O = this.outP.clear();
-    if (this.loop === "talk") this.talkPose(O, dt);
+    if (this.loop === "talk" || this.speech) this.talkPose(O, dt);
     else if (this.loop === "cast") this.castPose(O);
     else this.idlePose(O, dt);
     if (moveW > 0) {
@@ -312,7 +421,7 @@ export class Animator {
     }
 
     // action layer
-    this.grab = this.spin = 0;
+    this.grab = this.spin = this.hipTurn = 0;
     if (this.action) {
       this.action.t += dt;
       if ((moving && this.action.clip.cancelOnMove) || this.action.t >= this.action.clip.dur) this.stop();
@@ -346,12 +455,15 @@ export class Animator {
       m.cadence = cadence;
       m.speed = speed;
       m.spin = this.spin;
+      m.hipTurn = this.hipTurn;
       m.shift = this.moves.shift;
       m.breath = this.moves.breath;
       const parts = a?.clip.parts;
-      m.restL = this.loop === "idle" && !parts?.includes("arm_l");
-      m.restR = this.loop === "idle" && !parts?.includes("arm_r");
+      const handsFree = !this.speech && !parts?.includes("hand_l") && !parts?.includes("hand_r");
+      m.restL = this.loop === "idle" && handsFree && !parts?.includes("arm_l");
+      m.restR = this.loop === "idle" && handsFree && !parts?.includes("arm_r");
       m.armed = !!a?.clip.tool;
+      m.footwork = !!a?.clip.footwork;
       m.tool = this.tool ? (this.tools.get(this.tool.name) ?? null) : null;
       m.grab = this.grab;
       this.rig.apply(O, dt, m);
@@ -361,7 +473,27 @@ export class Animator {
     if (this.eyes) {
       if (Math.abs(goal - look) > 0.4) this.eyes.blink();
       const { shut, joy } = a?.clip ?? NO_EYES;
-      this.eyes.update(dt, shut ? env(a!.t, shut[0], shut[1], 0.12) : 0, joy ? env(a!.t, joy[0], joy[1], 0.1) : 0);
+      const closed = shut ? env(a!.t, shut[0], shut[1], .12) : 0;
+      const smile = joy ? env(a!.t, joy[0], joy[1], .1) : 0;
+      if (this.face) {
+        this.voiceTime += dt;
+        const vowel = this.voiceTime < this.speaking
+          ? syllables[Math.floor(this.voiceTime * 10.4 * this.moves.tempo) % syllables.length]
+          : a?.clip.yawn && closed > .44 ? 3 : 0;
+        let mood = this.face.rest;
+        if (this.speech) mood = this.speech;
+        else if (a && a.t > .1 && a.t < a.clip.dur - .15) {
+          const cue = a.clip.reaction;
+          mood = cue && a.t >= cue[0] ? cue[1] :
+            a.clip.mood ?? (smile || a.name === "wave" ? "happy" : a.clip.tool ? "stern" : "thinking");
+        } else if (this.smallT > .2 && this.smallT < 1.1) {
+          mood = this.small === 3 ? "worried" : this.small === 4 ? "sleepy" : "thinking";
+        } else if (this.lookGoal !== null && this.loop === "idle" && !moving) {
+          mood = this.time < this.listening ? "happy" : this.id === "merchant" || this.id === "tinker" ? "smug" : "happy";
+        } else if (moving && this.id === "player" && run > .65) mood = "stern";
+        // The gaze gets a head start, then relaxes as the head catches up.
+        this.face.update(dt, mood, O.v.head[1] + (goal - look) * free, O.v.head[0], vowel, closed, smile);
+      } else this.eyes.update(dt, closed, smile);
     }
   }
 
@@ -398,11 +530,31 @@ export class Animator {
     const s = this.build;
     const k = this.size;
     const w = this.moves.breath;
-    // breathing: chest rises, arms drift out a touch, head follows a beat later
-    const b = Math.sin(t * w);
-    P.add("body", -0.012 * b, 0, 0, 0, 0.005 * k * b);
-    P.add("arm_l", 0.02 * Math.sin(t * w - 0.5), 0, s.armOut + 0.025 * (b + 1)).add("arm_r", 0.02 * Math.sin(t * w - 0.8), 0, -s.armOut - 0.025 * (b + 1));
-    P.add("head", s.stoop + 0.018 * Math.sin(t * w - 0.7), 0.03 * Math.sin(t * 0.31), Math.sin(t * 0.53) * 0.03);
+    const pose = STANCE[this.id] ?? STANCE.player;
+    const breath = t * w + .12 * Math.sin(t * .71);
+    const b = Math.sin(breath);
+    const cycle = t * (.42 + w * .148) + .38 * Math.sin(t * .37);
+    const shift = Math.tanh(1.85 * Math.sin(cycle));
+    const follow = Math.tanh(1.85 * Math.sin(cycle - .24));
+    this.motion.weight = pose[0] + shift * (.42 + .26 * this.moves.shift);
+    // Only the unweighted boot moves. Alternate a short step out and back.
+    if (Math.abs(shift) < .5) this.shifted = false;
+    if (!this.shifted && shift * pose[4] < -.84 && !this.action && !this.moveW.x) {
+      this.shifted = true;
+      this.foot = this.foot ? 0 : pose[4];
+    }
+    this.motion.stance = this.foot;
+    P.add("body", pose[1] - .048 * b, pose[2] + .075 * follow, .041 * pose[4] + .016 * follow,
+      0, k * (.01 * b - .012 * (1 - shift * shift)));
+    P.add("arm_l", .085 * Math.sin(breath - .49) - .09 * follow, 0, s.armOut + .057 * (b + 1))
+      .add("arm_r", .079 * Math.sin(breath - .87) + .086 * follow, 0, -s.armOut - .05 * (b + 1));
+    P.add("head", s.stoop + .059 * Math.sin(breath - .84) - pose[1] * .47,
+      -.58 * pose[2] + .11 * Math.sin(t * .8), pose[3] + .054 * Math.sin(cycle - .64));
+    if (!this.action && !this.queued && !this.moveW.x) this.smallGesture(P, dt);
+    else if (this.smallT) {
+      this.smallT = 0;
+      this.nextSmall = 1.5;
+    }
     this.moves.idle?.(t, P);
     this.limitArms(P);
 
@@ -415,7 +567,7 @@ export class Animator {
           this.nextGlance = 0.9 + Math.random() * 1.1;
         } else {
           this.glanceGoal = 0;
-          this.nextGlance = 4 + Math.random() * 5;
+          this.nextGlance = 1.8 + Math.random() * 3.3;
         }
       }
     } else this.glanceGoal = 0;
@@ -423,10 +575,41 @@ export class Animator {
     // a personal touch after standing about for a while
     if (this.moveW.x === 0 && !this.action && !this.queued) {
       this.idleT += dt;
-      if (this.idleT > this.nextIdle) {
-        this.play("fidget");
+      if (this.idleT > this.nextIdle && this.time >= this.listening) {
+        if (!this.nearby && WORK[this.id] && this.moves !== FOUNDER && ++this.chores >= 2) {
+          this.play("work");
+          this.chores = 0;
+        } else this.play("fidget");
         this.nextIdle = this.wait();
       }
+    }
+  }
+
+  private smallGesture(P: Pose, dt: number) {
+    if (!this.smallT && (this.nextSmall -= dt) > 0) return;
+    if (!this.smallT) {
+      const night = weatherState.timeOfDay < .18 || weatherState.timeOfDay > .82;
+      this.side = Math.random() < .5 ? -1 : 1;
+      this.small = weatherState.rain > .22 && Math.random() < .52 ? 3 :
+        night && Math.random() < .49 ? 4 : Math.floor(Math.random() * 3);
+    }
+    const t = this.smallT += dt * this.moves.tempo;
+    const k = env(t, 0, 1.34, .41), s = this.side;
+    if (this.small === 0) { // loosen one shoulder and then the neck
+      P.add("head", .17 * Math.sin(4 * t) * k, -.12 * s * k, .22 * s * k).add("body", 0, .1 * s * k, -.065 * s * k);
+    } else if (this.small === 1) { // a quick double take
+      P.add("head", -.087 * k, s * (.33 + .09 * Math.sin(9 * t)) * k, -.08 * s * k).add("body", 0, .105 * s * k);
+    } else if (this.small === 2) { // rock down and loosen the wrists
+      P.add("body", .077 * k, 0, .054 * s * k, 0, -.028 * k);
+      P.add("arm_l", -.13 * k, 0, .14 * k).add("arm_r", -.13 * k, 0, -.14 * k);
+    } else if (this.small === 3) { // check the sky and hunch against a shower
+      P.add("head", -.32 * k, .24 * s * k).add("body", .11 * k, 0, .055 * s * k, 0, -.021 * k);
+    } else { // fight sleep
+      P.add("head", .28 * k, 0, .11 * s * k).add("body", .076 * k, 0, 0, 0, -.017 * k);
+    }
+    if (t >= 1.34) {
+      this.smallT = 0;
+      this.nextSmall = 1.3 + Math.random() * 1.9;
     }
   }
 

@@ -20,6 +20,9 @@ export const ATMOS = {
 
 /** Weather values the shaders share (weather.ts writes them every frame). */
 export const WEATHER_U = {
+  /** Surface water, direct light, night, low sun haze. */
+  light: { value: new THREE.Vector4(0, 1, 0, 0) },
+  sky: { value: ATMOS.horizon },
   /** Wind phase: runs faster the stronger the wind, so nothing jumps when it changes. */
   windTime: { value: 0 },
   /** 0..1, 0.3 is the gentle default breeze. */
@@ -60,6 +63,7 @@ export function createSky(scene: THREE.Scene) {
     horizon: { value: ATMOS.horizon },
     sunDir: { value: ATMOS.sunDir },
     sunColor: { value: ATMOS.sunColor },
+    daylight: WEATHER_U.light,
     time: { value: 0 },
     cloudShift: { value: new THREE.Vector2() },
     rainbow: WEATHER_U.rainbow,
@@ -81,6 +85,7 @@ export function createSky(scene: THREE.Scene) {
       uniform float time, overcast, flash, stars;
       uniform vec2 cloudShift;
       uniform vec4 rainbow;
+      uniform vec4 daylight;
       varying vec3 vDir;
       ${NOISE_GLSL}
       void main() {
@@ -88,12 +93,19 @@ export function createSky(scene: THREE.Scene) {
         float h = clamp(d.y, -0.2, 1.0);
         vec3 col = mix(horizon, zenith, pow(smoothstep(-0.03, 0.72, h), 0.47));
         float sd = max(dot(d, normalize(sunDir)), 0.0);
-        col += sunColor * (pow(sd, 6.0) * 0.16 + pow(sd, 64.0) * 0.42 + smoothstep(.997,.9975,sd) * .95) * (1.0 - overcast * 0.85);
+        col += sunColor * (pow(sd, 6.0) * 0.19 + pow(sd, 64.0) * 0.46 + smoothstep(.997,.9975,sd) * 1.4) * daylight.y;
+        // Peach at the horizon, with the light strongest toward the setting sun.
+        col += vec3(1.,.34,.11) * daylight.w * (.07+.26*sd) * (1.-smoothstep(.05,.39,h));
         // a few stars at night, hidden by cloud
         if (stars > 0.0 && d.y > 0.05) {
           vec2 sp = floor(d.xz / (d.y + 0.3) * 160.0);
           float st = step(0.9965, hash(sp)) * (0.5 + 0.5 * sin(time * 1.7 + hash(sp + 3.0) * 40.0));
           col += vec3(0.85, 0.9, 1.0) * st * stars * (1.0 - overcast);
+          vec2 moon = floor((d.xy - vec2(.228,.217)) * 430.) / 430.;
+          float disc = 1. - smoothstep(.029,.031,length(moon));
+          float crescent = disc * smoothstep(.027,.029,length(moon-vec2(-.012,.008)));
+          float halo = .17*exp(-length(moon)*12.);
+          col += vec3(.72,.85,1.) * (1.7*crescent + halo) * stars * step(d.z,0.) * (1.-overcast);
         }
         // rainbow, in the drops left in the air after rain
         float rb = acos(clamp(dot(d, rainbow.xyz), -1.0, 1.0));
@@ -212,6 +224,9 @@ uniform vec4 cloud;
 uniform vec4 rainbow;
 uniform sampler2D lanternMap;
 uniform float lanternStrength;
+uniform vec4 valleyLight;
+uniform vec3 valleySky;
+uniform float weatherTime;
 float wxHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float wxNoise(vec2 p) {
   vec2 i = floor(p), f = fract(p);
@@ -225,11 +240,14 @@ float cloudShade(vec3 wp) {
   return 1.0 - c * cloud.w;
 }`;
 
-function weatherShader(shader: THREE.WebGLProgramParametersWithUniforms) {
+function weatherShader(shader: THREE.WebGLProgramParametersWithUniforms, surface = "") {
   shader.uniforms.cloud = WEATHER_U.cloud;
   shader.uniforms.rainbow = WEATHER_U.rainbow;
   shader.uniforms.lanternMap = lanternMap;
   shader.uniforms.lanternStrength = lanternStrength;
+  shader.uniforms.valleyLight = WEATHER_U.light;
+  shader.uniforms.valleySky = WEATHER_U.sky;
+  shader.uniforms.weatherTime = WEATHER_U.windTime;
   shader.fragmentShader = shader.fragmentShader
     .replace("#include <common>", `#include <common>
 ${WEATHER_FRAG}`)
@@ -238,14 +256,60 @@ ${WEATHER_FRAG}`)
       `#include <lights_fragment_end>
       vec3 wxWorld = transpose(mat3(viewMatrix)) * (-vViewPosition) + cameraPosition;
       float wxShade = cloudShade(wxWorld);
-      reflectedLight.directDiffuse *= wxShade;
+      vec3 wxNormal = transpose(mat3(viewMatrix)) * normal;
+      vec3 wxView = normalize(cameraPosition - wxWorld);
+      float wxEdge = 1. - clamp(dot(wxNormal,wxView),0.,1.);
+      // A painted break between light and half-tone, plus a narrow rim on
+      // facets facing the key. Keep the sampled texture in the shadows.
+      #if NUM_DIR_LIGHTS > 0
+        vec3 keyDir = directionalLights[0].direction;
+        float facingKey = dot(normal,keyDir);
+        float wxRim = smoothstep(.58,.96,wxEdge) * smoothstep(-.1,.55,facingKey);
+        reflectedLight.directDiffuse *= (.89 + .22*smoothstep(.15,.46,facingKey)) * wxShade;
+        reflectedLight.directDiffuse += (.036 + .06*diffuseColor.rgb) * wxRim *
+          directionalLights[0].color * wxShade;
+      #endif
       reflectedLight.directSpecular *= wxShade;
-      if (lanternStrength > .001 && wxWorld.y < 4.) {
-        float lamp = texture2D(lanternMap, wxWorld.xz / ${lanternSpan.toFixed(1)} + .5).r;
-        float falloff = 1. - smoothstep(1.5, 4., wxWorld.y);
-        reflectedLight.indirectDiffuse += lamp * lanternStrength * falloff *
-          (diffuseColor.rgb + .037) * vec3(1.17, .48, .12);
-      }`,
+      float moon = valleyLight.z;
+      reflectedLight.indirectDiffuse *= mix(vec3(.96,1.,1.08),vec3(.84,.96,1.2),moon);
+      reflectedLight.indirectDiffuse += diffuseColor.rgb * moon * vec3(.017,.022,.044) * (1.+wxEdge);
+      // Warm light reflected off plaster reaches faces after the sun drops
+      // behind the roofs and the front of the house is in open shade.
+      reflectedLight.indirectDiffuse += valleyLight.w * diffuseColor.rgb *
+        vec3(.16,.09,.049) * (1.-.42*abs(wxNormal.y));
+      vec2 localUV = wxWorld.xz / ${lanternSpan.toFixed(1)} + .5;
+      if (wxWorld.y < 4.) {
+        vec2 lightField = texture2D(lanternMap,localUV).rg;
+        float occlusion = lightField.g * (1.-smoothstep(.08,1.05,wxWorld.y));
+        reflectedLight.indirectDiffuse *= 1. - .48*occlusion;
+        reflectedLight.directDiffuse *= 1. - .17*occlusion;
+        float falloff = 1. - smoothstep(1.6, 4., wxWorld.y);
+        reflectedLight.indirectDiffuse += lightField.r * lanternStrength * falloff *
+          (diffuseColor.rgb + .033) * vec3(1.24,.49,.135);
+      }
+      ${surface === "stone" ? `
+        // Broken sky catches along the high edges of wet shingles and wood.
+        if (valleyLight.x > .01) {
+          float exposed = smoothstep(.25,.9,wxNormal.y) * valleyLight.x;
+          reflectedLight.directDiffuse *= 1. - .14*exposed;
+          reflectedLight.indirectDiffuse += valleySky * exposed * (.02+.17*wxEdge*wxEdge);
+        }` : ""}
+      ${["puddle", "path", "terrain", "lake"].includes(surface) ? `
+        // Reflect the light field on the water plane. Quantized ripples break
+        // each reflection into small horizontal strokes and move with the wind.
+        float wet = ${surface === "lake" ? "1." : "valleyLight.x"};
+        if (wet > .01) {
+          vec2 cell = floor(wxWorld.xz * vec2(6.,16.));
+          float ripple = sin(cell.y*6.71 + cell.x*.75 + weatherTime*2.8);
+          vec2 reflection = wxWorld.xz - 1.9 * wxView.xz / max(.28,wxView.y);
+          reflection += vec2(.19*ripple, .4*sin(cell.y*13.33 + weatherTime*2.14));
+          float lamp = texture2D(lanternMap,reflection / ${lanternSpan.toFixed(1)} + .5).r;
+          float film = ${surface === "path" || surface === "terrain" ? "smoothstep(.35,.78,wxNoise(wxWorld.xz*1.2)) * .38" : "1."};
+          ${surface === "terrain" ? "film *= smoothstep(.28,.75,terrain.z);" : ""}
+          float shine = (.06 + wxEdge*wxEdge*.52) * (.87+.13*ripple);
+          vec3 gleam = vec3(1.,.46,.12) * lanternStrength * lamp*lamp * (.83+.36*ripple);
+          reflectedLight.indirectDiffuse += wet * film * (shine * valleySky + gleam);
+        }` : ""}`,
     )
     .replace(
       "#include <fog_fragment>",
@@ -267,11 +331,12 @@ export function addWeather(m: THREE.Material) {
   m.userData.weather = true;
   const prev = m.onBeforeCompile;
   const prevKey = m.customProgramCacheKey();
+  const surface = m.userData.surface ?? (/^Valley_(tile|blocks|grain|metal|crag|bark)$/.test(m.name) ? "stone" : "");
   m.onBeforeCompile = (shader, renderer) => {
     prev.call(m, shader, renderer);
-    weatherShader(shader);
+    weatherShader(shader, surface);
   };
-  m.customProgramCacheKey = () => prevKey + "+weather";
+  m.customProgramCacheKey = () => prevKey + "+weather:" + surface;
   m.needsUpdate = true;
 }
 

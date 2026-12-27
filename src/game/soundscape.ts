@@ -5,10 +5,12 @@ import type * as THREE from "three";
 import { audioCtx, bus, logSound, sample, sfx, whenUnlocked } from "./audio.ts";
 import { music, type Scene } from "./music.ts";
 import { weatherState } from "./weather-state.ts";
-import type { World } from "./world.ts";
+import { FIRES, POND, type World } from "./world.ts";
 
-/** The pond's centre and radius (matches world.ts). */
-const POND = { x: 13, z: 9, r: 4.2 };
+// Independent field recordings need equal-power overlaps to avoid a dip
+// in the middle of a steady shower every time a loop starts over.
+const rise = Float32Array.from({ length: 64 }, (_, i) => Math.sin(i / 63 * Math.PI / 2));
+const fall = rise.slice().reverse();
 /** Seconds between footfalls at walking speed (the walk cycle's half period). */
 const STEP_S = Math.PI / 11;
 
@@ -19,6 +21,8 @@ const STEP_S = Math.PI / 11;
 class Bed {
   private gain: GainNode;
   private buf: AudioBuffer | null = null;
+  private pan?: StereoPannerNode;
+  private lastPan = 0;
   private nextStart = 0;
   level = 0;
 
@@ -26,19 +30,33 @@ class Bed {
     file: string,
     private fade = 2.5,
     private wobble = 0.03,
+    directional = false,
   ) {
     const c = audioCtx()!;
     this.gain = c.createGain();
     this.gain.gain.value = 0;
-    this.gain.connect(bus("amb"));
+    if (directional) {
+      this.pan = c.createStereoPanner();
+      this.gain.connect(this.pan).connect(bus("amb"));
+    } else this.gain.connect(bus("amb"));
     void sample(file).then((b) => (this.buf = b));
+  }
+
+  /** Project onto the camera's right axis, with a gentle stereo spread. */
+  position(dx: number, dz: number, camera: THREE.Camera) {
+    if (!this.pan) return;
+    const right = camera.matrixWorld.elements;
+    const side = (dx * right[0] + dz * right[2]) / Math.max(3, Math.hypot(dx, dz));
+    if (Math.abs(side - this.lastPan) < .015) return;
+    this.lastPan = side;
+    this.pan.pan.setTargetAtTime(.55 * side, this.pan.context.currentTime, .12);
   }
 
   /** Call every frame with the wanted level (0..1, already scaled). */
   update(target: number, smooth = 0.8) {
     const c = audioCtx();
     if (!c) return;
-    if (Math.abs(target - this.level) > 0.002) {
+    if (Math.abs(target - this.level) > .002 || (target === 0 && this.level !== 0)) {
       this.level = target;
       this.gain.gain.setTargetAtTime(target, c.currentTime, smooth);
     }
@@ -52,11 +70,9 @@ class Bed {
       const dur = this.buf.duration / rate;
       const offset = this.nextStart === 0 ? Math.random() * dur * 0.3 : 0;
       const g = c.createGain();
-      const f = Math.min(this.fade, dur / 3);
-      g.gain.setValueAtTime(0, t);
-      g.gain.linearRampToValueAtTime(1, t + f);
-      g.gain.setValueAtTime(1, t + dur - offset - f);
-      g.gain.linearRampToValueAtTime(0, t + dur - offset);
+      const f = Math.min(this.fade, (dur - offset) / 3);
+      g.gain.setValueCurveAtTime(rise, t, f);
+      g.gain.setValueCurveAtTime(fall, t + dur - offset - f, f);
       src.connect(g).connect(this.gain);
       src.start(t, offset * rate);
       src.stop(t + dur - offset + 0.05);
@@ -77,7 +93,7 @@ function daylight(tod: number) {
 
 class Soundscape {
   private world: World | null = null;
-  private beds: Record<"birds" | "crickets" | "pond" | "rain" | "wind", Bed> | null = null;
+  private beds: Record<"birds" | "crickets" | "pond" | "rain" | "leaves" | "roof" | "hearth" | "wind", Bed> | null = null;
   private last = 0;
   private prevPos: { x: number; z: number } | null = null;
   private stepTimer = 0;
@@ -95,8 +111,11 @@ class Soundscape {
       this.beds = {
         birds: new Bed("amb/birds.mp3", 3),
         crickets: new Bed("amb/crickets.mp3", 1.5, 0.05),
-        pond: new Bed("amb/pond.mp3", 3),
+        pond: new Bed("amb/pond.mp3", 3, .03, true),
+        hearth: new Bed("amb/hearth.mp3", 1.8, .045, true),
         rain: new Bed("amb/rain.mp3", 3, 0.01),
+        leaves: new Bed("amb/rain-leaves.mp3", 2.8, .035),
+        roof: new Bed("amb/rain-shingles.mp3", 1.5, .065),
         wind: new Bed("amb/wind.mp3", 4, 0.06),
       };
       void sample("amb/thunder.mp3");
@@ -110,24 +129,17 @@ class Soundscape {
     requestAnimationFrame(loop);
   }
 
-  private player(): THREE.Object3D | undefined {
-    return (this.world as unknown as { player?: THREE.Object3D }).player;
-  }
-
   /** "path" when the ground under (x, z) is painted as dirt path. */
   private surfaceAt(x: number, z: number): "grass" | "path" {
     this.ground ??= (this.world?.scene.getObjectByName("ground") as THREE.Mesh) ?? null;
-    const col = this.ground?.geometry.getAttribute("color");
-    const pos = this.ground?.geometry.getAttribute("position");
-    if (!col || !pos) return "grass";
+    const wear = this.ground?.geometry.getAttribute("wear");
+    if (!wear) return "grass";
     // the ground is a square plane: find the nearest vertex
     const { width: size, widthSegments: seg } = (this.ground!.geometry as THREE.PlaneGeometry).parameters;
     const ix = Math.round(((x + size / 2) / size) * seg);
     const iz = Math.round(((z + size / 2) / size) * seg);
     const i = iz * (seg + 1) + ix;
-    if (i < 0 || i >= col.count) return "grass";
-    // dirt is warm (red above green); grass is green
-    return col.getX(i) > col.getY(i) ? "path" : "grass";
+    return i >= 0 && i < wear.count && wear.getX(i) > .41 ? "path" : "grass";
   }
 
   private pickScene(): Scene {
@@ -162,21 +174,38 @@ class Soundscape {
     const wind = Math.min(1, Math.max(0, w.wind));
     // inside a sheet (workbench, Codex) the valley steps back a little
     const away = s === "title" ? 0.55 : world.paused ? 0.5 : 1;
-    const p = this.player();
-    let pondNear = 0;
+    const p = world.playerObject;
+    let pondNear = 0, warmth = 0;
     if (p) {
-      const d = Math.hypot(p.position.x - POND.x, p.position.z - POND.z) - POND.r;
+      const { x, z } = p.position;
+      const d = Math.hypot(x - POND.x, z - POND.z) - POND.r;
       pondNear = 1 - smoothstep(0.5, 16, d);
+      this.beds.pond.position(POND.x - x, POND.z - z, world.camera);
+      for (const { id, stage, pos } of FIRES) {
+        if (world.stagesShown(id) < stage) continue;
+        const near = 1 - smoothstep(1, 8, Math.hypot(x - pos.x, z - pos.z));
+        if (near <= warmth) continue;
+        warmth = near;
+        this.beds.hearth.position(pos.x - x, pos.z - z, world.camera);
+      }
     }
+    const eaves = p && (rain > 0 || w.wet > 0) ? 1 - smoothstep(.7, 6.8, world.distanceToEaves(p.position.x, p.position.z)) : 0;
+    const downpour = smoothstep(.32, .96, rain);
+    const shower = Math.pow(rain, .61);
     const levels = {
-      birds: day * (1 - rain * 0.85) * 0.55,
-      crickets: (1 - day) * (1 - rain * 0.7) * 0.5,
+      birds: day * (1 - shower * .95) * .55,
+      crickets: (1 - day) * (1 - shower * .87) * .5,
       pond: (0.04 + pondNear * pondNear * 0.55) * (1 - rain * 0.4),
-      rain: Math.pow(rain, 0.7) * 0.85,
-      wind: (0.05 + wind * wind * 0.6 + rain * 0.1) * 0.9,
+      hearth: warmth * .64 * (1 - rain * .25),
+      // Light showers are individual drops. Bring in the broad wash as
+      // rain intensifies, then leave a little runoff after the sky clears.
+      leaves: shower * (.86 - .26 * downpour) * (1 - .39 * eaves),
+      rain: downpour * .69 * (1 - .22 * eaves),
+      roof: eaves * (.9 * shower + .12 * w.wet * w.wet),
+      wind: (.04 + wind * wind * .49 + downpour * .12) * (1 - .25 * eaves),
     };
     for (const [k, v] of Object.entries(levels)) {
-      this.beds[k as keyof typeof levels].update(v * away);
+      this.beds[k as keyof typeof levels].update(v * away, k === "roof" || k === "hearth" ? .33 : .8);
       this.state.beds[k] = Math.round(v * away * 100) / 100;
     }
     this.state.day = Math.round(day * 100) / 100;
@@ -201,7 +230,7 @@ class Soundscape {
           this.stepTimer += STEP_S;
           const surf = this.surfaceAt(p.position.x, p.position.z);
           this.state.surface = surf;
-          sfx.step(surf, rain > 0.3 ? 1.15 : 1);
+          sfx.step(surf, w.wet);
         }
       } else this.stepTimer = 0.05;
     }
@@ -219,7 +248,7 @@ class Soundscape {
       f.type = "lowpass";
       f.frequency.value = 500 + Math.min(1, strength) * 900;
       const g = c.createGain();
-      g.gain.value = 0.45 + Math.min(1, strength) * 0.45;
+      g.gain.value = .22 + Math.min(1, strength) * .26;
       src.connect(f).connect(g).connect(bus("amb"));
       // sound travels slower than light: a far storm rumbles a few seconds later
       src.start(c.currentTime + 0.8 + Math.random() * 2.2);

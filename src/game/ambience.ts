@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { ATMOS, WEATHER_U } from "./atmosphere.ts";
+import { lanternMap, lanternSpan, lanternStrength } from "./lanterns.ts";
 
 // The small moving things that make the valley feel alive: rain, splashes and
 // ripples, puddles, fireflies and pollen, leaves on the wind, birds, pond mist.
@@ -88,6 +89,14 @@ vec2 h21(vec2 p) { return fract(sin(vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2
 
 // ---- rain -------------------------------------------------------------------------
 
+// Read the same patch of lantern light as the wet ground, once per vertex.
+const RAIN_LIGHT = /* glsl */ `
+uniform sampler2D lanternMap;
+uniform float lanternStrength;
+varying float warmth;
+float lamplight(vec2 xz) {
+  return lanternStrength * texture2D(lanternMap, xz / ${lanternSpan.toFixed(1)} + .5).r;
+}`;
 const RAIN_N = 7000;
 const RAIN_BOX = new THREE.Vector3(38, 26, 38);
 
@@ -101,6 +110,7 @@ export function createRain(scene: THREE.Scene) {
     box: { value: RAIN_BOX },
     drift: { value: new THREE.Vector3() },
     vel: { value: new THREE.Vector3(0, -9, 0) },
+    lanternMap, lanternStrength,
     tint: { value: new THREE.Color() },
     opacity: { value: 0.5 },
   };
@@ -109,34 +119,36 @@ export function createRain(scene: THREE.Scene) {
     /* glsl */ `
     attribute vec4 seed;
     uniform vec3 center, box, drift, vel;
+    ${RAIN_LIGHT}
     varying float vA;
     varying vec2 vUv;
     #include <fog_pars_vertex>
     void main() {
       vec3 lo = center - box * 0.5;
       vec3 p = lo + mod(seed.xyz * box + drift - lo, box);
+      warmth = lamplight(p.xz) * (1. - smoothstep(2.1,4.2,p.y));
       vec3 axis = normalize(vel);
       vec3 side = normalize(cross(axis, normalize(cameraPosition - p)));
-      float len = 0.45 + seed.w * 0.45;
-      vec3 wp = p + side * position.x * (0.016 + seed.w * 0.01) - axis * position.y * len;
+      float len = (0.17 + seed.w * 0.38) * (-vel.y / 9.);
+      vec3 wp = p + side * position.x * (0.013 + seed.w * 0.01) - axis * position.y * len;
       vec4 mvPosition = viewMatrix * vec4(wp, 1.0);
       gl_Position = projectionMatrix * mvPosition;
       float d = -mvPosition.z;
       // none right in the lens, and they thin out with distance
-      vA = smoothstep(1.2, 4.0, d) * (0.55 + seed.w * 0.45);
+      vA = smoothstep(2.8, 7.0, d) * (0.48 + seed.w * 0.52) * smoothstep(-.15,.04,p.y);
       vUv = vec2(position.x + 0.5, position.y);
       #include <fog_vertex>
     }`,
     /* glsl */ `
     uniform vec3 tint;
     uniform float opacity;
-    varying float vA;
+    varying float vA, warmth;
     varying vec2 vUv;
     #include <fog_pars_fragment>
     void main() {
       float across = 1.0 - abs(vUv.x * 2.0 - 1.0);
       float a = across * mix(1.0, 0.15, vUv.y) * vA * opacity;
-      gl_FragColor = vec4(tint, a);
+      gl_FragColor = vec4(tint + vec3(1.2,.61,.17)*warmth, a);
       #include <fog_fragment>
     }`,
   );
@@ -145,6 +157,7 @@ export function createRain(scene: THREE.Scene) {
   mesh.renderOrder = 2;
   scene.add(mesh);
   const wind = new THREE.Vector3();
+  const sky = new THREE.Color();
   return (f: AmbientFrame) => {
     geo.instanceCount = Math.round(RAIN_N * Math.min(1, f.rain * 1.1));
     mesh.visible = geo.instanceCount > 0;
@@ -160,7 +173,7 @@ export function createRain(scene: THREE.Scene) {
     // the box sits between the camera and the player, so you see rain falling in front of you
     const c = f.camera.position;
     u.center.value.set(THREE.MathUtils.lerp(c.x, f.focus.x, 0.55), f.focus.y + RAIN_BOX.y * 0.42, THREE.MathUtils.lerp(c.z, f.focus.z, 0.55));
-    u.tint.value.copy(f.ambient).multiplyScalar(0.55).add(new THREE.Color(0.32, 0.35, 0.4).multiplyScalar(f.light));
+    u.tint.value.copy(f.ambient).multiplyScalar(.55).add(sky.setRGB(.32, .35, .4).multiplyScalar(f.light));
     u.opacity.value = 0.32 + f.rain * 0.22;
   };
 }
@@ -193,6 +206,7 @@ function createRings(scene: THREE.Scene, pond: Pond, o: RingOptions, onPond: boo
     area: { value: 30 },
     pond: { value: new THREE.Vector4(pond.x, pond.z, pond.r, pond.y) },
     onPond: { value: onPond ? 1 : 0 },
+    lanternMap, lanternStrength,
     period: { value: new THREE.Vector2(...o.period) },
     size: { value: new THREE.Vector2(...o.size) },
     tint: { value: new THREE.Color() },
@@ -206,8 +220,9 @@ function createRings(scene: THREE.Scene, pond: Pond, o: RingOptions, onPond: boo
     uniform vec3 center;
     uniform vec4 pond;
     uniform vec2 period, size;
+    ${RAIN_LIGHT}
     varying vec2 vUv;
-    varying float vT, vWater;
+    varying float vT, vWater, vFade;
     #include <fog_pars_vertex>
     ${HASH_GLSL}
     void main() {
@@ -217,12 +232,19 @@ function createRings(scene: THREE.Scene, pond: Pond, o: RingOptions, onPond: boo
       vT = fract(ph);
       vec2 h = h21(vec2(cyc * 1.37 + seed.x * 93.1, seed.y * 71.7 - cyc * 0.61));
       vec2 xz;
+      vFade = 1.;
       if (onPond > 0.5) {
         float r = sqrt(h.x) * pond.z * 0.9;
         xz = pond.xy + vec2(cos(h.y * 6.2832), sin(h.y * 6.2832)) * r;
       } else {
-        xz = center.xz + (h - 0.5) * area;
+        // Keep a splash on the same stone as the camera travels past it.
+        // Only wrap to the next patch outside the visible part of the field.
+        vec2 lo = center.xz - area * .5;
+        xz = lo + mod(h * area - lo, area);
+        vec2 edge = abs(xz - center.xz) / area;
+        vFade = 1. - smoothstep(.43, .5, max(edge.x, edge.y));
       }
+      warmth = lamplight(xz);
       vWater = step(length(xz - pond.xy), pond.z - 0.15);
       float y = mix(0.035, pond.w + 0.012, vWater);
       float s = (size.x + seed.w * size.y) * mix(1.0, 1.8, vWater * (1.0 - onPond));
@@ -235,9 +257,9 @@ function createRings(scene: THREE.Scene, pond: Pond, o: RingOptions, onPond: boo
     uniform vec3 tint;
     uniform float opacity;
     varying vec2 vUv;
-    varying float vT, vWater;
+    varying float vT, vWater, warmth, vFade;
     #include <fog_pars_fragment>
-    float ring(float r, float at, float w) { return smoothstep(w, 0.0, abs(r - at)); }
+    float ring(float r, float at, float w) { return 1. - smoothstep(0., w, abs(r - at)); }
     void main() {
       float r = length(vUv);
       if (r > 1.0) discard;
@@ -245,9 +267,9 @@ function createRings(scene: THREE.Scene, pond: Pond, o: RingOptions, onPond: boo
       float a = ring(r, t * 0.92, 0.07 + t * 0.05);
       ${o.rings > 1 ? "a += ring(r, t * 0.6, 0.06) * 0.6;" : ""}
       // a bright dot where the drop lands, on hard ground
-      a += (1.0 - vWater) * smoothstep(0.22, 0.0, r) * smoothstep(0.25, 0.0, t) * 1.2;
-      a *= (1.0 - t) * (1.0 - t) * opacity;
-      gl_FragColor = vec4(tint, a);
+      a += (1.0 - vWater) * (1.-smoothstep(0.,.22,r)) * (1.-smoothstep(0.,.25,t)) * 1.2;
+      a *= (1.0 - t) * (1.0 - t) * opacity * vFade;
+      gl_FragColor = vec4(tint + vec3(1.,.52,.18)*warmth, a);
       #include <fog_fragment>
     }`,
     { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 },
@@ -308,6 +330,7 @@ export function createPuddles(scene: THREE.Scene, spots: { x: number; z: number;
   geo.setIndex(idx);
   geo.computeVertexNormals();
   const mat = new THREE.MeshStandardMaterial({ color: "#46423A", vertexColors: true, roughness: 0.08, metalness: 0.1, transparent: true, opacity: 0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
+  mat.userData.surface = "puddle";
   const mesh = new THREE.Mesh(geo, mat);
   mesh.position.y = 0.025;
   mesh.receiveShadow = true;
@@ -369,8 +392,8 @@ function moteCloud(scene: THREE.Scene, o: MoteOptions) {
       gl_Position = projectionMatrix * mvPosition;
       ${o.blink ? "float on = pow(max(0.0, sin(time * (0.9 + seed.x) + ph)), 5.0);" : "float on = 0.55 + 0.45 * sin(time * (2.0 + seed.x * 3.0) + ph);"}
       // only some of them come out when the amount is low
-      vA = on * smoothstep(seed.z, seed.z + 0.15, amount * 1.15);
-      gl_PointSize = size * px / -mvPosition.z * (0.7 + seed.x * 0.6);
+      vA = on * smoothstep(seed.z, seed.z + 0.15, amount * 1.15) * smoothstep(2.,6.,-mvPosition.z);
+      gl_PointSize = clamp(size * px / max(1.,-mvPosition.z) * (0.7 + seed.x * 0.6), 1., 23.);
       #include <fog_vertex>
     }`,
     /* glsl */ `
@@ -379,8 +402,8 @@ function moteCloud(scene: THREE.Scene, o: MoteOptions) {
     #include <fog_pars_fragment>
     void main() {
       float d = length(gl_PointCoord - 0.5) * 2.0;
-      float a = smoothstep(1.0, 0.0, d);
-      a = a * a * vA;
+      float a = 1. - smoothstep(0.,1.,d);
+      a = (.57*a*a + .43*(1.-smoothstep(.08,.26,d))) * vA;
       if (a < 0.003) discard;
       gl_FragColor = vec4(tint, a);
       #include <fog_fragment>
@@ -422,6 +445,127 @@ export function createMotes(scene: THREE.Scene) {
     flies.u.tint.value.copy(base).multiplyScalar(2.6);
     // pollen is lit by the sun
     pollen.u.tint.value.set("#FFF1C4").multiplyScalar(0.35 + f.light * 0.75);
+  };
+}
+
+// A few four-point highlights. The ones over the stone spiral up from its
+// inscription while the pond's stay on the water and wink out between waves.
+export function createGlints(scene: THREE.Scene, pond: Pond, rune: THREE.Vector3) {
+  const geo = quad();
+  geo.instanceCount = 47;
+  geo.setAttribute("seed", seeds(geo.instanceCount));
+  const time = { value: 0 };
+  const mat = new THREE.ShaderMaterial({
+    uniforms: { time, rune: { value: rune }, pond: { value: new THREE.Vector4(pond.x, pond.y, pond.z, pond.r) }, lightState: WEATHER_U.light },
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+    vertexShader: `
+      attribute vec4 seed;
+      uniform float time;
+      uniform vec3 rune;
+      uniform vec4 pond, lightState;
+      varying vec2 point;
+      varying vec3 ink;
+      void main() {
+        bool glyph = gl_InstanceID < 12;
+        float phase = seed.z*6.283 + time*(.94+seed.x*.69);
+        float a = seed.w*6.283;
+        vec3 p;
+        float energy;
+        if (glyph) {
+          float h = fract(seed.y + time*(.13+.07*seed.w));
+          a += .64*time;
+          p = rune + vec3(cos(a)*.84, .62+2.37*h, sin(a)*.84);
+          energy = sin(3.14159*h)*(.19 + .81*pow(max(0.,sin(phase)),3.));
+          ink = vec3(.33,1.55,1.20);
+        } else {
+          p = pond.xyz + vec3(cos(a),0.,sin(a)) * (.89*pond.w*sqrt(seed.y));
+          p.y += .042;
+          energy = pow(max(0.,sin(phase)),14.) * lightState.y;
+          ink = vec3(1.74,1.85,1.65);
+        }
+        vec4 eye = viewMatrix * vec4(p,1.);
+        point = 2.*vec2(position.x, position.y-.5);
+        eye.xy += point * vec2(glyph ? .092 : .137, .118) * (.6 + .4*seed.x) * sqrt(energy);
+        ink *= energy * (1.-smoothstep(22.,36.,-eye.z));
+        gl_Position = projectionMatrix * eye;
+      }`,
+    fragmentShader: `
+      varying vec2 point;
+      varying vec3 ink;
+      void main() {
+        vec2 q = abs(point);
+        float star = 1.-smoothstep(.86,1.,max(q.x,q.y)+6.*q.x*q.y);
+        gl_FragColor = vec4(ink, star + .28*exp(-5.*dot(q,q)));
+      }`,
+  });
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.name = "water_and_rune_glints";
+  mesh.frustumCulled = false;
+  mesh.renderOrder = 3;
+  scene.add(mesh);
+  return (f: AmbientFrame) => { time.value = f.t; };
+}
+
+/** Thin shafts through gaps in the grove. Anchor them at the canopy so the
+ * pool of light travels over the ground as the sun crosses the valley. */
+export function createSunshafts(scene: THREE.Scene, grove: THREE.Object3D[]) {
+  const geo = quad();
+  geo.instanceCount = grove.length;
+  const gap = new THREE.InstancedBufferAttribute(new Float32Array(grove.length * 3), 3);
+  geo.setAttribute("gap", gap);
+  const strength = { value: 0 };
+  const mat = new THREE.ShaderMaterial({
+    uniforms: { strength, sunDir: { value: ATMOS.sunDir }, windTime: WEATHER_U.windTime },
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+    vertexShader: `
+      attribute vec3 gap;
+      uniform vec3 sunDir;
+      uniform float windTime;
+      varying vec2 beam;
+      varying float alpha;
+      void main() {
+        vec3 axis = normalize(sunDir);
+        vec3 view = normalize(cameraPosition-gap);
+        vec3 side = normalize(cross(axis,view));
+        float t = position.y;
+        vec3 p = gap - axis * min(15., gap.y / max(.08,axis.y)) * t;
+        float phase = gap.x * 3. + gap.z;
+        float width = 1.35 + .6*sin(phase);
+        p += side*(position.x*width*(1.+.85*t) + .09*sin(phase+windTime*.54));
+        vec4 eye = viewMatrix * vec4(p,1.);
+        beam = vec2(position.x, t);
+        alpha = smoothstep(3.,8.,-eye.z) * (1.-smoothstep(21.,36.,-eye.z));
+        alpha *= .8+.2*sin(phase+windTime*.84);
+        gl_Position = projectionMatrix * eye;
+      }`,
+    fragmentShader: `
+      uniform float strength;
+      varying vec2 beam;
+      varying float alpha;
+      void main() {
+        float x = beam.x;
+        float shape = .74*exp(-48.*x*x) + .46*exp(-410.*(x+.28)*(x+.28));
+        float a = shape * smoothstep(0.,.24,beam.y) * (1.-smoothstep(.39,1.,beam.y));
+        gl_FragColor = vec4(1.,.76,.39,a * strength * alpha);
+      }`,
+  });
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.name = "grove_sunshafts";
+  mesh.frustumCulled = false;
+  scene.add(mesh);
+  return (f: AmbientFrame) => {
+    const light = WEATHER_U.light.value;
+    strength.value = light.y * (.058 + .11*light.w + .055*f.wet) * THREE.MathUtils.smoothstep(ATMOS.sunDir.y, .07, .24);
+    mesh.visible = strength.value > .005;
+    if (!mesh.visible) return;
+    let n = 0;
+    for (const tree of grove) {
+      if (!tree.visible || tree.scale.x < .65 || Math.abs(tree.rotation.z) > .15) continue;
+      const { x, z } = tree.position;
+      gap.setXYZ(n++, x + (Math.round(x) % 2 ? 1.4 : -1.4), tree.scale.x * 4.75, z + .82);
+    }
+    geo.instanceCount = n;
+    gap.needsUpdate = true;
   };
 }
 

@@ -64,7 +64,7 @@ export class Blinker {
   }
 
   /** shut: eyes closed (0-1); happy: closed into ^ ^ (0-1). */
-  update(dt: number, shut = 0, happy = 0) {
+  update(dt: number, shut = 0, happy = 0, squint = 0, cheek = 0) {
     this.since += dt;
     this.next -= dt;
     if (this.next <= 0 && this.t < 0) {
@@ -88,19 +88,25 @@ export class Blinker {
     b = Math.max(b, shut, happy);
     // the happy arc fades in with the expression, not with ordinary blinks
     const arc = happy > 0 ? happy / Math.max(b, 1e-3) : 0;
-    if (b === 0 && this.shown === 0) return;
-    this.shown = b;
-    this.pose(b, arc);
+    const active = Math.max(b, Math.abs(squint), cheek);
+    if (active === 0 && this.shown === 0) return;
+    this.shown = active;
+    this.pose(b, arc, squint, cheek);
   }
 
-  private pose(b: number, arc: number) {
-    const bow = b * THREE.MathUtils.lerp(-.004, .016, arc);
-    const lid = smooth(.32, .92, b);
+  // A signed squint closes just one eye. On a smile the lower lid
+  // rises from the cheek while the lash line holds its height.
+  private pose(shut: number, arc: number, squint: number, cheek: number) {
     for (const e of this.eyes) {
+      const wink = Math.max(0, Math.sign(e.cx) * squint);
+      const b = Math.max(shut, wink);
+      const bow = b * THREE.MathUtils.lerp(-.004, .016, Math.max(arc, wink * .81));
+      const lid = smooth(.32, .92, b);
       for (const i of e.idx) {
         const u = (this.position.getX(i) - e.cx) / e.halfW;
         const y = THREE.MathUtils.lerp(this.baseY[i], e.pivot, b * .86);
-        this.position.setY(i, y + bow * (1 - u * u));
+        const lift = cheek * (1 - b) * Math.max(0, e.pivot + .012 - this.baseY[i]) * .58;
+        this.position.setY(i, y + bow * (1 - u * u) + lift);
         this.uv.setY(i, THREE.MathUtils.lerp(this.baseV[i], this.lash, lid));
       }
     }

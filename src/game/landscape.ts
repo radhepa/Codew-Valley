@@ -48,6 +48,7 @@ export function dressFooting(root: THREE.Object3D) {
     mesh.material = new THREE.MeshStandardMaterial({
       map: tile("trail"), roughness: 1, color: new THREE.Color(.94, .87, .72),
     });
+    mesh.material.userData.surface = "path";
     mesh.castShadow = false;
   });
 }
@@ -70,6 +71,7 @@ export function footShadow(actor: THREE.Object3D, radius = .49) {
 
 export function terrainMaterial() {
   const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 });
+  mat.userData.surface = "terrain";
   const grass = tile("turf"), road = tile("trail");
   mat.onBeforeCompile = (program) => {
     program.uniforms.turf = { value: grass };
@@ -123,6 +125,7 @@ export function pondMaterial(clock: { value: number }) {
         diffuseColor.rgb *= mix(base,vec3(.85,1.,.92),max(max(.9*light,.68*foam),fleck*.81));
       `);
   };
+  mat.userData.surface = "lake";
   mat.customProgramCacheKey = () => "valley-lake";
   return mat;
 }

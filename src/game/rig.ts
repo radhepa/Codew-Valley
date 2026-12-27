@@ -74,18 +74,39 @@ class Joint {
 // Aim each bone independently so a costume change cannot stretch the arms.
 type ArmPose = [number, number, number, number, number, number, number?, number?, number?];
 const rests: Record<string, Partial<Record<"l" | "r", ArmPose>>> = {
-  miller:   { l: [188, 793, 8, 38, 675, 151, .27, -.06, .17] },
-  baker:    { l: [207, 790, 27, 49, 683, 166, .25, -.09, .12] },
-  smith:    { l: [249, 797, 34, 96, 670, 167, .21, -.06, .12],
-              r: [-252, 796, 47, -239, 621, 191, .06, .12, -.76] },
-  librarian:{ l: [212, 803, 60, 110, 679, 189, -.22, -.4, -.08],
-              r: [-212, 803, 60, -110, 679, 189, -.22, .4, .08] },
-  herbalist:{ l: [173, 798, 41, 89, 692, 176, .16, -.19, -.22],
-              r: [-186, 795, 43, -99, 669, 186, .10, .21, .32] },
+  // Palm against the belt, free hand just behind the stride.
+  player:     { l: [319, 721, -20, 212, 641, 163, .2, -.33, -.4] },
+  innkeeper:  { r: [-382, 748, 45, -178, 670, 294, .22, .24, .25] },
+  miller:     { l: [212, 740, 77, 33, 757, 240, .3, -.15, .22] },
+  fisher:     { r: [-252, 707, 27, -279, 589, 209, -.33, .12, .24] },
+  merchant:   { r: [-308, 712, 6, -197, 640, 199, .14, .32, .41],
+                l: [214, 732, 59, 95, 701, 244, -.15, -.65, .18] },
+  baker:      { l: [273, 679, 69, 123, 694, 247, .25, -.09, .12] },
+  smith:      { l: [323, 752, -39, 164, 653, 141, .21, -.06, .12],
+                r: [-252, 796, 47, -239, 621, 191, .06, .12, -.76] },
+  librarian:  { l: [229, 733, 94, 52, 696, 252, -.22, -.4, -.08],
+                r: [-185, 729, 83, -48, 838, 237, -.22, .4, .08] },
+  herbalist:  { r: [-200, 727, 93, -66, 784, 253, .1, .21, .32] },
+  mayor:      { l: [396, 769, 71, 170, 656, 277, -.14, -.25, .19] },
+  tinker:     { r: [-261, 720, 44, -69, 792, 236, -.08, .46, .28] },
+  captain:    { l: [320, 735, 112, 81, 778, 259, -.24, -.12, .2],
+                r: [-331, 723, 123, -95, 675, 286, .12, .24, .13] },
+  lord_vane:  { r: [-303, 731, 12, -119, 803, 243, .1, .28, .49] },
   orchard_keeper: {
-    l: [166, 813, 81, 21, 862, 232, .08, -.22, -.32],
-    r: [-230, 821, 84, -91, 710, 194, -.12, .28, .29],
+    l: [187, 734, 110, 79, 862, 258, .08, -.22, -.32],
+    r: [-234, 709, -34, -257, 503, -75, -.12, .28, .29],
   },
+};
+
+// Half-width and front clearance at belt and chest, including a mitten.
+const clearance: Record<string, [number, number, number]> = {
+  player: [.292, .3, .27], innkeeper: [.368, .355, .338],
+  miller: [.225, .232, .279], fisher: [.279, .269, .235],
+  merchant: [.256, .222, .302], baker: [.281, .253, .287],
+  smith: [.262, .269, .322], librarian: [.253, .254, .256],
+  herbalist: [.268, .299, .273], mayor: [.333, .321, .321],
+  tinker: [.23, .244, .245], captain: [.318, .316, .28],
+  lord_vane: [.23, .216, .226], orchard_keeper: [.258, .235, .241],
 };
 
 function restingArm(upper: Joint, fore: Joint, grip: Joint, hipY: number, pose?: ArmPose) {
@@ -160,8 +181,14 @@ export class Motion {
   restR = true;
   /** Turns the whole character about its feet (a spin in the air). */
   spin = 0;
+  /** Additional pelvis yaw independent of the chest's final orientation. */
+  hipTurn = 0;
   /** Size of the shifts of weight, and breaths per second. */
   shift = 1;
+  // Foot placement changes discretely when the weight is on the far hip.
+  stance = 0;
+  footwork = false;
+  weight = 0;
   breath = 1.7;
   /** The right hand uses a tool; the tool itself, and how firmly the left hand helps to hold it. */
   armed = false;
@@ -174,11 +201,30 @@ const va = new THREE.Vector3(), vb = new THREE.Vector3(), vc = new THREE.Vector3
 const down = new THREE.Vector3(0, -1, 0);
 const m4 = new THREE.Matrix4();
 
+// Stow an everyday prop when a borrowed clip needs the same palm.
+const props: Record<string, Partial<Record<"l" | "r", string>>> = {
+  fisher: { r: "rod", l: "tackle_box" }, smith: { r: "hammer" },
+  mayor: { r: "cane" }, baker: { r: "rolling_pin" }, lord_vane: { l: "ledger" },
+};
+
 function limb(model: THREE.Object3D, side: "l" | "r", id: string, hipY: number) {
   const joint = (label: string) => new Joint(model, label + "_" + side);
   const upper = joint("upper"), fore = joint("fore"), grip = joint("grip"), thigh = joint("thigh");
   const arm = fore.rest.clone().sub(upper.rest), lower = grip.rest.clone().sub(fore.rest);
+  const item = props[id]?.[side];
+  // The toe joint is well behind the end of the boot. Each sole has
+  // a different length, so read its front edge once from the bind mesh.
+  const boot = model.getObjectByName("leg_" + side) as THREE.Mesh | undefined;
+  const vertices = boot?.geometry?.attributes.position;
+  let front = 0;
+  if (vertices) {
+    for (let i = 0; i < vertices.count; i++) {
+      if (vertices.getY(i) < .004) front = max(front, vertices.getZ(i));
+    }
+  }
   return {
+    front,
+    prop: item ? model.getObjectByName(item) : undefined,
     rest: restingArm(upper, fore, grip, hipY, rests[id]?.[side]),
     sign: side === "l" ? 1 : -1, side,
     collar: joint("collar"), upper, fore, hand: joint("hand"), grip,
@@ -214,6 +260,7 @@ export class HumanRig {
   private coat = new Spring(10, .32);
   private swish = new Spring(11, .35);
   private drop = new Spring(26);
+  private support = new Spring(16);
   readonly hipY: number;
   readonly grip: THREE.Bone;
   readonly gripBasis: THREE.Quaternion;
@@ -249,10 +296,12 @@ export class HumanRig {
     const stride = sin(phase);
     const side = cos(phase);
     // Standing, the weight rests on one leg for a while and then moves over to the other.
-    const rest = Math.tanh(2.4 * sin(time * .52)) * m.shift * still;
-    const sway = -lerp(.023, .012, run) * side * moving + .019 * rest;
+    // Weight is outside the keyed pose. Ease it separately so opening
+    // and closing dialogue never snaps the pelvis back to centre.
+    const rest = (this.support.to(m.weight, dt) + .22 * Math.tanh(2.4 * sin(time * .52)) * m.shift) * still;
+    const sway = -lerp(.023, .012, run) * side * moving + .044 * rest;
     // The pelvis leads, the chest counter-rotates and the gaze settles last.
-    const yaw = -lerp(.085, .134, run) * stride * moving + twist * .18 + .05 * rest;
+    const yaw = -lerp(.085, .134, run) * stride * moving + twist * .18 + .063 * rest + m.hipTurn;
     const roll = -.045 * side * moving + tilt * .21 + .05 * rest;
     // Walking vaults over the stance foot. Running compresses into support
     // and reaches its high point during the subsequent flight.
@@ -280,10 +329,14 @@ export class HumanRig {
     this.hips.offset(hipX, lift, hipZ);
     this.spine.rotate(lean * .37, (twist - yaw) * .44 - lead * .12, (tilt - roll) * .54);
     this.chest.rotate(lean * .33 + .012 * breath, (twist - yaw) * .56 - lead * .1, (tilt - roll) * .46 - .03 * rest);
-    this.chest.offset(0, .006 * size * breath * still, 0);
+    this.chest.offset(0, .011 * size * breath * still, .007 * size * breath * still);
     // The head trails the body when it dips or rears, and looks into a turn first.
     const drag = clamp(this.nod.to(b[0] + lift * 1.6 / size, dt) - b[0] - lift * 1.6 / size, -.3, .3) * .55;
-    const hx = h[0] - surge * .55 + drag, hy = h[1] + lead, hz = h[2] - bank * .5 - .02 * rest;
+    // The founder spots the turn before the shoulders arrive. Catch
+    // the weight at a stop, then let the scarf and shoulders settle.
+    const travel = this.id === "player" && !m.armed;
+    const hx = h[0] - surge * (travel ? .86 : .55) + drag;
+    const hy = h[1] + lead * (travel ? 1.44 : 1), hz = h[2] - bank * (travel ? .28 : .5) - .02 * rest;
     this.neck.rotate(hx * .32, hy * .36, hz * .35);
     this.skull.rotate(hx * .68, hy * .64, hz * .65);
     this.skull.offset(h[3], h[4], h[5]);
@@ -293,7 +346,7 @@ export class HumanRig {
     this.swish.to(clamp(-yawRate * .007, -.05, .05), dt);
     for (const l of this.legs) {
       this.bendArm(l, p, dt, m, size, breath, surge);
-      this.bendLeg(l, size, hipX, lift, hipZ);
+      this.bendLeg(l, size, hipX, lift, hipZ, still);
     }
   }
 
@@ -312,16 +365,53 @@ export class HumanRig {
     if (long) rise *= 1 - .25 * run * max(0, cos(legPhase - 4.1)) ** 4;
     l.rise = weight * size * rise;
     l.pitch = weight * lerp(strideCurve(walk.pitch, cycle), strideCurve(sprint.pitch, cycle), run);
+    // A keyed step already accounts for the actor's advance. Ground tracking
+    // would count it twice, then take a corrective step in the middle of a cut.
+    if (m.footwork) {
+      const gait = moving * (1 - leg[2]);
+      l.x = l.thigh.rest.x + leg[3] * (1 - .58 * gait);
+      const travel = lerp(strideCurve(walk.forward, cycle), strideCurve(sprint.forward, cycle), run);
+      l.z = leg[5] * (1 - gait) + gait * this.strideLength * travel * size;
+      l.yaw = leg[1] * (1 - .65 * gait);
+      // A planted pivot carries the body around the support ankle. Leave
+      // the other leg free to step round it and land ahead of the recovery.
+      if (m.spin && l.side === "r") {
+        const c = cos(m.spin), s = sin(m.spin);
+        const x = l.x * c - l.z * s;
+        l.z = l.x * s + l.z * c;
+        l.x = x;
+      }
+      l.rise = l.rise * (1 - leg[2]) + leg[4];
+      l.pitch = l.pitch * (1 - leg[2]) + leg[0];
+      l.roll = 0;
+      l.step = -1;
+      l.held = l.rise < .004;
+      l.spent = false;
+      this.track(l, l.x, l.z, l.yaw, dt);
+      return;
+    }
     // where the stride and the pose would like the foot
-    const wantX = l.thigh.rest.x * (1 - .3 * run * moving) + span * sin(leg[2]);
-    const wantZ = weight * size * lerp(strideCurve(walk.forward, cycle), strideCurve(sprint.forward, cycle), run) - span * sin(leg[0]);
+    const easeOut = (1 - moving) * size;
+    const wantX = l.thigh.rest.x * (1 - .3 * run * moving) + span * sin(leg[2]) + l.sign * Math.abs(m.stance) * .024 * easeOut;
+    const wantZ = weight * size * lerp(strideCurve(walk.forward, cycle), strideCurve(sprint.forward, cycle), run) - span * sin(leg[0]) + (m.stance * l.sign > 0 ? m.stance * l.sign * .085 * easeOut : 0);
     // Up on the toes first, turning about the ball of the foot, then off the ground.
     const air = max(0, hop - .012 * size);
-    const ball = l.toe.rest.z - l.foot.rest.z, high = l.foot.rest.y - l.toe.rest.y;
-    const tip = .55 * (1 - Math.exp(-air / (.5 * ball)));
-    l.rise += max(air, ball * sin(tip) - high * (1 - cos(tip))) + leg[4];
-    l.roll = ball * (1 - cos(tip)) + high * sin(tip);
-    l.pitch += tip + leg[4] * 3 / size;
+    l.rise += leg[4];
+    l.pitch += leg[4] * 3 / size;
+    l.roll = 0;
+    if (air > 0) {
+      const ball = l.toe.rest.z - l.foot.rest.z, high = l.foot.rest.y - l.toe.rest.y;
+      const tip = .55 * (1 - Math.exp(-air / (.5 * ball)));
+      // The toes counter-rotate 62% of the ankle pitch. During takeoff
+      // and landing keep the outer edge of the boot on its ground mark.
+      const ahead = max(0, l.front - l.toe.rest.z), toePitch = tip * .38;
+      const lift = ball * sin(tip) - high * (1 - cos(tip))
+        + ahead * sin(toePitch) - l.toe.rest.y * (1 - cos(toePitch));
+      l.rise += max(air, lift);
+      l.roll = ball * (1 - cos(tip)) + high * sin(tip)
+        + ahead * (1 - cos(toePitch)) + l.toe.rest.y * sin(toePitch);
+      l.pitch += tip;
+    }
 
     // carry the spot on the ground along: the character moved and turned, the ground did not
     const c = cos(m.turn), s = sin(m.turn);
@@ -337,9 +427,9 @@ export class HumanRig {
         l.fromX = fx;
         l.fromZ = fz;
         l.fromYaw -= m.turn;
-        l.step = min(1, l.step + dt / (Math.abs(yawRate) > 1.5 ? .17 : .25));
+        l.step = min(1, l.step + dt / (Math.abs(yawRate) > 1.5 ? .17 : .34));
         // up first, then over, and down on the spot
-        const u = l.step, k = THREE.MathUtils.smoothstep(u, .1, .86);
+        const u = l.step, k = THREE.MathUtils.smoothstep(u, .23, .77);
         // while turning, set the foot down ahead of the turn
         const ahead = clamp(yawRate * .09, -.45, .45);
         const tx = wantX * cos(ahead) + wantZ * sin(ahead), tz = wantZ * cos(ahead) - wantX * sin(ahead);
@@ -351,7 +441,7 @@ export class HumanRig {
         l.offY.x = up * min(.075 * size, .022 * size + far * .22);
         l.offY.v = 0;
         l.rise += l.offY.x;
-        l.pitch += sin(tau * min(1, u * 1.1)) * min(.3, far * 1.6) * (1 - u);
+        l.pitch += sin(tau * min(1, u * 1.1)) * min(.24, far * 1.4) * (1 - u) * smoothstep(l.offY.x / size, .012, .033);
         if (u >= 1) l.step = -1;
         this.track(l, wantX, wantZ, leg[1], dt);
         l.held = true;
@@ -402,18 +492,27 @@ export class HumanRig {
     const { side, sign } = l;
     const a = p.v[side === "l" ? "arm_l" : "arm_r"], b = p.v.body;
     const spot = p.v[side === "l" ? "hand_l" : "hand_r"], aimed = clamp(spot[7], 0, 1);
-    const cane = this.id === "mayor" && side === "r";
+    const tool = side === "r" && m.armed;
+    // The founder's swing and grip were authored together. Do not
+    // retarget either hand away from the handle during a strike.
+    const strike = m.armed && m.grab > .001 && this.id === "player";
+    if (l.prop) l.prop.visible = !(aimed > .001 || (side === "r" ? tool || m.tool : m.grab > .001));
+    const rod = this.id === "fisher" && side === "r" && !tool;
+    const cane = this.id === "mayor" && side === "r" && !tool;
     const book = this.id === "lord_vane" && side === "l";
     const tackle = this.id === "fisher" && side === "l";
     const carry = book || this.id === "fisher" || (side === "r" && (this.id === "smith" || this.id === "baker"));
-    const tool = side === "r" && m.armed;
     const level = cane || book || tackle;
     // A tool has to land on time, so a swinging arm follows its pose closely. When the character
     // pulls up or sets off, free arms are left behind and swing past before they hang still.
     const loose = tool || level ? 0 : carry ? .35 : 1;
-    const ax = l.ax.to(a[0] + surge * 1.5 * loose, dt, tool ? 400 : 30);
+    // Keep a carried hammer, rod or box out of the overhead arc on
+    // borrowed clips. The free arm still completes the gesture.
+    const limit = carry && !tool ? (this.id === "fisher" ? -.61 : -1.42) : -Infinity;
+    const ax = l.ax.to(max(limit, a[0]) + surge * 1.5 * loose, dt, tool ? 400 : 30);
     const ay = l.ay.to(a[1], dt, tool ? 400 : 30);
-    const az = l.az.to(a[2] + sign * Math.abs(surge) * .9 * loose, dt, tool ? 400 : 30);
+    const catchStep = this.id === "player" && !tool ? max(0, -surge) * .74 + max(0, sign * this.bank.x) * .91 : 0;
+    const az = l.az.to(a[2] + sign * (Math.abs(surge) * .9 * loose + catchStep), dt, tool ? 400 : 30);
     const raised = clamp((-ax + Math.abs(az) - .48) * .64, 0, 1);
     const pump = -sign * sin(phase + .42);
     const overhead = clamp((-ax - 1.79) * 1.72, 0, 1);
@@ -423,19 +522,22 @@ export class HumanRig {
     const flop = clamp(-l.ax.v * .02, -.35, .35);
     const wrist = l.wrist.to(level ? .56 * bend - clamp(a[0] + b[0], -.76, .65) :
       carry ? .48 * bend : tool ? .12 * bend : raised * .24 + flop, dt);
-    const shrug = sign * (.16 * raised + .023 * moving * pump) + sign * .012 * breath * (1 - moving);
+    const shrug = sign * (.16 * raised + .023 * moving * pump) + sign * .039 * breath * (1 - moving);
     l.collar.rotate(0, .03 * pump * moving, shrug);
     l.upper.offset(a[3], a[4], a[5]);
     // Keep the book and tackle box outside the coat when the arm settles.
     const margin = this.id === "innkeeper" || this.id === "captain" || this.id === "mayor" ? .15 :
-      this.id === "smith" && side === "r" ? .135 : .077;
-    const separation = margin * (1 - raised);
-    const spread = sign * (level ? clamp(sign * az, cane ? .13 : .15, .29) :
-      max(separation, .84 * overhead, min(1.78, sign * az)));
+      this.id === "smith" && side === "r" ? .135 : this.id === "orchard_keeper" && side === "r" ? .22 : .077;
+    const separation = this.id === "baker"
+      ? max(margin * (1 - raised), .18 * smoothstep(ax, .15, .64), .33 * smoothstep(-b[4], .01, .065))
+      : margin * (1 - raised);
+    const spread = sign * (level ? clamp(sign * az, cane ? .13 : tackle ? .19 : .15, .29) :
+      max(separation, .84 * overhead, min(rod ? .42 : 1.78, sign * az)));
     const drive = carry || tool || cane ? 0 : moving * run;
     l.upper.rotate(ax + bend * (.43 - .07 * drive), ay * (1 - .89 * overhead), spread - shrug * .7);
     l.fore.rotate(-bend, 0, -sign * drive * (.14 + .1 * pump));
-    l.hand.rotate(wrist, 0, level ? -spread * .94 : sign * raised * .11);
+    // Turn the rod out past the brim when the elbow rises.
+    l.hand.rotate(wrist, 0, level ? -spread * .94 : rod ? .23 : sign * raised * .11);
 
     // Fade the character's habitual posture out when they start gesturing.
     const settle = l.relaxed.to(Number(side === "l" ? m.restL : m.restR), dt) * (1 - moving);
@@ -445,8 +547,11 @@ export class HumanRig {
       l.hand.blend(l.rest.wrist, settle);
     }
     if (aimed > .001) {
-      const k = 1 / aimed / 557 * this.hipY;
-      this.reach(l, vd.set(spot[0] * k, spot[1] * k, spot[2] * k), spot[3] / aimed, spot[4] / aimed, spot[5] / aimed, spot[6] / aimed, aimed * aimed * (3 - 2 * aimed));
+      // A new gesture can start while the old reach is fading. Its
+      // combined weight can exceed one. Unpack with the full weight
+      // so the palm never overshoots the two targets during a blend.
+      const w = spot[7], k = this.hipY / (557 * w);
+      this.reach(l, vd.set(spot[0] * k, spot[1] * k, spot[2] * k), spot[3] / w, spot[4] / w, spot[5] / w, spot[6] / w, aimed * aimed * (3 - 2 * aimed), strike);
     }
     if (side === "l" && m.tool && m.grab > .001) {
       // The helping hand holds the end of the handle, as far as it can reach.
@@ -454,14 +559,72 @@ export class HumanRig {
       m4.copy(this.chest.object.matrixWorld).invert().multiply(m.tool.matrixWorld);
       vd.set(0, -.1 * size, 0).applyMatrix4(m4).applyQuaternion(this.chest.basis).add(this.chest.rest);
       const far = vb.copy(vd).sub(l.upper.rest).length() / (l.armLength + l.foreLength);
-      const w = m.grab * (1 - THREE.MathUtils.smoothstep(far, 1.02, 1.32));
-      if (w > .001) this.reach(l, vd, 0, 0, 0, 0, w);
+      const w = m.grab * (1 - smoothstep(far, 1.02, 1.32));
+      // Leave two palms of space along the handle as it comes
+      // across the torso and the supporting elbow starts to fold.
+      if (!strike) vd.x = max(vd.x, .04 * size);
+      if (w > .001) this.reach(l, vd, 0, 0, 0, 0, w, strike);
     }
+    if (!strike && (!tool || aimed < .95)) this.clearCoat(l, size);
+  }
+
+  /** A blended reach can cut across the ribs even when both endpoints
+   * clear. Swing the whole arm around its shoulder to skirt the costume.
+   * All distances are in the same chest space as the hand keys. */
+  private clearCoat(l: Limb, size: number) {
+    const u = l.upper, f = l.fore;
+    qa.copy(u.parentBasis).multiply(u.object.quaternion).multiply(qc.copy(u.basis).invert());
+    qb.copy(f.parentBasis).multiply(f.object.quaternion).multiply(qc.copy(f.basis).invert()).premultiply(qa);
+    va.copy(l.armAxis).applyQuaternion(qa).multiplyScalar(l.armLength)
+      .addScaledVector(vb.copy(l.foreAxis).applyQuaternion(qb), l.foreLength);
+    vb.copy(va).add(u.rest).divideScalar(size);
+    if (vb.y > 1.04) return;
+    const fit = clearance[this.id] ?? clearance.player;
+    const skirt = this.id === "baker" || this.id === "miller" || this.id === "herbalist";
+    // Sweep a hand around the hips when going behind the back.
+    const behind = smoothstep(-vb.z, .02, .1) * (1 - smoothstep(vb.y, .46, .61));
+    const width = fit[0] + .081 * behind + (skirt ? .1 * (1 - smoothstep(vb.y, .35, .59)) : 0);
+    // A hand going across the midline also needs room for the cuff,
+    // which trails the grip by several centimetres.
+    const cross = 1 - smoothstep(l.sign * vb.x, -.04, .09);
+    const depth = lerp(fit[1], fit[2], smoothstep(vb.y, .65, .8)) + .057 * cross + .07 * behind;
+    const x = vb.x / width, z = vb.z / depth;
+    const distance = hypot(x, z);
+    if (distance >= 1) return;
+    const slack = (1 - distance) * (1 - smoothstep(vb.y, .94, 1.04));
+    const side = x + l.sign * (.18 * (1 - smoothstep(distance, .3, .85)) + .65 * cross);
+    const k = size * slack * 1.4 / max(.12, hypot(side, z));
+    vc.copy(va);
+    vc.x += side * width * k;
+    vc.z += z * depth * k;
+    qb.setFromUnitVectors(va.normalize(), vc.normalize());
+    u.turn(qa.premultiply(qb));
   }
 
   /** Bend an arm so its palm lands on a spot in the chest's space. out lifts the elbow away from the ribs. */
-  private reach(l: Limb, to: THREE.Vector3, out: number, pitch: number, twist: number, roll: number, weight: number) {
+  private reach(l: Limb, to: THREE.Vector3, out: number, pitch: number, twist: number, roll: number, weight: number, exact: boolean) {
     const A = l.armLength, B = l.foreLength;
+    const size = this.hipY / .557;
+    const fit = clearance[this.id] ?? clearance.player;
+    const across = 1 - smoothstep(l.sign * to.x / size, -.05, .1);
+    const height = to.y / size;
+    // A salute or a hand shading the eyes must pass the nose on
+    // shorter heads. A wide hat also limits how high it can go.
+    if (!exact && height > .93 && to.z > 0) {
+      const brim = this.id === "fisher" || this.id === "baker";
+      const front = this.id === "innkeeper" || this.id === "librarian" || brim ? .36 : .316;
+      const near = 1 - smoothstep(Math.abs(to.x / size), .15, this.id === "mayor" ? .53 : brim ? .41 : .285);
+      to.z = max(to.z, front * size * near * smoothstep(height, .93, 1.04));
+      if (brim) to.y = min(to.y, size * 1.014);
+    }
+    if (!exact && to.z > 0 && across && height < 1.05) {
+      const front = lerp(fit[1], fit[2], smoothstep(height, .65, .8));
+      const room = across * (1 - smoothstep(height, .91, 1.05));
+      to.z = max(to.z, (front + .07) * size * room);
+      // Keep a crossing elbow out of the ribcage even near full reach.
+      to.x = l.sign * max(l.sign * to.x, -size * (.175 - .11 * room));
+      out += room * .6;
+    }
     va.copy(to).sub(l.upper.rest);
     const d = clamp(va.length(), Math.abs(A - B) + .02, (A + B) * .985);
     va.normalize();
@@ -479,7 +642,7 @@ export class HumanRig {
     l.hand.blend(qc.setFromEuler(e.set(pitch, twist * .5, roll)), weight);
   }
 
-  private bendLeg(l: Limb, size: number, hipX: number, lift: number, hipZ: number) {
+  private bendLeg(l: Limb, size: number, hipX: number, lift: number, hipZ: number, still: number) {
     const span = this.hipY - l.foot.rest.y;
     const long = l.hem.rest.y < this.hipY * .755;
     // from the hip joint to the ankle, seen from the side the foot points to
@@ -499,6 +662,11 @@ export class HumanRig {
     qb.setFromAxisAngle(va.set(0, 0, 1), tilt);
     qa.setFromAxisAngle(vb.set(0, 1, 0), l.yaw).multiply(qb).multiply(qc.setFromAxisAngle(vc.set(1, 0, 0), reach - half));
     l.thigh.turn(qa.premultiply(qc.copy(this.undoHips).invert()));
+    // The softened knee loses a few mm near extension. Distribute that
+    // residual along both segments so a planted sole really stays put.
+    const correction = still * .5 * span * (1 - reachRatio / cos(half));
+    l.shin.offset(0, correction, 0);
+    l.foot.offset(0, correction, 0);
     l.shin.rotate(2 * half);
     // the sole stays flat on the ground whatever the leg does
     qa.setFromAxisAngle(vc, -reach - half).multiply(qb.invert()).multiply(qc.setFromAxisAngle(vc, l.pitch));

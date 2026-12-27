@@ -96,7 +96,7 @@ export function buildPanel(): HTMLElement {
     groups.set(c.by + c.licence, g);
   }
   credits.innerHTML = [...groups.values()].map((g) => `<p><b>${esc(g.by)}</b>: ${esc(g.titles.join(", "))}<br><span>${esc(g.licence)}</span></p>`).join("") +
-    `<p class="small">Sound effects: Kenney (kenney.nl), CC0. Nature recordings from OpenGameArt.org (Thimras, Ylmir, Luke.RUSTLTD, Wolfgang_, WuxiaScrub), CC0. Full list in audio/CREDITS.md.</p>`;
+    `<p class="small">Original rain, fire and wet footsteps made with OpenAI Sound. Additional effects by Kenney (kenney.nl), CC0. Nature recordings from OpenGameArt.org (Thimras, Ylmir, Luke.RUSTLTD, Wolfgang_, WuxiaScrub), CC0. Full list in audio/CREDITS.md.</p>`;
   creditsBtn.addEventListener("click", () => {
     credits.hidden = !credits.hidden;
     creditsBtn.setAttribute("aria-expanded", String(!credits.hidden));

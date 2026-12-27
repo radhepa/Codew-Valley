@@ -18,8 +18,11 @@ EYE = (46, 32)               # one eye patch, above a band of dark lash
 # atlas pixels, and facets without a drawing take a repeating tile of grain.
 PIX = 2
 TEXEL = 6.6                  # millimetres
-GRAIN = dict(skin=(364, 2, 72, 124), cloth=(438, 2, 72, 124))
+GRAIN = dict(cloth=(438, 2, 72, 124))
 PERIOD = (16, 32)            # painted pixels after which a tile repeats
+# Skin is smooth. Cloth and hair are laid in blocks of BLOCK painted pixels with clear steps between neighbours, so the
+# cast reads as pixel art beside the buildings, whose texels are 36 mm. Eyes, mouths and stitches keep single pixels.
+BLOCK = 2
 
 # centre: spine of the front, side and back drawing. span: units kept left and
 # right of it. face: centre row and pixels per unit across and down.
@@ -27,11 +30,15 @@ SHEETS = {
     "baker": dict(
         centre=dict(F=231, S=545, B=883), span=dict(F=(-104, 90), S=(-84, 84), B=(-104, 90)),
         rows=(153, 684), scale=.885, blush=.6, face=(276, 1.55, 1.3), eyes_row=600,
-        eyes=((191.5, 219), (243, 270.5), (257, 281.5)), strip=(334, 556)),
+        eyes=((191.5, 219), (243, 270.5), (257, 281.5)), strip=(334, 556),
+        lids=((193, 265, 266), (196, 262.6, 272), (200, 260.6, 277.6), (206, 259.7, 280.4), (212, 261, 279.8), (216, 264.2, 276.3), (218.4, 268.5, 271)),
+        iris=dict(at=(206.6, 269.8), r=(8, 9.6), rim="#2c130c", ink="#6d3a20", glow="#ac6c3e", pupil=(3.7, 4.9), lid=3, shade=5, line="#34150f", glint=(-3, -3.6, 2.2)),
+        stuff=((285, "hair", "cloth"), (H, "leather", "cloth"))),
     "captain": dict(
         centre=dict(F=292, S=664, B=1048), span=dict(F=(-148, 86), S=(-94, 84), B=(-148, 86)),
         rows=(85, 672), scale=.79, face=(224, 1.4, 1.03), eyes_row=600,
         eyes=((248, 277.5), (306.5, 336), (198, 217)), strip=(272, 506),
+        stuff=((292, "cloth", "hair"), (450, "cloth", "metal"), (H, "cloth", "metal")), keep=((62, 379, 178, 403), (58, 392, 90, 424)),
         # x, top and bottom of the eye on the left. His are painted, not cropped.
         lids=((248.5, 201, 202.5), (252, 199.6, 209), (257, 199.4, 213.6), (263, 200.4, 215.6),
               (269, 202.6, 214.8), (274, 205.6, 212), (277, 208.4, 209.6)),
@@ -105,7 +112,7 @@ def lash_uv(name, side, x):
     return eye_uv(name, side, x, 0)[0], 1 - (SHEETS[name]["eyes_row"] + EYE[1] + 4) / H
 
 
-def streaks(h, w, seed=3):
+def streaks(h, w, seed=3, run=(3, 9)):
     """Thresholds from 0 to 1 in short horizontal runs. Tone borders break up along them, as on Pip's scales."""
     import numpy as np
     rng = np.random.default_rng(seed)
@@ -113,10 +120,104 @@ def streaks(h, w, seed=3):
     for row in out:
         a = -int(rng.integers(6))
         while a < w:
-            long = int(rng.integers(3, 9))
+            long = int(rng.integers(*run))
             row[max(0, a):max(0, a + long)] = rng.random()
             a += long
     return out
+
+
+# Middle of the mouth on the face island, in atlas pixels. face.ts holds the same numbers.
+LIPS = dict(player=99, innkeeper=91, miller=106, fisher=100, merchant=101, baker=97, smith=104, librarian=111, herbalist=103, mayor=109,
+            tinker=103, captain=88, lord_vane=116, orchard_keeper=101)
+# Embroidered round the hem: thread, light thread, and the figure in single pixels. The others have a border of their own.
+HEMS = dict(
+    miller=("d08c2c", "ffdc84", (          # ears of wheat, leaning in turn
+        "      ++  ", "  ++ ++#  ", "  #++ #+  ", "   # ++#  ", "  ++ #    ", "  #++#    ", "   ##     ", "    #  ## ", " ## # #   ", "   ###    ", "    #     ")),
+    tinker=("c98a35", "f6d680", (          # cogs
+        "    ##    ", " # #### # ", " ######## ", "  ##++##  ", "####  ####", "####  ####", "  ##++##  ", " ######## ", " # #### # ", "    ##    ")),
+    librarian=("c79a3e", "f8e6a4", (       # open books under a star
+        "    +     ", "   +++    ", "    +     ", "          ", "###   ### ", "#++# #++# ", "#+++#+++# ", "#+++#+++# ", " ####### ", )),
+    mayor=("cf9230", "ffe394", (           # lilies
+        "    ++    ", "   ++++   ", "   ++++   ", "## ++++ ##", "#+# ++ #+#", "#++####++#", " #+ ## +# ", "  ######  ", "    ##    ", "   #++#   ", "  ##  ##  ")),
+    lord_vane=("a8242a", "ee5a48", (       # flames
+        "    #     ", "    ##    ", "   ###  # ", " # #+## # ", " ###++### ", " ##+++### ", " ##++++## ", "  ##++##  ", "   ####   ")),
+)
+
+
+def embroider(name, px):
+    """Sew the figure along the lower edge of a garment, over a running stitch."""
+    from PIL import ImageColor
+    thread, light, figure = HEMS[name]
+    inks = {"#": ImageColor.getrgb("#" + thread), "+": ImageColor.getrgb("#" + light)}
+    h, w = px.shape[:2]
+    repeat = w / round(w / 16)
+    px[h - 3, ::4] = px[h - 3, 1::4] = inks["#"]
+    for y, row in enumerate(figure, h - 5 - len(figure)):
+        for n in range(round(w / repeat)):
+            for x, stitch in enumerate(row, round(n * repeat + 3)):
+                if stitch != " " and x < w:
+                    px[y, x] = inks[stitch]
+
+
+def weave(kind, h, w):
+    """What a material is made of, as h x w multipliers in large pixels. Always a drawn pattern, never random tone."""
+    import numpy as np
+    y, x = np.mgrid[:h, :w] // BLOCK
+    out = np.ones((h, w, 3))
+    if kind == "cloth":         # herringbone, as on the awnings and banners
+        rib = np.where(x // 6 % 2, x + y, x - y) % 4
+        out[rib == 0] = (.89, .88, .92)
+    elif kind == "knit":        # rows of V stitches
+        out[(y + abs(x % 4 - 2)) % 3 == 0] = (.86, .86, .90)
+    elif kind == "leather":     # a few staggered creases
+        out[(y % 4 == 0) & ((x + y // 4 * 5) % 11 < 4)] = (.84, .82, .84)
+        out[(y % 4 == 1) & ((x + y // 4 * 5) % 11 < 3)] = (1.10, 1.08, 1.04)
+    elif kind == "hair":        # long strands that taper and overlap
+        row = y + x * 7 % 12
+        out[(x % 3 == 0) & (row % 12 < 9)] = (.80, .79, .85)
+        out[(x % 6 == 2) & (row % 12 < 5)] = (1.15, 1.13, 1.08)
+    elif kind == "metal":       # slanted sheen
+        out[(x + y) % 13 < 3] = (1.12, 1.12, 1.14)
+        out[(x + y) % 13 == 3] = (.86, .86, .90)
+    elif kind == "wood":
+        out[(x + (y // 7 + x // 3) % 2) % 3 == 0] = (.82, .78, .76)
+    return out
+
+
+def stands_out(px):
+    """Thread, buckles and stitches: single pixels far from the cloth around them. They keep their own colour."""
+    import numpy as np
+    from scipy.ndimage import median_filter
+    return np.abs(px - median_filter(px, (5, 5, 1), mode="nearest")).max(axis=2) > 48
+
+
+def blocks(sheet, stuff, keep=(), colours=18):
+    """Redraw a sheet traced from a drawing in large flat pixels, then give each part its material.
+    stuff: material of the warm paint and of the rest, down to a row of the atlas. keep: boxes with small fittings."""
+    import numpy as np
+    from PIL import Image
+    from scipy.ndimage import median_filter, uniform_filter
+    fine = sheet[::PIX, ::PIX]
+    h, w = fine.shape[0] // BLOCK, fine.shape[1] // BLOCK
+    cells = np.median(fine.reshape(h, BLOCK, w, BLOCK, 3).swapaxes(1, 2).reshape(h, w, -1, 3), axis=2)
+    around = uniform_filter(cells, (7, 7, 0))
+    cells = np.clip(around + (cells - around) * 1.2, cells * .6, 255)
+    flat = Image.fromarray(cells.astype(np.uint8)).quantize(colours, Image.Quantize.MEDIANCUT, kmeans=3, dither=Image.Dither.NONE)
+    index = median_filter(np.asarray(flat), 3)
+    cells = np.array(flat.getpalette()[:colours * 3], np.float32).reshape(-1, 3)[index]
+    out = np.kron(cells, np.ones((BLOCK, BLOCK, 1)))
+    warm = out[..., 0] > out[..., 2] * 1.7
+    top = 0
+    for row, hot, rest in stuff:
+        band = np.zeros(warm.shape, bool)
+        band[top // PIX:row // PIX] = True
+        for kind, part in ((hot, band & warm), (rest, band & ~warm)):
+            out[part] = (out * weave(kind, *warm.shape))[part]
+        top = row
+    for x0, y0, x1, y1 in keep:
+        box = np.s_[y0 // PIX:y1 // PIX, x0 // PIX:x1 // PIX]
+        out[box] = fine[box]
+    return np.kron(np.clip(out, 0, 255), np.ones((PIX, PIX, 1)))
 
 
 def snap(art, size, inks=None, colours=12, weave=0):
@@ -139,42 +240,21 @@ def snap(art, size, inks=None, colours=12, weave=0):
 
 
 def grain(kind, w, h):
-    """A repeating tile of hard pixels that multiplies the pigment of a facet: stitches for cloth, sparse flecks for skin."""
+    """A repeating tile of hard pixels that multiplies the pigment of a facet."""
     import numpy as np
-    pw, ph = PERIOD
-    y, x = np.mgrid[:ph, :pw]
-    tile = np.ones((ph, pw, 3))
-    if kind == "cloth":
-        row, col = y // 4, (x + (y // 4) * 3) % 8
-        tile[(y % 4 == 0)] = (.965, .955, .955)
-        tile[(y % 4 == 1) & (col < 3)] = (.905, .885, .885)
-        tile[(y % 4 == 2) & (col > 1) & (col < 5)] = (.905, .885, .885)
-        tile[(y % 8 == 0) & (x % 8 > 5)] = (.905, .885, .885)
-    else:
-        rng = np.random.default_rng(5)
-        for tone, n in (((.965, .935, .92), 20), ((.92, .86, .835), 7)):
-            for _ in range(n):
-                a, b, long = rng.integers(ph), rng.integers(pw), rng.integers(2, 6)
-                tile[a, (b + np.arange(long)) % pw] = tone
-    ys, xs = np.mgrid[:h // PIX, :w // PIX]
-    return np.kron(tile[ys % ph, xs % pw], np.ones((PIX, PIX, 1))) * 255
+    tile = weave(kind, h // PIX, w // PIX)
+    return np.kron(np.minimum(tile, 1), np.ones((PIX, PIX, 1))) * 255
 
 
 def face_light(name):
-    """Form shadow of a bare face, in three tones. Kept faint: the neck and hands have none, and must match."""
+    """Bare skin, smooth and without pixels, with a soft flush on the cheeks."""
     import numpy as np
     s = SHEETS[name]
     mid, sx, sy = s["face"]
-    v, u = np.mgrid[:ROW // PIX, :256 // PIX]
-    x, y = ((u + .5) * PIX - 128) / sx, ((v + .5) * PIX - 64) / sy
-    cut = streaks(*x.shape)
-    shade = np.clip((abs(x) / 52) ** 4 * .9 + np.clip((y - 18) / 40, 0, 1) ** 1.6 * 1.1, 0, 1.6)
-    # A tight threshold keeps the tones flat and only frays their borders.
-    tones = np.array([(1, 1, 1), (.975, .96, .955), (.95, .925, .915)])
-    out = tones[np.clip(np.floor(shade + .5 + (cut - .5) * .5), 0, 2).astype(int)]
-    rosy = s.get("blush", 0) * np.clip(1.25 - np.hypot((abs(x) - 31) / 13, (y - 25) / 8), 0, 1)
-    out[rosy > .35 + .4 * cut] *= (.985, .84, .80)
-    return np.kron(out, np.ones((PIX, PIX, 1))) * 255
+    v, u = np.mgrid[:ROW, :256]
+    x, y = (u + .5 - 128) / sx, (v + .5 - 64) / sy
+    rosy = s.get("blush", 0) * np.exp(-((abs(x) - 31) / 11) ** 2 - ((y - 25) / 7) ** 2)
+    return 255 * (1 - rosy[..., None] * np.array([.02, .20, .22]))
 
 
 def grain_uvs(kind, pts, normal):
@@ -195,8 +275,8 @@ def grain_uvs(kind, pts, normal):
     return [((x0 + u * PIX) / W, 1 - (y0 + v * PIX) / H) for u, v in zip(*out)]
 
 
-def painted_eye(s, mirror):
-    """Iris under a heavy lid. Mirrored, so both eyes look straight ahead."""
+def painted_eye(s, mirror, layer=None):
+    """Iris under a heavy lid. Mirrored, so both eyes look straight ahead. layer: only the "lids" and the white, or only the "iris"."""
     from PIL import Image, ImageDraw
     a, z = s["eyes"][0]
     top, low = s["eyes"][2]
@@ -204,7 +284,7 @@ def painted_eye(s, mirror):
     cx, cy = k["at"]
     rx, ry = k["r"]
     q = 24
-    eye = Image.new("RGB", (round((z - a) * q), round((low - top) * q)), "#f4f1ee")
+    eye = Image.new("RGB", (round((z - a) * q), round((low - top) * q)), "#ffffff" if layer == "iris" else "#f4f1ee")
     pen = ImageDraw.Draw(eye)
 
     def at(x, y):
@@ -218,15 +298,19 @@ def painted_eye(s, mirror):
         edge = [(a, edge[0][1]), *edge, (z, edge[-1][1])]
         pen.polygon([at(x, top - 1) for x in (a, z)] + [at(x, y + thick) for x, y in edge[::-1]], fill=col)
 
-    lid(k["shade"], "#c3c4cc")
-    disc(cx, cy, rx, ry, k["rim"])
-    disc(cx, cy, rx - 1, ry - 1, k["ink"])
-    disc(cx, cy + 1.8 * ry / 6.5, rx - 2.9, ry - 2.9, k["glow"])
-    disc(cx, cy - .2, *k["pupil"], "#10141b")
-    lid(k["lid"], k["line"])
-    gx, gy, gr = k["glint"]
-    disc(cx + (gx if not mirror else -gx), cy + gy, gr, gr, "#ffffff")
-    eye = snap(eye, EYE, ["#c3c4cc", "#f4f1ee", k["rim"], k["ink"], k["glow"], "#10141b", k["line"], "#ffffff"])
+    if layer != "iris":
+        lid(k["shade"], "#dfe0e6" if layer else "#c3c4cc")     # the iris multiplies this layer, its glint too
+    if layer != "lids":
+        disc(cx, cy, rx, ry, k["rim"])
+        disc(cx, cy, rx - 1, ry - 1, k["ink"])
+        disc(cx, cy + 1.8 * ry / 6.5, rx - 2.9, ry - 2.9, k["glow"])
+        disc(cx, cy - .2, *k["pupil"], "#10141b")
+    if layer != "iris":
+        lid(k["lid"], k["line"])
+    if layer != "lids":
+        gx, gy, gr = k["glint"]
+        disc(cx + (gx if not mirror else -gx), cy + gy, gr, gr, "#ffffff")
+    eye = eye.resize(EYE, Image.LANCZOS)
     return eye.transpose(Image.FLIP_LEFT_RIGHT) if mirror else eye
 
 
@@ -245,32 +329,36 @@ def face_pens(name, zoom=6):
     """An enlarged face island with a polygon pen and a round line pen, in sheet units."""
     from PIL import Image, ImageDraw
     ink = Image.new("RGB", (256 * zoom, ROW * zoom), "white")
-    pen = ImageDraw.Draw(ink)
+    ink.mouthless = ink.copy()
+    pens = [ImageDraw.Draw(ink), ImageDraw.Draw(ink.mouthless)]
     mid, sx, sy = SHEETS[name]["face"]
     c = SHEETS[name]["centre"]["F"]
 
     def at(p):
         return ((128 + (p[0] - c) * sx) * zoom, (64 + (p[1] - mid) * sy) * zoom)
 
+    def both(points):
+        lips = all(abs(x / zoom - 128) < 34 and -7 < y / zoom - LIPS[name] < 12 for x, y in points)
+        return pens[:1] if lips else pens
+
     def shape(points, col):
-        pen.polygon([at(p) for p in points], fill=col)
+        pts = [at(p) for p in points]
+        for pen in both(pts):
+            pen.polygon(pts, fill=col)
 
     def line(points, col, width):
         pts = [at(p) for p in points]
-        pen.line(pts, fill=col, width=round(width * zoom), joint="curve")
-        for x, y in pts:
-            q = width * zoom / 2
-            pen.ellipse((x - q, y - q, x + q, y + q), fill=col)
+        q = width * zoom / 2
+        for pen in both(pts):
+            pen.line(pts, fill=col, width=round(width * zoom), joint="curve")
+            for x, y in pts:
+                pen.ellipse((x - q, y - q, x + q, y + q), fill=col)
     return ink, shape, line
 
 
 def hazel_face(c, shape, line):
     for m in (1, -1):
         q = (lambda x: x) if m > 0 else (lambda x: 2 * c - x)
-        shape([(q(x), y) for x, y in [(195, 253), (199, 249.5), (207, 247.5), (214, 249), (220, 254),
-                                      (213, 252), (206, 251), (200, 252)]], "#8a3423")
-        line([(q(192), 264), (q(195.5), 266)], "#4a2a26", 1.5)
-        line([(q(192.5), 268), (q(196), 268.5)], "#4a2a26", 1.3)
         for x, y in [(198, 283), (202, 287), (205, 281.5), (208, 285.5), (212, 282), (204, 290), (211, 288.5), (216, 284)]:
             line([(q(x), y)], "#cf8d74", 1.7)
     shape([(225, 291), (231, 288), (237, 291), (231, 293.6)], "#cc7f68")
@@ -288,7 +376,7 @@ def rook_face(c, shape, line):
 FACES = {"baker": hazel_face, "captain": rook_face}
 
 
-def finish(name, sheet, ink, eyes, colours=None):
+def finish(name, sheet, ink, colours=None):
     """Put the cloth on the pixel grid, lay in the face, the eyes, the lash rows and the grain, and save the atlas."""
     import numpy as np
     from PIL import Image
@@ -299,15 +387,21 @@ def finish(name, sheet, ink, eyes, colours=None):
         flank = flat(sheet[:ROW, 298:362], 6)       # its few tones would be lost among the drawing's
         sheet[:] = flat(sheet, colours)
         sheet[:ROW, 298:362] = flank
-    inks = [c for n, c in sorted(ink.getcolors(1 << 20), reverse=True)[:12]]
-    face = np.asarray(snap(ink, (256, ROW), inks)).astype(np.float32)
-    bare = (face > 250).all(axis=2)
-    face[bare] = face_light(name)[bare]
-    sheet[:ROW, :256] = face
+        sheet[:] = blocks(sheet, s["stuff"], s.get("keep", ()))
+    skin = face_light(name)
+    for picture, x, top, rows in ((ink, 0, 0, ROW), (ink.mouthless, 256, s["eyes_row"], 40)):
+        # Beside the eyes lies the strip round the mouth without its lips, where face.ts draws the other expressions.
+        first = 0 if picture is ink else LIPS[name] - 14
+        fine = np.asarray(picture.resize((256, ROW), Image.LANCZOS)) / 255 * skin
+        part = fine[first:first + rows]
+        sheet[top:top + len(part), x:x + 256] = part
     sheet[:12, :12] = 255
-    for left, patch in zip((8, 202), eyes):
+    for left, patch in zip((8, 202), (painted_eye(s, False), painted_eye(s, True))):
         sheet[s["eyes_row"]:s["eyes_row"] + EYE[1], left:left + EYE[0]] = np.asarray(patch)
         sheet[s["eyes_row"] + EYE[1]:, left - 4:left + EYE[0] + 4] = (52, 24, 22)
+    sheet[s["eyes_row"]:, 58:198] = 255
+    for left, layer in ((58, "lids"), (108, "iris")):         # face.ts moves the iris under the lids
+        sheet[s["eyes_row"]:s["eyes_row"] + EYE[1], left:left + EYE[0]] = np.asarray(painted_eye(s, False, layer))
     for kind, (x, y, w, h) in GRAIN.items():
         tile = grain(kind, w, h)
         # Mip levels average over the border, so the tile is surrounded by white.
@@ -397,11 +491,7 @@ def bake(name):
     # Facial detail multiplies the skin pigment. Everything else stays white.
     ink, shape, line = face_pens(name)
     FACES[name](s["centre"]["F"], shape, line)
-    # Eyes come from the drawing, cut out by the lid geometry, unless they are painted.
-    top, low = s["eyes"][2]
-    raw = Image.open(ART / "specs" / "sheets" / (name + ".png")).convert("RGB")
-    finish(name, sheet, ink, [painted_eye(s, i > 0) if "iris" in s else snap(raw.crop((round(a * 1), round(top), round(z), round(low))), EYE, None, 12)
-                              for i, (a, z) in enumerate(s["eyes"][:2])], 40)
+    finish(name, sheet, ink, 40)
 
 
 # A villager may keep its data and painters in a file of its own, paint_<id>.py, beside its geometry in drawn_<id>.py.

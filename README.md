@@ -34,6 +34,8 @@ idea, so you never need to search the web.
   questions and heart levels.
 - **A living valley.** Day and night, weather, wind in the grass, music and
   sound.
+- **[Sword trials](COMBAT.md).** Twenty nonhuman opponents in twelve optional
+  bouts. Earn wood and stone for a first clear and a bonus for keeping all five hearts.
 
 <p align="center">
   <img src="art/screens/workbench.jpg" alt="The workbench: a task, the code editor and Pip's feedback" width="400">
@@ -61,8 +63,14 @@ village with every character out. It never touches your save.
 Walk with **WASD** (or click), gather and talk with **E**, open the Codex with
 **C**. Your game saves itself in the browser.
 
+Press **T** for the sword trials and **Enter** to fight. Move with **WASD**,
+tap **J** to cut and tap again on the gold glint for a return cut. Hold and
+release **J** to spin, guard with **K** and quickstep with **Space**.
+**Esc** pauses the bout.
+
 ```bash
 npm test         # checks every Codex example, quiz and challenge with real Python
+npm run test:combat  # checks sword timing, encounters and enemy geometry
 npm run build    # a static build in dist/
 ```
 
@@ -82,9 +90,10 @@ matches what Python really prints.
 
 ## Credits
 
-Music and sounds are by the artists listed in `public/audio/CREDITS.md` (CC0
-and CC BY; the CC BY pieces are also credited in the game). Fonts: Pixelify
-Sans, Figtree and JetBrains Mono (SIL Open Font License).
+The game combines original instrumental themes and village sounds made with
+OpenAI Sound with licensed recordings from the artists listed in
+`public/audio/CREDITS.md`. The CC BY pieces are also credited in the game.
+The fonts are Pixelify Sans, Figtree and JetBrains Mono (SIL Open Font License).
 
 ## Coming next
 

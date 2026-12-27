@@ -42,6 +42,7 @@ class Cloth:
         self.u = (self.u + .5) / w
         self.v = (self.v + .5) / h
         self.light = np.full((h, w), .55)
+        self.dither = 0, False
 
     def noise(self, cols, rows, smooth=True):
         """Value noise that repeats around the body."""
@@ -59,15 +60,35 @@ class Cloth:
         return a * (1 - fy) + b * fy - .5
 
     def grain(self, amount, cell=(6, 2)):
-        """Clustered pixels along the tone borders."""
-        self.light += amount * self.noise(max(2, self.w // cell[0]), max(2, self.h // cell[1]), False)
+        """Dither the tone borders: a checkerboard for cloth, a comb along the strands where cell is upright."""
+        self.dither = amount, cell[1] > cell[0]
         return self
 
     def tones(self, *inks):
-        """Darkest ink first."""
+        """Clean shapes in flat tones on a grid of large pixels. Darkest ink first."""
+        from scipy.ndimage import median_filter
+        from drawn_sheets import BLOCK as k
         np = self.np
         table = np.array([[int(c[i:i + 2], 16) for i in (0, 2, 4)] for c in inks], np.float32)
-        return table[np.clip((self.light * len(inks)).astype(int), 0, len(inks) - 1)]
+        h, w = -(-self.h // k), -(-self.w // k)
+        wide = np.pad(self.light, ((0, h * k - self.h), (0, w * k - self.w)), mode="edge")
+        light = wide.reshape(h, k, w, k).mean(axis=(1, 3))
+        # Deeper folds than were painted, so they read from across the square.
+        light = light.mean() + (light - light.mean()) * 1.45
+        amount, upright = self.dither
+        light = median_filter(light, (3, 1) if upright else 3, mode="nearest") * len(inks)
+        y, x = np.mgrid[:h, :w]
+        light += ((x if upright else x + y) % 2 - .5) * min(.4, amount * 1.6)
+        flat = table[np.clip(light.astype(int), 0, len(inks) - 1)]
+        return np.kron(flat, np.ones((k, k, 1)))[:self.h, :self.w]
+
+
+    def smooth(self, *inks):
+        """A soft ramp without pixels, for skin. Darkest ink first."""
+        np = self.np
+        table = np.array([[int(c[i:i + 2], 16) for i in (0, 2, 4)] for c in inks], np.float32)
+        at = (np.arange(len(inks)) + .5) / len(inks)
+        return np.stack([np.interp(self.light, at, table[:, k]) for k in range(3)], axis=2)
 
 
 def locks(c, *inks):
@@ -239,21 +260,21 @@ def bram_cloth(key, w, h):
     bump = lambda x, at, r: np.exp(-((x - at) / r) ** 2)
     front, back = abs(u - .5), .5 - abs(u - .5)
     if key in ("torso", "arm"):
-        skin = flesh("innkeeper", (.80, .66, .60), (.90, .80, .755), (.96, .91, .885), (1, 1, 1), (1.05, 1.07, 1.08))
+        skin = flesh("innkeeper", (.74, .59, .53), (.86, .74, .69), (.94, .88, .85), (1, 1, 1), (1.06, 1.08, 1.09))
         c.light = .69 + .05 * c.noise(9, 7)
         if key == "arm":
             c.light += .16 * bump(v, .27, .10) * bump(u, .5, .3) + .16 * bump(v, .67, .09) * bump(u, .5, .18)
             c.light -= .22 * bump(v, .50 + .05 * sin(u * tau), .035) + .16 * bump(v, .84, .04) + .12 * bump(front, .5, .12)
-            return c.grain(.07).tones(*skin)
+            return c.smooth(*skin)
         # Spine, shoulder blades and flanks behind; collar bones and breast in front.
         blade = np.hypot((back - .105) / .062, (v - .42) / .17)
         c.light -= .30 * bump(back, 0, .011) * (v > .2) + .20 * bump(blade, 1, .16) * (v > .36) + .14 * bump(back, .2, .025) * (v > .4)
         c.light += .16 * bump(blade, .1, .5) + .10 * bump(back, .045, .02) * (v > .55)
         c.light -= .24 * bump(v, .235 + .25 * front, .016) * (front > .02) * (front < .16) + .2 * bump(front, 0, .008) * (v > .26)
-        px = c.grain(.07).tones(*skin)
+        px = c.smooth(*skin)
         for x, y in ((-.075, .30), (-.06, .325), (-.088, .33), (-.05, .295), (-.07, .36), (.075, .30), (.06, .325), (.088, .33), (.05, .295), (.07, .36), (-.02, .37), (.022, .375), (0, .355)):
-            i, j = int((.5 + x) * w), int(y * h)
-            px[j, i:i + 2] = (168, 104, 70)
+            curl = np.exp(-((u - .5 - x) * w / 1.7) ** 2 - ((v - y) * h / 1.2) ** 2)[..., None] * .7
+            px = px * (1 - curl) + np.array((168, 104, 70)) * curl
         return px
     if key == "apron":
         c.light = .52 + .13 * c.noise(5, 4) + .12 * bump(u, .42, .2) - .22 * bump(front, .5, .06) + .08 * sin((v * 3 + .3 * sin(u * tau * 2)) * tau) * (v < .5)
@@ -378,7 +399,6 @@ def sable_cloth(key, w, h):
 
 def sable_face(c, shape, line):
     for m in (1, -1):
-        shape([(m * x, y) for x, y in [(-40, 230.5), (-35, 225.5), (-26, 224.4), (-17, 228), (-9, 234.5), (-9.5, 237.6), (-18, 234.4), (-26, 230.8), (-34, 230.4)]], "#2a1622")
         line([(m * 38, 237), (m * 43, 233.6)], "#2a1622", 1.8)       # a flick of kohl
         line([(m * 6.6, 247), (m * 5.6, 254)], "#c98a62", 1.4)
     shape([(-7, 270.6), (0, 267), (7, 270.6), (0, 273.6)], "#a8623c")
@@ -456,16 +476,33 @@ def rgb(ink):
 PAINTERS = {"player": (player_cloth, player_face), "innkeeper": (bram_cloth, bram_face), "merchant": (sable_cloth, sable_face)}
 
 
+MATERIALS = dict(hair="hair beard sweep plait lock whisker", knit="scarf knot wrap roll tail", metal="iron strike",
+                 wood="wood", leather="boot cuff belt bracer strap pouch yoke vest binding wrist")
+
+
+def material(key):
+    return next((m for m, keys in MATERIALS.items() if any(k in key for k in keys.split())), "cloth")
+
+
 def paint(name):
     import numpy as np
-    from drawn_sheets import PIX, SHEETS, face_pens, finish, grade, painted_eye
+    from drawn_sheets import HEMS, PIX, SHEETS, embroider, face_pens, finish, grade, stands_out, weave
     cloth, face = PAINTERS[name]
     sheet = np.full((H, W, 3), 255, np.float32)
+    skin = rgb(flesh(name, (1, 1, 1))[0])
     for key, (x, y, w, h) in ISLANDS[name].items():
-        sheet[y:y + h, x:x + w] = np.kron(cloth(key, w // PIX, h // PIX), np.ones((PIX, PIX, 1)))
+        if key in BARE:
+            sheet[y:y + h, x:x + w] = cloth(key, w, h)
+            continue
+        px = cloth(key, w // PIX, h // PIX)
+        plain = ~stands_out(px) & (px != skin).any(axis=2)
+        px[plain] = (px * weave(material(key), *px.shape[:2]))[plain]
+        if key == "gown" and name in HEMS:
+            embroider(name, px)
+        sheet[y:y + h, x:x + w] = np.kron(px, np.ones((PIX, PIX, 1)))
     raw = sheet.copy()
     grade(sheet)
-    kept = (raw == [int(flesh(name, (1, 1, 1))[0][i:i + 2], 16) for i in (0, 2, 4)]).all(axis=2)
+    kept = (raw == skin).all(axis=2)
     sheet[kept] = raw[kept]
     if name == "merchant":      # the neckline is painted, so its share of drawn_cast.even_skin goes in here
         sheet[kept] = raw[kept] * (.925, .905, .895)
@@ -481,4 +518,4 @@ def paint(name):
     sheet[:] = sheet[near[0], near[1]]
     ink, shape, line = face_pens(name)
     face(0, shape, line)
-    finish(name, sheet, ink, [painted_eye(SHEETS[name], i > 0) for i in (0, 1)])
+    finish(name, sheet, ink)

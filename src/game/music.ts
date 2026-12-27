@@ -9,12 +9,17 @@ interface Track {
   file: string;
   title: string;
   scenes: Scene[];
+  /** Open the first visit to this mood with its own village theme. */
+  theme?: boolean;
   /** Extra gain for this track (files are loudness matched already). */
   vol?: number;
 }
 
 /** Every piece and where it plays. Credits are in public/audio/CREDITS.md. */
 export const TRACKS: Track[] = [
+  { file: "music/mill-lane.mp3", title: "Mill Lane", scenes: ["day"], theme: true },
+  { file: "music/last-lantern.mp3", title: "The Last Lantern", scenes: ["evening"], theme: true },
+  { file: "music/under-the-eaves.mp3", title: "Under the Eaves", scenes: ["rain"], theme: true },
   { file: "music/title-windswept.mp3", title: "Windswept", scenes: ["title"] },
   { file: "music/day-morning.mp3", title: "Morning", scenes: ["day"] },
   { file: "music/day-exploration.mp3", title: "Medieval: Exploration", scenes: ["day"] },
@@ -33,6 +38,9 @@ const CC0 = "CC0 (public domain), via OpenGameArt.org";
 
 /** Credits shown in the sound panel (CC-BY pieces must be credited in the game). */
 export const CREDITS = [
+  ...TRACKS.filter(t => t.theme).map(t => ({
+    title: t.title, by: "Codew Valley", licence: "Original themes created with OpenAI Sound",
+  })),
   { title: "Windswept", by: KM, licence: CC_BY },
   { title: "Morning", by: KM, licence: CC_BY },
   { title: "Clear Air", by: KM, licence: CC_BY },
@@ -96,7 +104,7 @@ class Music {
       const wait = s === "focus" ? 1500 : from === "focus" ? 12000 + Math.random() * 10000 : from === "title" ? 2500 : 5000;
       this.nextAt = performance.now() + wait;
     } else if (!this.current && from === "title") this.nextAt = Math.min(this.nextAt, performance.now() + 2500);
-    else if (!this.current && s === "focus") this.nextAt = performance.now() + 1500;
+    else if (!this.current) this.nextAt = performance.now() + (s === "focus" ? 1500 : 4000);
   }
 
   get playing(): string | null {
@@ -120,9 +128,11 @@ class Music {
     if (!c || !this.duck) return;
     const options = TRACKS.filter((t) => t.scenes.includes(this.scene));
     if (!options.length) return;
-    const fresh = options.filter((t) => t.file !== this.last.get(this.scene));
-    const track = (fresh.length ? fresh : options)[Math.floor(Math.random() * (fresh.length || options.length))];
-    this.last.set(this.scene, track.file);
+    const last = this.last.get(this.scene);
+    const fresh = options.filter(t => t.file !== last);
+    const pool = fresh.length ? fresh : options;
+    const theme = options.find(t => t.theme);
+    const track = theme && !last ? theme : pool[Math.floor(Math.random() * pool.length)];
     const el = new Audio(`${import.meta.env.BASE_URL}audio/${track.file}`);
     el.preload = "auto";
     const src = c.createMediaElementSource(el);
@@ -132,16 +142,22 @@ class Music {
     src.connect(gain).connect(this.duck);
     const p: Playing = { track, el, gain };
     this.current = p;
-    el.addEventListener("error", () => {
-      console.warn("[audio] music failed to load", track.file);
-      if (this.current === p) this.current = null;
-      this.nextAt = performance.now() + 30000;
-    });
-    void el.play().catch(() => {
-      if (this.current === p) this.current = null;
-      this.nextAt = performance.now() + 2000;
-    });
-    logSound("music", track.title);
+    const failed = () => {
+      // A released media element can reject an old play promise after
+      // the next scene has started. Never delay that scene's music.
+      if (this.current !== p) return;
+      this.current = null;
+      if (el.error) console.warn("[audio] music failed to load", track.file);
+      this.release(p);
+      this.last.set(this.scene, track.file);
+      this.nextAt = performance.now() + (options.length > 1 ? 2500 : 15000);
+    };
+    el.addEventListener("error", failed, { once: true });
+    void el.play().then(() => {
+      if (this.current !== p) return;
+      this.last.set(this.scene, track.file);
+      logSound("music", track.title);
+    }, failed);
   }
 
   private fadeOut(p: Playing, dur: number) {

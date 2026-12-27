@@ -269,7 +269,10 @@ def hazel_head(body):
             (298, 48.5, 62.5, 44, 9), (309, 36, 60.5, 28, 12), (318, 21, 57, 8, 14), (324.5, 8, 52, -14, 14)]
     m = skull("baker", body, rows, [(275, 2.6, .4), (281, 4, 5), (286.5, 5.6, 11.5), (290, 5, 7), (293, 3.6, .2)],
               lambda i, y: y >= 240 and (i <= 3 if y < 286 else i <= 6 if y < 318 else True))
-    eye(m, [(193, 265, 266), (196, 262.6, 272), (200, 260.6, 277.6), (206, 259.7, 280.4), (212, 261, 279.8), (216, 264.2, 276.3), (218.4, 268.5, 271)])
+    eye(m, SHEETS["baker"]["lids"])
+    from drawn_parts import brows       # that module builds on this one
+    brows(m, [(33, 256), (27.5, 251.6), (21, 250), (13.5, 251.4), (8, 254.4)],
+          [(32.6, 257), (27.5, 254.2), (21, 253.4), (14, 254.8), (8.6, 256.6)], "7a2413", out=(1.4, 2.6))
     ear(m, 55.5, 1, 277, 1.0)
 
     # Bob: a flared mantle of eight folded locks behind the ears.
@@ -686,17 +689,24 @@ def rook_leg(s, side, body):
 
 
 def weathered(m, skin):
-    """No facet is left bare: those without a drawing get the pixel grain of skin or cloth."""
+    """Facets without a drawing get the pixel grain of cloth. Skin stays clean and smooth."""
     k = 0
     for f, ink in zip(m.polys, m.inks):
-        if all(uv == PLAIN for uv in m.coords[k:k + len(f)]):
-            pts = [m.verts[i] for i in f]
-            normal = V((0, 0, 0))
-            for a, b in zip(pts, pts[1:] + pts[:1]):
-                normal += a.cross(b)
+        coords = m.coords[k:k + len(f)]
+        pts = [m.verts[i] for i in f]
+        normal = V((0, 0, 0))
+        for a, b in zip(pts, pts[1:] + pts[:1]):
+            normal += a.cross(b)
+        # The face is painted from the front, so its pixels would smear into stripes over a bald crown.
+        crown = (m.name == "head" and ink == skin and all(u < .5 and v > .8 for u, v in coords)
+                 and (normal.normalized().z > .6 or max(v for _, v in coords) > .994))
+        if ink == skin:
+            if crown:
+                m.coords[k:k + len(f)] = [PLAIN] * len(f)
+        elif all(uv == PLAIN for uv in coords):
             # Buttons, beads and buckles are smaller than a stitch of cloth.
-            if ink == skin or max((a - b).length for a in pts for b in pts) > 40:
-                m.coords[k:k + len(f)] = grain_uvs("skin" if ink == skin else "cloth", pts, normal)
+            if max((a - b).length for a in pts for b in pts) > 40:
+                m.coords[k:k + len(f)] = grain_uvs("cloth", pts, normal)
         k += len(f)
 
 

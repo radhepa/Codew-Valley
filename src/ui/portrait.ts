@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { Face, type Mood } from "../game/face.ts";
 import { model } from "../game/models.ts";
 
 // Character portraits are rendered from the same 3D models as the world, so
@@ -18,40 +19,54 @@ const VOICE = svg(`<path d="M26 18h12M28 18v-4h8v4M24 22h16l-2 22H26z"/><path d=
 /** Dev: `?noportrait` draws an initial instead of rendering (a second WebGL context crashes headless screenshot runs). */
 const STAND_IN = typeof location !== "undefined" && new URLSearchParams(location.search).has("noportrait");
 
-export function portrait(name: string): Promise<string> {
+export function portrait(name: string, mood: Mood = "neutral"): Promise<string> {
   if (name === "voice") return Promise.resolve(VOICE);
   if (STAND_IN) return Promise.resolve(svg(`<circle cx="32" cy="32" r="20"/><text x="32" y="40" text-anchor="middle" font-family="serif" font-size="22" fill="#8a5a32" stroke="none">${name.slice(0, 1).toUpperCase()}</text>`));
-  let p = cache.get(name);
+  const key = name === "pip" ? name : name + ":" + mood;
+  let p = cache.get(key);
   if (!p) {
-    p = render(name).catch(() => "");
-    cache.set(name, p);
+    p = render(name, mood).catch(() => "");
+    cache.set(key, p);
   }
   return p;
 }
 
-async function render(name: string): Promise<string> {
-  const size = 144;
-  const canvas = document.createElement("canvas");
-  canvas.width = canvas.height = size;
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true, preserveDrawingBuffer: true });
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+// Reuse the small context and compiled shaders across a dialogue. Only
+// the cached PNGs stay in memory once the conversation has gone quiet.
+let renderer: THREE.WebGLRenderer | undefined;
+let release = 0;
+
+function capture(scene: THREE.Scene, camera: THREE.Camera) {
+  if (!renderer) {
+    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+    renderer.setSize(324, 324, false); // twice the 162 px of the dialogue frame, so skin has no stair-steps
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  }
+  clearTimeout(release);
+  release = window.setTimeout(() => {
+    renderer?.dispose();
+    renderer?.forceContextLoss();
+    renderer = undefined;
+  }, 5000);
+  renderer.render(scene, camera);
+  return renderer.domElement.toDataURL("image/png");
+}
+
+async function render(name: string, mood: Mood): Promise<string> {
   const scene = new THREE.Scene();
   scene.add(new THREE.HemisphereLight("#ffffff", "#c9a26b", 1.6));
   const key = new THREE.DirectionalLight("#fff1d6", 2.4);
   key.position.set(1.5, 2, 3);
   scene.add(key);
   const obj = await model(name);
+  const face = Face.on(obj, name);
+  face?.update(0, mood);
   scene.add(obj);
   obj.updateMatrixWorld(true);
-  const height = new THREE.Box3().setFromObject(obj, true).max.y;
-  const dist = PORTRAIT_DISTANCE[name] ?? 1.52;
-  const aim = name === "pip" ? .45 : height - dist * .223;
+  const dist = face ? 1.12 : PORTRAIT_DISTANCE[name] ?? 1.52;
+  const aim = face ? face.height - .026 : name === "pip" ? .45 : new THREE.Box3().setFromObject(obj, true).max.y - dist * .223;
   const cam = new THREE.PerspectiveCamera(30, 1, 0.05, 20);
   cam.position.set(0.31, aim + .14, dist);
   cam.lookAt(0, aim, 0);
-  renderer.render(scene, cam);
-  const url = canvas.toDataURL("image/png");
-  renderer.dispose();
-  renderer.forceContextLoss();
-  return url;
+  return capture(scene, cam);
 }

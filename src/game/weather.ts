@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { ATMOS, SKY, WEATHER_U } from "./atmosphere.ts";
 import { weatherState } from "./weather-state.ts";
-import { createBirds, createDrift, createMotes, createPondMist, createPuddles, createRain, createSplashes, type AmbientFrame, type Pond } from "./ambience.ts";
+import { createBirds, createDrift, createGlints, createMotes, createPondMist, createPuddles, createRain, createSplashes, createSunshafts, type AmbientFrame, type Pond } from "./ambience.ts";
 
 // The valley's weather and its day. Soft showers come and go on their own (now
 // and then a heavier one with distant lightning), the wind rises and falls and
@@ -19,6 +19,8 @@ export interface WeatherSetup {
   /** Darkens the meadow grass as it gets wet. */
   grassWet(wet: number): void;
   pond: Pond;
+  grove: THREE.Object3D[];
+  rune: THREE.Vector3;
   puddles: { x: number; z: number; r: number }[];
 }
 
@@ -46,7 +48,7 @@ interface Key {
   cloud: string;
 }
 
-const NIGHT: Omit<Key, "t"> = { sun: "#A9BEE8", sunI: 0.75, sky: "#7686B6", gnd: "#43503F", hemiI: 1.05, zenith: "#16213D", horizon: "#3B4A70", haze: "#4D5B7C", cloud: "#5A6480" };
+const NIGHT: Omit<Key, "t"> = { sun: "#B5D6FF", sunI: .93, sky: "#778BD0", gnd: "#545273", hemiI: 1.13, zenith: "#101637", horizon: "#434D85", haze: "#434E81", cloud: "#525F86" };
 // Blue distance separates the ridges from sunlit plaster until the peach dusk.
 const KEYS: Key[] = [
   { t: 0, ...NIGHT },
@@ -68,7 +70,7 @@ const KEY_COLORS = KEYS.map((k) => Object.fromEntries(COLOR_KEYS.map((c) => [c, 
 const SUNRISE = 0.24;
 const SUNSET = 0.785;
 /** Highest the sun climbs (sine of its elevation): a low, painterly sun all day. */
-const SUN_HIGH = 0.515;
+const SUN_HIGH = 0.625;
 const MOON_DIR = new THREE.Vector3(-0.35, 0.8, 0.45).normalize();
 
 const rnd = Math.random;
@@ -132,7 +134,10 @@ export class Weather {
   constructor(setup: WeatherSetup, camera: THREE.PerspectiveCamera) {
     this.s = setup;
     const { scene, pond } = setup;
-    this.fx = [createRain(scene), createSplashes(scene, pond), createMotes(scene), createDrift(scene), createPondMist(scene, pond)];
+    this.fx = [
+      createRain(scene), createSplashes(scene, pond), createMotes(scene), createDrift(scene),
+      createPondMist(scene, pond), createGlints(scene, pond, setup.rune), createSunshafts(scene, setup.grove),
+    ];
     this.puddles = createPuddles(scene, setup.puddles);
     this.birds = createBirds(scene);
     this.groundColor = setup.ground.color.clone();
@@ -205,6 +210,7 @@ export class Weather {
     this.light(flash);
 
     weatherState.rain = this.rain;
+    weatherState.wet = this.wet;
     weatherState.wind = WEATHER_U.wind.value;
     weatherState.thunder = flash;
     weatherState.timeOfDay = this.tod;
@@ -370,9 +376,11 @@ export class Weather {
     sun.intensity = THREE.MathUtils.lerp(a.sunI, b.sunI, k) * Math.max(sunUp, moonUp) * (1 - ov * 0.85) * (1 + this.glow * 0.25);
     ATMOS.sunColor.copy(sun.color);
     // sky light: greyer under rain clouds, a cold flash of lightning
-    overcast(col("sky", hemi.color), ov * 0.7, 0.92);
+    overcast(col("sky", hemi.color), ov * 0.72, 0.91);
+    hemi.color.r *= 1 - ov * .12;
+    hemi.color.b *= 1 + ov * .09;
     col("gnd", hemi.groundColor);
-    hemi.intensity = THREE.MathUtils.lerp(a.hemiI, b.hemiI, k) * (1 - ov * 0.2 - this.rain * 0.08) + flash * 2.4;
+    hemi.intensity = THREE.MathUtils.lerp(a.hemiI, b.hemiI, k) * (1 - ov * .12 - this.rain * .06) + flash * 1.55;
     overcast(col("zenith", ATMOS.zenith), ov * 0.85, 0.95);
     overcast(col("horizon", ATMOS.horizon), ov * 0.8, 0.86);
     overcast(col("haze", ATMOS.haze), ov * 0.85, 0.84);
@@ -380,6 +388,8 @@ export class Weather {
     SKY.overcast.value = ov;
     SKY.flash.value = flash;
     SKY.stars.value = smooth(this.night, 0.6, 1);
+    const golden = sunUp * (1 - smooth(sinE, .11, .46)) * (1 - ov);
+    WEATHER_U.light.value.set(this.wet, sunUp * (1-ov), this.night, golden);
 
     // haze closes in while it rains
     const fog = scene.fog as THREE.Fog;
@@ -400,7 +410,7 @@ export class Weather {
     this.s.ground.roughness = 1 - this.wet * 0.45;
     this.s.grassWet(this.wet);
 
-    this.lamps = THREE.MathUtils.clamp(smooth(this.night, 0.15, 0.7) + ov * 0.45, 0, 1);
+    this.lamps = THREE.MathUtils.clamp(smooth(this.night, .05, .68) + golden * .31 + ov * .48, 0, 1);
 
     const f = this.frame;
     f.light = THREE.MathUtils.clamp((sun.intensity / 2.9) * 0.55 + (hemi.intensity / 1.35) * 0.45, 0.2, 1.3);
