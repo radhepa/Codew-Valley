@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { PLAY_RADIUS, BLOSSOMS, TAVERN_POS, RUNE_POS, PIP_POS, SPAWN, POND, HEARTH, PATHS, SITES, pathDist, trees, rocks, posts, siteCircles, doors } from "./layout.ts";
+import { PLAY_RADIUS, BLOSSOMS, TAVERN_POS, RUNE_POS, PIP_POS, SPAWN, POND, HEARTH, PATHS, SITES, pathDist, trees, rocks, posts, siteCircles, doors, playerGrid } from "./layout.ts";
 import { dressFooting, footShadow, loadLandscape, pondMaterial, shoreline, terrainMaterial, trailStones, waterLilies } from "./landscape.ts";
 import { villageLights, lanternStrength } from "./lanterns.ts";
 import { batchArchitecture, constructionView, revealPlayer, roofHeights } from "./architecture.ts";
@@ -562,7 +562,7 @@ export class World {
   showStages(id: string, n: number) {
     const site = this.sites.get(id);
     if (!site) return;
-    if (!!site.shown !== !!n) this.residents.invalidate();
+    if (!!site.shown !== !!n) this.invalidatePaths();
     site.shown = n;
     site.settle(n);
     site.stages.forEach((st, i) => (st.visible = i < n));
@@ -688,7 +688,7 @@ export class World {
     if (this.weather) v.traverse((o) => (o as THREE.Mesh).isMesh && [(o as THREE.Mesh).material].flat().forEach(addWeather));
     if (!walking) {
       this.colliders.push({ x: at.x, z: at.z, r: 0.4 });
-      this.residents.invalidate();
+      this.invalidatePaths();
     }
     return v;
   }
@@ -969,10 +969,21 @@ export class World {
     });
   }
 
+  private streets?: ReturnType<typeof playerGrid>;
+
+  private invalidatePaths() {
+    this.streets = undefined;
+    this.residents.invalidate();
+  }
+
+  private get walkGrid() {
+    return this.room?.grid ?? (this.streets ??= playerGrid(this.colliders, id => this.stagesShown(id)));
+  }
+
   private clickPath(p: THREE.Vector3) {
     const end = p.clone();
     if (this.room) end.clamp(this.room.bounds.min, this.room.bounds.max).setY(0);
-    const grid = this.room?.grid ?? this.residents.streets;
+    const grid = this.walkGrid;
     const route = grid.route(this.player.position, end);
     this.waypoints = (route ?? []).map(q => new THREE.Vector3(q.x,0,q.z));
     return this.waypoints.shift() ?? end;
@@ -1167,7 +1178,7 @@ export class World {
           return;
         }
         if (!("kind" in pending) && !("use" in pending)) {
-          const next = this.pursuit.next(this.room?.grid ?? this.residents.streets, this.player.position, pending.pos, dt);
+          const next = this.pursuit.next(this.walkGrid, this.player.position, pending.pos, dt);
           if (!next) {
             this.target = this.pendingInteract = null;
             return;
@@ -1567,7 +1578,7 @@ export class World {
     obj.traverse((o) => (o as THREE.Mesh).isMesh && [(o as THREE.Mesh).material].flat().forEach(addWeather));
     if (collide > 0) {
       this.colliders.push({ x: obj.position.x, z: obj.position.z, r: collide });
-      this.residents.invalidate();
+      this.invalidatePaths();
     }
   }
 

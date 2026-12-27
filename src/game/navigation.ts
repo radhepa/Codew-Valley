@@ -6,6 +6,15 @@ export function distance(a: Point, b: Point) {
   return Math.hypot(a.x - b.x, a.z - b.z);
 }
 
+export function remaining(from: Point, route: Point[]) {
+  let left = 0;
+  for (const p of route) {
+    left += distance(from,p);
+    from = p;
+  }
+  return left;
+}
+
 const clamp = (v: number, min: number, max: number) => Math.max(min, Math.min(max, v));
 
 /** Keep a route until the walker moves off its end or a corner stops us. */

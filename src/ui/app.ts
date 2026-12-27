@@ -46,6 +46,7 @@ export class App {
   private questEl = el(`<div class="plate quest" aria-live="polite"></div>`);
   private toastTimer = 0;
   private hudButtons!: HTMLElement;
+  private greetings = new Map<string, () => boolean>();
   private hotkeys = new Map<string, () => void>();
 
   constructor(private runner: PythonRunner) {
@@ -92,13 +93,15 @@ export class App {
   }
 
   /** Villagers who have arrived: at the start of their chapter, or once their building is done. */
-  syncVillagers() {
+  syncVillagers(welcome = false) {
     const arrived = new Set<string>();
     if (store.data.introSeen) meet("pip");
     for (const b of BUILDINGS)
       if (b.villager && (b.villager.arrives === "start" ? this.unlocked(b) : this.finished(b))) {
         meet(b.villager.model);
         arrived.add(b.id);
+        if (welcome && b.villager.arrives === "start" && !this.finished(b) && !store.data.opened.includes(b.id))
+          this.world.residents.introduce(b.id);
       }
     return this.world.syncVillage(new Set(BUILDINGS.filter(b => this.finished(b)).map(b => b.id)), arrived);
   }
@@ -133,7 +136,7 @@ export class App {
     this.ui.append(this.questEl, res, buttons, this.promptEl);
     store.on(() => this.drawHud());
     this.drawHud();
-    this.syncVillagers();
+    this.syncVillagers(true);
     installLife({ world, app: this.lifeApp() });
     window.addEventListener("keydown", (e) => {
       if ((e.target as HTMLElement).closest?.("input, textarea, .cm-editor")) return;
@@ -517,11 +520,13 @@ export class App {
     for (const g of gains) if (g) lines.push(...g.milestones.map((text) => ({ who: g.person.name, text })));
     gains.forEach((g) => this.heartToast(g));
     if (this.finished(b)) {
-      await this.syncVillagers();
+      if (b.villager?.arrives === "end") this.world.residents.introduce(b.id);
+      await this.syncVillagers(true);
       lines.push(...toLines(b.finale));
       const after = BUILDINGS[BUILDINGS.indexOf(b) + 1];
       if (!after || !after.challenges.length) lines.push({ who: "Pip", text: "That's the end of this chapter. More of the valley is coming soon. Practise any part again at the rune stone." });
       await this.say(lines);
+      if (b.villager?.arrives === "end") this.world.residents.introduce(b.id, 8);
       if (b.chronicle) await this.openChronicle(b);
       if (after?.challenges.length) await this.openChapter(after);
       return;
@@ -555,6 +560,7 @@ export class App {
     store.data.opened.push(b.id);
     store.changed();
     if (b.opening.length) await this.say(toLines(b.opening));
+    if (b.villager?.arrives === "start") this.world.residents.introduce(b.id, 8);
   }
 
   /** After the title screen: carry on the story where the save left it. */
@@ -588,6 +594,7 @@ export class App {
       ui: this.ui,
       toast: (text) => this.toast(text),
       gained: (id, n = 1) => this.itemToast(id, n),
+      onTalk: (id, greet) => this.greetings.set(id, greet),
       say: (lines, buttons) => this.say(lines, buttons),
       openSheet: (sheet) => this.openModal(sheet),
       closeSheet: () => this.closeModal(),
@@ -709,7 +716,7 @@ export class App {
 
   talkVillager(id: string) {
     const b = BUILDINGS.find((x) => x.id === id);
-    if (!b?.villager) return;
+    if (!b?.villager || this.greetings.get(id)?.()) return;
     const v = b.villager;
     // chapter lines from the building mix in with their everyday ones
     const extra = toLines(this.finished(b) ? b.chatAfter : b.chatDuring)

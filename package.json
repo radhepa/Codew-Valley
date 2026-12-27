@@ -10,7 +10,7 @@
     "build": "tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit",
     "test": "node scripts/test-content.mjs",
-    "test:village": "node --experimental-transform-types --test scripts/test-village.mjs",
+    "test:village": "node --experimental-transform-types --test scripts/test-village.mjs scripts/test-village-doors.mjs scripts/test-village-supper.mjs",
     "test:combat": "node --experimental-transform-types --test scripts/test-combat.mjs"
   },
   "dependencies": {
