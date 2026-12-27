@@ -107,9 +107,9 @@ Weather and particles continue.
 same angle as the damage check. [grove.ts](src/combat/grove.ts) and
 [hollow.ts](src/combat/hollow.ts) build twenty low-poly creatures from
 geometry and nearest-sampled paint, with one shared material per creature.
-[sculpt.ts](src/combat/sculpt.ts) provides joint geometry and paint for the
-Grove and Hammerstone. A `Sculpture` keeps each moving part directly under
-the root so the standard stride, wingbeat and attack poses still apply.
+[sculpt.ts](src/combat/sculpt.ts) provides joint geometry and paint for both
+the Grove and the Hollow. A `Sculpture` keeps one mesh per moving part
+directly under the root for the standard stride, wingbeat and attack poses.
 Snapbud, Fern lynx, Hammerstone and The Old Bough use `Carving` for nested
 joints and their own poses.
 [view.ts](src/combat/view.ts) animates the actors, effects and camera.
@@ -122,6 +122,17 @@ compound eyes wrap around its head. Bristletusk's bristles shelter small
 amber eyes, while Bramblehart's eyes follow the sides of its long muzzle.
 Briar pod aims a single seed through a ring of thorns. Buckler beetle peers
 under the rim of its shell, and Morel sage's eyes glow beneath its hood.
+
+The [Hollow comparison sheet](art/reviews/sword-trials/hollow-faces.png)
+shows the same views for the nine remodelled Hollow creatures. Pebbleclaw's
+short eye stalks sit under a ledge of stone. Moon moth has dark compound
+eyes and pale crescents on its wings. Slate ram's horizontal pupils sit
+below curled horns. Fire shows through Kiln imp's clay vents. Geode snail
+has two pairs of tentacles, with eyes on the longer pair. Cinder newt's
+ember slits sit ahead of its flared gills. Hushbell's arched rim frames
+a glow above the swinging clapper. Basalt drake peers out from under
+stone ridges. The Night Regent's facial discs curve around its hooked
+beak, with the upper feathers shading its eyes.
 
 Run `npm run test:combat` for the combat and geometry tests. Run
 `npm run build` for the type check and production bundle.
