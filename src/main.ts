@@ -68,8 +68,12 @@ window.__pv = {
     const i = BUILDINGS.findIndex((b) => b.id === id);
     store.data.done = [...BUILDINGS.slice(0, i).flatMap((b) => b.challenges.map((c) => c.id)), ...BUILDINGS[i].challenges.slice(0, n).map((c) => c.id)];
     store.changed();
-    BUILDINGS.forEach((b, j) => world.showStages(b.id, j < i ? b.challenges.length : j === i ? n : 0));
+    BUILDINGS.forEach((b, j) => world.showStages(b.id, j < i ? b.challenges.length : j === i ? Math.min(n, b.challenges.length) : 0));
+    return app.syncVillagers();
   },
+  enter: (id: string) => world.enter(id),
+  leave: () => world.leave(),
+  where: () => world.residents.where(),
   build(n: number, id = app.building.id) {
     world.buildStage(id, n);
   },

@@ -11,6 +11,36 @@ the same game as the buildings: the field-journal UI, the painterly
 Legends-Arceus look, Animal Crossing softness, gentle sound, and Python woven
 in without ever blocking play.
 
+## Villagers and rooms
+
+Finishing the last challenge opens that building's door immediately. The market
+entrance is Myriam's stall at the back of the square. Use E, Space or a click
+at either end. A reload starts outdoors.
+
+`src/life/schedule.ts` assigns stops by home building ID from the current
+arrivals, completed chapters, day, time and rain. Newcomers work by their plot
+and lodge at the Sleepy Serpent until their home opens. The inn seats ten
+guests for supper. Other rooms reserve four visitor spots. Pip stays by the
+stone. The Friends page shows the current location of each person you've met.
+`src/game/villagers.ts` walks these trips through doorways, using a grid that
+favours paths and keeps future plots clear. Only the room you're in needs a
+floor simulation. No routes or positions go in the save.
+
+Drop `public/models/interior_<buildingId>.glb` into the game. The first entry
+loads it, with a furnished fallback for missing files. Use metres, +Y up,
+a centred floor at y=0, an open top and a low front wall facing +Z. Put
+visible geometry under `room`, name the floor `floor`, and leave `door`,
+`spot_host`, `spot_bed` and `spot_guest_01` through `spot_guest_04` on
+clear floor with local +Z facing the intended direction. The inn has ten
+guest markers. Hidden `col_*` boxes block furniture. Up to four `light_*`
+empties give warm light. See [the kit and export checks](art/specs/interiors.md).
+
+Run `npm run test:village` for chapter starts and completions in rain and
+sun, outdoor routes, all available room markers, and the supper crowd.
+In play, try `await __pv.stage(99, "tavern")`, `__pv.time(.34, true)`,
+`await __pv.enter("tavern")`, `console.table(__pv.where())` and
+`await __pv.leave()`.
+
 ## The loop
 
 Farm → mill → cook → give.

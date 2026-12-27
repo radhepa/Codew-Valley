@@ -173,10 +173,10 @@ class Soundscape {
     const rain = Math.min(1, Math.max(0, w.rain));
     const wind = Math.min(1, Math.max(0, w.wind));
     // inside a sheet (workbench, Codex) the valley steps back a little
-    const away = s === "title" ? 0.55 : world.paused ? 0.5 : 1;
+    const away = (s === "title" ? 0.55 : world.paused ? 0.5 : 1) * (world.indoors ? .27 : 1);
     const p = world.playerObject;
     let pondNear = 0, warmth = 0;
-    if (p) {
+    if (p && !world.indoors) {
       const { x, z } = p.position;
       const d = Math.hypot(x - POND.x, z - POND.z) - POND.r;
       pondNear = 1 - smoothstep(0.5, 16, d);
@@ -189,7 +189,7 @@ class Soundscape {
         this.beds.hearth.position(pos.x - x, pos.z - z, world.camera);
       }
     }
-    const eaves = p && (rain > 0 || w.wet > 0) ? 1 - smoothstep(.7, 6.8, world.distanceToEaves(p.position.x, p.position.z)) : 0;
+    const eaves = world.indoors ? 1 : p && (rain > 0 || w.wet > 0) ? 1 - smoothstep(.7, 6.8, world.distanceToEaves(p.position.x, p.position.z)) : 0;
     const downpour = smoothstep(.32, .96, rain);
     const shower = Math.pow(rain, .61);
     const levels = {
@@ -228,9 +228,9 @@ class Soundscape {
         this.stepTimer -= dt;
         if (this.stepTimer <= 0) {
           this.stepTimer += STEP_S;
-          const surf = this.surfaceAt(p.position.x, p.position.z);
+          const surf = world.indoors ? "path" : this.surfaceAt(p.position.x, p.position.z);
           this.state.surface = surf;
-          sfx.step(surf, w.wet);
+          sfx.step(surf, world.indoors ? 0 : w.wet);
         }
       } else this.stepTimer = 0.05;
     }

@@ -17,7 +17,7 @@ export class TalkCamera {
 
   line(id: string, mood: Mood, seconds: number, player: THREE.Object3D, pip: THREE.Object3D,
     cast: Map<string, Animator>, camera: THREE.PerspectiveCamera,
-    sites: Map<string, { root: THREE.Object3D }>, trees: { obj: THREE.Object3D; bounds: THREE.Box3 }[]) {
+    sites: Map<string, { root: THREE.Object3D }>, trees: { obj: THREE.Object3D; bounds: THREE.Box3 }[], room?: THREE.Object3D) {
     this.actor?.speak(null);
     this.actor = undefined;
     if (!id) {
@@ -37,7 +37,7 @@ export class TalkCamera {
       break;
     }
     // Off-screen lines keep the current shot. No cross-village flights.
-    if (!subject || subject.position.distanceToSquared(player.position) > 25) return;
+    if (!subject?.visible || subject.parent !== player.parent || subject.position.distanceToSquared(player.position) > 25) return;
     this.actor?.speak(mood, seconds);
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     if (this.subject === subject && this.open) return;
@@ -47,8 +47,8 @@ export class TalkCamera {
     const azimuth = Math.atan2(dx, dz);
     const ray = new THREE.Raycaster();
     const buildings: THREE.Object3D[] = [];
-    for (const site of sites.values()) {
-      if (site.root.position.distanceToSquared(focus) < 26 ** 2) site.root.traverseVisible(o => {
+    for (const root of room ? [room] : Array.from(sites.values(), s => s.root)) {
+      if (root.position.distanceToSquared(focus) < 26 ** 2) root.traverseVisible(o => {
         if ((o as THREE.Mesh).isMesh) buildings.push(o);
       });
     }
@@ -57,13 +57,15 @@ export class TalkCamera {
       ray.ray.origin.copy(from);
       ray.far = ray.ray.direction.subVectors(to, from).length();
       ray.ray.direction.normalize();
-      for (const tree of trees) {
+      if (!room) for (const tree of trees) {
         if (tree.obj.visible && (tree.bounds.containsPoint(from) ||
           (ray.ray.intersectBox(tree.bounds, hit) && from.distanceTo(hit) < ray.far))) return false;
       }
       return !ray.intersectObjects(buildings, false).length;
     };
     const eye = new THREE.Vector3();
+    const chest = focus.clone();
+    chest.y -= .38;
     // Look just over either shoulder, favouring the side closest to the
     // walking view. A shorter shot is useful in a doorway.
     const side = Math.sin(azimuth) > 0 ? -1 : 1;
@@ -72,13 +74,15 @@ export class TalkCamera {
       for (const angle of [.56, -.56, .82, -.82, .34, -.34, 1.04, -1.04]) {
         const yaw = azimuth + side * angle;
         const x = Math.sin(yaw), z = Math.cos(yaw);
-        eye.set(x * dist, this.actor ? .2 : .32, z * dist).add(focus);
+        eye.set(x * dist, room ? .48 : this.actor ? .2 : .32, z * dist).add(focus);
         // At very short range a shoulder can cover the speaker even
         // when the camera itself is a comfortable distance away.
         const along = x * dx + z * dz;
         if (along > 0 && along < dist && Math.abs(z * dx - x * dz) < .42) continue;
         if (Math.hypot(eye.x - player.position.x, eye.z - player.position.z) < .55) continue;
         if (!clear(eye, focus) || !clear(camera.position, eye)) continue;
+        // A lamp on a counter can clear the face and still fill half the shot.
+        if (room && !clear(eye, chest)) continue;
         // Start from the last rendered frame, including an interrupted
         // pullback or a previous speaker in the same exchange.
         this.start.copy(camera.position);

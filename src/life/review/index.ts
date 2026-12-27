@@ -23,9 +23,7 @@ import "./review.css";
 // afterwards has no reward. The Sharpness page (K) shows what's fresh and what's wilting.
 
 // The slate stands on the open ground in front of the mill, between Daria and her field, facing the path.
-const MILL = siteInfo("mill");
-const WREN_AT = MILL?.villager ?? new THREE.Vector3(-6.4, 0, -15);
-const SLATE_AT = WREN_AT.clone().add(new THREE.Vector3(-2.3, 0, 1.1));
+const SLATE_AT = siteInfo("mill")!.pos.add(new THREE.Vector3(.3, 0, 5.1));
 const BASKET_AT = SLATE_AT.clone().add(new THREE.Vector3(-0.78, 0, 0.12));
 reserveArea({ x: SLATE_AT.x + 0.35, z: SLATE_AT.z, hw: 1.0, hd: 0.7 });
 
@@ -352,10 +350,15 @@ export const REVIEW: LifeSystem = {
 
     // ---- the daily question -----------------------------------------------------------------
 
+    function faceDaria() {
+      const daria = world.villagerPos("mill");
+      world.face(daria && daria.distanceTo(world.playerPos) < 5 ? daria : SLATE_AT);
+    }
+
     function greet() {
       const d = today();
       if (!d) return;
-      world.face(WREN_AT);
+      faceDaria();
       const q = questionById(d.template, d.seed)!;
       const s = reviewSave();
       const first = !store.data.drafts[`review-day-${d.day}`];
@@ -447,7 +450,7 @@ export const REVIEW: LifeSystem = {
     // ---- extra practice (no reward) ---------------------------------------------------------
 
     function offerExtra() {
-      world.face(WREN_AT);
+      faceDaria();
       void app.say([{ who: "Daria", text: pickLine(WREN_LINES.extra, clock.day + reviewSave().extra.n) }], [
         { label: "Another one", cls: "gold", action: () => extra() },
         { label: "Not now", cls: "quiet", action: () => {} },

@@ -19,7 +19,7 @@ export function heartRow(h: number, cls = ""): string {
 const SILHOUETTE = `<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="24" r="12"/><path d="M12 60c0-12 9-20 20-20s20 8 20 20z"/></svg>`;
 
 /** The Friends journal: everyone you've met, your hearts, what you've learned about them. */
-export function friendsBook(close: () => void): HTMLElement {
+export function friendsBook(close: () => void, location: (model: string) => string): HTMLElement {
   const root = el(`<div class="sheet modal friends" role="dialog" aria-label="Friends">
     <div class="modal-head">
       <span class="mark">${itemSprite("ui_heart")}</span>
@@ -77,6 +77,7 @@ export function friendsBook(close: () => void): HTMLElement {
         <span class="window"><img alt=""></span>
         <div>
           <h3 class="lesson-title">${esc(p.name)}</h3><div class="eyebrow">${esc(p.title)}</div>
+          <div class="pts" data-place>${esc(location(p.id))}</div>
           ${heartRow(h)}
           <div class="pts">${h} of ${MAX_HEARTS} hearts${toNext ? ` · ${toNext}` : ""}${talkedToday(p.id) ? " · talked today" : " · say hello today"}</div>
         </div>
@@ -94,5 +95,11 @@ export function friendsBook(close: () => void): HTMLElement {
 
   drawList();
   drawPage();
+  // The day keeps turning while the journal is open.
+  const timer = window.setInterval(() => {
+    if (!root.isConnected) return clearInterval(timer);
+    const line = page.querySelector("[data-place]");
+    if (line) line.textContent = location(current.id);
+  }, 1000);
   return root;
 }

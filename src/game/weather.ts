@@ -133,6 +133,7 @@ export class Weather {
 
   constructor(setup: WeatherSetup, camera: THREE.PerspectiveCamera) {
     this.s = setup;
+    weatherState.timeOfDay = this.tod;
     const { scene, pond } = setup;
     this.fx = [
       createRain(scene), createSplashes(scene, pond), createMotes(scene), createDrift(scene),
@@ -180,13 +181,14 @@ export class Weather {
       this.ov = raining ? 0.55 + this.peak * 0.45 : 0;
       this.rain = raining ? this.peak : 0;
       if (raining) this.wet = 0.9;
-      this.rained = this.rain;
+      this.rained = weatherState.rain = this.rain;
     }
   }
 
   /** Jump to a time of day (0 midnight, 0.5 noon). */
   setTime(tod: number) {
     tod = ((tod % 1) + 1) % 1;
+    weatherState.timeOfDay = this.tod = tod;
     const t = tod < DAY_SEGMENTS[0][2] ? tod + 1 : tod;
     for (const [c0, c1, t0, t1] of DAY_SEGMENTS) if (t >= t0 && t <= t1) this.cycle = c0 + ((t - t0) / (t1 - t0)) * (c1 - c0);
   }
@@ -200,7 +202,7 @@ export class Weather {
     return WEATHER_U.windTime.value;
   }
 
-  update(dt: number, focus: THREE.Vector3) {
+  update(dt: number, focus: THREE.Vector3, indoors = false) {
     this.t += dt;
     if (!this.hold) this.cycle = (this.cycle + dt / DAY_S) % 1;
     for (const [c0, c1, t0, t1] of DAY_SEGMENTS) if (this.cycle >= c0 && this.cycle < c1) this.tod = (t0 + ((this.cycle - c0) / (c1 - c0)) * (t1 - t0)) % 1;
@@ -215,6 +217,7 @@ export class Weather {
     weatherState.thunder = flash;
     weatherState.timeOfDay = this.tod;
 
+    if (indoors) return;
     const f = this.frame;
     f.t = this.t;
     f.dt = dt;

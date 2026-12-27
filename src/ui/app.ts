@@ -92,13 +92,15 @@ export class App {
   }
 
   /** Villagers who have arrived: at the start of their chapter, or once their building is done. */
-  private syncVillagers() {
+  syncVillagers() {
+    const arrived = new Set<string>();
     if (store.data.introSeen) meet("pip");
     for (const b of BUILDINGS)
       if (b.villager && (b.villager.arrives === "start" ? this.unlocked(b) : this.finished(b))) {
         meet(b.villager.model);
-        void this.world.showVillager(b.id);
+        arrived.add(b.id);
       }
+    return this.world.syncVillage(new Set(BUILDINGS.filter(b => this.finished(b)).map(b => b.id)), arrived);
   }
 
   attach(world: World) {
@@ -511,7 +513,7 @@ export class App {
     for (const g of gains) if (g) lines.push(...g.milestones.map((text) => ({ who: g.person.name, text })));
     gains.forEach((g) => this.heartToast(g));
     if (this.finished(b)) {
-      this.syncVillagers();
+      await this.syncVillagers();
       lines.push(...toLines(b.finale));
       const after = BUILDINGS[BUILDINGS.indexOf(b) + 1];
       if (!after || !after.challenges.length) lines.push({ who: "Pip", text: "That's the end of this chapter. More of the valley is coming soon. Practise any part again at the rune stone." });
@@ -544,7 +546,7 @@ export class App {
 
   /** A new building's chapter begins: its villager arrives and tells their story once. */
   private async openChapter(b: Building) {
-    this.syncVillagers();
+    await this.syncVillagers();
     if (store.data.opened.includes(b.id)) return;
     store.data.opened.push(b.id);
     store.changed();
@@ -636,7 +638,11 @@ export class App {
   }
 
   openFriends() {
-    this.openModal(friendsBook(() => this.closeModal()));
+    this.openModal(friendsBook(() => this.closeModal(), model => {
+      if (model === "pip") return "By the rune stone";
+      const b = BUILDINGS.find(b => b.villager?.model === model);
+      return b ? this.world.residents.location(b.id) : "";
+    }));
   }
 
   /**

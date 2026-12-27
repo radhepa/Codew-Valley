@@ -21,7 +21,7 @@ const DECK = 0.6;
 const SPOTS: FishingSpot[] = [
   {
     id: "pier",
-    prompt: V(13, 0, 4.55),
+    prompt: V(11.35, 0, 4.95),
     path: [V(13, 0, 4.75), V(13, DECK, 5.5), V(13, DECK, 11.2), V(14.15, DECK, 11.7)],
     water: V(16.15, 0, 10.25),
   },
@@ -81,7 +81,7 @@ export const FISHING: LifeSystem = {
     // Marlo gives Gran's rod in the dock's finale; the first time you come down to the dock after
     // it, he shows you how to use it (and a save from before fishing existed gets the rod here)
     world.onFrame(() => {
-      if (hasRod() || !open() || world.paused || world.hold) return;
+      if (world.indoors || hasRod() || !open() || world.paused || world.hold) return;
       if (world.playerPos.distanceTo(V(14, 0, 4.4)) > 5) return;
       giveRod(ctx);
     });

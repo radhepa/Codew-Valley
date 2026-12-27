@@ -2,7 +2,6 @@ import * as THREE from "three";
 import type { LifeCtx, LifeLine, LifeSystem } from "../context.ts";
 import { store } from "../../state.ts";
 import { hearts, bond } from "../../friends.ts";
-import { siteInfo } from "../../game/world.ts";
 import { el, esc } from "../../ui/md.ts";
 import { itemIcon } from "../bagbook.ts";
 import { bag, item } from "../items.ts";
@@ -262,7 +261,7 @@ async function afterCook(r: Recipe, host: string) {
         "Off you go, give a bowl to someone who needs warming up. That's what stew is for.",
       ),
     );
-    const at = siteInfo("tavern")?.villager;
+    const at = ctx.world.villagerPos("tavern");
     if (at) hearth.fx.hearts(at.clone().setY(1.7), 4);
     ctx.app.befriend("innkeeper", 50);
     return;
@@ -440,7 +439,7 @@ export const COOKING: LifeSystem = {
     if (mill)
       c.world.addSpot({
         id: "cook-mill",
-        pos: mill.door,
+        pos: mill.door.clone().add(new THREE.Vector3(-1.5, 0, 1.5)),
         radius: 0.6,
         height: 2.2,
         label: () => (!c.app.finished("mill") || busy ? null : bag.count("wheat") ? `Mill wheat into flour (${bag.count("wheat")})` : "Daria's millstone"),

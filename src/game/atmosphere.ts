@@ -484,7 +484,8 @@ export function createMeadow(scene: THREE.Scene, o: MeadowOptions) {
 /** Render with gentle bloom: only bright emissive things (lanterns, runes) glow. */
 export function createComposer(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera) {
   const composer = new EffectComposer(renderer);
-  composer.addPass(new RenderPass(scene, camera));
+  const view = new RenderPass(scene, camera);
+  composer.addPass(view);
   const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), .105, .19, 1.12);
   composer.addPass(bloom);
   // AgX protects the bright sky and lamps. Bring back the paint's midtone
@@ -500,7 +501,7 @@ export function createComposer(renderer: THREE.WebGLRenderer, scene: THREE.Scene
   composer.addPass(output);
   // Smooth isolated, high-contrast edges without filtering the painted texels.
   composer.addPass(new FXAAPass());
-  return composer;
+  return Object.assign(composer, { view });
 }
 
 export function seeded(seed: number) {

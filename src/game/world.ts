@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { PLAY_RADIUS, BLOSSOMS, TAVERN_POS, RUNE_POS, PIP_POS, SPAWN, POND, HEARTH, PATHS, SITES, pathDist, trees, rocks, posts, siteCircles, doors } from "./layout.ts";
 import { dressFooting, footShadow, loadLandscape, pondMaterial, shoreline, terrainMaterial, trailStones, waterLilies } from "./landscape.ts";
 import { villageLights, lanternStrength } from "./lanterns.ts";
 import { batchArchitecture, constructionView, revealPlayer, roofHeights } from "./architecture.ts";
@@ -14,8 +15,11 @@ import { ATMOS, WEATHER_U, addWeather, createComposer, createHills, createMeadow
 import { foliage, joinOakCrown } from "./foliage.ts";
 import { Weather } from "./weather.ts";
 import { weatherState } from "./weather-state.ts";
-import type { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
+import { Villagers } from "./villagers.ts";
+import { entrance, fade, loadRoom, type Room } from "./interiors.ts";
 import { BUILDINGS } from "../content/index.ts";
+
+export { POND, HEARTH } from "./layout.ts";
 
 export type Resource = "wood" | "stone";
 
@@ -95,186 +99,7 @@ interface Collider {
 
 const NODE_HP = 3;
 const RESPAWN_S = 30;
-const PLAY_RADIUS = 46;
 const WALK_FOV = 36;
-// Two small stands mark the turns beyond the clock and the guild's yard.
-const BLOSSOMS = [
-  [37.7, 9.1, .92, .4], [40.4, 5.1, .68, 2.1],
-  [-39.8, 11.7, .85, 2.7], [-41.6, 8.6, .64, .95],
-];
-const TAVERN_POS = new THREE.Vector3(0, 0, -7);
-const RUNE_POS = new THREE.Vector3(6.2, 0, -1.6);
-const PIP_POS = new THREE.Vector3(7.4, 0, -0.9);
-const MILL_POS = new THREE.Vector3(-9, 0, -19);
-const SPAWN = new THREE.Vector3(0, 0, 9);
-/** The pond: centre and radius on the ground. */
-export const POND = { x: 13, z: 9, r: 4.2 };
-/** Bram's outdoor hearth, against the east wall of the tavern. */
-export const HEARTH = new THREE.Vector3(TAVERN_POS.x + 6.45, 0, TAVERN_POS.z + 1.6);
-/** Dirt paths (polyline points on the ground). */
-const PATHS: [number, number][][] = [
-  [
-    [0, 14],
-    [.27, 7.4],
-    [0, 4],
-    [0, TAVERN_POS.z + 3.6],
-  ],
-  [
-    [0, 2],
-    [4, 0],
-    [RUNE_POS.x - 0.6, RUNE_POS.z + 1.2],
-  ],
-  [
-    [0, 3],
-    [-7, 3],
-    [-14, 2.25],
-  ],
-  [
-    [4, 0],
-    [10, -2],
-    [16, -4],
-    [24, -2],
-    [29, -1],
-  ],
-  // the market road splits round the square to its front entrance (the
-  // southern buildings face the camera, so their doors are on the far side)
-  [
-    [0, 14],
-    [-5, 15],
-    [-8.6, 17],
-    [-9.2, 21],
-    [-9.2, 29],
-    [-8.4, 31.2],
-    [-4, 32.5],
-    [0, 32.7],
-  ],
-  [
-    [0, 14],
-    [5, 15],
-    [8.4, 17],
-    [8.8, 21],
-    [8.8, 29],
-    [8, 31.2],
-    [4, 32.5],
-    [0, 32.7],
-  ],
-  // and on to the apothecary and bakery doors
-  [
-    [-9.2, 28.5],
-    [-12.5, 29.8],
-    [-16, 29.2],
-  ],
-  [
-    [8.8, 28.5],
-    [11.5, 29.8],
-    [14.5, 29.3],
-  ],
-  // guild hall past the grove, library to the north-west
-  [
-    [-14, 2.25],
-    [-18.2, 3.9],
-    [-22, 3.8],
-    [-29, 10],
-  ],
-  [
-    [-8, -5],
-    [-14, -5.82],
-    [-20, -8],
-    [-28, -9.5],
-  ],
-  // town hall and the clock tower
-  [
-    [7, -2],
-    [8.5, -13],
-    [13, -19],
-  ],
-  [
-    [16, -4],
-    [22, 4],
-    [29, 16.5],
-  ],
-  // up the north hill to the observatory
-  [
-    [-8, -5],
-    [-4.5, -13.5],
-    [-2.5, -26],
-    [0, -30.8],
-  ],
-  [
-    [-1, -2.6],
-    [-8, -5],
-    [-8.6, -13],
-    [-9, -15.8],
-  ],
-  // Foot traffic around both sides of Marlo's hut and on to the fishing spot.
-  [[4, 0], [7.1, 1.84], [8.7, 4], [10.4, 4.4]],
-  [[16, -4], [17.95, 2.25], [18.22, 5.21], [17.85, 7.65]],
-  [[-16, 29.2], [-16.3, 27.13]],
-  [[14.5, 29.3], [13, 28], [12.75, 27.4]],
-  [[-29, 10], [-31, 9.78]],
-  [[0, 32.7], [0, 30.4]],
-];
-
-interface Rect {
-  /** Centre offset from the site position. */
-  x: number;
-  z: number;
-  hw: number;
-  hd: number;
-}
-
-/** Where each building stands (ids match content/index.ts) and what its stages switch on. */
-interface Site {
-  pos: THREE.Vector3;
-  /** Kept clear of decor and flattened. */
-  area: Rect;
-  /** Solid once the plot exists. */
-  solid: Rect;
-  villager?: THREE.Vector3;
-  villagerRot?: number;
-  /** Glow materials light from this stage on (the first stage that has any). */
-  litAt: number;
-}
-
-/** A site; `who` is where its villager stands, relative to the site: [dx, dz, facing]. */
-const site = (x: number, z: number, area: Rect, solid: Rect, litAt: number, who?: [number, number, number]): Site => ({
-  pos: new THREE.Vector3(x, 0, z),
-  area,
-  solid,
-  litAt,
-  ...(who ? { villager: new THREE.Vector3(x + who[0], 0, z + who[1]), villagerRot: who[2] } : {}),
-});
-
-const SITES: Record<string, Site> = {
-  tavern: {
-    pos: TAVERN_POS,
-    area: { x: 0, z: 0, hw: 6, hd: 5.5 },
-    solid: { x: 0, z: 0, hw: 3.6, hd: 2.6 },
-    villager: new THREE.Vector3(2.3, 0, TAVERN_POS.z + 4.8),
-    villagerRot: 0.2,
-    litAt: 11,
-  },
-  mill: {
-    pos: MILL_POS,
-    area: { x: -3, z: 0, hw: 6.5, hd: 5 },
-    solid: { x: 0, z: 0, hw: 2.6, hd: 2.6 },
-    villager: new THREE.Vector3(MILL_POS.x + 2.6, 0, MILL_POS.z + 4),
-    villagerRot: -0.5,
-    litAt: 14,
-  },
-  // footprints and glow stages from art/specs/<id>.md
-  dock: site(13, 3, { x: -0.3, z: 2.85, hw: 4.6, hd: 6.9 }, { x: 0, z: -1.5, hw: 2.4, hd: 2.2 }, 12, [3.5, 1.2, -0.5]),
-  market: site(0, 24, { x: 0, z: 0.35, hw: 7.8, hd: 7.2 }, { x: 0, z: 0, hw: 0.6, hd: 0.6 }, 4, [1.4, 1.6, 0.3]),
-  bakery: site(14, 24, { x: 1.05, z: 0, hw: 5.2, hd: 4.1 }, { x: -0.5, z: 0, hw: 3, hd: 2.6 }, 11, [-2.6, 3.7, 0.4]),
-  forge: site(30, -6, { x: 0, z: 0, hw: 5.5, hd: 4.5 }, { x: 0, z: -0.5, hw: 3.6, hd: 2.6 }, 5, [-2.4, 3.3, 0.4]),
-  library: site(-30, -15, { x: 0.5, z: 0.5, hw: 6, hd: 5.5 }, { x: 0, z: 0, hw: 3.6, hd: 2.6 }, 3, [2, 4.1, -0.4]),
-  apothecary: site(-16, 22, { x: -0.5, z: 0.55, hw: 6.5, hd: 5 }, { x: 0.5, z: -0.5, hw: 3.4, hd: 2.6 }, 14, [-1.8, 3.2, 0.3]),
-  townhall: site(14, -25, { x: 0, z: 0, hw: 7.5, hd: 5.5 }, { x: 0, z: -1, hw: 5.4, hd: 3.4 }, 14, [2.1, 5.6, -0.3]),
-  clocktower: site(31, 13, { x: -1.2, z: 0.2, hw: 4.5, hd: 3.6 }, { x: 0, z: 0, hw: 1.8, hd: 1.8 }, 12, [2.0, 3.2, -0.4]),
-  guildhall: site(-31, 4, { x: 0, z: 0, hw: 9, hd: 5.5 }, { x: 0, z: -1, hw: 6, hd: 2.6 }, 13, [3.4, 3.6, -0.3]),
-  observatory: site(0, -37, { x: 0, z: 0.2, hw: 5.9, hd: 6.2 }, { x: 0, z: 0.2, hw: 4.4, hd: 4.4 }, 16, [2.8, 5.8, -0.3]),
-};
-
 // The day that rain starts tapping on each roof, from the build scripts.
 const ROOFS = Object.entries({
   tavern: 9, mill: 8, dock: 7, market: 5, bakery: 9, forge: 8,
@@ -313,17 +138,6 @@ export function siteInfo(id: string): { pos: THREE.Vector3; area: Area; villager
 
 function noise2(x: number, z: number) {
   return Math.sin(x * 0.21 + Math.sin(z * 0.13) * 2) * 0.5 + Math.sin(z * 0.17 - x * 0.07) * 0.5;
-}
-function distToSeg(px: number, pz: number, a: [number, number], b: [number, number]) {
-  const dx = b[0] - a[0];
-  const dz = b[1] - a[1];
-  const t = Math.max(0, Math.min(1, ((px - a[0]) * dx + (pz - a[1]) * dz) / (dx * dx + dz * dz)));
-  return Math.hypot(px - (a[0] + dx * t), pz - (a[1] + dz * t));
-}
-function pathDist(x: number, z: number) {
-  let d = Infinity;
-  for (const p of PATHS) for (let i = 0; i < p.length - 1; i++) d = Math.min(d, distToSeg(x, z, p[i], p[i + 1]));
-  return d;
 }
 /** Low spots on the paths where puddles gather when it rains. */
 function puddleSpots() {
@@ -405,7 +219,14 @@ export class World {
   private conversation = new TalkCamera();
 
   dialogue(id = "", mood: Mood = "neutral", seconds = 0) {
-    this.conversation.line(id, mood, seconds, this.player, this.pip, this.animators, this.camera, this.sites, this.fadeables);
+    if (id) {
+      for (const [key, actor] of this.animators) {
+        if (actor.id === id && actor.root.visible && actor.root.parent === this.player.parent &&
+          actor.root.position.distanceToSquared(this.player.position) < 25) this.talkTo = "v:" + key;
+      }
+    }
+    this.conversation.line(id, mood, seconds, this.player, this.pip, this.animators, this.camera,
+      this.sites, this.fadeables, this.room?.root);
   }
   /** When each villager last waved hello. */
   private greeted = new Map<string, number>();
@@ -436,6 +257,8 @@ export class World {
   private butterflies: { obj: THREE.Object3D; phase: number; center: THREE.Vector3 }[] = [];
   private keys = new Set<string>();
   private target: THREE.Vector3 | null = null;
+  private waypoints: THREE.Vector3[] = [];
+  private blocked = 0;
   private pendingInteract: Node | Npc | Spot | null = null;
   private facing = Math.PI;
   private cooldown = 0;
@@ -458,7 +281,11 @@ export class World {
   private activity?: (dt: number, animator: Animator) => void;
   /** Freezes walking (a minigame is running) while the world keeps animating. */
   hold = false;
-  private composer: EffectComposer;
+  private composer: ReturnType<typeof createComposer>;
+  readonly residents = new Villagers(this.scene, this.colliders);
+  private room?: Room;
+  private finished = new Set<string>();
+  private arrived = new Set<string>();
   private tickSky: (t: number, camera: THREE.Camera) => void = () => {};
   private tickMeadow: (wet: number) => void = () => {};
 
@@ -688,9 +515,7 @@ export class World {
     this.sites.set(id, { root, stages, shown: 0, lights, glow, panes, settle });
     this.showStages(id, stage);
     // the plot turns solid once building starts (see the movement code)
-    const r = site.solid;
-    for (let x = -r.hw; x <= r.hw + 0.01; x += 1.2)
-      for (let z = -r.hd; z <= r.hd + 0.01; z += 1.3) this.colliders.push({ x: site.pos.x + r.x + x, z: site.pos.z + r.z + z, r: 0.95, site: id });
+    this.colliders.push(...siteCircles(id));
   }
 
   private async placeVillage() {
@@ -735,6 +560,7 @@ export class World {
   showStages(id: string, n: number) {
     const site = this.sites.get(id);
     if (!site) return;
+    if (!!site.shown !== !!n) this.residents.invalidate();
     site.shown = n;
     site.settle(n);
     site.stages.forEach((st, i) => (st.visible = i < n));
@@ -746,6 +572,7 @@ export class World {
 
   /** Reveal stage n of a building with a building animation and a short camera move. */
   buildStage(id: string, n: number) {
+    if (this.room || this.hold) return;
     this.showStages(id, n);
     const building = this.sites.get(id);
     const st = building?.stages[n - 1];
@@ -769,31 +596,97 @@ export class World {
     this.particles.dust(at.clone().setY(0).add(new THREE.Vector3(0, 0, 3.5)), 14, 4);
   }
 
-  /** Put a building's villager at their spot (once). */
-  async showVillager(id: string) {
+  /** Only solved chapters open doors. Dev staging can also roll a chapter back. */
+  async syncVillage(finished: Set<string>, arrived: Set<string>) {
+    this.finished = finished;
+    this.arrived = arrived;
+    this.residents.sync(finished, arrived);
+    for (const b of BUILDINGS) {
+      if (!finished.has(b.id)) this.removeSpot("enter-" + b.id);
+      else if (!this.spots.has("enter-" + b.id))
+        this.addSpot(entrance(b.id, b.name, () => void this.enter(b.id)));
+      if (!arrived.has(b.id)) {
+        this.animators.delete(b.id);
+        this.villagers.delete(b.id);
+        this.npcs = this.npcs.filter(n => n.id !== "v:" + b.id);
+      }
+    }
+    if (this.room && !finished.has(this.room.id)) await this.leave();
+    await Promise.all([...arrived].map(id => this.showVillager(id)));
+  }
+
+  private async showVillager(id: string) {
     if (this.villagers.has(id)) return;
-    const b = BUILDINGS.find((x) => x.id === id);
-    const site = SITES[id];
-    if (!b?.villager || !site?.villager) return;
-    const v = await this.stand(id, b.villager.model, site.villager, site.villagerRot);
-    if (v) this.npcs.push({ id: `v:${id}`, obj: v, pos: site.villager, radius: 0.5, label: `Talk to ${b.villager.name}` });
+    const person = BUILDINGS.find(b => b.id === id)?.villager;
+    if (!person) return;
+    const v = await this.stand(id, person.model, SITES[id].villager!, SITES[id].villagerRot, true);
+    if (!v) return;
+    this.residents.add(id, v);
+    this.npcs.push({ id: "v:" + id, obj: v, pos: v.position, radius: .5, label: "Talk to " + person.name });
+  }
+
+  villagerPos(id: string) {
+    const v = this.villagers.get(id);
+    return v?.visible && v.parent === this.player.parent ? v.position.clone() : null;
+  }
+
+  get indoors() { return this.room?.id; }
+
+  enter(id: string) {
+    if (!this.room && this.finished.has(id)) return this.cross(id);
+  }
+
+  leave() {
+    if (this.room) return this.cross();
+  }
+
+  private async cross(id?: string) {
+    if (this.paused || this.hold || this.cinematic || this.building || this.pendingHit || this.stepIn) return;
+    this.hold = true;
+    this.keys.clear();
+    this.waypoints = [];
+    this.target = this.pendingInteract = this.nearest = null;
+    try {
+      const room = id ? await loadRoom(id) : undefined;
+      if (this.paused || (id && !this.finished.has(id))) return;
+      await fade(() => {
+        const p = room?.exit.pos ?? doors[this.room!.id];
+        this.room = room;
+        this.composer.view.scene = room?.scene ?? this.scene;
+        this.composer.view.scene.add(this.player);
+        if (room) room.exit.use = () => void this.leave();
+        this.residents.switchRoom(room);
+        this.teleport(p.x, p.z);
+        this.resolve(this.player.position);
+        this.facing = this.player.rotation.y = this.heading.x = room ? room.facing("door") : 0;
+        this.heading.v = this.lift = 0;
+        this.conversation = new TalkCamera();
+        this.updateCamera(1);
+      });
+    } finally {
+      this.hold = false;
+      this.keys.clear();
+    }
   }
 
   /** Stand a character somewhere: they idle, turn to the player and wave, but have nothing to say. */
-  async stand(id: string, name: string, at: THREE.Vector3, rot = 0) {
+  async stand(id: string, name: string, at: THREE.Vector3, rot = 0, walking = false) {
     const v = await model(name);
-    if (this.villagers.has(id)) return null;
+    if (this.villagers.has(id) || (walking && !this.arrived.has(id))) return null;
     this.villagers.set(id, v);
     this.animators.set(id, new Animator(v, name));
     v.position.copy(at);
     v.rotation.y = rot;
     v.userData.rot = rot;
-    const heading = (v.userData.heading = new Spring(5));
+    const heading = (v.userData.heading = new Spring(walking ? 16 : 5));
     heading.x = rot;
     footShadow(v);
     this.scene.add(v);
     if (this.weather) v.traverse((o) => (o as THREE.Mesh).isMesh && [(o as THREE.Mesh).material].flat().forEach(addWeather));
-    this.colliders.push({ x: at.x, z: at.z, r: 0.4 });
+    if (!walking) {
+      this.colliders.push({ x: at.x, z: at.z, r: 0.4 });
+      this.residents.invalidate();
+    }
     return v;
   }
 
@@ -819,9 +712,6 @@ export class World {
 
   private async placeResources() {
     // forest grove to the west, quarry to the east
-    const trees: [number, number][] = [
-      [-11, -3], [-13.5, 0.5], [-16, -2.5], [-12, 4.5], [-15.5, 6], [-18.5, 2], [-19, -5], [-14, -7.5], [-9.5, 8], [-17, 9.5], [-21, 6.5], [-16.5, -11],
-    ];
     let seed = 1;
     for (const [x, z] of trees) {
       const kind = seed % 3 === 0 ? "tree_pine" : "tree_oak";
@@ -840,9 +730,6 @@ export class World {
       this.nodes.push({ kind: "wood", obj, stump, pos: new THREE.Vector3(x, 0, z), radius: 0.55, hp: NODE_HP, respawnAt: 0, shake: 0, falling: 0 });
       seed++;
     }
-    const rocks: [number, number, boolean][] = [
-      [12, -5, true], [15, -7.5, false], [17.5, -4, true], [19, -8, false], [14, -10.5, true], [20.5, -1, false], [11, -9, false], [17, -12, true],
-    ];
     for (const [x, z, large] of rocks) {
       const obj = await model(large ? "rock_large" : "rock_small", seed++);
       obj.position.set(x, 0, z);
@@ -945,12 +832,7 @@ export class World {
       this.scene.add(f);
     }
     trailStones(this.scene, PATHS, groundHeight, seeded(271));
-    for (const [x, z, turn] of [
-      [-1.86, .25, 0], [1.98, 6.29, Math.PI], [-1.76, 12.31, 0],
-      [-7.75, 20.1, Math.PI], [7.73, 27.29, 0], [-10.85,-11.7,0],
-      [10.52,-13.8,Math.PI], [23.8,-3.73,1.5], [-24.5,-10.8,-1.5],
-      [-24.42,8.74,Math.PI], [26.25,14.74,0], [-3.68,-27.7,0],
-    ]) {
+    for (const [x, z, turn] of posts) {
       const l = await model("lantern_post");
       l.position.set(x, 0, z);
       l.rotation.y = turn;
@@ -1024,29 +906,35 @@ export class World {
 
   // ---- input ------------------------------------------------------------------
 
+  private targets(): (Npc | Node | Spot)[] {
+    const people = this.npcs.filter(n => n.obj.visible && n.obj.parent === this.player.parent);
+    return this.room ? [...people, this.room.exit] : [...people, ...this.nodes, ...this.spots.values()];
+  }
+
   private bindInput() {
     const canvas = this.renderer.domElement;
     window.addEventListener("keydown", (e) => {
-      if (this.paused || (e.target as HTMLElement).closest?.("input, textarea, .cm-editor")) return;
+      if (this.paused || this.hold || (e.target as HTMLElement).closest?.("input, textarea, .cm-editor")) return;
       const k = e.key.toLowerCase();
       this.keys.add(k);
       if (k === "e" || k === " ") {
         e.preventDefault();
-        this.interact();
+        if (!e.repeat) this.interact();
       }
     });
     window.addEventListener("keyup", (e) => this.keys.delete(e.key.toLowerCase()));
     window.addEventListener("blur", () => this.keys.clear());
     canvas.addEventListener("wheel", (e) => {
-      if (this.activity) return;
+      if (this.activity || this.room) return;
       this.zoom = Math.min(2, Math.max(0.6, this.zoom + Math.sign(e.deltaY) * 0.1));
     }, { passive: true });
     canvas.addEventListener("pointerdown", (e) => {
-      if (this.paused || this.cinematic || e.button !== 0) return;
+      if (this.paused || this.hold || this.cinematic || e.button !== 0) return;
+      this.waypoints = [];
+      this.pendingInteract = null;
       const ndc = new THREE.Vector2((e.clientX / canvas.clientWidth) * 2 - 1, -(e.clientY / canvas.clientHeight) * 2 + 1);
       this.raycaster.setFromCamera(ndc, this.camera);
-      const usable = [...this.spots.values()].filter((sp) => sp.obj && sp.label() !== null);
-      const things: (Node | Npc | Spot)[] = [...this.nodes.filter((n) => n.hp > 0), ...this.npcs, ...usable];
+      const things = this.targets().filter(t => t.obj && ("kind" in t ? t.hp > 0 : !("use" in t) || t.label() !== null));
       const hits = this.raycaster.intersectObjects(things.map((t) => t.obj!), true);
       if (hits.length) {
         let o: THREE.Object3D | null = hits[0].object;
@@ -1058,7 +946,8 @@ export class World {
             this.doInteract(thing);
           } else {
             const dir = this.player.position.clone().sub(thing.pos).setY(0).normalize();
-            this.target = thing.pos.clone().addScaledVector(dir, thing.radius + 0.9);
+            this.target = this.room || ("use" in thing && thing.id.startsWith("enter-"))
+              ? this.clickPath(thing.pos) : thing.pos.clone().addScaledVector(dir, thing.radius + 0.9);
             this.pendingInteract = thing;
           }
           return;
@@ -1066,10 +955,18 @@ export class World {
       }
       const p = new THREE.Vector3();
       if (this.raycaster.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), p)) {
-        this.target = p;
-        this.pendingInteract = null;
+        this.target = this.room ? this.clickPath(p) : p;
       }
     });
+  }
+
+  private clickPath(p: THREE.Vector3) {
+    const end = p.clone();
+    if (this.room) end.clamp(this.room.bounds.min, this.room.bounds.max).setY(0);
+    const grid = this.room?.grid ?? this.residents.streets;
+    const route = grid.route(this.player.position, end);
+    this.waypoints = (route ?? []).map(q => new THREE.Vector3(q.x,0,q.z));
+    return this.waypoints.shift() ?? end;
   }
 
   private inReach(t: Node | Npc | Spot) {
@@ -1077,7 +974,10 @@ export class World {
   }
 
   interact() {
-    if (this.nearest) this.doInteract(this.nearest);
+    if (this.nearest && !this.paused && !this.hold && !this.cinematic) {
+      this.target = this.pendingInteract = null;
+      this.doInteract(this.nearest);
+    }
   }
 
   private doInteract(t: Node | Npc | Spot) {
@@ -1223,15 +1123,18 @@ export class World {
     }
     if (!this.paused && this.keys.has("e") && this.nearest && "kind" in this.nearest) this.doInteract(this.nearest);
     this.updateNodes(dt);
-    this.weather.update(dt, this.player.position);
-    this.updateAmbient(dt);
+    this.weather.update(dt, this.player.position, !!this.room);
+    this.residents.update(dt, this.player.position, this.talkTo);
+    this.updateVillagers(dt);
+    if (this.room) this.room.light(this.weather.lamps);
+    else this.updateAmbient(dt);
     this.updateBuild(dt);
     if (!this.activity) this.updateCamera(dt);
-    this.updateFades(dt);
+    if (!this.room) this.updateFades(dt);
     this.updatePrompt();
     for (const f of this.frameHooks) f(dt, this.time);
     this.particles.update(dt);
-    this.tickSky(this.time, this.camera);
+    if (!this.room) this.tickSky(this.time, this.camera);
     this.composer.render(dt);
   }
 
@@ -1242,12 +1145,27 @@ export class World {
       this.target = null;
       this.pendingInteract = null;
     } else if (this.target) {
+      const pending = this.pendingInteract;
+      if (pending) {
+        if (!("kind" in pending) && !("use" in pending) && (!pending.obj.visible || pending.obj.parent !== this.player.parent)) {
+          this.target = this.pendingInteract = null;
+          return;
+        }
+        if (this.inReach(pending)) {
+          this.target = this.pendingInteract = null;
+          this.doInteract(pending);
+          this.velocity.set(0,0,0);
+          return;
+        }
+        if (!this.waypoints.length && !("kind" in pending) && !("use" in pending)) this.target.copy(pending.pos);
+      }
       dir.copy(this.target).sub(this.player.position).setY(0);
-      if (dir.length() < 0.15) {
+      if (dir.length() < .15 && this.waypoints.length) {
+        this.target = this.waypoints.shift()!;
+        dir.copy(this.target).sub(this.player.position).setY(0);
+      } else if (dir.length() < 0.15) {
         this.target = null;
-        const p = this.pendingInteract;
         this.pendingInteract = null;
-        if (p && this.inReach(p)) this.doInteract(p);
         dir.set(0, 0, 0);
       }
     }
@@ -1262,13 +1180,14 @@ export class World {
       if (this.target) speed = Math.min(speed, 10 * distance);
       this.facing = Math.atan2(dir.x, dir.z);
     }
+    if (!speed) this.blocked = 0;
     // stepping up to a tree or rock has its own move
     if (this.stepIn) v.set(0, 0, 0);
     else steer(v, dir.x * speed, dir.z * speed, dt);
     speed = 0;
     if (dt > 0 && v.lengthSq() > 1e-4) {
       const next = this.player.position.clone().addScaledVector(v, dt);
-      this.resolve(next);
+      this.resolve(next, dt);
       // a wall takes the push out of the stride
       v.copy(next).sub(this.player.position).divideScalar(dt);
       speed = v.length();
@@ -1277,7 +1196,24 @@ export class World {
     this.animatePlayer(dt, speed);
   }
 
-  private resolve(p: THREE.Vector3) {
+  private resolve(p: THREE.Vector3, dt = 0) {
+    // A walker can stop an approach, but never displace the player. Leave
+    // tangential motion free and let the player squeeze by in a tight gap.
+    const old = this.player.position;
+    let blocked = false;
+    for (const n of this.npcs) if (dt && n.id.startsWith("v:") && n.obj.visible) {
+      const d = Math.hypot(p.x-n.pos.x, p.z-n.pos.z);
+      const before = Math.hypot(old.x-n.pos.x, old.z-n.pos.z);
+      if (d > 0 && d < .7 && d < before && before > .45) {
+        blocked = true;
+        if (this.blocked >= .45) continue;
+        const r = Math.min(before, .7) / d;
+        p.x = n.pos.x + (p.x-n.pos.x)*r;
+        p.z = n.pos.z + (p.z-n.pos.z)*r;
+      }
+    }
+    this.blocked = blocked ? this.blocked + dt : 0;
+    if (this.room) return this.room.resolve(p);
     const pr = 0.35;
     for (let iter = 0; iter < 2; iter++) {
       for (const c of this.colliders) {
@@ -1349,6 +1285,31 @@ export class World {
     }
   }
 
+  private updateVillagers(dt: number) {
+    const t = this.time;
+    // villagers (anim.ts): the head turns to the player first and the body follows; they wave
+    // hello when the player comes close (the player waves back) and gesture while talking
+    for (const [id, v] of this.villagers) {
+      if (!v.visible || v.parent !== this.player.parent) continue;
+      const speed = this.residents.speed(id);
+      const d = this.player.position.distanceTo(v.position);
+      const a = this.animators.get(id);
+      if (!a) continue;
+      const to = Math.atan2(this.player.position.x - v.position.x, this.player.position.z - v.position.z);
+      const attention = speed ? null : a.attend(d, to, this.animators, this.paused || !!this.cinematic);
+      v.rotation.y = (v.userData.heading as Spring).turn(attention ?? v.userData.rot, dt);
+      a.lookAt(attention === null ? null : attention - v.rotation.y);
+      const talking = this.talkTo === `v:${id}`;
+      if (talking !== !!v.userData.talking) a.setLoop((v.userData.talking = talking) ? "talk" : "idle");
+      if (d < 4.2 && !talking && !this.paused && !this.cinematic && t - (this.greeted.get(id) ?? -1e9) > 60) {
+        this.greeted.set(id, t);
+        a.queue("wave", 0.25);
+        if (!this.anim.busy) this.anim.queue("wave", 0.6);
+      }
+      a.update(dt, speed);
+    }
+  }
+
   private updateAmbient(dt: number) {
     const t = this.time;
     // everything that moves in the wind follows its strength, leaning downwind
@@ -1405,25 +1366,6 @@ export class World {
       if (near !== this.pip.userData.near) this.pipEyes?.blink();
       this.pip.userData.near = near;
       this.pipEyes?.update(dt);
-    }
-    // villagers (anim.ts): the head turns to the player first and the body follows; they wave
-    // hello when the player comes close (the player waves back) and gesture while talking
-    for (const [id, v] of this.villagers) {
-      const d = this.player.position.distanceTo(v.position);
-      const a = this.animators.get(id);
-      if (!a) continue;
-      const to = Math.atan2(this.player.position.x - v.position.x, this.player.position.z - v.position.z);
-      const attention = a.attend(d, to, this.animators, this.paused || !!this.cinematic);
-      v.rotation.y = (v.userData.heading as Spring).turn(attention ?? v.userData.rot, dt);
-      a.lookAt(attention === null ? null : attention - v.rotation.y);
-      const talking = this.talkTo === `v:${id}`;
-      if (talking !== !!v.userData.talking) a.setLoop((v.userData.talking = talking) ? "talk" : "idle");
-      if (d < 4.2 && !talking && !this.paused && !this.cinematic && t - (this.greeted.get(id) ?? -1e9) > 60) {
-        this.greeted.set(id, t);
-        a.queue("wave", 0.25);
-        if (!this.anim.busy) this.anim.queue("wave", 0.6);
-      }
-      a.update(dt);
     }
     // sails turn once they're up
     const sp = (n: string) => this.special.get(n);
@@ -1495,6 +1437,8 @@ export class World {
       pos = c.pos;
       look = c.look;
       if (c.t > c.dur) this.cinematic = null;
+    } else if (this.room) {
+      ({ pos, look } = this.room.camera(this.camera.aspect, this.player.position));
     } else {
       this.lift = THREE.MathUtils.lerp(this.lift, this.liftNeeded(), Math.min(1, dt * 3));
       look = this.player.position.clone().add(new THREE.Vector3(0, 1, 0));
@@ -1523,7 +1467,7 @@ export class World {
     let bestD = Infinity;
     if (!this.paused && !this.cinematic && !this.hold) {
       const pp = this.player.position.clone().setY(0);
-      for (const t of [...this.nodes, ...this.npcs, ...this.spots.values()]) {
+      for (const t of this.targets()) {
         if ("kind" in t && t.hp <= 0) continue;
         if ("use" in t && t.label() === null) continue;
         const d = t.pos.distanceTo(pp) - t.radius;
@@ -1565,7 +1509,7 @@ export class World {
   /** Give an activity its own player motion and camera until it returns us
    * to the same place. Leave weather, lighting and the rest of the village live. */
   takeStage(clip: string, frame: (dt: number, animator: Animator) => void) {
-    if (this.paused || this.hold || this.cinematic || this.building || this.pendingHit || this.stepIn) return;
+    if (this.room || this.paused || this.hold || this.cinematic || this.building || this.pendingHit || this.stepIn) return;
     const home = this.playerPos;
     const rotation = this.player.rotation.y;
     this.hold = this.paused = true;
@@ -1605,7 +1549,10 @@ export class World {
   addProp(obj: THREE.Object3D, collide = 0) {
     this.scene.add(obj);
     obj.traverse((o) => (o as THREE.Mesh).isMesh && [(o as THREE.Mesh).material].flat().forEach(addWeather));
-    if (collide > 0) this.colliders.push({ x: obj.position.x, z: obj.position.z, r: collide });
+    if (collide > 0) {
+      this.colliders.push({ x: obj.position.x, z: obj.position.z, r: collide });
+      this.residents.invalidate();
+    }
   }
 
   /** The player's position on the ground (a copy) and the way they face (radians). */
