@@ -36,7 +36,7 @@ when it is the last one visible.
 | `stage_12` | Tool racks: hammers, tongs, a file and a horseshoe on pegs over the trough, a shelf of jars and bars above, and a rack of horseshoes on the right wall |
 | `stage_13` | Charcoal lean-to on the -X side: posts and a shingle roof, a plank bin heaped with charcoal (shovel stuck in), stacked firewood, two coal sacks |
 | `stage_14` | The yard on the +X side: a workbench with a vise and horseshoes under the window, a grindstone with a crank over a water tub. A rack of **new tools for the town** (two shovels, a hoe, a pick, a rake, an axe) and a barrel of handles |
-| `stage_15` | Lanterns on both piers (`glow`), the swinging **`sign`** (anvil and hammer) on a bracket off the right pier, and a lucky horseshoe over the lintel. Story props: the **Vane Company crate** (burgundy crest crossed out in chalk) now holding kindling, and **Vane's plan** pinned to the inside of the right wall with a knife, a pond and hills marked with red crosses (drain the pond, quarry the hills). Pots of flowers by the front |
+| `stage_15` | Lanterns on both piers (`glow`), the swinging **`sign`** (anvil and hammer) on a bracket off the right pier, and a lucky horseshoe over the lintel. Story props: the **Chuck Company crate** (burgundy crest crossed out in chalk) now holding kindling, and **Chuck's plan** pinned to the inside of the right wall with a knife, a pond and hills marked with red crosses (drain the pond, quarry the hills). Pots of flowers by the front |
 
 Preview renders: `art/previews/forge_stage_01.png` … `forge_stage_15.png` and `forge.png`.
 
@@ -71,6 +71,6 @@ node. AO is baked in vertex colours (`COLOR_0`) on every mesh, as for the other 
 - **Extra colours.** The script adds these to `common.PALETTE` at runtime, so `common.py` is
   unchanged:
   - `coal`, `soot`, `water` (roughness 0.15), `leather`, `iron_light`
-  - `vane` (Lord Vane's burgundy), `paper`, `tile_moss`, `sack_dark`
+  - `vane` (Lord Chuck's burgundy), `paper`, `tile_moss`, `sack_dark`
 - **Floor collision:** the smithy floor is 0.3 m up, and the long front step (0.16 m) runs
   across the opening.

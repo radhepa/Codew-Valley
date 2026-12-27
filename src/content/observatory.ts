@@ -6,7 +6,7 @@ import type { Building } from "./types.ts";
 // observatory.glb (art/specs/observatory.md, stage_01 … stage_16). No new
 // villager moves in: this is Pip's chapter, and Pip's secret comes out at the
 // rune circle (stage 13). Villagers who drop by speak lines that start with
-// their name ("Rook: ", "Odo: " …).
+// their name ("Rook: ", "Otto: " …).
 const r = String.raw;
 
 /** A listed mistake made from a reference answer: every [from, to] edit must apply. */
@@ -371,7 +371,7 @@ def lantern_colours(colours):
 for hour, colour in zip(watch_hours(21, 5), lantern_colours(colours)):
     print(f"{hour}:00 - lantern {colour}")`;
 
-const SWEEP = r`# Tock's sweeping rune: an endless stream of readings, (angle, glow).
+const SWEEP = r`# Emil's sweeping rune: an endless stream of readings, (angle, glow).
 def sweep(start):
     angle = start
     while True:
@@ -428,16 +428,16 @@ print(f"{len(text.split())} words")`;
 const REGISTER = [
   "stone,keeper,glow,walk",
   "Sleepy Serpent, Bram, 62, 4",
-  "Whistling Mill, Wren, 48, 9",
+  "Whistling Mill, Daria, 48, 9",
   "Fisher's Dock, Marlo, 35, 6",
-  "Market Square, Sable, 71, 3",
+  "Market Square, Myriam, 71, 3",
   "Hearth Bakery, Hazel, ??, 5",
   "",
   "The Forge, Ingrid, 40, 7",
-  "Scribe's Library, Odo, 58, 4",
-  "Apothecary, Mirela, 22, 8",
+  "Scribe's Library, Otto, 58, 4",
+  "Apothecary, Luciana, 22, 8",
   "Town Hall, Thistle, 66, 2",
-  "Clock Tower, Tock, 30, 6",
+  "Clock Tower, Emil, 30, 6",
   "Guild Hall, Rook, 44, ten",
   "",
 ].join("\n");
@@ -572,7 +572,7 @@ export const OBSERVATORY: Building = {
     "And the Hush is lifting. Look at the hill now: grass, rocks, a view. It was always just a hill. It only needed someone to speak up there.",
     "Oh. Oh! I'm sliding. I'm off the stone. My tail is on the grass. Real grass! Nobody told me grass was wet. It's wonderful. It's cold. It's wonderful!",
     "Bram: Pip? You're off your rock!",
-    "Wren: PIP'S OFF THE ROCK! Everyone! Come and look!",
+    "Daria: PIP'S OFF THE ROCK! Everyone! Come and look!",
     "Rook: Steady, all of you. Give the serpent a moment. Three hundred years is a long time to sit still.",
     "She bound me to wait for a speaker. Not one who borrowed the words, but one who learned them, out loud, wrong and then right, and passed them on. That's you. Every one of those years was worth it.",
     "Thistle: By the powers vested in me by eight voters and one serpent, I declare this valley... Pip, you say it. You've earned it.",
@@ -648,7 +648,7 @@ got = call("find_stake", ring, "Cedar")
 check(got == 2, "find_stake(['Ash', 'Birch', 'Cedar'], 'Cedar') gave back " + _short(got) + ", but Cedar is at position 2. Does your search give up before it reaches the last stake?")
 got = call("find_stake", ring, "Rowan")
 check(got is not None, "When the name isn't on the ring, find_stake gave back None. Once every stake has been checked and none matched, give back -1.")
-check(got == -1, "find_stake(['Ash', 'Birch', 'Cedar'], 'Rowan') gave back " + _short(got) + ", but Rowan isn't on the ring at all, so the answer is -1.")
+check(got == -1, "find_stake(['Ash', 'Birch', 'Cedar'], 'Asha') gave back " + _short(got) + ", but Asha isn't on the ring at all, so the answer is -1.")
 got = call("find_stake", ["Oak", "Elm", "Oak", "Elm"], "Elm")
 check(got == 1, "Two stakes can share a name. find_stake(['Oak', 'Elm', 'Oak', 'Elm'], 'Elm') should give back 1, the first Elm, but gave back " + _short(got) + ". Stop looking the moment you find one.")
 got = call("find_stake", [], "Oak")
@@ -834,8 +834,8 @@ check(any(4001 in _nums(l) for l in lines), "Print a line for star 4001 from ton
       topic: "counting steps",
       cost: { wood: 0, stone: 9 },
       intro: [
-        "The lower walls are going up, and Odo has come puffing up the hill with a book under each arm. He heard about binary search and thinks it sounds like cheating.",
-        "Odo: My dear founder, I have searched shelves one book at a time for thirty-one years. If there is a quicker way, I demand to see the numbers. Gently. With footnotes.",
+        "The lower walls are going up, and Otto has come puffing up the hill with a book under each arm. He heard about binary search and thinks it sounds like cheating.",
+        "Otto: My dear founder, I have searched shelves one book at a time for thirty-one years. If there is a quicker way, I demand to see the numbers. Gently. With footnotes.",
         "Let's give him numbers. Teach both searches to count how many stars they look at, then race them on the same catalogue. A function can hand back two things at once: `return spot, looks` gives back a tuple.",
       ],
       codex: ["binary-search", "searching"],
@@ -917,7 +917,7 @@ check(_saved([76, 4001, 9990]) in _nums(" ".join(vlines)), "With another night's
         mistake(S04, ["    saved += slow - fast", "    saved += slow"]),
         mistake(S04, ["print(f\"Halving saved {saved} looks tonight.\")", "print(\"Halving saved 1945 looks tonight.\")"]),
       ],
-      done: "Odo: Ten looks against hundreds! I shall have to rewrite chapter six. And seven. Possibly the whole index. Don't tell my publisher. I don't have a publisher. Don't tell them anyway.",
+      done: "Otto: Ten looks against hundreds! I shall have to rewrite chapter six. And seven. Possibly the whole index. Don't tell my publisher. I don't have a publisher. Don't tell them anyway.",
     },
     {
       id: "o05-heaviest-first",
@@ -1101,7 +1101,7 @@ check(any("12" in l and "33" in l and l.find("14") < l.find("15") for l in lines
       topic: "sort keys",
       cost: { wood: 4, stone: 6 },
       intro: [
-        "Six tall windows with leaded glass, and Ysolde wanted every one to face a constellation. Odo copied her window list from the charts, and it's jumbled.",
+        "Six tall windows with leaded glass, and Ysolde wanted every one to face a constellation. Otto copied her window list from the charts, and it's jumbled.",
         "Her rule, in the margin: *by constellation, A to Z; within one constellation, the brightest star first; and if two glow the same, by name.* That's sorting by three things at once!",
         "`sorted` can do it if you give it a **key**: a function that turns each item into the thing to compare. If the key gives back a tuple, Python compares the first parts, and only looks at the next part when those are equal.",
       ],
@@ -1137,17 +1137,17 @@ check(any("12" in l and "33" in l and l.find("14") < l.find("15") for l in lines
 `,
       tests: PRE + r`def S(name, con, glow):
     return {"name": name, "constellation": con, "glow": glow}
-chart = [S("Wren", "Heron", 5), S("Bell", "Anvil", 3), S("Crest", "Heron", 9), S("Moss", "Anvil", 7), S("Ash", "Heron", 5), S("Pike", "Comb", 1)]
+chart = [S("Daria", "Heron", 5), S("Bell", "Anvil", 3), S("Crest", "Heron", 9), S("Moss", "Anvil", 7), S("Ash", "Heron", 5), S("Pike", "Comb", 1)]
 copy = [dict(s) for s in chart]
 got = call("window_order", chart)
 check(chart == copy, "window_order changed the list it was given. Use sorted, which makes a new list, instead of .sort().")
 check(isinstance(got, list), "window_order should give back a list of names, but gave back " + _short(got) + ".")
 check(all(isinstance(g, str) for g in got), "window_order should give back just the names, but the list holds " + _short(got) + ".")
-want = ["Moss", "Bell", "Pike", "Crest", "Ash", "Wren"]
-check(got != ["Bell", "Moss", "Pike", "Wren", "Crest", "Ash"], "The constellations are in the right order, but within one constellation the brightest star goes first.")
-check(got[:2] != ["Wren", "Crest"] and got[0] in ["Moss", "Bell"], "The constellations go A to Z: Anvil, then Comb, then Heron. window_order gave back " + _short(got) + ".")
+want = ["Moss", "Bell", "Pike", "Crest", "Ash", "Daria"]
+check(got != ["Bell", "Moss", "Pike", "Daria", "Crest", "Ash"], "The constellations are in the right order, but within one constellation the brightest star goes first.")
+check(got[:2] != ["Daria", "Crest"] and got[0] in ["Moss", "Bell"], "The constellations go A to Z: Anvil, then Comb, then Heron. window_order gave back " + _short(got) + ".")
 check(got[:2] != ["Bell", "Moss"], "Within the Anvil, Moss (glow 7) is brighter than Bell (glow 3), so Moss goes first: brightest first.")
-check(got[-2:] != ["Wren", "Ash"], "Ash and Wren both glow 5, so the rule's last part decides: by name, A to Z.")
+check(got[-2:] != ["Daria", "Ash"], "Ash and Daria both glow 5, so the rule's last part decides: by name, A to Z.")
 check(got == want, "For that chart, window_order gave back " + _short(got) + ", but Ysolde's rule gives " + _short(want) + ".")
 chart = [S("Tarn", "Ox", 2), S("Hob", "Lute", 8), S("Fen", "Ox", 2), S("Dart", "Lute", 9), S("Gale", "Ox", 6)]
 got = call("window_order", chart)
@@ -1178,8 +1178,8 @@ check(all(s >= 0 for s in spots) and spots == sorted(spots), "Print the starter'
       topic: "recursion",
       cost: { wood: 9, stone: 1 },
       intro: [
-        "The stargazing gallery wraps round the top of the tower, and Tock is fitting the railing. Tock has found something odd in Ysolde's notes.",
-        "Tock: She describes the railing like this: *a railing of n rings is one ring of n posts on top of a railing of n − 1 rings.* She explains the railing... using the railing! Delightful. Possibly broken. I love it.",
+        "The stargazing gallery wraps round the top of the tower, and Emil is fitting the railing. Emil has found something odd in Ysolde's notes.",
+        "Emil: She describes the railing like this: *a railing of n rings is one ring of n posts on top of a railing of n − 1 rings.* She explains the railing... using the railing! Delightful. Possibly broken. I love it.",
         "That's **recursion**: a function that calls itself on a smaller version of the same problem. It needs a **base case**, a problem so small you can answer it straight away, or it calls itself forever.",
         "From up on that gallery you can see the whole valley, you know. The pond, the roofs, the smoke from Bram's chimney. I mean. I imagine you can. One imagines.",
       ],
@@ -1255,8 +1255,8 @@ check("hello hello" in out, "Print the dome's echo of hello, twice (ask echo).")
       topic: "recursion over a list",
       cost: { wood: 10, stone: 1 },
       intro: [
-        "The dome's frame: a timber ring, and curved ribs meeting at the crown. Tock has measured every rib, and Ysolde's note says how to check them. Recursively, of course.",
-        "Tock: *The timber in a frame is the first rib, plus the timber in all the other ribs.* And the longest rib is either the first one, or the longest of the rest. She explained everything with itself! I'd have liked her enormously.",
+        "The dome's frame: a timber ring, and curved ribs meeting at the crown. Emil has measured every rib, and Ysolde's note says how to check them. Recursively, of course.",
+        "Emil: *The timber in a frame is the first rib, plus the timber in all the other ribs.* And the longest rib is either the first one, or the longest of the rest. She explained everything with itself! I'd have liked her enormously.",
         "Lists are made for recursion: a list is its first item, plus the rest of the list. `ribs[1:]` is the rest, a new list one shorter. Keep handing over the rest and you always end up at the smallest list of all.",
       ],
       codex: ["recursion-data", "recursion"],
@@ -1322,7 +1322,7 @@ check(421 in _nums(out), "Print the frame's longest rib (ask longest).")`,
         mistake(S09, ["    return ribs[0] + timber(ribs[1:])", "    return timber(ribs[1:])"]),
         mistake(S09, ["    if len(ribs) == 1:\n        return ribs[0]\n    rest = longest(ribs[1:])\n    if ribs[0] > rest:\n        return ribs[0]\n    return rest", "    return max(ribs)"]),
       ],
-      done: "Ribs up, crown ring on. It looks like the inside of a great wooden flower. Or a whale. A nice whale. Tock says the frame is perfect, and Tock is suspicious of perfect, so that's high praise.",
+      done: "Ribs up, crown ring on. It looks like the inside of a great wooden flower. Or a whale. A nice whale. Emil says the frame is perfect, and Emil is suspicious of perfect, so that's high praise.",
     },
     {
       id: "o10-constellations",
@@ -1476,7 +1476,7 @@ check(len(watch) == len(want), "Print tonight's watch, 21 to 5: one line for eac
 for (hour, colour), line in zip(want, watch):
     check(hour in _nums(line) and colour in line, "In tonight's watch, hour " + str(hour) + " should have the " + colour + " lantern, but the line says: " + line)`,
       hints: [
-        "Think of Tock's clock: what hour comes after 23? How does the watch know it's finished? And for the lantern: what should happen when it runs out of colours?",
+        "Think of Emil's clock: what hour comes after 23? How does the watch know it's finished? And for the lantern: what should happen when it runs out of colours?",
         "`yield` inside a loop hands out one value each time round, and `return` inside a generator ends it. `% 24` turns 24 back into 0. A generator can loop forever with `while True:`, and that's fine: it only runs when someone asks for the next value, and `zip` stops asking as soon as one side runs out.",
         "`hour = start`, then a `while True:` loop that yields `hour`, finishes with `return` when `hour == end`, and otherwise moves on with `hour = (hour + 1) % ___`. For the colours: a `for` loop that yields each colour, inside a `while True:`.",
       ],
@@ -1498,7 +1498,7 @@ for (hour, colour), line in zip(want, watch):
       topic: "generator expressions and next()",
       cost: { wood: 3, stone: 9 },
       intro: [
-        "The great brass telescope, on its stone pier, reaching out through the slit! Tock has fitted it with a rune that sweeps the sky and reports what it sees, one reading at a time. Forever.",
+        "The great brass telescope, on its stone pier, reaching out through the slit! Emil has fitted it with a rune that sweeps the sky and reports what it sees, one reading at a time. Forever.",
         "Forever is a problem. Ask for a list of an endless sweep and Python tries to finish the list, and never does. Instead: `next()` takes one reading when you want it, and a **generator expression** (a comprehension in round brackets) looks through readings lazily, one at a time, stopping when it has what it needs.",
         "The socket at the end, where the lens goes, is empty. Dark. Don't look at it too long. Look at the sky.",
       ],
@@ -1579,7 +1579,7 @@ check(49 in nums, "Print how many of the first 100 readings of sweep(0) glow abo
         mistake(S12, ["    return next(angle for angle, glow in readings if glow > limit)", "    return next(glow for angle, glow in readings if glow > limit)"]),
         mistake(S12, ["    return [next(readings) for _ in range(n)]", "    taken = []\n    for reading in readings:\n        if len(taken) == n:\n            break\n        taken.append(reading)\n    return taken"]),
       ],
-      done: "The telescope's in, sweeping and reporting, and Tock is happier than I've ever seen anyone be about brass. But look at the end of it: the lens socket, still empty, still dark. ...I know where the lens is. I've always known. Come and sit by the stone. There's something I should have told you a long time ago.",
+      done: "The telescope's in, sweeping and reporting, and Emil is happier than I've ever seen anyone be about brass. But look at the end of it: the lens socket, still empty, still dark. ...I know where the lens is. I've always known. Come and sit by the stone. There's something I should have told you a long time ago.",
     },
     {
       id: "o13-binding-verse",
@@ -1744,7 +1744,7 @@ check(9 in nums, "Print how many stones were read from stones.csv.")
 check(2 in nums, "Print how many lines of stones.csv the Hush smudged.")
 first = [out.find(n) for n in ["Apothecary", "Clock Tower", "Fisher's Dock"]]
 check(all(p >= 0 for p in first) and first == sorted(first), "Print the three dimmest stones, dimmest first.")
-check("Mirela" in out and "Tock" in out and "Marlo" in out, "Print the keeper beside each of the three dimmest stones.")`,
+check("Luciana" in out and "Emil" in out and "Marlo" in out, "Print the keeper beside each of the three dimmest stones.")`,
       hints: [
         "Open stones.csv and read it with your own eyes first. What does each line hold? Which lines would trip up `int()`, and what should happen to them? What should one stone look like once it's in Python?",
         "`csv.DictReader` gives one dictionary per line, keyed by the header, and skips blank lines for you. Put the risky part inside `try:` and count in `except ValueError:` instead of crashing. A key function that gives back a tuple sorts by two things, like at the windows.",
@@ -1769,7 +1769,7 @@ check("Mirela" in out and "Tock" in out and "Marlo" in out, "Print the keeper be
       topic: "planning with your program",
       cost: { wood: 7, stone: 5 },
       intro: [
-        "Odo carried up Ysolde's brass orrery, Mirela potted herbs by the door, and somebody left a blanket and a stack of books on the bench. Bram, I suspect. It looks as if someone lives up there now.",
+        "Otto carried up Ysolde's brass orrery, Luciana potted herbs by the door, and somebody left a blanket and a stack of books on the bench. Bram, I suspect. It looks as if someone lives up there now.",
         "Tonight's the night. At nine o'clock you walk the round from the hill, relighting the dimmest stones first, and you must be back by eleven, when the Heron stands over the dome. Each stone is a trip there, five minutes to relight, and the walk back. Any stone you can't fit in, its keeper relights.",
         "I copied your loader and sorter from the lanterns' rune into this one, so you can build on them. Big programs grow like that: one tested piece on top of another.",
       ],
@@ -1783,7 +1783,7 @@ print(f"{hours % 24:02}:{mins:02}")`,
         why: "21 * 60 + 185 is 1445 minutes, which divmod splits into 24 hours and 5 minutes. % 24 turns 24 into 0, and :02 pads each number to two digits.",
       },
       task: [
-        "`clock(minutes)`: the time on Tock's clock that many minutes after nine in the evening, with two digits for the hours and two for the minutes, like `21:00` or `00:10` (the clock goes round at midnight).",
+        "`clock(minutes)`: the time on Emil's clock that many minutes after nine in the evening, with two digits for the hours and two for the minutes, like `21:00` or `00:10` (the clock goes round at midnight).",
         "`lighting_round(stones, minutes)`: a generator for your round. Go through the stones dimmest first. If a trip would bring you back later than `minutes` after nine, skip that stone (a nearer one might still fit). For each stone you do relight, yield the minute it's lit (when its five minutes are up), its name and its keeper.",
         "Write tonight's plan, back by eleven, into `night_plan.txt`: one line for each stone on your round, with its time from `clock`, the stone and its keeper. Then print how many stones you'll relight, and which keepers relight their own.",
       ],
@@ -1811,7 +1811,7 @@ check(got == "21:07", "clock(7) should be '21:07', but gave back " + _short(got)
 got = call("clock", 65)
 check(got == "22:05", "clock(65) should be '22:05', but gave back " + _short(got) + ".")
 got = call("clock", 190)
-check(got != "24:10", "clock(190) gave back '24:10', but Tock's clock goes round at midnight: '00:10'.")
+check(got != "24:10", "clock(190) gave back '24:10', but Emil's clock goes round at midnight: '00:10'.")
 check(got == "00:10", "clock(190) should be '00:10', but gave back " + _short(got) + ".")
 from itertools import islice as _islice
 def R(stone, keeper, glow, walk):
@@ -1833,12 +1833,12 @@ check(got == [(10, "A", "Ay"), (22, "C", "Cee"), (36, "D", "Dee")], "With 50 min
 got = plan_for(60)
 check(got == [(10, "A", "Ay"), (40, "B", "Bee")], "With 60 minutes, B's trip gets you back at exactly minute 60, which is in time. The round should be A at 10 and B at 40, but lighting_round gave " + _short(got) + ".")
 check(plan is not None, "Write tonight's plan into night_plan.txt.")
-want = [("21:13", "Apothecary", "Mirela"), ("21:32", "Clock Tower", "Tock"), ("21:49", "Fisher's Dock", "Marlo"), ("22:07", "The Forge", "Ingrid"), ("22:28", "Whistling Mill", "Wren"), ("22:46", "Scribe's Library", "Odo"), ("22:57", "Town Hall", "Thistle")]
+want = [("21:13", "Apothecary", "Luciana"), ("21:32", "Clock Tower", "Emil"), ("21:49", "Fisher's Dock", "Marlo"), ("22:07", "The Forge", "Ingrid"), ("22:28", "Whistling Mill", "Daria"), ("22:46", "Scribe's Library", "Otto"), ("22:57", "Town Hall", "Thistle")]
 check(len(plan) == len(want), "Tonight's round, back by eleven, has " + str(len(want)) + " stones, so night_plan.txt should have " + str(len(want)) + " lines, but it has " + str(len(plan)) + ". Did you give lighting_round the right number of minutes?")
 for (t, stone, keeper), line in zip(want, plan):
     check(t in line and stone in line and keeper in line, "In night_plan.txt, " + stone + " should be lit at " + t + " by its round, with its keeper " + keeper + ", but the line says: " + line)
 check(7 in _nums(out), "Print how many stones you'll relight on your round.")
-check("Bram" in out and "Sable" in out, "Print which keepers relight their own stones: the ones whose stones aren't on your round.")`,
+check("Bram" in out and "Myriam" in out, "Print which keepers relight their own stones: the ones whose stones aren't on your round.")`,
       hints: [
         "Walk one trip on paper: leave at minute 0, walk 8 minutes, relight for 5, walk 8 back. When is the stone lit? When are you home? Now: what decides whether the next trip is allowed, and what happens to the clock after it?",
         "Keep a clock variable that only moves forward. For each stone, work out when you'd be home. If that's past the limit, `continue` to the next stone; otherwise `yield` and move the clock on. `divmod(95, 60)` gives `(1, 35)`, and `f\"{7:02}\"` writes 7 as `07`.",

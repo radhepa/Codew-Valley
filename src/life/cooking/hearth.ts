@@ -6,7 +6,7 @@ import { KitchenFx } from "./fx.ts";
 import { cookSfx } from "./sound.ts";
 
 // The places you cook, in the world: Bram's hearth by the Sleepy Serpent (art/scripts/cook_hearth.py),
-// Hazel's oven (the bakery model's own oven) and Wren's millstone (the mill's door). This file
+// Hazel's oven (the bakery model's own oven) and Daria's millstone (the mill's door). This file
 // owns their 3D side: placing the hearth, its fire and light, the pot's steam and bubbles, the
 // soup's colour, the food in the pan, and the dish that comes out at the end.
 
@@ -206,7 +206,7 @@ export function ovenPlaces() {
   return { mouth, stand: new THREE.Vector3(mouth.x, 0, mouth.z + 1.05), spot: new THREE.Vector3(mouth.x, 0, mouth.z + 0.45) };
 }
 
-/** Wren's millstone: the mill's door (mill.glb, the tower faces the camera). */
+/** Daria's millstone: the mill's door (mill.glb, the tower faces the camera). */
 export function millPlaces() {
   const m = siteInfo("mill");
   if (!m) return null;

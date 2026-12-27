@@ -43,15 +43,15 @@ basket["pears"] = 5
 basket["plums"] = 3
 print(basket)`, out: "{'pears': 5, 'plums': 3}" },
       { p: "`+=` and `-=` work on an entry that's already there, just like on a variable." },
-      { code: r`scores = {"Wren": 4}
-scores["Wren"] += 3
-print(scores["Wren"])`, out: "7" },
+      { code: r`scores = {"Daria": 4}
+scores["Daria"] += 3
+print(scores["Daria"])`, out: "7" },
       { tip: "`+=` on a key that isn't there yet is a KeyError: there's no old value to add to. Give the entry a starting value first." },
       { code: r`scores = {}
 scores["Bram"] += 1`, err: "KeyError" },
       { h: "Removing entries" },
       { p: "`del d[key]` removes an entry. `d.pop(key)` removes it **and** gives you back the value it held." },
-      { code: r`coats = {"red": "Hazel", "green": "Marlo", "grey": "Odo"}
+      { code: r`coats = {"red": "Hazel", "green": "Marlo", "grey": "Otto"}
 del coats["grey"]
 who = coats.pop("red")
 print(who)
@@ -101,8 +101,8 @@ print(inks.get("blue"))`, out: "3\n0\nNone" },
       { tip: "`.get` only reads. It never adds the key to the dictionary, so the default isn't stored anywhere unless you store it yourself." },
       { p: "The default can be any value you like: 0, an empty string, an empty list, or even the key itself." },
       { code: r`nicknames = {"Bartholomew": "Bram"}
-for name in ["Bartholomew", "Wren"]:
-    print(nicknames.get(name, name))`, out: "Bram\nWren" },
+for name in ["Bartholomew", "Daria"]:
+    print(nicknames.get(name, name))`, out: "Bram\nDaria" },
     ],
   },
   {
@@ -211,20 +211,20 @@ print(cupboard)`, out: "{'jars': ['jam', 'honey']}" },
     summary: "sorted() on the keys, by value with key=, by length, and reverse.",
     blocks: [
       { p: "`sorted(d)` gives back a **new list** of the dictionary's keys in order: A to Z for text, smallest first for numbers. The dictionary itself doesn't change." },
-      { code: r`ages = {"Rook": 70, "Fern": 7, "Tock": 41}
-print(sorted(ages))`, out: "['Fern', 'Rook', 'Tock']" },
+      { code: r`ages = {"Rook": 70, "Fern": 7, "Thistle": 66}
+print(sorted(ages))`, out: "['Fern', 'Rook', 'Thistle']" },
       { h: "Sorting by something else: key=" },
       { p: "`key=` takes a **function**. sorted calls it on every item and sorts by the answers. `ages.get` is a function that answers \"what's this key's value?\", so this sorts the names by age:" },
-      { code: r`ages = {"Rook": 70, "Fern": 7, "Tock": 41}
-print(sorted(ages, key=ages.get))`, out: "['Fern', 'Tock', 'Rook']" },
+      { code: r`ages = {"Rook": 70, "Fern": 7, "Thistle": 66}
+print(sorted(ages, key=ages.get))`, out: "['Fern', 'Thistle', 'Rook']" },
       { p: "`len` is a function too, so `key=len` sorts by length. Items with the same answer keep the order they already had (here `owl` stays before `ink`)." },
       { code: r`words = ["owl", "a", "lantern", "ink"]
 print(sorted(words, key=len))`, out: "['a', 'owl', 'ink', 'lantern']" },
       { h: "Upside down, and just the first few" },
       { p: "`reverse=True` turns the order upside down, and items with the same answer still keep their order. A slice of the sorted list keeps just the front of it." },
-      { code: r`ages = {"Rook": 70, "Fern": 7, "Tock": 41}
+      { code: r`ages = {"Rook": 70, "Fern": 7, "Thistle": 66}
 print(sorted(ages, reverse=True))
-print(sorted(ages, key=ages.get)[:2])`, out: "['Tock', 'Rook', 'Fern']\n['Fern', 'Tock']" },
+print(sorted(ages, key=ages.get)[:2])`, out: "['Thistle', 'Rook', 'Fern']\n['Fern', 'Thistle']" },
       { h: "Your own key function" },
       { p: "Any function that takes one item and gives back something to sort by will do." },
       { code: r`def last_letter(word):

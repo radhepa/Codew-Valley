@@ -1,4 +1,4 @@
-"""Apothecary and herb garden (building 8, Mirela): a crooked timber-and-stone cottage with a
+"""Apothecary and herb garden (building 8, Luciana): a crooked timber-and-stone cottage with a
 glass lean-to greenhouse on its +X gable and raised herb beds on the -X side, in 14 cumulative
 stages (stage_01 .. stage_14). See art/specs/apothecary.md.
 
@@ -214,7 +214,7 @@ def pot(p, x, y, z, s=1.0, matname="terracotta"):
 # ------------------------------------------------------------------ stages
 
 def stage_01(p, rnd, extra):
-    """Cleared dirt patch, survey stakes and string around the cottage, Mirela's plan and seedlings."""
+    """Cleared dirt patch, survey stakes and string around the cottage, Luciana's plan and seedlings."""
     pts = []
     for i in range(40):
         a = TAU * i / 40
@@ -857,7 +857,7 @@ def bottle(p, x, y, z, kind=0, s=1.0, rot=0.0):
 
 def stage_14(p, rnd, extra):
     """Lived in: drying herbs on poles under the front eave, softly glowing potion bottles (`glow`)
-    on a display table and the sills, Mirela's big tonic flask, a lantern by the door, a bench, a
+    on a display table and the sills, Luciana's big tonic flask, a lantern by the door, a bench, a
     cauldron under the gable window, and a hanging sign at the garden gate."""
     # drying poles hung from the rafter tails
     yp = -D - 0.3
@@ -887,7 +887,7 @@ def stage_14(p, rnd, extra):
     for i, (dx, dy, kind, s) in enumerate(((-0.42, 0.05, 0, 0.9), (-0.3, -0.07, 1, 1.0), (-0.17, 0.08, 2, 0.9),
                                            (0.17, 0.07, 1, 0.85), (0.29, -0.06, 0, 1.0), (0.42, 0.06, 2, 0.8))):
         bottle(p, tx + dx, ty + dy, 0.805, kind, s, rot=30 * i)
-    # Mirela's tonic: the big flask in the middle, with a paper tag
+    # Luciana's tonic: the big flask in the middle, with a paper tag
     bottle(p, tx, ty, 0.805, 0, 2.0)
     p.box((0.07, 0.005, 0.09), (tx + 0.11, ty - 0.13, 0.98), "white", rot=(0, 0, 10))
     p.add(bm_tube([(tx + 0.03, ty - 0.03, 1.13), (tx + 0.1, ty - 0.12, 1.02)], 0.004, 3), "straw_dark")

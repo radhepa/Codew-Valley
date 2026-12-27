@@ -147,7 +147,7 @@ export const LETTERS_LIST_RUNE: LifeRune = {
   intro: [
     "Bram: One a winter, friend. Never sent a single one. And look at them. Mixed up like a stew someone sat on.",
     "Bram: Put them in order for me? Then tell me the first winter, the newest, and how many there are. I've lost count. Or I'm scared to know.",
-    "Sort the list like Sable's price tags. Then the first and last items are the oldest and newest, and `len()` counts them.",
+    "Sort the list like Myriam's price tags. Then the first and last items are the oldest and newest, and `len()` counts them.",
   ],
   codex: ["sorting", "list-index", "list-maths"],
   quiz: {

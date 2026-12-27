@@ -25,20 +25,20 @@ handcart front-right.
 | `stage_05` | Well roof: two posts with braces, a windlass with a crank, a shingled gable roof with knobbed ends, and the hanging bucket (`bucket`) |
 | `stage_06` | Five bare stall frames: posts on stone pads, roof beams, plank counters, back shelves; a sawhorse and spare planks |
 | `stage_07` | Striped cloth roofs on every stall; the front flaps with scalloped valances are `awning_01` … `awning_05` |
-| `stage_08` | The village's own goods: produce stall (apples, cabbages, carrots, pumpkins, baskets of potatoes, onion strings) and bread & flour stall (loaves, buns, Wren's flour sacks, a wheat sheaf) |
+| `stage_08` | The village's own goods: produce stall (apples, cabbages, carrots, pumpkins, baskets of potatoes, onion strings) and bread & flour stall (loaves, buns, Daria's flour sacks, a wheat sheaf) |
 | `stage_09` | Marlo's fish stall (fish on ice, fish hung from the beam, barrel, coiled net with floats) and the cloth & pottery stall (folded cloth, bolts, jugs, big pots, a rolled rug) |
-| `stage_10` | Sable's trading stall, the grandest: brass balance, open chest of coins, bottles and trinket boxes, rugs over the rail, an iron-banded chest, rolled rugs, Sable's hanging coin sign |
+| `stage_10` | Myriam's trading stall, the grandest: brass balance, open chest of coins, bottles and trinket boxes, rugs over the rail, an iron-banded chest, rolled rugs, Myriam's hanging coin sign |
 | `stage_11` | Notice post near the entrance: post on a stone, board with a little shingle roof, the first notices (market days, a lost goat, a child's drawing of Pip), paste pot and brush |
 | `stage_12` | Bunting: four tall poles at the corners with pennants and brass knobs, five strings of pennants (`bunting_01` … `bunting_05`) |
 | `stage_13` | Lived in: two benches by the well, a handcart of sacks, barrels and stacked crates between the stalls, sacks, a water trough, a broom |
-| `stage_14` | Opening day: lanterns on every stall and on the two front poles (`glow`), flower planters at the entrance, and **Lord Vane's writ** nailed over the notices with a red wax seal and black ribbon (the end of Act I) |
+| `stage_14` | Opening day: lanterns on every stall and on the two front poles (`glow`), flower planters at the entrance, and **Lord Chuck's writ** nailed over the notices with a red wax seal and black ribbon (the end of Act I) |
 
-Stalls (centre, facing), so the game can place Sable and shoppers:
+Stalls (centre, facing), so the game can place Myriam and shoppers:
 
 | Stall | Centre (Blender x, y) | Faces | Goods |
 |---|---|---|---|
 | 1 | (−4.3, 4.4) | front (−Y) | produce |
-| 2 | (0.0, 4.5) | front (−Y) | **Sable's** trading stall (stand Sable behind it at about (0, 4.9)) |
+| 2 | (0.0, 4.5) | front (−Y) | **Myriam's** trading stall (stand Myriam behind it at about (0, 4.9)) |
 | 3 | (4.3, 4.4) | front (−Y) | cloth and pottery |
 | 4 | (−5.5, 0.2) | +X | fish |
 | 5 | (5.5, 0.2) | −X | bread and flour |

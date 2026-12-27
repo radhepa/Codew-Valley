@@ -18,7 +18,7 @@ Farm → mill → cook → give.
 - **Farming** grows crops by the mill (wheat, vegetables, fruit, herbs).
 - **Fishing** pulls fish (and the odd old coin) out of the pond.
 - **Cooking** turns crops and fish into dishes at Bram's hearth, and bread and
-  tarts in Hazel's oven once the bakery stands. Wheat becomes flour at Wren's
+  tarts in Hazel's oven once the bakery stands. Wheat becomes flour at Daria's
   mill.
 - **Gifts** give it all a purpose: one gift a day per villager, matched to
   their taste (`src/life/gifts.ts`), raising friendship. Dishes are the best
@@ -34,7 +34,7 @@ on the drying rack, smoke from the tavern chimney).
 | System | Opens when | Host | Villager |
 |---|---|---|---|
 | Cooking | the tavern is finished (Bram's hearth) | tavern; baking at the bakery once it's finished | Bram; Hazel for baking |
-| Farming | the mill is finished (its field) | the land beside the mill | Wren |
+| Farming | the mill is finished (its field) | the land beside the mill | Daria |
 | Fishing | the dock is finished | the pond and the pier | Marlo (gives the rod) |
 
 Use `ctx.app.finished("mill")` etc. Before that, nothing of the system shows
@@ -72,10 +72,10 @@ follow CHALLENGES.md. Mark progress with `runeSolved(id)` (`src/life/save.ts`).
   "potato", gifts match tags).
 - `src/life/gifts.ts`: tastes for all 13 villagers by tag or id, one gift a
   day, the gift picker after a chat. Loved tags to cover with items: Pip
-  stew/warm, Bram garlic/cider/hearty, Wren grain/wheat, Marlo rare/old, Sable
-  honey/shiny, Hazel grain/dairy, Ingrid hearty/spicy, Odo tea/old, Mirela
-  herb/flower/chamomile, Thistle peppermint/sweet, Tock oil/shiny/old, Rook
-  tea/hearty, Vane fancy/rare.
+  stew/warm, Bram garlic/cider/hearty, Daria grain/wheat, Marlo rare/old, Myriam
+  honey/shiny, Hazel grain/dairy, Ingrid hearty/spicy, Otto tea/old, Luciana
+  herb/flower/chamomile, Thistle peppermint/sweet, Emil oil/shiny/old, Rook
+  tea/hearty, Chuck fancy/rare.
 - `src/life/save.ts`: `lifeSave(key, init)` for a system's own save (call it
   each time; don't keep the object), `runeSolved`, `markRune`.
 - `src/life/clock.ts`: `clock.day`, `clock.onDawn(fn)`, `clock.timeOfDay`,

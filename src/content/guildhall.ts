@@ -3,7 +3,7 @@ import type { Building } from "./types.ts";
 // The Guild Hall: building 11, taught with classes (SYLLABUS.md). Each challenge
 // adds one stage of guildhall.glb (art/specs/guildhall.md, stage_01 … stage_16).
 // Captain Rook arrives when the chapter opens and speaks lines that start with
-// "Rook: "; Lord Vane comes back to help ("Vane: ", story lines only).
+// "Rook: "; Lord Chuck comes back to help ("Chuck: ", story lines only).
 const r = String.raw;
 
 /** A listed mistake made from a reference answer by swapping pieces. Throws when a piece is missing, so a typo can't quietly turn a "mistake" back into the answer. */
@@ -338,15 +338,15 @@ print(f"{rook.name} the {rook.role}: {rook.years} years on the road")`;
 
 const SOL2 = PAGE3 + r`
 bram = Member("Bram", "cook", 22)
-wren = Member("Wren", "miller", 9)
+daria = Member("Daria", "miller", 9)
 marlo = Member("Marlo", "fisher", 48)
 marlo.years += 2
-total = bram.years + wren.years + marlo.years
+total = bram.years + daria.years + marlo.years
 print(f"Years on the road between us: {total}")`;
 
 const MAIN3 = r`
 bram = Member("Bram", "cook", 22)
-wren = Member("Wren", "miller", 9)
+daria = Member("Daria", "miller", 9)
 marlo = Member("Marlo", "fisher", 50)
 `;
 
@@ -361,34 +361,34 @@ const SOL3 = PAGE3 + r`
         else:
             print("*" * count)
 ` + MAIN3 + r`
-for member in [bram, wren, marlo]:
+for member in [bram, daria, marlo]:
     member.roll_call()
     member.stripes()`;
 
 const SOL4 = PAGE_LV + TRAIN + r`
 
-wren = Member("Wren", "miller", 9)
-wren.train(3)
-print(f"Wren: level {wren.level}, {wren.xp} experience saved")
-wren.train(7)
-print(f"Wren: level {wren.level}, {wren.xp} experience saved")`;
+daria = Member("Daria", "miller", 9)
+daria.train(3)
+print(f"Daria: level {daria.level}, {daria.xp} experience saved")
+daria.train(7)
+print(f"Daria: level {daria.level}, {daria.xp} experience saved")`;
 
 const MAIN5 = r`
 
 rook = Member("Rook", "captain", 31)
 bram = Member("Bram", "cook", 22)
-wren = Member("Wren", "miller", 9)
+daria = Member("Daria", "miller", 9)
 marlo = Member("Marlo", "fisher", 50)
 rook.train(30)
 bram.train(9)
-wren.train(7)
+daria.train(7)
 marlo.train(20)
 
 tent = 18   # kilos
 `;
 
 const SOL5 = PAGE_LV + TRAIN + RANK + LIMIT + MAIN5 + r`
-for member in [rook, bram, wren, marlo]:
+for member in [rook, bram, daria, marlo]:
     if member.pack_limit() >= tent:
         print(member.name)`;
 
@@ -396,35 +396,35 @@ const MAIN6 = r`
 
 rook = Member("Rook", "captain", 31)
 bram = Member("Bram", "cook", 22)
-wren = Member("Wren", "miller", 9)
+daria = Member("Daria", "miller", 9)
 rook.train(30)
 bram.train(9)
-wren.train(7)
+daria.train(7)
 `;
 
 const SOL6 = PAGE_LV + TRAIN + RANK + LIMIT + STR + MAIN6 + r`
 print(rook)
 print(bram)
-print(wren)`;
+print(daria)`;
 
 const SOL7 = LEDGER7 + r`
 
-vane = Member("Vane")
-vane.pack("quill")
-vane.pack("ream of paper")
-vane.pack("very small umbrella")
-print(vane)
-print(vane.kit)`;
+chuck = Member("Chuck")
+chuck.pack("quill")
+chuck.pack("ream of paper")
+chuck.pack("very small umbrella")
+print(chuck)
+print(chuck.kit)`;
 
 const SHEET = r`signups = [
     ("Rook", "captain", 31),
     ("Bram", "cook", 22),
-    ("Wren", "miller", 9),
+    ("Daria", "miller", 9),
     ("Marlo", "fisher", 50),
-    ("Vane", "recruit", 0),
+    ("Chuck", "recruit", 0),
     ("Hazel", "baker", 6),
     ("Ingrid", "smith", 18),
-    ("Odo", "scholar", 40),
+    ("Otto", "scholar", 40),
     ("Thistle", "mayor", 3),
 ]`;
 
@@ -471,82 +471,82 @@ const SPAR = r`
 const MAIN9 = r`
 
 rook = Member("Rook", "captain", 31)
-wren = Member("Wren", "miller", 9)
+daria = Member("Daria", "miller", 9)
 bram = Member("Bram", "cook", 22)
-vane = Member("Vane")
+chuck = Member("Chuck")
 rook.train(30)
-wren.train(10)
+daria.train(10)
 bram.train(9)
 `;
 
 const SOL9 = LEDGER7 + SPAR + MAIN9 + r`
-for member in [rook, bram, vane]:
-    print(member.name, "and Wren, fair match:", member.can_spar(wren))
-hours = rook.mentor(vane)
-print(f"Rook mentored Vane for {hours} hours. {vane}")`;
+for member in [rook, bram, chuck]:
+    print(member.name, "and Daria, fair match:", member.can_spar(daria))
+hours = rook.mentor(chuck)
+print(f"Rook mentored Chuck for {hours} hours. {chuck}")`;
 
 const MAIN10 = r`
 
 rook = Member("Rook", "captain", 31)
 bram = Member("Bram", "cook", 22)
-wren = Member("Wren", "miller", 9)
+daria = Member("Daria", "miller", 9)
 marlo = Member("Marlo", "fisher", 50)
-vane = Member("Vane")
+chuck = Member("Chuck")
 `;
 
 const SOL10 = LEDGER + MAIN10 + r`
-for member in [rook, bram, wren, marlo, vane]:
+for member in [rook, bram, daria, marlo, chuck]:
     print(f"Badge {member.badge}: {member.name}")
 print("Motto:", Member.motto)`;
 
 const MAIN11 = r`
 
-wren = Member("Wren", "miller", 9)
-wren.train(7)
+daria = Member("Daria", "miller", 9)
+daria.train(7)
 `;
 
 const SOL11 = LEDGER + SCOUT + MAIN11 + r`
-tock = Scout("Tock", "scout", 7)
-tock.train(10)
-print(tock)
-print("In fog 3, Tock sees", tock.sight(3), "metres.")
-print("In fog 6, Tock sees", tock.sight(6), "metres.")`;
+emil = Scout("Emil", "scout", 7)
+emil.train(10)
+print(emil)
+print("In fog 3, Emil sees", emil.sight(3), "metres.")
+print("In fog 6, Emil sees", emil.sight(6), "metres.")`;
 
 const MAIN12 = r`
 
-tock = Scout("Tock", "scout", 7)
-tock.train(10)
+emil = Scout("Emil", "scout", 7)
+emil.train(10)
 `;
 
 const SOL12 = LEDGER + SCOUT + HEALER + MAIN12 + r`
-mirela = Healer("Mirela", 12, 20)
-print(mirela)
-print("Tonics Mirela can brew:", mirela.tonics())`;
+luciana = Healer("Luciana", 12, 20)
+print(luciana)
+print("Tonics Luciana can brew:", luciana.tonics())`;
 
 const MAIN13 = r`
 
 rook = Member("Rook", "captain", 31)
-tock = Scout("Tock", "scout", 7)
-mirela = Healer("Mirela", 12, 20)
-vane = Member("Vane")
+emil = Scout("Emil", "scout", 7)
+luciana = Healer("Luciana", 12, 20)
+chuck = Member("Chuck")
 rook.train(30)
-tock.train(10)
-mirela.train(5)
+emil.train(10)
+luciana.train(5)
 `;
 
 const SOL13 = LEDGER + SCOUT_OVER + HEALER_OVER + MAIN13 + r`
-for member in [rook, tock, mirela, vane]:
+for member in [rook, emil, luciana, chuck]:
     print(member, "carries", member.pack_limit(), "kilos")`;
 
 const MAIN14 = r`
 
 yard = [
     Member("Rook", "captain", 31),
-    Scout("Tock", "scout", 7),
-    Healer("Mirela", 12, 20),
+    Scout("Emil", "scout", 7),
+    Healer("Luciana", 12, 20),
     Member("Bram", "cook", 22),
-    Ranger("Sable", "ranger", 12),
-    Member("Vane"),
+    Ranger("Myriam", "ranger", 12),
+    Member("Chuck"),
     Member("Hazel", "baker", 6),
 ]
 `;
@@ -576,18 +576,18 @@ print("Herbs in the yard:", herbs_in(yard))`;
 const MAIN15 = r`
 
 rook = Member("Rook", "captain", 31)
-tock = Scout("Tock", "scout", 7)
-mirela = Healer("Mirela", 12, 20)
+emil = Scout("Emil", "scout", 7)
+luciana = Healer("Luciana", 12, 20)
 bram = Member("Bram", "cook", 22)
-vane = Member("Vane")
+chuck = Member("Chuck")
 rook.train(30)
-tock.train(10)
+emil.train(10)
 bram.train(9)
 `;
 
 const SOL15 = LEDGER + SCOUT_OVER + HEALER_OVER + PARTY + MAIN15 + r`
 road = Party("Hill Road")
-for member in [rook, tock, mirela, bram, vane]:
+for member in [rook, emil, luciana, bram, chuck]:
     print(member.name, "joins:", road.add(member))
 print("The party can carry", road.total_carry(), "kilos.")
 print("Healer along:", road.has_healer())
@@ -596,16 +596,16 @@ print("Leader:", road.leader())`;
 const ROSTER = `name,role,years,level,herbs
 Rook,captain,31,8,0
 Bram,cook,22,3,0
-Wren,miller,9,3,0
+Daria,miller,9,3,0
 Marlo,fisher,50,6,0
-Sable,scout,12,4,0
+Myriam,scout,12,4,0
 Hazel,baker,6,2,0
 Ingrid,smith,18,5,0
-Odo,scholar,40,1,0
-Mirela,healer,12,2,20
+Otto,scholar,40,1,0
+Luciana,healer,12,2,20
 Thistle,mayor,3,1,0
-Tock,scout,7,5,0
-Vane,recruit,0,2,0
+Emil,scout,7,5,0
+Chuck,recruit,0,2,0
 `;
 
 const SUPPLIES = `item,kilos
@@ -690,10 +690,10 @@ export const GUILDHALL: Building = {
   ],
   finale: [
     "Rook: That's the hall. Banners up, yard swept, lookout manned, and a kettle that actually boils. Guild of Willowmere: fall in!",
-    "And they do. Bram with a ladle, Wren with a shovel, Marlo with rope, Ingrid with the new picks, Mirela with her bag, Tock with something that whirs, and Lord Vane with a clipboard.",
+    "And they do. Bram with a ladle, Daria with a shovel, Marlo with rope, Ingrid with the new picks, Luciana with her bag, Emil with something that whirs, and Lord Chuck with a clipboard.",
     "All day the guild works up the north hill road: fallen trees sawn and stacked, boulders rolled aside, old waymarkers stood back up. By evening there's a road all the way to the top, where the storm hangs low over a ring of very old stones.",
-    "Vane: Founder. A word, for the record. My grandfather, eleven greats back, was one of the speakers who left this valley. He took the Old Tongue to the cities and kept it in a drawer.",
-    "Vane: I can't bring him back to teach it. But I can carry shovels for the people who will. I find that's a very great deal better than nothing.",
+    "Chuck: Founder. A word, for the record. My grandfather, eleven greats back, was one of the speakers who left this valley. He took the Old Tongue to the cities and kept it in a drawer.",
+    "Chuck: I can't bring him back to teach it. But I can carry shovels for the people who will. I find that's a very great deal better than nothing.",
     "Rook: Well said, recruit. Even for a lord.",
     "That ring at the top... Pip knows those stones. Pip doesn't know *how* Pip knows them. But they're waiting. Whatever's under that storm, it's been waiting a very long time.",
     "The road is open. Willowmere has a **Guild Hall**, a guild to fill it, and one building left to raise.",
@@ -708,14 +708,14 @@ export const GUILDHALL: Building = {
   chatAfter: [
     "Rook: Guild tea's at dawn. Strong, no sugar. Bring your badge. Don't polish it.",
     "Rook: Road's clear to the top. Whatever's under that storm, we'll meet it together. Not today, though. Today's for tea.",
-    "Rook: Vane's out on the yard every morning, drilling with a practice sword in one hand and a clipboard in the other. He's terrible. He's getting better. Don't tell him I said either.",
+    "Rook: Chuck's out on the yard every morning, drilling with a practice sword in one hand and a clipboard in the other. He's terrible. He's getting better. Don't tell him I said either.",
     "Rook: Same page for everybody, and everybody fills it in differently. That's a guild, recruit. That's all a guild is.",
   ],
   chronicle: {
     title: "The Last Speaker",
     text: [
       "They left the way snow leaves: not all at once, but a little more gone every morning. One spring there were fourteen of us who could speak to the stones. By the autumn there were three.",
-      "Edric Vane went last of all. He kept our ledgers in the finest hand I have ever seen, and he could make a stone sing a column of numbers. I asked him to stay and teach the children. He said the city would listen to him as the valley never could, and that he would come back when he had made something of himself. I do not think he was wicked. I think he was young, and afraid of being ordinary, and the city paid well.",
+      "Edric Chuck went last of all. He kept our ledgers in the finest hand I have ever seen, and he could make a stone sing a column of numbers. I asked him to stay and teach the children. He said the city would listen to him as the valley never could, and that he would come back when he had made something of himself. I do not think he was wicked. I think he was young, and afraid of being ordinary, and the city paid well.",
       "The ones who stayed could not speak to the stones, but they stayed anyway: the miller's family, a fisher and her children, a cook who fed whoever was left. They listened to me kindly. But I had waited too long to teach them, and now the stones answered more slowly every day.",
       "So I am the last speaker in Willowmere, and I am writing that down plainly, because it is true and I am tired of softer words. My small companion sits on the stone beside me as I write, and will not leave it. If you are reading this, someone has learned to speak again, and I was wrong to call myself the last. I have never been so glad to be wrong.",
     ],
@@ -806,7 +806,7 @@ print("Rook the captain: 31 years on the road")`,
       topic: "several objects",
       cost: { wood: 0, stone: 8 },
       intro: [
-        "Rook: Word's got round. Three names on the sign-up sheet already. Bram, Wren, Marlo. Each one wants a page.",
+        "Rook: Word's got round. Three names on the sign-up sheet already. Bram, Daria, Marlo. Each one wants a page.",
         "One class can make as many objects as you like. Every call `Member(...)` makes a brand-new page with its own values, and changing one page leaves the others alone.",
         "Pip's warning: `b = a` does **not** copy a page. It gives the same page a second name, so changing `b` changes `a` too!",
       ],
@@ -826,12 +826,12 @@ print(a.tea)`,
         why: "b = a doesn't make a second cup. It's one cup with two names, so changing b.tea changes the only cup there is, and a.tea is \"nettle\" too.",
       },
       task: [
-        "Give each of today's recruits a page of their own: Bram the cook (22 years on the road), Wren the miller (9) and Marlo the fisher (48).",
+        "Give each of today's recruits a page of their own: Bram the cook (22 years on the road), Daria the miller (9) and Marlo the fisher (48).",
         "Marlo comes back: he forgot the two years he spent fishing before he could properly walk. Correct his page after it's made, by adding to what's on it rather than typing in his new total.",
         "Print the guild's total years on the road, worked out from the three pages.",
       ],
       starter: PAGE3 + r`
-# 1. Three new pages: Bram, Wren and Marlo
+# 1. Three new pages: Bram, Daria and Marlo
 
 # 2. Marlo's correction
 
@@ -844,40 +844,40 @@ def page(n):
     hint = " (If you wrote one name = another, that isn't a new page: it's the same page with two names, so filling it in for one rubbed out the other.)" if len(pages) < 3 else ""
     check(p is not None, "There's no page for " + n + " yet. Each recruit needs a Member of their own." + hint)
     return p
-bram, wren, marlo = page("Bram"), page("Wren"), page("Marlo")
+bram, daria, marlo = page("Bram"), page("Daria"), page("Marlo")
 check(bram.role == "cook" and bram.years == 22, "Bram's page should say cook, 22 years on the road, but it says " + repr(bram.role) + ", " + repr(bram.years) + ".")
-check(wren.role == "miller" and wren.years == 9, "Wren's page should say miller, 9 years on the road, but it says " + repr(wren.role) + ", " + repr(wren.years) + ".")
+check(daria.role == "miller" and daria.years == 9, "Daria's page should say miller, 9 years on the road, but it says " + repr(daria.role) + ", " + repr(daria.years) + ".")
 check(marlo.role == "fisher", "Marlo's role should be fisher, but the page says " + repr(marlo.role) + ".")
 check(marlo.years != 48, "Marlo's page still says 48. Add his two forgotten years to his page after it's made.")
 check("48" in src, "Make Marlo's page with the 48 years he first gave, then correct it: a ledger shows its corrections.")
 check(marlo.years == 50, "Marlo's page says " + repr(marlo.years) + " years. It should be the 48 he first gave plus the 2 he forgot.")
 check(not re.search(r"\.years\s*=\s*50", src), "Add the 2 years to what's already on Marlo's page instead of typing his new total.")
 check(re.search(r"\.years\s*\+=", src) or re.search(r"\.years\s*=\s*\w+\.years\s*\+", src), "Correct Marlo's page by adding to the years already on it.")
-total = bram.years + wren.years + marlo.years
+total = bram.years + daria.years + marlo.years
 check(any(str(total) in l for l in lines), "Print the guild's total years on the road: all three pages added together, after Marlo's correction.")
 _, l2 = again("22", "25", "Bram's 22 years")
 check(any(str(total + 3) in l for l in l2), "If Bram's page said 25 years instead of 22, your total wouldn't change. Add up the three pages' years instead of typing numbers.")`,
       hints: [
         "Each recruit is one call to the class, and each call makes a separate page. Once a page exists, you can read and change its values through its name, a dot and the attribute.",
         "With lanterns: `a = Lantern(\"amber\", 6)` and `b = Lantern(\"blue\", 4)` are two separate lanterns. `b.hours += 3` adds to b's hours only, and `a.hours + b.hours` adds the two together.",
-        "Three lines like `wren = Member(\"Wren\", ..., ...)`, then `marlo.years += ...`, then add `bram.years`, `wren.years` and `marlo.years` together and print the result.",
+        "Three lines like `daria = Member(\"Daria\", ..., ...)`, then `marlo.years += ...`, then add `bram.years`, `daria.years` and `marlo.years` together and print the result.",
       ],
       solution: SOL2,
       wrong: [
         PAGE3 + r`
 bram = Member("Bram", "cook", 22)
-wren = bram
-wren.name = "Wren"
-wren.role = "miller"
-wren.years = 9
+daria = bram
+daria.name = "Daria"
+daria.role = "miller"
+daria.years = 9
 marlo = Member("Marlo", "fisher", 48)
 marlo.years += 2
-print(bram.years + wren.years + marlo.years)`,
+print(bram.years + daria.years + marlo.years)`,
         swap(SOL2, ['"fisher", 48)', '"fisher", 50)'], ["marlo.years += 2\n", ""]),
         swap(SOL2, ["marlo.years += 2\n", ""]),
         swap(SOL2, ["marlo.years += 2", "marlo.years = 50"]),
-        swap(SOL2, ["total = bram.years + wren.years + marlo.years", "total = 81"]),
-        swap(SOL2, ["total = bram.years + wren.years + marlo.years", "total = 22 + 9 + marlo.years"]),
+        swap(SOL2, ["total = bram.years + daria.years + marlo.years", "total = 81"]),
+        swap(SOL2, ["total = bram.years + daria.years + marlo.years", "total = 22 + 9 + marlo.years"]),
       ],
       done: "Rook: Three pages, three people. Marlo's crossed out and corrected, proper ledger fashion. Plinth's down. Stone's honest stuff, like a good ledger.",
     },
@@ -942,7 +942,7 @@ for y in [0, 3, 5, 14, 22]:
     else:
         check(row.count("*") == want, "A member with " + str(y) + " years on the road has " + str(want) + " full five" + ("s" if want > 1 else "") + ", but stripes() printed " + repr(row) + ". Only whole fives earn a stripe; what's left over doesn't.")
         check("no stripes" not in row.lower(), "A member with " + str(y) + " years has stripes, but the line still says no stripes.")
-for n in ["Bram", "Wren", "Marlo"]:
+for n in ["Bram", "Daria", "Marlo"]:
     check(any(n in l and "present" in l.lower() for l in lines), "Call roll_call() on each of the three recruits: " + n + " didn't answer.")
 check(out.count("*") >= 15, "Show the stripes of all three recruits too.")`,
       hints: [
@@ -963,7 +963,7 @@ def roll_call(member):
     print(member.name, "present", member.role)
 ` + MAIN3 + r`
 roll_call(bram)
-roll_call(wren)
+roll_call(daria)
 roll_call(marlo)`,
       ],
       done: "Rook: Three answers, three voices, nobody answering for anybody. Good. Floor's down, too. Mind the sawhorse.",
@@ -1000,15 +1000,15 @@ print(j.honey)`,
       task: [
         "Every new member starts at level 1 with no experience saved up. Give each page a `level` and an `xp` from the moment it's made (nobody passes them in).",
         "A method `train(hours)`: each hour of drill earns 5 experience. Whenever a member has 20 experience saved up, they spend those 20 to go up a level. A long drill can be worth more than one level, and whatever is left over stays saved for next time.",
-        "Send Wren to drill for 3 hours and then 7 more, and print her level and experience after each drill.",
+        "Send Daria to drill for 3 hours and then 7 more, and print her level and experience after each drill.",
       ],
       starter: PAGE3 + r`        # every member starts at level 1, with no experience
 
     # train(hours): 5 experience an hour; every 20 saved buys a level
 
 
-wren = Member("Wren", "miller", 9)
-# Two drills for Wren, with a report after each
+daria = Member("Daria", "miller", 9)
+# Two drills for Daria, with a report after each
 `,
       tests: PRE + r`Member = need_class("Member")
 need_method(Member, "train", 1, "the hours of drill")
@@ -1028,12 +1028,12 @@ check(not (m.level == 3 and m.xp == 0), "Corwin went up a level but lost the lef
 check((m.level, m.xp) == (4, 5), "After a 9-hour drill from level 2 with nothing saved, Corwin's page says level " + str(m.level) + " with " + str(m.xp) + " experience. Work it through on paper: how much does 9 hours earn, and how many 20s does it buy?")
 other = make(Member, "Bea", "cook", 1)
 check((other.level, other.xp) == (1, 0), "A brand-new member should start at level 1 with nothing saved, even after someone else has trained.")
-wren = named(Member, "Wren")
-check(wren is not None, "Keep Wren's page from the starter.")
-check((wren.level, wren.xp) == (3, 10), "Send Wren to drill for 3 hours and then 7 more. Her page says level " + str(wren.level) + " with " + str(wren.xp) + " experience.")
-check(len(lines) >= 2, "Print Wren's level and experience after each drill.")`,
+daria = named(Member, "Daria")
+check(daria is not None, "Keep Daria's page from the starter.")
+check((daria.level, daria.xp) == (3, 10), "Send Daria to drill for 3 hours and then 7 more. Her page says level " + str(daria.level) + " with " + str(daria.xp) + " experience.")
+check(len(lines) >= 2, "Print Daria's level and experience after each drill.")`,
       hints: [
-        "Work Wren's drills out on paper first. How much experience after 3 hours? After 7 more? How many times do you take 20 away? Notice that 'how many times' isn't always once.",
+        "Work Daria's drills out on paper first. How much experience after 3 hours? After 7 more? How many times do you take 20 away? Notice that 'how many times' isn't always once.",
         "A method changes its object through self: `self.honey += spoons`. Repeating something *while* a condition holds is a `while` loop: `while self.honey >= 10:` take 10 away and add one to `self.jars`.",
         "In `__init__`: `self.level = 1` and `self.xp = 0`. In `train`: add `hours * 5` to `self.xp`, then `while self.xp >= 20:` take 20 from `self.xp` and add 1 to ...",
       ],
@@ -1045,9 +1045,9 @@ check(len(lines) >= 2, "Print Wren's level and experience after each drill.")`,
         swap(SOL4, ["while self.xp >= 20:", "while self.xp > 20:"]),
         swap(SOL4, ["self.level = 1", "self.level = 0"]),
         swap(SOL4, ["self.xp += hours * 5", "xp = self.xp + hours * 5"]),
-        swap(SOL4, ["wren.train(7)", "wren.train(4)"]),
+        swap(SOL4, ["daria.train(7)", "daria.train(4)"]),
       ],
-      done: "Rook: Level three by lunch. Wren drills like she mills: no stopping till it's done. Posts are up, recruit. That's the bones of the place.",
+      done: "Rook: Level three by lunch. Daria drills like she mills: no stopping till it's done. Posts are up, recruit. That's the bones of the place.",
     },
     {
       id: "g05-ask-dont-shout",
@@ -1142,7 +1142,7 @@ print("Bram")
 print("Marlo")`,
         swap(SOL5, ['return "veteran"', 'return "Veteran"']),
       ],
-      done: "Rook: Frame's up, and I've got answers I can use. Three of you could carry the tent alone. Wren says she could too, out of spite. I believe her.",
+      done: "Rook: Frame's up, and I've got answers I can use. Three of you could carry the tent alone. Daria says she could too, out of spite. I believe her.",
     },
     {
       id: "g06-a-proper-page",
@@ -1205,12 +1205,12 @@ for x in found(Member):
       ],
       solution: SOL6,
       wrong: [
-        swap(SOL6, ['return f"{self.rank().title()} {self.name} the {self.role} (level {self.level})"', 'print(f"{self.rank().title()} {self.name} the {self.role} (level {self.level})")'], ["print(rook)\nprint(bram)\nprint(wren)", "rook.__str__()"]),
+        swap(SOL6, ['return f"{self.rank().title()} {self.name} the {self.role} (level {self.level})"', 'print(f"{self.rank().title()} {self.name} the {self.role} (level {self.level})")'], ["print(rook)\nprint(bram)\nprint(daria)", "rook.__str__()"]),
         swap(SOL6, ["def __str__(self):", "def _str_(self):"]),
         swap(SOL6, ["{self.rank().title()}", "{self.rank}"]),
         swap(SOL6, ["{self.rank().title()}", "{self.rank()}"]),
         swap(SOL6, ["(level {self.level})", "level {self.level}"]),
-        swap(SOL6, ["print(rook)\nprint(bram)\nprint(wren)", "print(rook.name)\nprint(bram.name)\nprint(wren.name)"]),
+        swap(SOL6, ["print(rook)\nprint(bram)\nprint(daria)", "print(rook.name)\nprint(bram.name)\nprint(daria.name)"]),
         swap(SOL6, ["{self.rank().title()}", "{rook.rank().title()}"]),
       ],
       done: "Rook: Pages on the board, one line each. 'Veteran Rook the captain.' Sounds good. Sounds tall. Walls are up; somebody nail a tea shelf on that one.",
@@ -1218,12 +1218,12 @@ for x in found(Member):
     {
       id: "g07-lord-vanes-form",
       part: "Gables and rafters",
-      title: "Lord Vane's Form",
+      title: "Lord Chuck's Form",
       topic: "default values in __init__",
       cost: { wood: 9, stone: 1 },
       intro: [
-        "A tall figure waits at the gate with a very neat stack of paper. Pip knows those boots. **Lord Vane.**",
-        "Vane: Captain. Founder. I have come to join your guild, if it will have me. I filled in your form myself, in triplicate. 'Role' I left blank. 'Years on the road' I left blank too, as I have never been on a road that wasn't paved.",
+        "A tall figure waits at the gate with a very neat stack of paper. Pip knows those boots. **Lord Chuck.**",
+        "Chuck: Captain. Founder. I have come to join your guild, if it will have me. I filled in your form myself, in triplicate. 'Role' I left blank. 'Years on the road' I left blank too, as I have never been on a road that wasn't paved.",
         "Rook: Then the form's broken, recruit. Not you. The form. Fix it.",
         "A parameter can have a **default**: `def __init__(self, colour, hours=6):`. Leave it out when making the object and the default is used. Parameters with defaults go after the ones without.",
         "Ssso, one warning: a default **list** is made only once, and shared by everyone who leaves it out. The Codex shows the safe way.",
@@ -1247,13 +1247,13 @@ print(b.eggs)`,
         "Change the form so a member can be made with just a name. Anyone who leaves out the role joins as a `recruit`; anyone who leaves out the years has 0.",
         "Members now carry a `kit`: a list of what they've packed. A kit can be handed over when the member is made (after the years). A member made without one starts with an empty kit **of their own**.",
         "A method `pack(item)` puts an item in that member's kit.",
-        "Sign Lord Vane up with nothing but his name, `Vane`, and pack his three essentials: a quill, a ream of paper and a very small umbrella. Then print his page and his kit.",
+        "Sign Lord Chuck up with nothing but his name, `Chuck`, and pack his three essentials: a quill, a ream of paper and a very small umbrella. Then print his page and his kit.",
       ],
       starter: PAGE_LV.replace("        self.xp = 0\n", "        self.xp = 0\n        # the kit\n") + TRAIN + RANK + LIMIT + STR + r`
     # pack(item)
 
 
-# Lord Vane's page, his three essentials, then his page and kit
+# Lord Chuck's page, his three essentials, then his page and kit
 `,
       tests: PRE + r`Member = need_class("Member")
 need_method(Member, "__init__", 1, "a name")
@@ -1281,12 +1281,12 @@ call(c, "pack", "pot")
 check(c.kit == ["ladle", "pot"], "Bea brought a ladle and then packed a pot, so the kit should hold both, but it holds " + repr(c.kit) + ".")
 d = make(Member, "Dov", years=3)
 check(d.role == "recruit" and d.years == 3, "Member('Dov', years=3) should be a recruit with 3 years, but the page says " + repr(d.role) + ", " + repr(d.years) + ".")
-v = named(Member, "Vane")
-check(v is not None, "Sign up Lord Vane: a Member whose name is Vane.")
-check(v.role == "recruit" and v.years == 0, "Make Vane's page with nothing but his name, so the form fills in the rest. His page says role " + repr(v.role) + ", years " + repr(v.years) + ".")
-check(len(v.kit) == 3, "Pack Vane's three essentials into his kit (a quill, a ream of paper and a very small umbrella). His kit holds " + repr(v.kit) + ".")
-check(page_of(v) in lines, "Print Vane's page.")
-check(all(str(item) in out for item in v.kit), "Print Vane's kit too.")`,
+v = named(Member, "Chuck")
+check(v is not None, "Sign up Lord Chuck: a Member whose name is Chuck.")
+check(v.role == "recruit" and v.years == 0, "Make Chuck's page with nothing but his name, so the form fills in the rest. His page says role " + repr(v.role) + ", years " + repr(v.years) + ".")
+check(len(v.kit) == 3, "Pack Chuck's three essentials into his kit (a quill, a ream of paper and a very small umbrella). His kit holds " + repr(v.kit) + ".")
+check(page_of(v) in lines, "Print Chuck's page.")
+check(all(str(item) in out for item in v.kit), "Print Chuck's kit too.")`,
       hints: [
         "Two puzzles. First: which values may be left out, and what should they be when they are? Second: how could two members who both brought no kit end up sharing one? Try the quiz's baskets on paper.",
         "Defaults go in the def: `def __init__(self, colour, hours=6):`. For a list, the safe pattern is a default of `None` and a fresh list made inside: `if eggs is None:` then `eggs = []`, so every call builds its own.",
@@ -1297,12 +1297,12 @@ check(all(str(item) in out for item in v.kit), "Print Vane's kit too.")`,
         swap(SOL7, ["kit=None):", "kit=[]):"], ["        if kit is None:\n            kit = []\n", ""]),
         swap(SOL7, ['role="recruit"', 'role="Recruit"']),
         swap(SOL7, ["        if kit is None:\n            kit = []\n", ""]),
-        swap(SOL7, ['vane = Member("Vane")', 'vane = Member("Vane", "lord", 0)']),
+        swap(SOL7, ['chuck = Member("Chuck")', 'chuck = Member("Chuck", "lord", 0)']),
         swap(SOL7, ["kit=None):", "):"], ["        if kit is None:\n            kit = []\n        self.kit = kit", "        self.kit = []"]),
         swap(SOL7, ["self.kit.append(item)", "self.kit = [item]"]),
-        swap(SOL7, ["print(vane.kit)", 'print("quill, paper, umbrella")']),
+        swap(SOL7, ["print(chuck.kit)", 'print("quill, paper, umbrella")']),
       ],
-      done: "Vane: 'Recruit Vane the recruit.' It has a certain... symmetry. I shall have it framed. Rook: You'll have it carried. Gables up, rafters on. The hall has a shape now.",
+      done: "Chuck: 'Recruit Chuck the recruit.' It has a certain... symmetry. I shall have it framed. Rook: You'll have it carried. Gables up, rafters on. The hall has a shape now.",
     },
     {
       id: "g08-the-whole-roll",
@@ -1311,7 +1311,7 @@ check(all(str(item) in out for item in v.kit), "Print Vane's kit too.")`,
       topic: "objects in a list",
       cost: { wood: 6, stone: 4 },
       intro: [
-        "Rook: Hazel, Ingrid, Odo and the mayor signed up this morning. I've copied the whole sheet out fresh. Can't keep a variable for every one of you. We'd run out of names before we ran out of recruits.",
+        "Rook: Hazel, Ingrid, Otto and the mayor signed up this morning. I've copied the whole sheet out fresh. Can't keep a variable for every one of you. We'd run out of names before we ran out of recruits.",
         "Objects fit in lists like anything else. Make them in a loop, keep them in a list, and walk the list: `for jar in pantry: print(jar)`.",
         "Careful: printing a *whole list* shows each object's inside view, not its page. Print them one at a time to see their `__str__`.",
       ],
@@ -1387,7 +1387,7 @@ judge(l2, SHEET2, "With another sign-up sheet, ")`,
         swap(SOL8, ["for member in sorted(roster, key=years_of, reverse=True):\n    print(member)", "for member in roster:\n    print(member)"]),
         swap(SOL8, ['if member.rank() == "veteran":', "if member.years > 20:"]),
       ],
-      done: "Rook: Every name on the roll, oldest boots first. Odo's been on the road forty years, apparently. Mostly the road to the library. Still counts. Roof's on: shingles, moss, and a serpent on every gable.",
+      done: "Rook: Every name on the roll, oldest boots first. Otto's been on the road forty years, apparently. Mostly the road to the library. Still counts. Roof's on: shingles, moss, and a serpent on every gable.",
     },
     {
       id: "g09-sparring-partners",
@@ -1422,13 +1422,13 @@ print(big.soup, small.soup)`,
       task: [
         "A method `can_spar(other)` answers yes or no: two members are a fair match when their levels are no more than 2 apart. Nobody can spar with themselves.",
         "A method `mentor(other)`: when the mentor's level is higher, the other member drills for 2 hours for every level between them, and the method hands back how many hours that was. A mentor who isn't higher teaches nothing: nothing changes, and the answer is 0.",
-        "Try both on the members in the starter (who's a fair match for Wren? what happens when Rook mentors Vane?) and print what they say.",
+        "Try both on the members in the starter (who's a fair match for Daria? what happens when Rook mentors Chuck?) and print what they say.",
       ],
       starter: LEDGER7 + r`
     # can_spar(other): a fair match?
 
     # mentor(other): a lesson, in hours of drill
-` + MAIN9 + r`# Fair matches for Wren, and Rook mentoring Vane
+` + MAIN9 + r`# Fair matches for Daria, and Rook mentoring Chuck
 `,
       tests: PRE + r`Member = need_class("Member")
 need_method(Member, "can_spar", 1, "the other member")
@@ -1475,7 +1475,7 @@ check(out.strip(), "Try both methods on the starter's members and print what the
         swap(SOL9, ["        if self.level <= other.level:\n            return 0\n", ""]),
         swap(SOL9, ["return abs(self.level - other.level) <= 2", "print(abs(self.level - other.level) <= 2)"]),
       ],
-      done: "Rook: Porch is up and the pairs are sorted. Wren and Bram in the ring, and Vane's been mentored. He's very proud. He's drafted himself a certificate.",
+      done: "Rook: Porch is up and the pairs are sorted. Daria and Bram in the ring, and Chuck's been mentored. He's very proud. He's drafted himself a certificate.",
     },
     {
       id: "g10-the-guild-crest",
@@ -1485,7 +1485,7 @@ check(out.strip(), "Try both methods on the starter's members and print what the
       cost: { wood: 6, stone: 4 },
       intro: [
         "Rook: Door's carved. Crest goes over the porch: a sword with a serpent coiled round it, on a blue shield. One crest, recruit. Not one per member. It belongs to the guild.",
-        "Vane: I... have seen that crest before. In the margins of the Company's oldest ledgers. Drawn small, in my grandfather's hand.",
+        "Chuck: I... have seen that crest before. In the margins of the Company's oldest ledgers. Drawn small, in my grandfather's hand.",
         "A **class attribute** is written in the class itself, outside any method. There's only one, shared by every object: `Bee.hive` and `buzz.hive` both read it.",
         "Change it through the class (`Bee.made += 1`), not through `self`: `self.made += 1` quietly makes a new value on that one object instead!",
       ],
@@ -1552,13 +1552,13 @@ for x in pages:
       solution: SOL10,
       wrong: [
         swap(SOL10, ["Member.count += 1\n        self.badge = Member.count", "self.count += 1\n        self.badge = self.count"]),
-        swap(SOL10, ['    motto = "Pack socks. Know where the door is."\n', ""], ["        self.badge = Member.count", '        self.badge = Member.count\n        self.motto = "Pack socks. Know where the door is."'], ['print("Motto:", Member.motto)', 'print("Motto:", vane.motto)']),
+        swap(SOL10, ['    motto = "Pack socks. Know where the door is."\n', ""], ["        self.badge = Member.count", '        self.badge = Member.count\n        self.motto = "Pack socks. Know where the door is."'], ['print("Motto:", Member.motto)', 'print("Motto:", chuck.motto)']),
         swap(SOL10, ["        Member.count += 1\n        self.badge = Member.count", "        self.badge = Member.count\n        Member.count += 1"]),
         swap(SOL10, ["count = 0", "count = 1"]),
         swap(SOL10, ['print("Motto:", Member.motto)', 'print("Motto: nothing yet")']),
         swap(SOL10, ['print(f"Badge {member.badge}: {member.name}")', 'print(f"Badge: {member.name}")']),
       ],
-      done: "Rook: Crest's up, door's hung, badges handed out. Vane's number five. He asked if he could be number one. I said Rook's number one. Not retired. Senior.",
+      done: "Rook: Crest's up, door's hung, badges handed out. Chuck's number five. He asked if he could be number one. I said Rook's number one. Not retired. Senior.",
     },
     {
       id: "g11-scouts",
@@ -1595,13 +1595,13 @@ print(x.hours(), x.swing())`,
         "Make a class `Scout` that is a kind of `Member`: made exactly the same way, with everything a member has.",
         "Scouts have one extra skill. `sight(fog)` hands back how many metres a scout can see when the Hush is `fog` thick: 40 metres, plus 10 for each of the scout's levels, minus 15 for each step of fog. No fog is thick enough to make anyone see less than nothing.",
         "Ordinary members don't get `sight`; only scouts do.",
-        "Tock signs up as a scout, with 7 years on the road and a spyglass of his own making. Make his page, drill him for 10 hours, and print how far he can see in fog 3 and in fog 6.",
+        "Emil signs up as a scout, with 7 years on the road and a spyglass of his own making. Make his page, drill him for 10 hours, and print how far he can see in fog 3 and in fog 6.",
       ],
       starter: LEDGER + r`
 
 # The Scout class
 ` + MAIN11 + r`
-# Tock's page, a 10-hour drill, and his sight in fog 3 and fog 6
+# Emil's page, a 10-hour drill, and his sight in fog 3 and fog 6
 `,
       tests: PRE + r`Member = need_class("Member")
 Scout = need_class("Scout", "Member")
@@ -1616,13 +1616,13 @@ for lv, fog, want in [(1, 0, 50), (1, 2, 20), (3, 2, 40), (2, 4, 0), (1, 4, 0), 
     got = ask(s, "sight", fog)
     check(not (want == 0 and isinstance(got, (int, float)) and got < 0), "A level " + str(lv) + " scout in fog " + str(fog) + " would see " + str(got) + " metres. Nobody sees less than nothing: the answer should never go below zero.")
     check(got == want, "For a level " + str(lv) + " scout in fog " + str(fog) + ", sight handed back " + repr(got) + ". Check the sum: 40, plus 10 per level, minus 15 per step of fog.")
-tock = named(Scout, "Tock")
-check(tock is not None or named(Member, "Tock") is None, "Tock is on the roll as a plain Member. Make his page with Scout(...) instead.")
-check(tock is not None, "Sign Tock up as a Scout.")
-check(tock.role == "scout" and tock.years == 7, "Tock's page should say scout, 7 years on the road, but it says " + repr(tock.role) + ", " + repr(tock.years) + ".")
-check(tock.level == 3, "Drill Tock for 10 hours before checking his sight.")
+emil = named(Scout, "Emil")
+check(emil is not None or named(Member, "Emil") is None, "Emil is on the roll as a plain Member. Make his page with Scout(...) instead.")
+check(emil is not None, "Sign Emil up as a Scout.")
+check(emil.role == "scout" and emil.years == 7, "Emil's page should say scout, 7 years on the road, but it says " + repr(emil.role) + ", " + repr(emil.years) + ".")
+check(emil.level == 3, "Drill Emil for 10 hours before checking his sight.")
 for fog in [3, 6]:
-    check(any(str(tock.sight(fog)) in l for l in lines), "Print how far Tock can see in fog " + str(fog) + ".")`,
+    check(any(str(emil.sight(fog)) in l for l in lines), "Print how far Emil can see in fog " + str(fog) + ".")`,
       hints: [
         "What's different about a scout? Only the one skill. Everything else a scout already is, by being a member. So how little does the Scout class need to contain?",
         "`class Puppy(Dog):` and then only the new methods, indented as usual. For 'never below zero', `max(0, x)` gives x, unless x is negative.",
@@ -1630,15 +1630,15 @@ for fog in [3, 6]:
       ],
       solution: SOL11,
       wrong: [
-        swap(SOL11, ["class Scout(Member):", "class Scout:"], ['tock = Scout("Tock", "scout", 7)\ntock.train(10)', 'tock = Scout()\ntock.level = 3']),
+        swap(SOL11, ["class Scout(Member):", "class Scout:"], ['emil = Scout("Emil", "scout", 7)\nemil.train(10)', 'emil = Scout()\nemil.level = 3']),
         swap(SOL11, ["class Scout(Member):\n    def sight(self, fog):\n        return max(0, 40 + 10 * self.level - 15 * fog)", "class Scout(Member):\n    role = \"scout\""], ["        self.badge = Member.count\n", "        self.badge = Member.count\n\n    def sight(self, fog):\n        return max(0, 40 + 10 * self.level - 15 * fog)\n"]),
         swap(SOL11, ["return max(0, 40 + 10 * self.level - 15 * fog)", "return 40 + 10 * self.level - 15 * fog"]),
         swap(SOL11, ["class Scout(Member):\n", "class Scout(Member):\n    def __init__(self, name, role, years):\n        self.name = name\n        self.role = role\n        self.years = years\n        self.level = 1\n        self.xp = 0\n        self.kit = []\n        Member.count += 1\n        self.badge = Member.count\n\n"]),
-        swap(SOL11, ["return max(0, 40 + 10 * self.level - 15 * fog)", "print(max(0, 40 + 10 * self.level - 15 * fog))"], ['print("In fog 3, Tock sees", tock.sight(3), "metres.")\nprint("In fog 6, Tock sees", tock.sight(6), "metres.")', "tock.sight(3)\ntock.sight(6)"]),
-        swap(SOL11, ['tock = Scout("Tock", "scout", 7)', 'tock = Member("Tock", "scout", 7)'], ['print("In fog 3, Tock sees", tock.sight(3), "metres.")\nprint("In fog 6, Tock sees", tock.sight(6), "metres.")', 'print("Tock sees 25 and 0 metres.")']),
+        swap(SOL11, ["return max(0, 40 + 10 * self.level - 15 * fog)", "print(max(0, 40 + 10 * self.level - 15 * fog))"], ['print("In fog 3, Emil sees", emil.sight(3), "metres.")\nprint("In fog 6, Emil sees", emil.sight(6), "metres.")', "emil.sight(3)\nemil.sight(6)"]),
+        swap(SOL11, ['emil = Scout("Emil", "scout", 7)', 'emil = Member("Emil", "scout", 7)'], ['print("In fog 3, Emil sees", emil.sight(3), "metres.")\nprint("In fog 6, Emil sees", emil.sight(6), "metres.")', 'print("Emil sees 25 and 0 metres.")']),
         swap(SOL11, ["40 + 10 * self.level - 15 * fog", "40 + 10 - 15 * fog"]),
       ],
-      done: "Rook: Windows in, shutters painted blue, and a scout on the roll. Tock's added a second spyglass to his hat. The first one wasn't broken. He's fixing it anyway.",
+      done: "Rook: Windows in, shutters painted blue, and a scout on the roll. Emil's added a second spyglass to his hat. The first one wasn't broken. He's fixing it anyway.",
     },
     {
       id: "g12-the-healers-bag",
@@ -1647,7 +1647,7 @@ for fog in [3, 6]:
       topic: "super().__init__",
       cost: { wood: 5, stone: 6 },
       intro: [
-        "Mirela comes up from the apothecary with a bag that smells of mint and woodsmoke. Rook signs her up on the spot: no expedition goes anywhere without a healer.",
+        "Luciana comes up from the apothecary with a bag that smells of mint and woodsmoke. Rook signs her up on the spot: no expedition goes anywhere without a healer.",
         "Rook: A healer's page needs one box more. Herbs. And we know her role already, so don't make her write it.",
         "When a subclass writes its own `__init__`, that *replaces* the parent's. To still get everything the parent sets up, call it from inside: `super().__init__(...)`. `super()` means \"my parent class\", and it passes `self` along for you.",
       ],
@@ -1674,13 +1674,13 @@ print(p.slices, p.crust)`,
         "Make a class `Healer`, a kind of `Member`. A healer is made with a name, their years on the road and how many herbs they carry, in that order. Their role is always `healer`, so nobody passes it in.",
         "A healer must still get everything a member gets when made: level, experience, kit, badge and all.",
         "A method `tonics()` hands back how many tonics the healer can brew: each one takes 3 herbs.",
-        "Sign Mirela up: 12 years on the road and 20 herbs. Print her page and how many tonics she can brew.",
+        "Sign Luciana up: 12 years on the road and 20 herbs. Print her page and how many tonics she can brew.",
       ],
       starter: LEDGER + SCOUT + r`
 
 # The Healer class
 ` + MAIN12 + r`
-# Mirela's page, and her tonics
+# Luciana's page, and her tonics
 `,
       tests: PRE + r`Member = need_class("Member")
 Healer = need_class("Healer", "Member")
@@ -1701,12 +1701,12 @@ for herbs, word in [(7, "7"), (9, "9"), (2, "2"), (20, "20")]:
     h.herbs = herbs
     got = ask(h, "tonics")
     check(isinstance(got, int) and got == herbs // 3, "For " + word + " herbs, tonics handed back " + repr(got) + ". Each tonic takes 3 herbs, and half a tonic isn't a tonic.")
-mirela = named(Healer, "Mirela")
-check(mirela is not None or named(Member, "Mirela") is None, "Mirela is on the roll as a plain Member. Make her page with Healer(...) instead.")
-check(mirela is not None, "Sign Mirela up as a Healer.")
-check(mirela.years == 12 and mirela.herbs == 20, "Mirela has 12 years on the road and 20 herbs, but her page says " + repr(mirela.years) + " years and " + repr(mirela.herbs) + " herbs.")
-check(page_of(mirela) in lines, "Print Mirela's page.")
-check(any(str(mirela.tonics()) in l for l in lines if l != page_of(mirela)), "Print how many tonics Mirela can brew.")`,
+luciana = named(Healer, "Luciana")
+check(luciana is not None or named(Member, "Luciana") is None, "Luciana is on the roll as a plain Member. Make her page with Healer(...) instead.")
+check(luciana is not None, "Sign Luciana up as a Healer.")
+check(luciana.years == 12 and luciana.herbs == 20, "Luciana has 12 years on the road and 20 herbs, but her page says " + repr(luciana.years) + " years and " + repr(luciana.herbs) + " herbs.")
+check(page_of(luciana) in lines, "Print Luciana's page.")
+check(any(str(luciana.tonics()) in l for l in lines if l != page_of(luciana)), "Print how many tonics Luciana can brew.")`,
       hints: [
         "When a healer is made, two things must happen: everything that happens for any member, and one thing more. Who already knows how to do the 'any member' part? Can Healer ask them to do it?",
         "`super().__init__(flavour)` runs the parent's `__init__` on this very object, with the values you hand it (not self: super() hands that over). After it, add the extra: `self.crust = crust`.",
@@ -1716,13 +1716,13 @@ check(any(str(mirela.tonics()) in l for l in lines if l != page_of(mirela)), "Pr
       wrong: [
         swap(SOL12, ['        super().__init__(name, "healer", years)\n', '        self.name = name\n        self.role = "healer"\n        self.years = years\n']),
         swap(SOL12, ['super().__init__(name, "healer", years)', 'super().__init__(self, name, "healer", years)']),
-        swap(SOL12, ["def __init__(self, name, years, herbs):", "def __init__(self, name, role, years, herbs):"], ['super().__init__(name, "healer", years)', "super().__init__(name, role, years)"], ['Healer("Mirela", 12, 20)', 'Healer("Mirela", "healer", 12, 20)']),
+        swap(SOL12, ["def __init__(self, name, years, herbs):", "def __init__(self, name, role, years, herbs):"], ['super().__init__(name, "healer", years)', "super().__init__(name, role, years)"], ['Healer("Luciana", 12, 20)', 'Healer("Luciana", "healer", 12, 20)']),
         swap(SOL12, ['super().__init__(name, "healer", years)', 'Member.__init__(self, name, "healer", years)']),
         swap(SOL12, ["return self.herbs // 3", "return self.herbs / 3"]),
         swap(SOL12, ["        self.herbs = herbs\n", ""], ["return self.herbs // 3", "return 20 // 3"]),
-        swap(SOL12, ['print("Tonics Mirela can brew:", mirela.tonics())', 'print("Tonics Mirela can brew: lots")']),
+        swap(SOL12, ['print("Tonics Luciana can brew:", luciana.tonics())', 'print("Tonics Luciana can brew: lots")']),
       ],
-      done: "Mirela: Twenty herbs, six tonics, and one very smoky chimney. Rook, your woodpile says you stack it badly. Rook: Woodpile's lying. Seen worse.",
+      done: "Luciana: Twenty herbs, six tonics, and one very smoky chimney. Rook, your woodpile says you stack it badly. Rook: Woodpile's lying. Seen worse.",
     },
     {
       id: "g13-every-banner-its-own",
@@ -1834,7 +1834,7 @@ for x in found(Member):
         swap(SOL13, ["return 12 + 3 * (self.level - 1)", "return 12 + 3 * (self.level - 1) - 4"], ["    def pack_limit(self):\n        return super().pack_limit() - 4\n", ""]),
         swap(SOL13, ['return super().__str__() + f", {self.herbs} herbs"', 'return super().__str__() + f" {self.herbs} herbs"']),
       ],
-      done: "Rook: Banners flying, lanterns lit, and every pack weighed fair. Mirela's carrying her herbs and then some. Vane's carrying his umbrella. It's very small. We've agreed it counts.",
+      done: "Rook: Banners flying, lanterns lit, and every pack weighed fair. Luciana's carrying her herbs and then some. Chuck's carrying his umbrella. It's very small. We've agreed it counts.",
     },
     {
       id: "g14-whos-in-the-yard",
@@ -1843,7 +1843,7 @@ for x in found(Member):
       topic: "isinstance",
       cost: { wood: 6, stone: 5 },
       intro: [
-        "Rook: Yard's full. Scouts, healers, a cook, a lord, and Sable, who swears they know every back road from here to the Lantern Road fairs. Signed up as a ranger.",
+        "Rook: Yard's full. Scouts, healers, a cook, a lord, and Myriam, who swears she knows every back road from here to the Lantern Road fairs. Signed up as a ranger.",
         "Rook: I need everybody sorted into groups before we march, and I need to know how many herbs we've got between us.",
         "`isinstance(thing, Kind)` asks: is this object a `Kind`? It says yes for subclasses too, because a `Puppy` *is* a `Dog`. So when you sort, ask about the most specific kind first.",
       ],
@@ -1900,7 +1900,7 @@ check(t == 13, "In that yard Cas carries 9 herbs and Fay carries 4, but herbs_in
 check(run_fn("herbs_in", "herbs_in([])", []) == 0, "An empty yard carries 0 herbs.")
 check(run_fn("herbs_in", "herbs_in() on a yard with no healers", [make(Member, "Gus"), make(Scout, "Hob", "scout", 2)]) == 0, "A yard with no healers carries 0 herbs.")
 check("isinstance" in src, "Use isinstance to tell the kinds apart.")
-check(any("Sable" in l for l in lines) and any("20" in l for l in lines), "Try both functions on the starter's yard and print what they hand back.")`,
+check(any("Myriam" in l for l in lines) and any("20" in l for l in lines), "Try both functions on the starter's yard and print what they hand back.")`,
       hints: [
         "A ranger is a scout, and a scout is a member. If your first question is 'is this a member?', who says yes? Put your questions in the order that sends everyone to the right group.",
         "`isinstance(p, Puppy)` is True for puppies only; `isinstance(p, Dog)` for dogs *and* puppies. A dictionary of lists fills up with `result[\"pups\"].append(p.name)`. And checking an object's kind before reading one of its attributes keeps you from asking a cat for its bark.",

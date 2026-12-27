@@ -8,7 +8,7 @@ const CROPS: { id: string; name: string; desc: string; seedDesc: string; icon: s
   {
     id: "wheat",
     name: "Wheat",
-    desc: "A golden sheaf. Wren can mill it into flour.",
+    desc: "A golden sheaf. Daria can mill it into flour.",
     seedDesc: "Wheat grains for sowing. The valley grew wheat long before the mill.",
     icon: `<path d="M12 21V7"/><path d="M12 9c-2-1-3-3-3-5 2 1 3 3 3 5zM12 9c2-1 3-3 3-5-2 1-3 3-3 5zM12 13c-2-1-3-3-3-5 2 1 3 3 3 5zM12 13c2-1 3-3 3-5-2 1-3 3-3 5zM12 17c-2-1-3-3-3-5 2 1 3 3 3 5zM12 17c2-1 3-3 3-5-2 1-3 3-3 5z"/>`,
     color: "#b8892f",
@@ -71,7 +71,7 @@ const CROPS: { id: string; name: string; desc: string; seedDesc: string; icon: s
   {
     id: "chamomile",
     name: "Chamomile",
-    desc: "Little daisy-like flowers that smell of apples. Mirela's favourite for tea.",
+    desc: "Little daisy-like flowers that smell of apples. Luciana's favourite for tea.",
     seedDesc: "Chamomile seed, fine as dust.",
     icon: `<circle cx="12" cy="10" r="2"/><path d="M12 6V4M12 16v-2M8 10H6M18 10h-2M9 7 7.5 5.5M15 7l1.5-1.5M9 13l-1.5 1.5M15 13l1.5 1.5"/><path d="M12 14v7M12 18c-2 0-3-1-4-2"/>`,
     color: "#c9a93a",
@@ -80,7 +80,7 @@ const CROPS: { id: string; name: string; desc: string; seedDesc: string; icon: s
   {
     id: "mint",
     name: "Mint",
-    desc: "Bright, cool leaves. Shy, according to Mirela.",
+    desc: "Bright, cool leaves. Shy, according to Luciana.",
     seedDesc: "Mint cuttings. It spreads if you let it.",
     icon: `<path d="M12 21V9"/><path d="M12 13c-4 0-6-3-6-6 4 0 6 3 6 6zM12 11c4 0 6-3 6-6-4 0-6 3-6 6z"/><path d="M12 17c-3 0-5-2-5-4 3 0 5 2 5 4z"/>`,
     color: "#4f9a6b",

@@ -1,5 +1,5 @@
 """The Clock Tower: a slim square stone tower with a big clock face on the front, a slate spire,
-a bell, and Tock's lean-to tinker's workshop on the -X side, in 14 cumulative stages
+a bell, and Emil's lean-to tinker's workshop on the -X side, in 14 cumulative stages
 (stage_01 .. stage_14). See art/specs/clocktower.md.
 
 Run headless:  powershell -NoProfile -ExecutionPolicy Bypass -File art/blender.ps1 art/scripts/clocktower.py
@@ -233,7 +233,7 @@ def stage_01(p, rnd, extra):
         length = math.hypot(x1 - x0, y1 - y0)
         p.box((length, 0.024, 0.024), ((x0 + x1) / 2, (y0 + y1) / 2, 0.29), "white",
               rot=(0, 0, math.degrees(math.atan2(y1 - y0, x1 - x0))))
-    # the plan: a tall tower with a clock, held down by pebbles, and Tock's pocket watch on it
+    # the plan: a tall tower with a clock, held down by pebbles, and Emil's pocket watch on it
     px, py, pr = 2.3, -1.95, -8
     p.box((0.5, 0.66, 0.012), (px, py, 0.04), "white", rot=(0, 0, pr))
     base = M((px, py, 0.047), (0, 0, pr))
@@ -652,7 +652,7 @@ def stage_12(p, rnd, extra):
 
 
 def stage_13(p, rnd, extra):
-    """Tock's gears: two meshing brass gears on the gable (`gear_01`, `gear_02`), a drive rod up the
+    """Emil's gears: two meshing brass gears on the gable (`gear_01`, `gear_02`), a drive rod up the
     tower to the clock, the workbench with a vise, a half-built clock and an oil lamp (`glow`),
     tools on a pegboard, a big gear leaning outside and a crate of cogs."""
     phi = math.radians(200)
@@ -725,7 +725,7 @@ def barrel(p, x, y, s=1.0, rz=0.0):
 
 
 def stage_14(p, rnd, extra):
-    """Lanterns by the door (`glow`), Tock's hanging gear sign, barrels, a bench and flower pots."""
+    """Lanterns by the door (`glow`), Emil's hanging gear sign, barrels, a bench and flower pots."""
     za = 2.4
     for s in (-1, 1):
         x = s * 0.98

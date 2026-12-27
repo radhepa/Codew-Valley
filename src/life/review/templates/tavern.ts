@@ -18,7 +18,7 @@ export const TAVERN: Template[] = [
       const who = r.pick(PEOPLE);
       const crop = r.pick(GRAINS);
       const twist = r.pick(["full", "left", "both"] as const);
-      const story = `${who} tipped a heap of ${crop} on the mill floor: \`grain\` kilos of it. Wren fills sacks that hold \`sack\` kilos each, and a sack only counts once it is filled right to the top.`;
+      const story = `${who} tipped a heap of ${crop} on the mill floor: \`grain\` kilos of it. Daria fills sacks that hold \`sack\` kilos each, and a sack only counts once it is filled right to the top.`;
       const data = { grain, sack };
       const variants = [
         { data: { grain: sack * 9 }, note: "This heap fills the sacks exactly, with nothing loose on the floor." },
@@ -29,7 +29,7 @@ export const TAVERN: Template[] = [
         return {
           title: "Full Sacks",
           topic: "whole-number division",
-          task: [story, "Print how many full sacks Wren ends up with, as one whole number."],
+          task: [story, "Print how many full sacks Daria ends up with, as one whole number."],
           data,
           plan: ["How many whole sacks fit in the heap?"],
           body: "print(grain // sack)",
@@ -47,7 +47,7 @@ export const TAVERN: Template[] = [
         return {
           title: "Loose Grain",
           topic: "the leftover of a division",
-          task: [story, "Wren fills as many full sacks as she can. Print how many kilos are left loose on the floor after that, as one number."],
+          task: [story, "Daria fills as many full sacks as she can. Print how many kilos are left loose on the floor after that, as one number."],
           data,
           plan: ["What is left once every full sack is filled?"],
           body: "print(grain % sack)",
@@ -64,7 +64,7 @@ export const TAVERN: Template[] = [
       return {
         title: "Sacks and Sweepings",
         topic: "// and %",
-        task: [story, "Print two lines: first how many full sacks Wren fills, then how many kilos are left loose."],
+        task: [story, "Print two lines: first how many full sacks Daria fills, then how many kilos are left loose."],
         data,
         plan: ["The full sacks", "The loose kilos"],
         body: "print(grain // sack)\nprint(grain % sack)",
@@ -94,7 +94,7 @@ export const TAVERN: Template[] = [
           title: "Chalking the Bill",
           topic: "f-strings",
           task: [
-            "Wren chalks up what each neighbour owes for vegetables from her stall.",
+            "Daria chalks up what each neighbour owes for vegetables from her stall.",
             "`bunches` is how many bunches they took, and `price` is the coins for one bunch.",
             "Print one sentence in the shape `<buyer> owes <total> coins for <bunches> <crop> bunches.`, with every `<...>` filled in from the starter's values (the total worked out by your program). Single spaces, and a full stop at the end.",
           ],
@@ -103,7 +103,7 @@ export const TAVERN: Template[] = [
           body: 'total = bunches * price\nprint(f"{buyer} owes {total} coins for {bunches} {crop} bunches.")',
           variants: [
             { data: { buyer: other, crop: crop2, bunches: 2, price: 7 }, note: "Another neighbour and another crop." },
-            { data: { bunches: 10, price: 0 }, note: "Wren is giving them away today: the total is 0." },
+            { data: { bunches: 10, price: 0 }, note: "Daria is giving them away today: the total is 0." },
             { data: { bunches: 13, price: 4 } },
           ],
           wrong: [
@@ -125,7 +125,7 @@ export const TAVERN: Template[] = [
         title: "Counting the Change",
         topic: "f-strings",
         task: [
-          "A neighbour pays Wren for vegetables from her stall and wants change.",
+          "A neighbour pays Daria for vegetables from her stall and wants change.",
           "`bunches` is how many bunches they took, `price` is the coins for one bunch and `paid` is the coins they handed over.",
           "Print one sentence in the shape `<buyer> pays <paid> coins and gets <change> back.`, with every `<...>` filled in (the change worked out by your program). Single spaces, and a full stop at the end.",
         ],
@@ -222,7 +222,7 @@ export const TAVERN: Template[] = [
         title: "Measuring the Label",
         topic: "len and strip",
         task: [
-          "Wren is painting a crate label onto a board and wants to know how many letters wide the board must be.",
+          "Daria is painting a crate label onto a board and wants to know how many letters wide the board must be.",
           "The label has stray spaces at its ends. Print how many characters it has once those are cleared off. Spaces between the words still count.",
         ],
         data: { label },
@@ -285,7 +285,7 @@ export const TAVERN: Template[] = [
         return {
           title: "More Sacks",
           topic: "slicing and int()",
-          task: [...about, "Odo is adding `extra` more sacks to the crate. Print how many sacks it will hold then, as a plain number."],
+          task: [...about, "Otto is adding `extra` more sacks to the crate. Print how many sacks it will hold then, as a plain number."],
           data: { code, extra: r.int(2, 9) },
           plan: ["Cut out the sacks part", "Turn it into a number", "Add the extra"],
           body: "print(int(code[5:]) + extra)",
@@ -296,7 +296,7 @@ export const TAVERN: Template[] = [
             '`"oak12"[3:]` gives `12` (from place 3 to the end), and `int("12")` turns it into the number 12.',
             "`print(int(code[___:]) + extra)`",
           ],
-          advice: "One number: the sacks after Odo's extra ones go in.",
+          advice: "One number: the sacks after Otto's extra ones go in.",
           codex: ["indexing", "types"],
         };
       return {

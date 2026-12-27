@@ -1,116 +1,175 @@
-/* Village life: the bag, the gift picker and item toasts (field-journal style, tokens from style.css). */
-.bag {
-  --w: 760px;
-}
+/* The inventory and gift picker use models from the same atlas as the HUD. */
+.bag { --w: 834px; }
 .bag-body {
   display: grid;
-  grid-template-columns: 1fr 250px;
-  gap: 22px;
-  padding: 18px 26px 24px;
-  overflow: auto;
-  min-height: 260px;
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 34%);
+  min-height: min(290px, 55dvh);
+  max-height: min(490px, 72dvh);
+  overflow: hidden;
+}
+.bag-groups {
+  background: var(--grain), #dfca98;
+  padding: 20px;
+  overflow-y: auto;
 }
 .bag-groups .label {
-  font-size: 0.7rem;
-  font-weight: 800;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--ink-3);
-  margin: 4px 0 8px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--ink-2);
+  margin: 0 0 9px;
+  font: 700 .97rem/1.2 var(--display);
+  letter-spacing: .05em;
+  text-transform: none;
+}
+.bag-groups .label::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--rule);
+  box-shadow: 0 1px #fff0bb;
 }
 .bag-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(58px, 1fr));
-  gap: 8px;
-  margin-bottom: 14px;
+  grid-template-columns: repeat(auto-fill, minmax(62px, 1fr));
+  gap: 9px;
+  margin-bottom: 18px;
 }
 .bag-slot {
   position: relative;
   aspect-ratio: 1;
   display: grid;
   place-items: center;
-  border: 2px solid var(--rule);
-  border-radius: 0;
-  background: var(--paper-2);
-  box-shadow: inset 0 -3px 0 rgba(94, 46, 20, 0.1), 0 3px 0 rgba(94, 46, 20, 0.2);
-  color: var(--ink);
-  cursor: pointer;
-  transition: transform 0.08s steps(2);
+  padding: 0;
+  background: var(--grain), radial-gradient(ellipse,#486257,#203b3e);
+  color: var(--cream);
+  border: 2px solid #46342c;
+  box-shadow: inset 0 0 0 2px #0005,0 2px #fff5c6;
+  transition: transform .1s steps(2);
 }
-.bag-slot:hover {
-  transform: translateY(-2px);
-  border-color: var(--ink-3);
-}
+.bag-slot:hover { transform: translateY(-2px); border-color: #b55a1a; }
 .bag-slot.on {
-  border-color: var(--rune-deep);
-  box-shadow: 0 0 0 2px var(--rune-deep), 0 3px 0 2px rgba(94, 46, 20, 0.2);
+  background: var(--grain), radial-gradient(ellipse,#469e82,#145653);
+  border-color: #ffe784;
+  box-shadow: 0 0 0 2px #674225, inset 0 0 0 2px #c49841;
 }
-.bag-slot .item-ico {
-  width: 34px;
-  height: 34px;
-}
+.bag-slot .item-ico { width: 70%; height: auto; }
 .bag-slot .n {
   position: absolute;
-  right: 5px;
-  bottom: 3px;
-  font-size: 0.72rem;
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-  color: var(--ink-2);
+  right: 3px;
+  bottom: 1px;
+  line-height: 1;
+  font-weight: 700;
+  font-size: 1rem;
+  text-shadow: -1px -1px #131922,1px 1px #131922,1px -1px #131922,-1px 1px #131922, 0 2px #131922;
 }
-.bag-slot .loved {
-  position: absolute;
-  left: 4px;
-  top: 3px;
-}
-.bag-slot .loved .ico {
-  width: 13px;
-  height: 13px;
-}
+.bag-slot .loved { position: absolute; left: 4px; top: 3px; }
+.bag-slot .loved .ico { width: 13px; height: 13px; }
 .bag-info {
-  border-left: 1px solid var(--rule);
-  padding-left: 20px;
+  border-left: 2px solid var(--rule);
+  overflow: auto;
+  padding: 22px;
+  text-align: center;
 }
-.bag-info .big .item-ico {
-  width: 56px;
-  height: 56px;
-  margin-bottom: 6px;
+.bag-info .big, .cook-info .big {
+  display: grid;
+  place-items: center;
+  min-height: 115px;
+  margin-bottom: 13px;
+  background: var(--grain), radial-gradient(ellipse,#547769,#203b3e);
+  border: 2px solid #4d362e;
+  box-shadow: 0 2px #fff4c7,inset 0 0 0 3px #ae8a50;
 }
-.bag-info p {
-  line-height: 1.55;
-  color: var(--ink-2);
-}
-.bag-info .small {
-  display: flex;
-  gap: 6px;
-  align-items: center;
-  font-size: 0.85rem;
-}
-.bag-info .small .ico {
-  width: 16px;
-  height: 16px;
-}
+.bag-info .big .item-ico, .cook-info .big .sprite { width: 96px; height: 96px; }
+.bag-info .eyebrow { color: var(--rune-deep); letter-spacing: 0; }
+.bag-info p { line-height: 1.48; color: var(--ink-2); text-align: left; }
+.bag-info .small { border-top: 1px solid var(--rule); padding-top: 10px; font-size: .89rem; }
+.bag-info .small .ico { color: var(--rune-deep); }
 .bag-empty {
   grid-column: 1 / -1;
-  color: var(--ink-3);
+  margin: auto;
+  padding: 20px;
   text-align: center;
-  margin: 50px 0;
+  max-width: 360px;
 }
-.item-toast .item-ico {
-  width: 22px;
-  height: 22px;
-}
-.ico.full {
-  fill: #c9564b;
-  stroke: #c9564b;
-}
+.bag-empty .px.x3 { width: 78px; height: 78px; }
+.bag-empty h3 { font-size: 1.5rem; margin: 12px 0; }
+.bag-empty p { color: var(--ink-2); font-size: 1.02rem; line-height: 1.45; }
+.item-toast .item-ico { width: 33px; height: 33px; }
+.ico.full { fill: #db544f; stroke: #792028; }
 @media (max-width: 640px) {
-  .bag-body {
-    grid-template-columns: 1fr;
+  .bag-body { grid-template-columns: 1fr; grid-template-rows: minmax(96px, 1fr) auto; max-height: calc(100dvh - 130px); overflow: auto; }
+  .bag-groups { padding: 12px; }
+  .bag-grid { grid-template-columns: repeat(auto-fill,minmax(49px,1fr)); }
+  .bag-info { border-left: none; border-top: 1px solid var(--rule); text-align: left; padding: 12px; max-height: 42dvh; }
+  .bag-info .big { float: left; margin: 0 14px 8px 0; min-height: 65px; width: 67px; }
+  .bag-info .big .item-ico { width: 50px; height: 50px; }
+  .bag-info p { clear: both; margin: 6px 0; }
+  .bag-info .small { font-size: .8rem; }
+  .bag-empty { grid-row: span 2; }
+}
+
+/* Recipe, fishing and practice journals share the same carved field tiles. */
+.sheet :is(.rc:not(.try), .fj-card, .sharp-plot:not(.unplanted)) {
+  border: 2px solid #805c37;
+  padding: 11px 8px;
+  background: var(--grain),#f3e4b8;
+  box-shadow: inset 0 0 0 2px #fff0c1,inset 0 -5px #c9ab6e, 0 2px #60412c40;
+  filter: none;
+}
+.sheet :is(.rc, .fj-card).unknown { background: var(--grain),#e4ce9d; }
+.sheet :is(.rc, .fj-card).on {
+  border-color: #246359;
+  box-shadow: 0 0 0 2px #246359, inset 0 0 0 2px #e9bd5f, inset 0 -6px #d3ab62;
+  background: var(--grain), #fff0bd;
+}
+.sheet .rc .plate-dot, .sheet .rc.unknown .plate-dot {
+  background: none;
+  box-shadow: none;
+}
+.rc .plate-dot .sprite.item-ico { width: 56px; height: 56px; }
+.sheet .rc .nm, .sheet .fj-name { font-size: 1rem; }
+.sheet .rc .sub { font-family: var(--read); font-size: .82rem; }
+.cook-book .cook-tabs { background: #dbc38f; }
+.cook-book .cook-tab.on { background: var(--sel); color: var(--sel-ink); box-shadow: inset 0 3px #ffc867; }
+.cook-book .cook-tab.on .cnt { background: #0f3439; }
+.sheet .fj-plate { background: var(--grain), #a6c0a5; box-shadow: inset 0 0 0 2px var(--rule); }
+.sharp .sharp-bed { background: var(--grain), #d7bd83; }
+.sharp-plot .state .dot { border: 1px solid #5f522d; }
+.plate .cp-steps li { border-color: #749690; }
+.plate .cp-steps li.on { border-color: var(--gold); }
+.plate .cp-gauge .mark { background: var(--gold); }
+.cp-chips .chip { color: var(--ink); }
+.plate .fish-track-water { background: #37989f; box-shadow: inset 0 3px #24517a,inset 0 -3px #6fbfb2,0 0 0 2px #0c1922; }
+.plate .fish-tension { background: #0b1b26; }
+.plate .basket-slot .n { color: var(--ink); }
+.plate .fish-reel-mode { color: var(--rune); }
+@media (max-width: 720px) {
+  .sheet :is(.cook-body,.fj-body) {
+    grid-template-columns: minmax(0,1fr);
+    grid-template-rows: minmax(152px,1fr) auto;
+    max-height: 70dvh;
+    min-height: 0;
+    padding: 12px;
+    gap: 10px;
   }
-  .bag-info {
-    border-left: 0;
-    border-top: 1px solid var(--rule);
-    padding: 14px 0 0;
+  .sheet :is(.cook-cards,.fj-grid) {
+    overflow: auto;
+    padding: 5px;
+    grid-template-columns: repeat(auto-fit,minmax(102px,1fr));
   }
+  .sheet :is(.cook-info,.fj-info) { max-height: 32dvh; overflow: auto; }
+  .sheet .cook-tabs { overflow-x: auto; padding: 7px 7px 0; }
+  .sheet .cook-tab { padding: 6px 8px; gap: 3px; font-size: .93rem; }
+  .sheet .cook-tab .ico { display: none; }
+  .sheet .cook-runes, .sheet .fj-foot { max-height: 18dvh; overflow: auto; padding: 7px 10px; }
+  .sheet .sharp-body { padding: 12px; }
+  .sheet .sharp-bed { grid-template-columns: repeat(auto-fill,minmax(115px,1fr)); padding: 6px; gap: 6px; }
+  .sheet .sharp-foot { padding: 7px 10px; max-height: 26dvh; overflow: auto; }
+  .sheet .fj-plate, .sheet .cook-info .big { float: left; margin: 0 10px 7px 0; width: 80px; height: 68px; min-height: 68px; }
+  .sheet .fj-plate img, .sheet .cook-info .big .sprite { max-height: 64px; max-width: 64px; }
+  .sheet .fj-info .fj-facts, .sheet .cook-info .needs { clear: both; }
+  .plate.cook-panel { bottom: 14px; max-height: calc(100dvh - 24px); overflow: auto; }
+  .plate.cook-panel .cp-head { flex-wrap: wrap; }
+  .plate .cp-steps { flex-wrap: wrap; }
 }

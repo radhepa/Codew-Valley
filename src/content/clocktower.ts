@@ -3,8 +3,8 @@ import type { Building } from "./types.ts";
 // The Clock Tower: building 10, taught with modules and list comprehensions
 // (SYLLABUS.md). Each challenge adds one stage of clocktower.glb
 // (art/specs/clocktower.md, stage_01 … stage_14), so the building has exactly 14
-// challenges. Tock the tinkerer arrives when the chapter opens and speaks lines
-// that start with "Tock: ".
+// challenges. Emil the tinkerer arrives when the chapter opens and speaks lines
+// that start with "Emil: ".
 const r = String.raw;
 
 // Shared check helpers, put in front of every challenge's checks. The tasks
@@ -71,8 +71,8 @@ def nodes(kind):
 
 `;
 
-const CREW = `["Bram", "Wren", "Marlo", "Sable", "Hazel", "Ingrid", "Odo", "Mirela", "Thistle"]`;
-const STONES = `["grey", "blue", "speckled", "cracked?", "mossy", "pale", "square-ish", "Tock's favourite"]`;
+const CREW = `["Bram", "Daria", "Marlo", "Myriam", "Hazel", "Ingrid", "Otto", "Luciana", "Thistle"]`;
+const STONES = `["grey", "blue", "speckled", "cracked?", "mossy", "pale", "square-ish", "Emil's favourite"]`;
 const TURNS = `turns = [date(2026, 12, 21), date(2027, 3, 20), date(2027, 6, 21), date(2027, 9, 23)]`;
 const REQUESTS = `requests = [360, 405, 480, 690, 720, 1035, 1080, 1260, 1275]`;
 const GEARS = `gears = {"gable cog": 10, "rod gear": 32, "hour wheel": 48, "bell trip": 8, "vane gear": 16}`;
@@ -106,41 +106,41 @@ export const CLOCKTOWER: Building = {
   id: "clocktower",
   name: "The Clock Tower",
   blurb: "The valley's clock, stopped for three hundred years.",
-  villager: { name: "Tock", model: "tinker", arrives: "start" },
+  villager: { name: "Emil", model: "tinker", arrives: "start" },
   opening: [
     "Hello hello, founder. Don't mind Pip. Pip is a little... see-through this morning. It's the light. Don't look at Pip's tail. The tail is fine.",
-    "Tock: Hello! Hold this. No, the other end. Ah! Perfect. You're a natural. Don't let go.",
-    "Tock: Tock. Tinkerer. I heard there was a new town with a charter and no clock. A town without a clock is just a lot of people being late together.",
-    "Tock: And then, up on the knoll, in the long grass: dial stones. Old ones. And two iron hands, rusted solid. Stopped at a quarter past four.",
-    "Tock: Here's the odd part. The sundial by the mill path, the water clock in the race, these hands: every clock in the valley stopped at the same moment. Three hundred years ago.",
+    "Emil: Hello! Hold this. No, the other end. Ah! Perfect. You're a natural. Don't let go.",
+    "Emil: Emil. Tinkerer. I heard there was a new town with a charter and no clock. A town without a clock is just a lot of people being late together.",
+    "Emil: And then, up on the knoll, in the long grass: dial stones. Old ones. And two iron hands, rusted solid. Stopped at a quarter past four.",
+    "Emil: Here's the odd part. The sundial by the mill path, the water clock in the race, these hands: every clock in the valley stopped at the same moment. Three hundred years ago.",
     "The Long Quiet. Pip... has heard the stories. Just stories.",
-    "Tock: And the valley stopped with them. Look at the willows. Same leaves, always. The days blur. No proper nights, no proper seasons. Nothing gets counted. Things that aren't counted get lost.",
-    "Tock: So I'll build a tower, and a clock to carry the old hands, and we start the valley ticking again. But a clock is all numbers. Seconds, gears, dates. Ah! I need someone who counts faster than me.",
+    "Emil: And the valley stopped with them. Look at the willows. Same leaves, always. The days blur. No proper nights, no proper seasons. Nothing gets counted. Things that aren't counted get lost.",
+    "Emil: So I'll build a tower, and a clock to carry the old hands, and we start the valley ticking again. But a clock is all numbers. Seconds, gears, dates. Ah! I need someone who counts faster than me.",
     "Python can help! And here's a secret: not every tool has to be built from scratch. Python comes with **modules**, boxes of ready-made tools you `import`. Act Three, founder. Let's build The Clock Tower!",
   ],
   finale: [
-    "Tock: Lanterns lit. Sign hung. Oil in every gear. Six times. Seven. Everyone stand back. Further. Not that far, Bram, you'll miss it.",
-    "Tock: Three. Two. One.",
+    "Emil: Lanterns lit. Sign hung. Oil in every gear. Six times. Seven. Everyone stand back. Further. Not that far, Bram, you'll miss it.",
+    "Emil: Three. Two. One.",
     "Tick.",
-    "Tock: ...Tock. Ah! AH! It's running! The hands moved! Quarter past four and one second! And two! And three!",
+    "Emil: ...Emil. Ah! AH! It's running! The hands moved! Quarter past four and one second! And two! And three!",
     "The bell! Listen to the bell! And look, look at the willows. They're going gold at the edges. Autumn. The valley's first autumn in three hundred years.",
-    "Wren: The sky's going pink. Is that... evening? A proper one?",
-    "Bram: First proper night in three hundred years, and I've nothing on the stove. Everyone back to the Serpent. Tock, bring your bell.",
-    "Tock: I can't bring the bell. It weighs nine hundred pounds. I'll bring a small one. I've got a small one. I've always got a small one.",
+    "Daria: The sky's going pink. Is that... evening? A proper one?",
+    "Bram: First proper night in three hundred years, and I've nothing on the stove. Everyone back to the Serpent. Emil, bring your bell.",
+    "Emil: I can't bring the bell. It weighs nine hundred pounds. I'll bring a small one. I've got a small one. I've always got a small one.",
     "Something in Pip's chest just went *tick*. Pip feels... a little more here. Like a knot came loose somewhere. Somewhere north.",
-    "Tock: Founder. Here. Sit on the second stool. Just for a minute. ...You're the first one who's stayed past an afternoon.",
+    "Emil: Founder. Here. Sit on the second stool. Just for a minute. ...You're the first one who's stayed past an afternoon.",
   ],
   chatDuring: [
-    "Tock: Your boot lace is coming undone. Not yet. In about forty minutes. Hold still. There. Double knot. You're welcome.",
-    "Tock: Python folk keep their tools in modules and only open the box they need. My workshop has eleven boxes. All open. That's different.",
-    "Tock: Pip asked me to look at the old hands. Then asked me not to. Then asked what time they'd stopped at, very quietly, as if Pip didn't already know.",
-    "Tock: I count everything. Stones, steps, seconds. Five hundred and twelve steps from here to the tavern. Five hundred and eleven if Bram's put the stew on.",
+    "Emil: Your boot lace is coming undone. Not yet. In about forty minutes. Hold still. There. Double knot. You're welcome.",
+    "Emil: Python folk keep their tools in modules and only open the box they need. My workshop has eleven boxes. All open. That's different.",
+    "Emil: Pip asked me to look at the old hands. Then asked me not to. Then asked what time they'd stopped at, very quietly, as if Pip didn't already know.",
+    "Emil: I count everything. Stones, steps, seconds. Five hundred and twelve steps from here to the tavern. Five hundred and eleven if Bram's put the stew on.",
   ],
   chatAfter: [
-    "Tock: Hear it? Tick, tick, tick. The whole valley's going round again. Days, nights, seasons. I oil it at dusk. Forty-two turns of the key. Not forty-one.",
-    "Tock: The old hands are on the new dial, right where they belong. They were stopped at a quarter past four. Now they're never stopped. Lovely.",
-    "Tock: The seasons are back on the board. Next turn's in winter. I've already oiled the winter. Well. The gears that do winter.",
-    "Tock: There's a second stool at my bench. Nobody's ever stayed on it longer than an afternoon. You've sat on it twice. I counted. Of course I counted.",
+    "Emil: Hear it? Tick, tick, tick. The whole valley's going round again. Days, nights, seasons. I oil it at dusk. Forty-two turns of the key. Not forty-one.",
+    "Emil: The old hands are on the new dial, right where they belong. They were stopped at a quarter past four. Now they're never stopped. Lovely.",
+    "Emil: The seasons are back on the board. Next turn's in winter. I've already oiled the winter. Well. The gears that do winter.",
+    "Emil: There's a second stool at my bench. Nobody's ever stayed on it longer than an afternoon. You've sat on it twice. I counted. Of course I counted.",
   ],
   chronicle: {
     title: "The Binding",
@@ -159,9 +159,9 @@ export const CLOCKTOWER: Building = {
       topic: "import math: sqrt and pi",
       cost: { wood: 3, stone: 4 },
       intro: [
-        "Tock: Stakes in. String tight. Now: is it square? A square is honest when its two corner-to-corner strings come out exactly as long as they should. I know how long that is.",
-        "Tock: The old surveyors' rule: multiply the side by itself, do it again for the other side, add the two, and take the **square root** of the total. Square roots I do with a pencil. It takes an hour. The pencil hates me.",
-        "Tock: And while I'm here: the clock face will be round, with a brass rim all the way round it. All the way round a circle is **pi** times the width across. Pi goes on forever. I stop at 3.14 and feel bad about it.",
+        "Emil: Stakes in. String tight. Now: is it square? A square is honest when its two corner-to-corner strings come out exactly as long as they should. I know how long that is.",
+        "Emil: The old surveyors' rule: multiply the side by itself, do it again for the other side, add the two, and take the **square root** of the total. Square roots I do with a pencil. It takes an hour. The pencil hates me.",
+        "Emil: And while I'm here: the clock face will be round, with a brass rim all the way round it. All the way round a circle is **pi** times the width across. Pi goes on forever. I stop at 3.14 and feel bad about it.",
         "No need to feel bad! The **math** module knows square roots and every digit of pi. `import math` at the top, then reach in with a dot: `math.sqrt(...)` and `math.pi`.",
       ],
       codex: ["modules", "math-module"],
@@ -249,7 +249,7 @@ side = 4
 dial = 2.4
 print("Corner to corner: 5.66 m")
 print("Brass rim: 7.54 m")`],
-      done: "Tock: Five point six six, both ways. Honest as a Tuesday. And seven and a half metres of brass for the rim. Ah! I'll order eight. Things shrink when you look away.",
+      done: "Emil: Five point six six, both ways. Honest as a Tuesday. And seven and a half metres of brass for the rim. Ah! I'll order eight. Things shrink when you look away.",
     },
     {
       id: "c02-sixty-four-flagstones",
@@ -258,8 +258,8 @@ print("Brass rim: 7.54 m")`],
       topic: "from math import, and as",
       cost: { wood: 0, stone: 9 },
       intro: [
-        "Tock: The plinth! Big rounded blocks round the edge, flagstones on top. The flagstones go down in one big square, the same number along every edge. I've a pile of them. How many along each edge? Ah! Square root again.",
-        "Tock: Yesterday I wrote `math.` eleven times. Eleven! My pencil wore down to a stub. I'm very fond of that pencil.",
+        "Emil: The plinth! Big rounded blocks round the edge, flagstones on top. The flagstones go down in one big square, the same number along every edge. I've a pile of them. How many along each edge? Ah! Square root again.",
+        "Emil: Yesterday I wrote `math.` eleven times. Eleven! My pencil wore down to a stub. I'm very fond of that pencil.",
         "Ssso let's not write it! `from math import sqrt` takes the `sqrt` tool out of the box, so you can call it on its own. The Codex shows how, and a trick called `as` for giving a module a shorter name.",
       ],
       codex: ["from-import", "modules"],
@@ -367,7 +367,7 @@ flagstones = 64
 print("8 flagstones along each edge")
 print("The floor is 4.0 m wide")
 print("Covers the plinth: True")`],
-      done: "Tock: Eight by eight, edge to edge, not a crack of daylight. And not one `math.` in sight. My pencil sends its thanks. It's resting.",
+      done: "Emil: Eight by eight, edge to edge, not a crack of daylight. And not one `math.` in sight. My pencil sends its thanks. It's resting.",
     },
     {
       id: "c03-courses-rungs-gears",
@@ -376,9 +376,9 @@ print("Covers the plinth: True")`],
       topic: "math.floor, ceil and gcd",
       cost: { wood: 2, stone: 8 },
       intro: [
-        "Tock: The lower shaft goes up in stone courses, every course the same height, until it reaches the plank floor. A course can't stop halfway. If we're short, we lay one more and trim the top.",
-        "Tock: The ladder's the other way round. A rung sits at the top of each gap, and a rung poking up through the floor is a rung somebody trips on. Only whole gaps count.",
-        "Tock: And while the mortar sets: gears. Mark one tooth on my big drive gear and one on the small one, and start them touching. How many teeth go by before the two marks touch again? My rule: one gear's teeth times the other's, divided by the **greatest common divisor** of the two. The biggest number that divides both evenly.",
+        "Emil: The lower shaft goes up in stone courses, every course the same height, until it reaches the plank floor. A course can't stop halfway. If we're short, we lay one more and trim the top.",
+        "Emil: The ladder's the other way round. A rung sits at the top of each gap, and a rung poking up through the floor is a rung somebody trips on. Only whole gaps count.",
+        "Emil: And while the mortar sets: gears. Mark one tooth on my big drive gear and one on the small one, and start them touching. How many teeth go by before the two marks touch again? My rule: one gear's teeth times the other's, divided by the **greatest common divisor** of the two. The biggest number that divides both evenly.",
         "Rounding up, rounding down, and the greatest common divisor. The `math` box has a tool for each one. Peek in the Codex!",
       ],
       codex: ["math-module", "modules"],
@@ -393,13 +393,13 @@ print(math.floor(7.9), math.ceil(7.1))`,
       task: [
         "Work out how many courses of stone, each `course` cm high, it takes to reach at least `floor_height` cm.",
         "Work out how many rungs fit on the ladder: one at the top of every `rung_gap` cm going up from the plinth, and none above the floor (a rung exactly level with the floor is fine).",
-        "Work out how many teeth go by before the marked teeth of the `big_gear` and the `small_gear` touch again, using Tock's rule. Teeth come whole.",
+        "Work out how many teeth go by before the marked teeth of the `big_gear` and the `small_gear` touch again, using Emil's rule. Teeth come whole.",
         "Print the three answers with words that say what each one is.",
       ],
       starter: r`floor_height = 420   # cm from the plinth up to the plank floor
 course = 32          # cm: the height of one course of stone
 rung_gap = 27        # cm between one ladder rung and the next
-big_gear = 16        # teeth on Tock's big drive gear
+big_gear = 16        # teeth on Emil's big drive gear
 small_gear = 10      # teeth on the small gear
 
 # 1. Courses of stone to reach the floor
@@ -420,8 +420,8 @@ small_gear = 10      # teeth on the small gear
         check(False, "The number of rungs isn't right yet" + when + ".")
     check(not shows(got, str(meet) + ".0"), str(meet) + ".0 teeth? Teeth come whole: use the division that keeps whole numbers.")
     if not shows(got, meet):
-        check(not shows(got, a * b), "Too many teeth" + when + ": that's just the two counts multiplied. Tock's rule then divides by their greatest common divisor.")
-        check(False, "The teeth before the marks touch again aren't right yet" + when + ". Tock's rule: one gear's teeth times the other's, divided by their greatest common divisor.")
+        check(not shows(got, a * b), "Too many teeth" + when + ": that's just the two counts multiplied. Emil's rule then divides by their greatest common divisor.")
+        check(False, "The teeth before the marks touch again aren't right yet" + when + ". Emil's rule: one gear's teeth times the other's, divided by their greatest common divisor.")
 shaft(lines, 420, 32, 27, 16, 10)
 shaft(again(("course = 32", "course = 30"))[1], 420, 30, 27, 16, 10)
 shaft(again(("rung_gap = 27", "rung_gap = 28"))[1], 420, 32, 28, 16, 10)
@@ -510,7 +510,7 @@ small_gear = 10
 print("Courses of stone: 14")
 print("Ladder rungs: 15")
 print("The marked teeth touch again after 80 teeth")`],
-      done: "Tock: Fourteen courses, fifteen rungs, and the marks kiss every eighty teeth. Ah! I knew it was eighty. I just like being told.",
+      done: "Emil: Fourteen courses, fifteen rungs, and the marks kiss every eighty teeth. Ah! I knew it was eighty. I just like being told.",
     },
     {
       id: "c04-lots-for-the-shaft",
@@ -519,9 +519,9 @@ print("The marked teeth touch again after 80 teeth")`],
       topic: "random: choice, shuffle and sample",
       cost: { wood: 2, stone: 9 },
       intro: [
-        "Tock: The upper shaft needs the whole town carrying stone. Everyone wants to go first. Everyone wants to set the last stone. Nobody wants to carry the mortar.",
-        "Tock: So: lots. Fair ones. I mix up the carrying order so everyone carries once, I pick three different stones from the pile to test with my hammer, and one lucky name sets the last stone.",
-        "Remember `random` from the dock? It works with lists too: there's a tool for picking one thing, one for mixing a whole list, and one for picking several different things. And the **seed** keeps the lots repeatable, so nobody can say Tock rolled again until he liked it.",
+        "Emil: The upper shaft needs the whole town carrying stone. Everyone wants to go first. Everyone wants to set the last stone. Nobody wants to carry the mortar.",
+        "Emil: So: lots. Fair ones. I mix up the carrying order so everyone carries once, I pick three different stones from the pile to test with my hammer, and one lucky name sets the last stone.",
+        "Remember `random` from the dock? It works with lists too: there's a tool for picking one thing, one for mixing a whole list, and one for picking several different things. And the **seed** keeps the lots repeatable, so nobody can say Emil rolled again until he liked it.",
       ],
       codex: ["random-lists", "modules"],
       quiz: {
@@ -618,10 +618,10 @@ print("Setting the last stone:", random.choice(crew))`, r`import random
 random.seed(12)
 crew = ${CREW}
 stones = ${STONES}
-print("Carrying order:", ["Odo", "Bram", "Wren", "Thistle", "Marlo", "Sable", "Mirela", "Hazel", "Ingrid"])
+print("Carrying order:", ["Otto", "Bram", "Daria", "Thistle", "Marlo", "Myriam", "Luciana", "Hazel", "Ingrid"])
 print("Stones for the hammer:", ["mossy", "pale", "grey"])
 print("Setting the last stone: Hazel")`],
-      done: "Tock: Seven point eight metres of stone, carried in a fair order, hammer-tested, and nobody argued. Well. Bram argued. He argues with dice.",
+      done: "Emil: Seven point eight metres of stone, carried in a fair order, hammer-tested, and nobody argued. Well. Bram argued. He argues with dice.",
     },
     {
       id: "c05-the-date-stone",
@@ -630,9 +630,9 @@ print("Setting the last stone: Hazel")`],
       topic: "datetime.date",
       cost: { wood: 8, stone: 2 },
       intro: [
-        "Tock: Door's hung. Arched, green, iron straps, a ring you could swing on. Please don't swing on it. Above it goes a date stone: the day the door was hung, the weekday, and how long the valley waited for it.",
-        "The clock stopped on the twenty-first of September, three hundred years ago. In the afternoon. Pip knows because... because Tock said. Didn't Tock say?",
-        "Tock: I didn't say.",
+        "Emil: Door's hung. Arched, green, iron straps, a ring you could swing on. Please don't swing on it. Above it goes a date stone: the day the door was hung, the weekday, and how long the valley waited for it.",
+        "The clock stopped on the twenty-first of September, three hundred years ago. In the afternoon. Pip knows because... because Emil said. Didn't Emil say?",
+        "Emil: I didn't say.",
         "Ahem. Dates are tricky by hand: months are different lengths, and which weekday was it? The `datetime` module has a `date` for that. Every date knows its year, its month, its day, and which day of the week it falls on.",
       ],
       codex: ["dates", "from-import"],
@@ -647,7 +647,7 @@ print(d.weekday())`,
       },
       task: [
         "Make a date for the day the door was hung, from `year`, `month` and `day`.",
-        "Print the weekday it fell on as a word, with the help of Tock's `day_names`.",
+        "Print the weekday it fell on as a word, with the help of Emil's `day_names`.",
         "Print how many years had passed since the clock stopped (that day is `stopped`).",
         "If the door was hung on the clock's anniversary (the same month and day that it stopped), print a line with the word `anniversary` in it. Otherwise, say nothing more.",
       ],
@@ -766,7 +766,7 @@ print("The door was hung on a", day_names[hung.isoweekday()])
 print(hung.year - stopped.year, "years since the clock stopped")
 if hung.month == stopped.month and hung.day == stopped.day:
     print("Hung on the clock's anniversary!")`],
-      done: "Tock: Monday, three hundred years to the day. Ah. Ah! I didn't plan that. I plan everything. I didn't plan that. ...Pip? Pip's gone very quiet.",
+      done: "Emil: Monday, three hundred years to the day. Ah. Ah! I didn't plan that. I plan everything. I didn't plan that. ...Pip? Pip's gone very quiet.",
     },
     {
       id: "c06-glass-by-cart",
@@ -775,8 +775,8 @@ if hung.month == stopped.month and hung.day == stopped.day:
       topic: "timedelta",
       cost: { wood: 3, stone: 5 },
       intro: [
-        "Tock: Five slit windows, five panes. The glass comes from a glassmaker in the city. She takes her time. Then the cart takes its time. Then I take mine, because I check every pane twice.",
-        "Tock: I'd like to know the day it's ready to fit. And Pip asked me something odd. How many days the clock had been stopped. Exactly. On that day.",
+        "Emil: Five slit windows, five panes. The glass comes from a glassmaker in the city. She takes her time. Then the cart takes its time. Then I take mine, because I check every pane twice.",
+        "Emil: I'd like to know the day it's ready to fit. And Pip asked me something odd. How many days the clock had been stopped. Exactly. On that day.",
         "Just curious! Pip is a curious creature. That's all that is.",
         "Days don't add up like plain numbers: the 25th plus ten days isn't the 35th. A **timedelta** is a length of time, like \"ten days\". Add one to a date to get a new date, and take one date away from another to find the days in between.",
       ],
@@ -791,17 +791,17 @@ print(d)`,
         why: "January has 31 days, so three days after the 30th is the 2nd of February. The timedelta carries over into the next month for you.",
       },
       task: [
-        "Work out the day the glass is ready to fit: it was ordered on `ordered`, the glassmaker takes `making` days, the cart `on_road` days, and Tock spends `checking` days checking it.",
+        "Work out the day the glass is ready to fit: it was ordered on `ordered`, the glassmaker takes `making` days, the cart `on_road` days, and Emil spends `checking` days checking it.",
         "Print that day.",
         "Print how many days the clock had been stopped (since `stopped`) on the day the glass is ready: just the number of days.",
       ],
       starter: r`from datetime import date, timedelta
 
 stopped = date(1726, 9, 21)    # the day the valley clock stopped
-ordered = date(2026, 9, 25)    # the day Tock ordered the glass
+ordered = date(2026, 9, 25)    # the day Emil ordered the glass
 making = 12                    # days the glassmaker takes
 on_road = 4                    # days on the cart
-checking = 2                   # days Tock spends checking every pane twice
+checking = 2                   # days Emil spends checking every pane twice
 
 # 1. The day the glass is ready
 # 2. Print it
@@ -813,10 +813,10 @@ def glass(got, ordered, total):
     stopped = date(1726, 9, 21)
     when = " (ordered on " + ordered.isoformat() + ", with " + str(total) + " days of waiting in all)"
     text = " ".join(got)
-    check(ready.isoformat() in text, "The day the glass is ready isn't right yet" + when + ". Start from the order day and add every wait: the glassmaker, the cart and Tock's checking.")
+    check(ready.isoformat() in text, "The day the glass is ready isn't right yet" + when + ". Start from the order day and add every wait: the glassmaker, the cart and Emil's checking.")
     check("0:00:00" not in text, "Print just the number of days. A whole timedelta prints as '... days, 0:00:00'; its .days is the plain number.")
     if not shows(got, (ready - stopped).days):
-        check(not shows(got, (ordered - stopped).days), "That's how long the clock had been stopped on the day Tock ordered the glass" + when + ". Count to the day it's ready instead.")
+        check(not shows(got, (ordered - stopped).days), "That's how long the clock had been stopped on the day Emil ordered the glass" + when + ". Count to the day it's ready instead.")
         check(False, "The days the clock had been stopped aren't right yet" + when + ". Take the day it stopped away from the day the glass is ready.")
 glass(lines, date(2026, 9, 25), 18)
 glass(again(("making = 12", "making = 20"))[1], date(2026, 9, 25), 26)
@@ -879,7 +879,7 @@ checking = 2
 ready = date(2026, 10, 13)
 print("The glass is ready to fit on", ready)
 print("By then the clock had been stopped for", (ready - stopped).days, "days")`],
-      done: "Tock: The thirteenth of October, and five panes without a bubble. One hundred and nine thousand, five hundred and ninety-five days stopped. Pip didn't even blink at that number. Pip knew it already, didn't you? ...Pip says Pip was guessing.",
+      done: "Emil: The thirteenth of October, and five panes without a bubble. One hundred and nine thousand, five hundred and ninety-five days stopped. Pip didn't even blink at that number. Pip knew it already, didn't you? ...Pip says Pip was guessing.",
     },
     {
       id: "c07-the-season-board",
@@ -888,9 +888,9 @@ print("By then the clock had been stopped for", (ready - stopped).days, "days")`
       topic: "formatting dates",
       cost: { wood: 2, stone: 10 },
       intro: [
-        "Tock: The clock chamber! Corbels, belfry arches, the ring of dial stones. And look what I found behind the old dial stone: a carving. The number four, and next to it a little curled-up shape. Asleep, I think.",
+        "Emil: The clock chamber! Corbels, belfry arches, the ring of dial stones. And look what I found behind the old dial stone: a carving. The number four, and next to it a little curled-up shape. Asleep, I think.",
         "That's a... cat. A curled-up cat. Definitely a cat. Stonemasons love cats. Shall we talk about the board?",
-        "Tock: Hm. The board, yes. By the chamber stairs. When the clock runs, the seasons turn again, and the board says when. My logbook likes dates as numbers, biggest first. The board likes words: the weekday, the day, the month's name and the year. Same day, two coats.",
+        "Emil: Hm. The board, yes. By the chamber stairs. When the clock runs, the seasons turn again, and the board says when. My logbook likes dates as numbers, biggest first. The board likes words: the weekday, the day, the month's name and the year. Same day, two coats.",
         "A date can dress itself! One method gives the tidy logbook style, and `strftime` fills in a pattern of codes like `%A` for the weekday's name. The Codex has the table of codes.",
       ],
       codex: ["date-formatting", "dates", "timedelta"],
@@ -978,7 +978,7 @@ print("2027-03-20 | Saturday 20 March 2027")
 print("2027-06-21 | Monday 21 June 2027")
 print("2027-09-23 | Thursday 23 September 2027")
 print("From the first turn to the last: 276 days")`],
-      done: "Tock: Winter, spring, summer, autumn, painted on the board. Two hundred and seventy-six days of seasons, waiting their turn. And a little stone cat, asleep at four o'clock. I'll leave it where it is. It looks like it's waiting for something.",
+      done: "Emil: Winter, spring, summer, autumn, painted on the board. Two hundred and seventy-six days of seasons, waiting their turn. And a little stone cat, asleep at four o'clock. I'll leave it where it is. It looks like it's waiting for something.",
     },
     {
       id: "c08-quarter-past-four",
@@ -987,8 +987,8 @@ print("From the first turn to the last: 276 days")`],
       topic: "clock arithmetic with divmod",
       cost: { wood: 4, stone: 7 },
       intro: [
-        "Tock: The spire's up! Slate, iron rolls, a brass ball on top. I timed it, of course. I time everything in seconds. Then nobody understands me.",
-        "Tock: And the old hands, stuck at a quarter past four. If the clock had never stopped, and ran on a few hundred minutes, where would they point? Round and round they'd go. A clock face only has twelve hours on it. There's no zero o'clock anywhere on mine.",
+        "Emil: The spire's up! Slate, iron rolls, a brass ball on top. I timed it, of course. I time everything in seconds. Then nobody understands me.",
+        "Emil: And the old hands, stuck at a quarter past four. If the clock had never stopped, and ran on a few hundred minutes, where would they point? Round and round they'd go. A clock face only has twelve hours on it. There's no zero o'clock anywhere on mine.",
         "Pip was having a nap at a quarter past four. A long one. Never mind. **divmod** does two jobs at once: how many whole ones fit, and what's left over. Seconds into minutes, minutes into hours. The Codex also shows the trick for two-digit times.",
       ],
       codex: ["clock-arithmetic", "math-module"],
@@ -1106,7 +1106,7 @@ hour, minute = divmod(stuck_minute + extra, 60)
 hour = stuck_hour + hour
 print(f"The old hands would point at {hour}:{minute:02}")`, r`print("The spire took 3:57:15")
 print("The old hands would point at 12:35")`],
-      done: "Tock: Three hours, fifty-seven minutes, fifteen seconds of slate. And if the old clock had kept going, five hundred minutes on, it'd say twenty-five to one. It didn't keep going. But it will.",
+      done: "Emil: Three hours, fifty-seven minutes, fifteen seconds of slate. And if the old clock had kept going, five hundred minutes on, it'd say twenty-five to one. It didn't keep going. But it will.",
     },
     {
       id: "c09-angles-for-the-hands",
@@ -1115,8 +1115,8 @@ print("The old hands would point at 12:35")`],
       topic: "list comprehensions",
       cost: { wood: 3, stone: 4 },
       intro: [
-        "Tock: The dial! Cream face, brass bezel, a little sun and a little moon. And the old hands, scrubbed and oiled, back where they belong. Still at a quarter past four. Not for long.",
-        "Tock: Before I trust a hand, I test it, at every position I can think of. Minute hand: 6 degrees for every minute past the hour. Hour hand: 30 degrees for every hour past twelve. I've a list of test times, and I want a list of angles. Writing them out takes all night.",
+        "Emil: The dial! Cream face, brass bezel, a little sun and a little moon. And the old hands, scrubbed and oiled, back where they belong. Still at a quarter past four. Not for long.",
+        "Emil: Before I trust a hand, I test it, at every position I can think of. Minute hand: 6 degrees for every minute past the hour. Hour hand: 30 degrees for every hour past twelve. I've a list of test times, and I want a list of angles. Writing them out takes all night.",
         "Here's a shortcut you'll love: a **list comprehension** builds a new list out of an old one in a single line. The part at the front says what each new item is. One item in, one new item out, for every item in the list.",
       ],
       codex: ["comprehensions"],
@@ -1190,7 +1190,7 @@ print("Hour hand:", hour_angles)`, r`test_minutes = [0, 15, 30, 45, 59]
 test_hours = [0, 3, 9, 12, 16, 23]
 print("Minute hand:", [0, 90, 180, 270, 354])
 print("Hour hand:", [0, 90, 270, 0, 120, 330])`],
-      done: "Tock: Every angle true, both hands, both lists, one line each. Ah! I tested them anyway. Twice. They're perfect. I'm a little sad. I like fixing things.",
+      done: "Emil: Every angle true, both hands, both lists, one line each. Ah! I tested them anyway. Twice. They're perfect. I'm a little sad. I like fixing things.",
     },
     {
       id: "c10-only-on-the-hour",
@@ -1199,9 +1199,9 @@ print("Hour hand:", [0, 90, 270, 0, 120, 330])`],
       topic: "comprehensions with if",
       cost: { wood: 6, stone: 3 },
       intro: [
-        "Tock: The bell's up! Bronze. Beautiful. Loud. Ah! Very loud. Mirela asked me, politely, with a fern in each ear, to keep it to proper hours.",
-        "Tock: The town sent me the moments they'd like a chime, in minutes after midnight. Some are on the hour. Some are \"about eleven-ish\". The bell only strikes on the hour, and it strikes the hour it is.",
-        "Tock: And the serpent vane's on the spire. It reports the wind every hour, but it only swings round for a proper breeze.",
+        "Emil: The bell's up! Bronze. Beautiful. Loud. Ah! Very loud. Luciana asked me, politely, with a fern in each ear, to keep it to proper hours.",
+        "Emil: The town sent me the moments they'd like a chime, in minutes after midnight. Some are on the hour. Some are \"about eleven-ish\". The bell only strikes on the hour, and it strikes the hour it is.",
+        "Emil: And the serpent vane's on the spire. It reports the wind every hour, but it only swings round for a proper breeze.",
         "A comprehension can **filter**: an `if` at the end keeps only the items that pass the test, and the front part still changes each one you keep.",
       ],
       codex: ["comprehension-filters", "comprehensions"],
@@ -1309,7 +1309,7 @@ print("The bell strikes at:", [6, 8, 12, 18, 21])
 strong = [w for w in winds if w >= turns_at]
 print("Winds that turn the vane:", strong)
 print(len(strong), "readings, averaging", round(sum(strong) / len(strong), 1))`],
-      done: "Tock: Six, eight, twelve, eighteen and twenty-one, and not one \"eleven-ish\". The vane swings for a proper breeze and dozes for the rest. The town's very relieved. So are Mirela's ferns.",
+      done: "Emil: Six, eight, twelve, eighteen and twenty-one, and not one \"eleven-ish\". The vane swings for a proper breeze and dozes for the rest. The town's very relieved. So are Luciana's ferns.",
     },
     {
       id: "c11-rafters-and-chimes",
@@ -1318,8 +1318,8 @@ print(len(strong), "readings, averaging", round(sum(strong) / len(strong), 1))`]
       topic: "comprehensions over range",
       cost: { wood: 10, stone: 2 },
       intro: [
-        "Tock: My workshop! Lean-to on the tower's west side. Stone piers, posts, a wall plate, and five rafters, evenly spaced, starting right against the tower wall.",
-        "Tock: And on the tie beam I'll paint the day's chime times. As times, mind. Two digits for the hour and two for the minutes, like a proper station clock. Nobody reads \"minute 450\". Except me.",
+        "Emil: My workshop! Lean-to on the tower's west side. Stone piers, posts, a wall plate, and five rafters, evenly spaced, starting right against the tower wall.",
+        "Emil: And on the tie beam I'll paint the day's chime times. As times, mind. Two digits for the hour and two for the minutes, like a proper station clock. Nobody reads \"minute 450\". Except me.",
         "`range` works inside a comprehension too, and it's the quickest way to build evenly spaced numbers. The front part can be anything, even an f-string that turns each number into a label.",
       ],
       codex: ["comprehension-range", "comprehensions", "clock-arithmetic"],
@@ -1419,7 +1419,7 @@ last = 1260
 every = 90
 print("Rafters at:", [0, 62, 124, 186, 248])
 print("Chimes:", ["06:00", "07:30", "09:00", "10:30", "12:00", "13:30", "15:00", "16:30", "18:00", "19:30", "21:00"])`],
-      done: "Tock: Five rafters, true as a plumb line. Eleven chimes on the beam, six in the morning to nine at night, every one with its zeros. Ah! I'd paint them again just for the fun of it.",
+      done: "Emil: Five rafters, true as a plumb line. Eleven chimes on the beam, six in the morning to nine at night, every one with its zeros. Ah! I'd paint them again just for the fun of it.",
     },
     {
       id: "c12-sun-or-moon",
@@ -1428,9 +1428,9 @@ print("Chimes:", ["06:00", "07:30", "09:00", "10:30", "12:00", "13:30", "15:00",
       topic: "conditional expressions",
       cost: { wood: 8, stone: 3 },
       intro: [
-        "Tock: Roof on, walls up, and an iron stove with a glowing door. I light it when it's cold out. I don't when it isn't. One decision, one line. Ah! I love a one-line decision.",
+        "Emil: Roof on, walls up, and an iron stove with a glowing door. I light it when it's cold out. I don't when it isn't. One decision, one line. Ah! I love a one-line decision.",
         "Ooh, a stove. Pip might just sit by it for a minute. Pip has been cold for... a while. A long while.",
-        "Tock: The dial has a little sun and a little moon on a wheel. Every hour of the day shows one or the other. I want a list for all twenty-four, so I can cut the wheel.",
+        "Emil: The dial has a little sun and a little moon on a wheel. Every hour of the day shows one or the other. I want a list for all twenty-four, so I can cut the wheel.",
         "Python has a **one-line if** for choosing a value: `a if test else b`. It's a value itself, so it fits on the right of `=`, or at the front of a comprehension, where it chooses for every item.",
       ],
       codex: ["conditional-expressions", "comprehension-range"],
@@ -1544,17 +1544,17 @@ print("The stove is", stove)
 sky = ["sun" if sunrise <= h < sunset else "moon" for h in range(24)]
 print(sky)
 print("Sun hours: 12")`],
-      done: "Tock: Stove lit, kettle on, and twelve suns and twelve moons on the little wheel. Pip's curled up by the stove door. Pip looks a bit less see-through. Warmth helps everything. Especially springs.",
+      done: "Emil: Stove lit, kettle on, and twelve suns and twelve moons on the little wheel. Pip's curled up by the stove door. Pip looks a bit less see-through. Warmth helps everything. Especially springs.",
     },
     {
       id: "c13-the-gear-train",
-      part: "Tock's gears",
+      part: "Emil's gears",
       title: "The Gear Train",
       topic: "dictionary comprehensions",
       cost: { wood: 4, stone: 0 },
       intro: [
-        "Tock: Gears! Real ones! Two meshing on the gable, a drive rod up the tower, a crate of cogs, and the workbench with a half-built clock on it. Every gear turns at its own speed, and I want to know every one.",
-        "Tock: The rule: when the drive gear turns once, a gear meshed with it turns the drive's teeth divided by its own teeth times. Fewer teeth, faster. More teeth, slower. Same teeth, same speed.",
+        "Emil: Gears! Real ones! Two meshing on the gable, a drive rod up the tower, a crate of cogs, and the workbench with a half-built clock on it. Every gear turns at its own speed, and I want to know every one.",
+        "Emil: The rule: when the drive gear turns once, a gear meshed with it turns the drive's teeth divided by its own teeth times. Fewer teeth, faster. More teeth, slower. Same teeth, same speed.",
         "A **dictionary comprehension** builds a dictionary in one line: curly braces, and `key: value` at the front. Walk a dictionary's `.items()` and unpack each pair, just like in a `for` loop.",
       ],
       codex: ["dict-comprehensions", "comprehension-filters"],
@@ -1595,7 +1595,7 @@ check(nodes("DictComp") >= 2, "Right answers! Now build both dictionaries with a
       hints: [
         "For each gear, the key stays its name; only the value is new. Work out the gable cog's speed on paper. Then: which test decides whether a gear is faster than the drive?",
         "`{item: price * 2 for item, price in cost.items()}` keeps every key and changes every value, and an `if` at the end keeps only some pairs. `round(x, 2)` goes inside, around the value.",
-        "`{name: round(..., 2) for name, teeth in gears.items()}` with Tock's rule in the blank, then `{name: speed for name, speed in ....items() if ...}`, each printed.",
+        "`{name: round(..., 2) for name, teeth in gears.items()}` with Emil's rule in the blank, then `{name: speed for name, speed in ....items() if ...}`, each printed.",
       ],
       solution: r`drive = 16
 ${GEARS}
@@ -1638,7 +1638,7 @@ print("Faster than the drive:", faster)`, r`drive = 16
 ${GEARS}
 print("Turns for one turn of the drive:", {"gable cog": 1.6, "rod gear": 0.5, "hour wheel": 0.33, "bell trip": 2.0, "vane gear": 1.0})
 print("Faster than the drive:", {"gable cog": 1.6, "bell trip": 2.0})`],
-      done: "Tock: The gable cog spins one point six times for every turn of the drive, and the hour wheel dawdles at a third. The whole train's meshing. Listen. Tick-tick-tick, tock. That's the sound of everything being where it should.",
+      done: "Emil: The gable cog spins one point six times for every turn of the drive, and the hour wheel dawdles at a third. The whole train's meshing. Listen. Tick-tick-tick, tock. That's the sound of everything being where it should.",
     },
     {
       id: "c14-the-clocks-first-day",
@@ -1647,8 +1647,8 @@ print("Faster than the drive:", {"gable cog": 1.6, "bell trip": 2.0})`],
       topic: "putting it together",
       cost: { wood: 6, stone: 4 },
       intro: [
-        "Tock: Lanterns by the door. My gear sign. Barrels, a bench, flowers, because Mirela insisted. That's the tower. All that's left is the clock's own program: when it chimes, how much oil it drinks, and what it does on market days.",
-        "Tock: The chime list goes on a card behind the old dial, and the old dial is a twelve-hour face, like the spire puzzle. On market day the town wants long chimes, so the stalls know when to open. Every other day, short ones. The hands are waiting at a quarter past four.",
+        "Emil: Lanterns by the door. My gear sign. Barrels, a bench, flowers, because Luciana insisted. That's the tower. All that's left is the clock's own program: when it chimes, how much oil it drinks, and what it does on market days.",
+        "Emil: The chime list goes on a card behind the old dial, and the old dial is a twelve-hour face, like the spire puzzle. On market day the town wants long chimes, so the stalls know when to open. Every other day, short ones. The hands are waiting at a quarter past four.",
         "This uses the whole tower: `divmod` and the twelve-hour face, comprehensions over `range`, `math`, dates with `timedelta` and `strftime`, and the one-line if. A little function from the forge can help too. Plan it on paper first, one part of the report at a time. When it runs, the clock starts.",
       ],
       codex: ["comprehension-range", "clock-arithmetic", "timedelta", "date-formatting", "conditional-expressions", "math-module"],
@@ -1757,7 +1757,7 @@ for d in week:
         WEEK_WRONG("chimes = [f\"{m // 60:02}:{m % 60:02}\" for m in range(first, last + 1, every)]", "tins = math.ceil(len(chimes) * drops * days / tin)", "range(7)", "d.strftime(\"%A\") == market"),
         WEEK_WRONG("chimes = [f\"{m // 60 % 12}:{m % 60:02}\" for m in range(first, last + 1, every)]", "tins = math.ceil(len(chimes) * drops * days / tin)", "range(7)", "d.strftime(\"%A\") == market"),
       ],
-      done: "Tock: Thirteen chimes a day, ten tins to the winter, and long chimes on Saturday for the market. The program's in the stone. The hands are trembling. Ah! Everyone. Everyone come and look!",
+      done: "Emil: Thirteen chimes a day, ten tins to the winter, and long chimes on Saturday for the market. The program's in the stone. The hands are trembling. Ah! Everyone. Everyone come and look!",
     },
   ],
 };

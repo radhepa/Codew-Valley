@@ -47,13 +47,14 @@ interface Key {
 }
 
 const NIGHT: Omit<Key, "t"> = { sun: "#A9BEE8", sunI: 0.75, sky: "#7686B6", gnd: "#43503F", hemiI: 1.05, zenith: "#16213D", horizon: "#3B4A70", haze: "#4D5B7C", cloud: "#5A6480" };
-// the 0.62 key is the valley's original look (see ATMOS and World.lights)
+// Blue distance separates the ridges from sunlit plaster until the peach dusk.
 const KEYS: Key[] = [
   { t: 0, ...NIGHT },
   { t: 0.19, ...NIGHT },
   { t: 0.245, sun: "#FFB08A", sunI: 1.3, sky: "#C8B4C4", gnd: "#6E7552", hemiI: 1.1, zenith: "#55709F", horizon: "#EEC2A6", haze: "#C9B6B4", cloud: "#FFD2C0" },
-  { t: 0.32, sun: "#FFE4C2", sunI: 2.6, sky: "#D2E2F0", gnd: "#879460", hemiI: 1.3, zenith: "#4786C6", horizon: "#D9E6EF", haze: "#CCDAE3", cloud: "#FFFFFF" },
-  { t: 0.62, sun: "#FFD7A3", sunI: 2.9, sky: "#CFE0F0", gnd: "#86935F", hemiI: 1.35, zenith: "#3F80C4", horizon: "#D3E2EE", haze: "#C8D7E1", cloud: "#FFFFFF" },
+  { t: 0.32, sun: "#FFE4C2", sunI: 2.6, sky: "#D2E2F0", gnd: "#879460", hemiI: 1.3, zenith: "#246cb9", horizon: "#a8daed", haze: "#92c3ce", cloud: "#FFFFFF" },
+  { t: 0.47, sun: "#FFE1B8", sunI: 3.06, sky: "#cfdeff", gnd: "#a18977", hemiI: 1.41, zenith: "#397cc8", horizon: "#aedbef", haze: "#91bcd5", cloud: "#fff8e4" },
+  { t: 0.62, sun: "#FFD6A2", sunI: 3.07, sky: "#d4dff7", gnd: "#a0836b", hemiI: 1.37, zenith: "#447dce", horizon: "#d4e3ee", haze: "#a2bad1", cloud: "#ffeed4" },
   { t: 0.7, sun: "#FFB878", sunI: 2.8, sky: "#E2D4C8", gnd: "#8C8C5C", hemiI: 1.28, zenith: "#5379B5", horizon: "#F3D3A8", haze: "#E2CDB4", cloud: "#FFE6C8" },
   { t: 0.765, sun: "#FF9462", sunI: 1.8, sky: "#B2A2BC", gnd: "#5C5E48", hemiI: 1.15, zenith: "#3D4F86", horizon: "#E3A487", haze: "#B99C9A", cloud: "#F2A890" },
   { t: 0.81, sun: "#9DB0E0", sunI: 0.6, sky: "#7A88B4", gnd: "#47513F", hemiI: 1.05, zenith: "#1F2C50", horizon: "#56628C", haze: "#5A6688", cloud: "#6A7090" },
@@ -383,8 +384,8 @@ export class Weather {
     // haze closes in while it rains
     const fog = scene.fog as THREE.Fog;
     fog.color.copy(ATMOS.haze);
-    fog.near = THREE.MathUtils.lerp(34, 13, this.rain) * (1 - ov * 0.2);
-    fog.far = THREE.MathUtils.lerp(240, 100, this.rain) * (1 - ov * 0.15) * (1 - this.night * 0.2);
+    fog.near = THREE.MathUtils.lerp(18, 10, this.rain) * (1 - ov * 0.2);
+    fog.far = THREE.MathUtils.lerp(161, 86, this.rain) * (1 - ov * 0.15) * (1 - this.night * 0.2);
 
     // cloud shadows over the fields (fainter by moonlight, gone under full cloud)
     const c = WEATHER_U.cloud.value;

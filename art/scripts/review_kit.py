@@ -1,4 +1,4 @@
-"""Wren's daily practice (src/life/review): the slate by her field, the harvest basket a solved
+"""Daria's daily practice (src/life/review): the slate by her field, the harvest basket a solved
 question fills, and the harvested crops that drop into it. One file the game clones nodes from:
 public/models/review_kit.glb. Preview: art/previews/review_kit.png.
 
@@ -265,7 +265,7 @@ def easel():
             p.add(bm_cyl(0.0055, 0.0045, 0.002, 8), "iron", B @ M((sx * 0.3175, -0.032, z), (90, 0, 0)), smooth=True)
     p.add(jitter(bm_box(0.13, 0.05, 0.028, bevel=0.007, segs=2), 0.001, 40), "easel_wood", B @ M((0, -0.012, 0.534)), smooth=True)
     p.add(jitter(bm_box(0.11, 0.012, 0.05, bevel=0.004, segs=2), 0.001, 41), "easel_wood", B @ M((0, -0.04, 0.52)), smooth=True)
-    # Wren's tally of finished days, chalked on the frame
+    # Daria's tally of finished days, chalked on the frame
     for k in range(6):
         if k == 5:
             p.add(bm_box(0.05, 0.0012, 0.0035), "chalk", B @ M((0.214, -0.0326, 0.0175), (0, -28, 0)))

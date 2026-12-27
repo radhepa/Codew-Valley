@@ -2,8 +2,8 @@ import type { Building } from "./types.ts";
 
 // The Whistling Mill: the second building, taught with conditionals. Each
 // challenge adds one stage of the mill model (ART.md, stage_01 … stage_14).
-// Wren the miller arrives when the chapter opens and speaks lines that start
-// with "Wren: ".
+// Daria the miller arrives when the chapter opens and speaks lines that start
+// with "Daria: ".
 const r = String.raw;
 
 // Shared check helpers, put in front of every challenge's checks. Conditionals
@@ -39,35 +39,35 @@ export const MILL: Building = {
   id: "mill",
   name: "The Whistling Mill",
   blurb: "Bread needs flour, flour needs a mill, and a mill needs someone who can read the wind.",
-  villager: { name: "Wren", model: "miller", arrives: "start" },
+  villager: { name: "Daria", model: "miller", arrives: "start" },
   opening: [
-    "Wren: Hello there! Is this the tavern Bram won't stop talking about? He told everyone on the road his stew is wonderful.",
-    "Wren: He also says it's lonely. Stew wants bread, bread wants flour, and flour wants a mill. I'm Wren. I'm a miller.",
-    "Wren: Well. I had a mill. My family's, four generations of it, until a debt took it. Never mind that. I don't stay sad, I stay busy.",
+    "Daria: Hello there! Is this the tavern Bram won't stop talking about? He told everyone on the road his stew is wonderful.",
+    "Daria: He also says it's lonely. Stew wants bread, bread wants flour, and flour wants a mill. I'm Daria. I'm a miller.",
+    "Daria: Well. I had a mill. My family's, four generations of it, until a debt took it. Never mind that. I don't stay sad, I stay busy.",
     "Ssso you want to build a new one? Here? On our empty hill?",
-    "Wren: Everyone on the road said one stubborn miller can't raise a mill alone. Good thing I'm not alone, then.",
-    "Wren: A mill makes choices all day long. Too windy? Too wet? Enough grain? I can read the wind, but I can't read runes.",
+    "Daria: Everyone on the road said one stubborn miller can't raise a mill alone. Good thing I'm not alone, then.",
+    "Daria: A mill makes choices all day long. Too windy? Too wet? Enough grain? I can read the wind, but I can't read runes.",
     "Then we'll teach the rune stone to decide things. In Python that's called a **conditional**: *if* this, do that. Let's build The Whistling Mill!",
   ],
   finale: [
-    "Wren: Listen... hear that? The sails are whistling. Oh, I've missed that sound.",
-    "Wren: First flour of the valley! Bram! BRAM! Light the oven!",
+    "Daria: Listen... hear that? The sails are whistling. Oh, I've missed that sound.",
+    "Daria: First flour of the valley! Bram! BRAM! Light the oven!",
     "Bram: Real flour? Give it here before you change your mind.",
     "Bram: ...There. The first loaf this valley has smelled in a very long time. Bit lopsided.",
-    "Wren: It's lopsided because you kneaded it like it owed you money.",
+    "Daria: It's lopsided because you kneaded it like it owed you money.",
     "Bram: And it'll taste all the better for it. Stew and bread on one table, founder. That's a proper supper.",
     "A tavern, a mill, two neighbours and warm bread. Do you know what that makes us? A **Hamlet**! Pip is very proud. Pip may be crying a little. It's the onions in the stew.",
   ],
   chatDuring: [
-    "Wren: Wind's from the west today. Good milling wind. Not that I have a mill yet. Soon!",
-    "Wren: Pip says Python reads the indents, like a recipe. The stirring goes under the step it belongs to.",
-    "Wren: Bram told me to take a day off. I said if the sails aren't up, I'm not resting. He said what if you fall over? I said that's an else, and I don't plan on it.",
+    "Daria: Wind's from the west today. Good milling wind. Not that I have a mill yet. Soon!",
+    "Daria: Pip says Python reads the indents, like a recipe. The stirring goes under the step it belongs to.",
+    "Daria: Bram told me to take a day off. I said if the sails aren't up, I'm not resting. He said what if you fall over? I said that's an else, and I don't plan on it.",
   ],
   chatAfter: [
-    "Wren: Every morning I check the weather report your rune writes. It's never wrong. Well, unless the sky is.",
-    "Wren: I set the old millstone by the door, runes facing out. Pip knew an awful lot about it, didn't Pip? And then suddenly had to go and check on the wheat.",
-    "Wren: My family's mill had a blue door. This one's green. I think I like green. Don't tell my grandmother.",
-    "Wren: If the wind's up, the sails go round. Else, I nap. Elif it's raining, I nap indoors.",
+    "Daria: Every morning I check the weather report your rune writes. It's never wrong. Well, unless the sky is.",
+    "Daria: I set the old millstone by the door, runes facing out. Pip knew an awful lot about it, didn't Pip? And then suddenly had to go and check on the wheat.",
+    "Daria: My family's mill had a blue door. This one's green. I think I like green. Don't tell my grandmother.",
+    "Daria: If the wind's up, the sails go round. Else, I nap. Elif it's raining, I nap indoors.",
   ],
   chronicle: {
     title: "The Speaking Stones",
@@ -85,7 +85,7 @@ export const MILL: Building = {
       topic: "comparisons",
       cost: { wood: 3, stone: 0 },
       intro: [
-        "Wren: Before a single stone goes down, I read the wind. A mill on a still hill is just a very tall shed.",
+        "Daria: Before a single stone goes down, I read the wind. A mill on a still hill is just a very tall shed.",
         "Let's ask the rune stone some questions. A **comparison** like `wind < 5` answers with `True` or `False`.",
         "And remember: one `=` stores a value, two `==` asks \"are these equal?\".",
       ],
@@ -174,7 +174,7 @@ too_strong = wind > 25
 print("Good wind: True")
 print("Ring done: True")
 print("Too strong: False")`],
-      done: "Wren: Fourteen and steady from the west. Perfect! Stakes in, string pulled tight. That's a mill-shaped circle if ever I saw one.",
+      done: "Daria: Fourteen and steady from the west. Perfect! Stakes in, string pulled tight. That's a mill-shaped circle if ever I saw one.",
     },
     {
       id: "m02-first-stones",
@@ -183,7 +183,7 @@ print("Too strong: False")`],
       topic: "if",
       cost: { wood: 0, stone: 5 },
       intro: [
-        "Wren: The plinth is one big ring of stone. Half a plinth is worse than none, so we only start if the cart has enough.",
+        "Daria: The plinth is one big ring of stone. Half a plinth is worse than none, so we only start if the cart has enough.",
         "That's an **if**! `if` checks a condition. When it's True, Python runs the indented lines under it. When it's False, it skips them.",
         "The colon `:` at the end and the four spaces at the start of the inside lines are both important.",
       ],
@@ -252,7 +252,7 @@ needed = 10
 if stone >= needed:
     print("Laying the plinth.")
 print("Stone left: 2")`],
-      done: "Wren: A full ring, not a pebble short. You know, I've never seen stone lay itself before. I could get used to it.",
+      done: "Daria: A full ring, not a pebble short. You know, I've never seen stone lay itself before. I could get used to it.",
     },
     {
       id: "m03-wall-or-wait",
@@ -261,7 +261,7 @@ print("Stone left: 2")`],
       topic: "if / else",
       cost: { wood: 0, stone: 6 },
       intro: [
-        "Wren: The tower goes up one ring of stone at a time. But stack on wet mortar and the whole lot slumps like a sad pudding.",
+        "Daria: The tower goes up one ring of stone at a time. But stack on wet mortar and the whole lot slumps like a sad pudding.",
         "When there are two choices, use **if / else**. `else:` has no condition; it runs whenever the `if` was False.",
       ],
       codex: ["else-elif", "if"],
@@ -343,7 +343,7 @@ if hours_dried >= 4:
     wall_height = wall_height + 1
 print("Wait for the mortar to dry.")
 print(f"Wall height: {wall_height} m")`],
-      done: "Wren: Three metres of good grey stone, and not one slump. My old mill leaned. This one won't.",
+      done: "Daria: Three metres of good grey stone, and not one slump. My old mill leaned. This one won't.",
     },
     {
       id: "m04-tower-weather",
@@ -352,9 +352,9 @@ print(f"Wall height: {wall_height} m")`],
       topic: "elif",
       cost: { wood: 2, stone: 6 },
       intro: [
-        "Up top, the wind matters even more. Wren has three rules for the scaffold, and only **one** should ever be followed.",
+        "Up top, the wind matters even more. Daria has three rules for the scaffold, and only **one** should ever be followed.",
         "For more than two choices, use **elif** (\"else if\"). Python checks each condition from the top and runs only the **first** one that's True.",
-        "Wren: So put the scariest wind first. Trust me.",
+        "Daria: So put the scariest wind first. Trust me.",
       ],
       codex: ["else-elif"],
       quiz: {
@@ -425,7 +425,7 @@ elif wind >= 15:
     print("Lay stones from the inside.")
 else:
     print("Raise the timber band.")`],
-      done: "Wren: Six and a half metres, and a timber band to hold her together. From up here I can see Bram waving a ladle.",
+      done: "Daria: Six and a half metres, and a timber band to hold her together. From up here I can see Bram waving a ladle.",
     },
     {
       id: "m05-knock-knock",
@@ -434,17 +434,17 @@ else:
       topic: "comparing text",
       cost: { wood: 4, stone: 1 },
       intro: [
-        "Wren: Every mill door I've ever had opens for one word: **wheat**. Old millers' custom. Keeps the crows guessing.",
+        "Daria: Every mill door I've ever had opens for one word: **wheat**. Old millers' custom. Keeps the crows guessing.",
         "But visitors say it every which way: `WHEAT`, `Wheat`, ` wheat `. To Python those are all different strings!",
         "Tidy the text first with `.strip()` and `.lower()`, then compare.",
       ],
       codex: ["comparisons", "string-methods"],
       quiz: {
-        code: r`print("Wren".lower() == "wren")`,
+        code: r`print("Daria".lower() == "daria")`,
         question: "What does this program show?",
-        options: ["True", "False", "wren", "Wren"],
+        options: ["True", "False", "daria", "Daria"],
         answer: 0,
-        why: "\"Wren\".lower() is \"wren\", and \"wren\" == \"wren\" is True. Without .lower(), the capital W would make them different.",
+        why: "\"Daria\".lower() is \"daria\", and \"daria\" == \"daria\" is True. Without .lower(), the capital D would make them different.",
       },
       task: [
         "`word`: `spoken` with the spaces at both ends removed, in lowercase.",
@@ -501,7 +501,7 @@ else:
     print("The door stays shut.")`, r`spoken = "  WHEAT "
 word = spoken.strip().lower()
 print("The door swings open.")`],
-      done: "Wren: \"Wheat!\" And it swings right open. Oh, it's a lovely door. Round at the top, like a loaf.",
+      done: "Daria: \"Wheat!\" And it swings right open. Oh, it's a lovely door. Round at the top, like a loaf.",
     },
     {
       id: "m06-shutters",
@@ -510,8 +510,8 @@ print("The door swings open.")`],
       topic: "and / or",
       cost: { wood: 3, stone: 2 },
       intro: [
-        "Wren: Little windows, with shutters. Shut them when it rains **or** when the wind howls. Either one is reason enough.",
-        "Wren: And in the evening I put a candle in the window, but only if it's dark **and** I have a candle. Learned that one the hard way.",
+        "Daria: Little windows, with shutters. Shut them when it rains **or** when the wind howls. Either one is reason enough.",
+        "Daria: And in the evening I put a candle in the window, but only if it's dark **and** I have a candle. Learned that one the hard way.",
         "`or` is True when at least one side is True. `and` needs both sides True.",
       ],
       codex: ["logic"],
@@ -594,17 +594,17 @@ if raining or wind > 25:
 else:
     print("Shutters open.")
 print("A candle in the window.")`],
-      done: "Wren: Shutters that know when to close. And look, a candle. Now it feels like somebody lives here.",
+      done: "Daria: Shutters that know when to close. And look, a candle. Now it feels like somebody lives here.",
     },
     {
       id: "m07-gallery",
       part: "Gallery",
-      title: "Not Yet, Wren!",
+      title: "Not Yet, Daria!",
       topic: "not",
       cost: { wood: 5, stone: 0 },
       intro: [
-        "A wooden balcony ring, the **gallery**, goes around the tower. Wren keeps trying to step out onto it before it's finished.",
-        "Wren: I just want to see the view!",
+        "A wooden balcony ring, the **gallery**, goes around the tower. Daria keeps trying to step out onto it before it's finished.",
+        "Daria: I just want to see the view!",
         "`not` flips True to False and False to True. `if not ready:` reads just like English: if it's not ready...",
       ],
       codex: ["logic"],
@@ -617,7 +617,7 @@ print("A candle in the window.")`],
       },
       task: [
         "`ready`: True when `railing_done` is True **and** `boards` is at least `needed`.",
-        "If the gallery is **not** ready: print `Keep off the gallery, Wren!` Otherwise print `Step out and enjoy the view.`",
+        "If the gallery is **not** ready: print `Keep off the gallery, Daria!` Otherwise print `Step out and enjoy the view.`",
         "Use `if not ready:`.",
       ],
       starter: r`railing_done = False
@@ -632,9 +632,9 @@ print(f"Ready: {ready}")
       tests: PRE + r`check("ready" in ns, "Make a variable called ready (True or False) before the Ready: line prints it.")
 check(isinstance(ns["ready"], bool), "ready should be True or False, but it is " + repr(ns["ready"]) + ". Build it from railing_done and a comparison of boards with needed.")
 check(ns["ready"] is False, "The railing isn't done, so ready should be False. Both things must be true for the gallery to be ready.")
-expect_lines(["Ready: False", "Keep off the gallery, Wren!"])
+expect_lines(["Ready: False", "Keep off the gallery, Daria!"])
 expect_when([("railing_done = False", "railing_done = True")], ["Ready: True", "Step out and enjoy the view."], "Railing done and 18 boards: the gallery is ready.")
-expect_when([("railing_done = False", "railing_done = True"), ("boards = 18", "boards = 10")], ["Ready: False", "Keep off the gallery, Wren!"], "A railing with too few boards still isn't ready.")
+expect_when([("railing_done = False", "railing_done = True"), ("boards = 18", "boards = 10")], ["Ready: False", "Keep off the gallery, Daria!"], "A railing with too few boards still isn't ready.")
 expect_when([("railing_done = False", "railing_done = True"), ("boards = 18", "boards = 16")], ["Ready: True", "Step out and enjoy the view."], "16 boards is enough: \"at least\" is >=.")
 check("if not" in src, "Use not to flip ready: if not ready:")`,
       hints: [
@@ -648,7 +648,7 @@ needed = 16
 ready = railing_done and boards >= needed
 print(f"Ready: {ready}")
 if not ready:
-    print("Keep off the gallery, Wren!")
+    print("Keep off the gallery, Daria!")
 else:
     print("Step out and enjoy the view.")`,
       wrong: [r`railing_done = False
@@ -659,13 +659,13 @@ print(f"Ready: {ready}")
 if not ready:
     print("Step out and enjoy the view.")
 else:
-    print("Keep off the gallery, Wren!")`, r`railing_done = False
+    print("Keep off the gallery, Daria!")`, r`railing_done = False
 boards = 18
 needed = 16
 ready = railing_done or boards >= needed
 print(f"Ready: {ready}")
 if not ready:
-    print("Keep off the gallery, Wren!")
+    print("Keep off the gallery, Daria!")
 else:
     print("Step out and enjoy the view.")`, r`railing_done = False
 boards = 18
@@ -673,7 +673,7 @@ needed = 16
 ready = railing_done and boards >= needed
 print(f"Ready: {ready}")
 if ready == False:
-    print("Keep off the gallery, Wren!")
+    print("Keep off the gallery, Daria!")
 else:
     print("Step out and enjoy the view.")`, r`railing_done = False
 boards = 18
@@ -681,7 +681,7 @@ needed = 16
 ready = not railing_done and boards >= needed
 print(f"Ready: {ready}")
 if not ready:
-    print("Keep off the gallery, Wren!")
+    print("Keep off the gallery, Daria!")
 else:
     print("Step out and enjoy the view.")`, r`railing_done = False
 boards = 18
@@ -689,10 +689,10 @@ needed = 16
 ready = railing_done and boards >= needed
 print(f"Ready: {ready}")
 if not ready
-    print("Keep off the gallery, Wren!")
+    print("Keep off the gallery, Daria!")
 else:
     print("Step out and enjoy the view.")`],
-      done: "Wren: NOW can I go out? ...Oh. Oh, the whole valley. The tavern, the pond, the hills going blue. Worth the wait.",
+      done: "Daria: NOW can I go out? ...Oh. Oh, the whole valley. The tavern, the pond, the hills going blue. Worth the wait.",
     },
     {
       id: "m08-cap-shingles",
@@ -701,8 +701,8 @@ else:
       topic: "in",
       cost: { wood: 5, stone: 1 },
       intro: [
-        "The cap is the mill's hat. It needs shingles and tar. Wren packed the cart this morning. Probably.",
-        "Wren: I definitely packed... things.",
+        "The cap is the mill's hat. It needs shingles and tar. Daria packed the cart this morning. Probably.",
+        "Daria: I definitely packed... things.",
         "`\"rope\" in cart` is True when the text `rope` appears anywhere inside `cart`. And `not in` asks the opposite.",
       ],
       codex: ["in"],
@@ -725,7 +725,7 @@ print("tar" in cart)`,
 # has_shingles =
 # has_tar =
 
-# Then one if / elif / else chain for what Wren says:
+# Then one if / elif / else chain for what Daria says:
 `,
       tests: PRE + r`for name in ["has_shingles", "has_tar"]:
     check(name in ns, "Create the variable " + name + ".")
@@ -796,8 +796,8 @@ print("Pip, fetch the tar!")`],
       topic: "nested ifs",
       cost: { wood: 6, stone: 0 },
       intro: [
-        "The windshaft is the big axle that pokes out of the cap. The sails will hang on it. Wren checks it in a very particular order.",
-        "Wren: First, is the brake off? If it's on, nothing else matters. **Then**, and only then, is there enough grease?",
+        "The windshaft is the big axle that pokes out of the cap. The sails will hang on it. Daria checks it in a very particular order.",
+        "Daria: First, is the brake off? If it's on, nothing else matters. **Then**, and only then, is there enough grease?",
         "A question inside a question is a **nested if**: an `if` indented inside another `if`.",
       ],
       codex: ["nested-if", "indentation"],
@@ -822,7 +822,7 @@ if dry:
       starter: r`brake_on = False
 grease = 3      # spoonfuls of grease on the shaft
 
-# Wren's order: the brake first. The grease only matters once the brake is off.
+# Daria's order: the brake first. The grease only matters once the brake is off.
 `,
       tests: PRE + r`expect_lines(["The shaft turns smoothly."])
 expect_when([("grease = 3", "grease = 1")], ["Squeak! Needs more grease."], "Too little grease should squeak. The inner else belongs to the grease check, so it is indented to line up with the inner if.")
@@ -884,7 +884,7 @@ if brake_on:
         print("Squeak! Needs more grease.")
 else:
     print("The brake is on. Nothing moves.")`],
-      done: "Wren: Not a squeak. Listen to it hum! ...Pip, are your scales glowing? No? Huh. Must be the light up here.",
+      done: "Daria: Not a squeak. Listen to it hum! ...Pip, are your scales glowing? No? Huh. Must be the light up here.",
     },
     {
       id: "m10-sails",
@@ -893,7 +893,7 @@ else:
       topic: "truthiness and %",
       cost: { wood: 6, stone: 0 },
       intro: [
-        "The big moment: four lattice sails, dressed in cloth. Wren sews the cloths in **pairs**, so an odd one out means a wobbly sail.",
+        "The big moment: four lattice sails, dressed in cloth. Daria sews the cloths in **pairs**, so an odd one out means a wobbly sail.",
         "To test for even, think about `%`, the remainder: `cloths % 2` is what's left after making pairs.",
         "And a secret: values can stand in for True or False. An empty string `\"\"` and the number `0` count as False; anything else counts as True. That's called **truthiness**.",
       ],
@@ -914,7 +914,7 @@ else:
         "If there is a `helper` (any name): print `<helper> holds the ladder.` Otherwise: `Nobody holds the ladder. Wait for help.`",
         "If there is any `wind` (not 0): print `The sails begin to turn!` Otherwise: `Not a breath of wind.`",
       ],
-      starter: r`cloths = 6        # sail cloths Wren sewed
+      starter: r`cloths = 6        # sail cloths Daria sewed
 helper = "Pip"    # who holds the ladder ("" means nobody)
 wind = 9          # wind speed (0 means no wind at all)
 
@@ -925,7 +925,7 @@ wind = 9          # wind speed (0 means no wind at all)
       tests: PRE + r`expect_lines(["The cloths pair up nicely.", "Pip holds the ladder.", "The sails begin to turn!"])
 expect_when([("cloths = 6", "cloths = 7")], ["One cloth is left over.", "Pip holds the ladder.", "The sails begin to turn!"], "An even number leaves nothing over when you make pairs: its remainder after dividing by 2 is 0.")
 expect_when([("cloths = 6", "cloths = 4")], ["The cloths pair up nicely.", "Pip holds the ladder.", "The sails begin to turn!"], "4 is even too. Test the remainder instead of a single number.")
-expect_when([('helper = "Pip"', 'helper = "Wren"')], ["The cloths pair up nicely.", "Wren holds the ladder.", "The sails begin to turn!"], "Put the helper's name into the line with an f-string, so it changes when helper does.")
+expect_when([('helper = "Pip"', 'helper = "Daria"')], ["The cloths pair up nicely.", "Daria holds the ladder.", "The sails begin to turn!"], "Put the helper's name into the line with an f-string, so it changes when helper does.")
 expect_when([('helper = "Pip"', 'helper = ""')], ["The cloths pair up nicely.", "Nobody holds the ladder. Wait for help.", "The sails begin to turn!"], "An empty name counts as False, so if helper: is all you need.")
 expect_when([("wind = 9", "wind = 0")], ["The cloths pair up nicely.", "Pip holds the ladder.", "Not a breath of wind."], "0 counts as False, so if wind: skips to the else.")
 check("%" in src, "Use % (the remainder) to test for even.")`,
@@ -1031,7 +1031,7 @@ if wind:
     print("The sails begin to turn!")
 else:
     print("Not a breath of wind.")`],
-      done: "Wren: They're turning... they're TURNING! Hear that whistle? That's the sound of a mill that means it.",
+      done: "Daria: They're turning... they're TURNING! Hear that whistle? That's the sound of a mill that means it.",
     },
     {
       id: "m11-field",
@@ -1040,8 +1040,8 @@ else:
       topic: "chained comparisons",
       cost: { wood: 3, stone: 2 },
       intro: [
-        "A mill needs wheat, and wheat needs a field. Wren crumbles a handful of soil and frowns at it like a picky aunt.",
-        "Wren: Too dry and the seed blows away. Too wet and it rots. It has to be **between**.",
+        "A mill needs wheat, and wheat needs a field. Daria crumbles a handful of soil and frowns at it like a picky aunt.",
+        "Daria: Too dry and the seed blows away. Too wet and it rots. It has to be **between**.",
         "Python can check a range in one go, like `1 <= day <= 7`. That's a **chained comparison**: the value sits in the middle, the edges on either side.",
       ],
       codex: ["chained"],
@@ -1139,7 +1139,7 @@ else:
     print("Too muddy. Wait a day.")
 good_temp = temperature >= 8 and temperature <= 25
 print(f"Good for sowing: {good_temp}")`],
-      done: "Wren: Crumbly, dark, just damp enough. Like good cake. Neat little rows... ow! My hoe hit something. Something big, and round, and... carved?",
+      done: "Daria: Crumbly, dark, just damp enough. Like good cake. Neat little rows... ow! My hoe hit something. Something big, and round, and... carved?",
     },
     {
       id: "m12-wheat",
@@ -1148,10 +1148,10 @@ print(f"Good for sowing: {good_temp}")`],
       topic: "min, max and round",
       cost: { wood: 3, stone: 2 },
       intro: [
-        "Wren: It's a millstone. An old one, older than any mill I've heard of. And Pip, look: it's carved with the same runes as your stone.",
+        "Daria: It's a millstone. An old one, older than any mill I've heard of. And Pip, look: it's carved with the same runes as your stone.",
         "Ah. Yesss. That's a Willowmere stone. Grey granite from the east bank, the spiral cut by the Founder's own guild, three hundred years old if it's a day.",
-        "Wren: Willowmere? Pip, how do you know all that?",
-        "Lucky guess! Oh look, the wheat is up! Wren, your measuring stick! Quickly, before it grows!",
+        "Daria: Willowmere? Pip, how do you know all that?",
+        "Lucky guess! Oh look, the wheat is up! Daria, your measuring stick! Quickly, before it grows!",
         "Python has built-in helpers for deciding with numbers: `min()` and `max()` pick the smallest and biggest, `abs()` drops the minus sign, and `round()` tidies decimals.",
       ],
       codex: ["min-max", "math"],
@@ -1174,7 +1174,7 @@ seed_bags = 9      # one bag sows one row
 north = 14.6       # wheat height in cm, measured in three spots
 south = 11.2
 east = 13.9
-target = 13        # how tall Wren hoped it would be today
+target = 13        # how tall Daria hoped it would be today
 
 # planted =
 # tallest =
@@ -1303,7 +1303,7 @@ if off_by <= 1:
     print("The wheat is right on time.")
 else:
     print("The wheat needs more sun.")`],
-      done: "Wren: Thirteen point two! Right on time, swaying like it's listening to music. I may have named a few of them.",
+      done: "Daria: Thirteen point two! Right on time, swaying like it's listening to music. I may have named a few of them.",
     },
     {
       id: "m13-ledger",
@@ -1312,8 +1312,8 @@ else:
       topic: "choosing words with if",
       cost: { wood: 6, stone: 2 },
       intro: [
-        "The first sacks of flour are milled! Bram has put in an order, and Wren keeps a ledger, a little book of every sale.",
-        "Wren: A good ledger reads like a sentence. \"Sold 1 sacks\" is not a sentence. That's a crime.",
+        "The first sacks of flour are milled! Bram has put in an order, and Daria keeps a ledger, a little book of every sale.",
+        "Daria: A good ledger reads like a sentence. \"Sold 1 sacks\" is not a sentence. That's a crime.",
         "Mix your ifs with f-strings: choose the right word **first**, then drop it into the line.",
       ],
       codex: ["else-elif", "fstrings", "min-max"],
@@ -1453,7 +1453,7 @@ elif left <= cart_holds:
     print(f"{left} left over. Into the cart they go.")
 else:
     print(f"{left} left over. Two cart trips today!")`],
-      done: "Wren: A fence to keep the rabbits honest, a cart by the door, and a ledger that reads like poetry. Bram's flour is on its way!",
+      done: "Daria: A fence to keep the rabbits honest, a cart by the door, and a ledger that reads like poetry. Bram's flour is on its way!",
     },
     {
       id: "m14-weather-report",
@@ -1462,8 +1462,8 @@ else:
       topic: "putting it together",
       cost: { wood: 5, stone: 4 },
       intro: [
-        "Last piece: a weather vane on the cap, lanterns by the door and a sign with a wheat sheaf. Wren wants the mill to decide its own day, every morning, from the weather.",
-        "Wren: If I write it down, I'll lose it. If the rune stone remembers, I'll never have to think before breakfast again.",
+        "Last piece: a weather vane on the cap, lanterns by the door and a sign with a wheat sheaf. Daria wants the mill to decide its own day, every morning, from the weather.",
+        "Daria: If I write it down, I'll lose it. If the rune stone remembers, I'll never have to think before breakfast again.",
         "This uses everything from the mill: if / elif / else, `and` / `or`, string tidying, `min()` and `%`. Take it one line of the report at a time.",
       ],
       codex: ["else-elif", "logic", "min-max", "truthiness"],
@@ -1630,7 +1630,7 @@ else:
     print("Lanterns: out")
 if day % 2 == 0:
     print("Bread day! Bram gets fresh flour.")`],
-      done: "Wren: Lanterns lit, the weather vane spinning, and a sign with a wheat sheaf on it. The Whistling Mill is open! Now, where's that bread...",
+      done: "Daria: Lanterns lit, the weather vane spinning, and a sign with a wheat sheaf on it. The Whistling Mill is open! Now, where's that bread...",
     },
   ],
 };

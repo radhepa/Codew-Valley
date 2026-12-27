@@ -3,10 +3,10 @@ import { CROPS, PEOPLE, seedOf } from "../rng.ts";
 
 // The Clock Tower: math, random with lists, dates, divmod, comprehensions, conditional expressions.
 
-/** Villagers who can be drawn or listed (Wren asks the question, so she never is the answer). */
-const FOLK = PEOPLE.filter((p) => p !== "Wren");
+/** Villagers who can be drawn or listed (Daria asks the question, so she never is the answer). */
+const FOLK = PEOPLE.filter((p) => p !== "Daria");
 const csv = (rows: [string, string, number][]) => "name,crop,kilos\n" + rows.map((x) => x.join(",")).join("\n") + "\n";
-/** A starter line that changes with today's file: Wren's own answer is remembered by its code, so code that only reads files needs one. */
+/** A starter line that changes with today's file: Daria's own answer is remembered by its code, so code that only reads files needs one. */
 const bookLine = (text: string) => `# Mill book no. ${10000 + (seedOf(text) % 90000)}`;
 /** A list built in one line (the brackets come before the for; an inner [..] is fine). */
 const ONE_LINE_LIST = "\\[[^\\n]*\\bfor\\b";
@@ -24,7 +24,7 @@ export const CLOCKTOWER: Template[] = [
           title: "Brass Around the Face",
           topic: "the math module: pi",
           task: [
-            "Tock is fitting a brass band all the way around the round clock face. `radius` says how many hand-widths it is from the middle of the face to its edge.",
+            "Emil is fitting a brass band all the way around the round clock face. `radius` says how many hand-widths it is from the middle of the face to its edge.",
             "Print how many hand-widths of brass the band needs, rounded to one decimal place.",
           ],
           data: { radius },
@@ -139,7 +139,7 @@ export const CLOCKTOWER: Template[] = [
           title: "Two Fair Helpers",
           topic: "random: sample with a seed",
           task: [
-            "Two helpers will carry the first sacks to the mill. Wren draws them fairly from `helpers`, so nobody can grumble.",
+            "Two helpers will carry the first sacks to the mill. Daria draws them fairly from `helpers`, so nobody can grumble.",
             "Start the dice from `seed`, then draw two different helpers together in one go.",
             "Print the two names, each on its own line, in the order they were drawn.",
           ],
@@ -162,7 +162,7 @@ export const CLOCKTOWER: Template[] = [
             "`random.seed(seed)`, then `pair = random.sample(helpers, ___)` and print each name.",
           ],
           needs: [
-            ["random\\.seed\\(\\s*seed\\s*\\)", "Start the dice from seed, so Wren can check the draw was fair."],
+            ["random\\.seed\\(\\s*seed\\s*\\)", "Start the dice from seed, so Daria can check the draw was fair."],
             ["sample\\(", "Draw the two together, in one go, so nobody is picked twice."],
           ],
           advice: "Two lines, one name on each, in the order drawn.",
@@ -196,7 +196,7 @@ export const CLOCKTOWER: Template[] = [
             "`random.shuffle(helpers)`, then for each place `i`, print the turn number `i + ___`, a full stop and the name.",
           ],
           needs: [
-            ["random\\.seed\\(\\s*seed\\s*\\)", "Start the dice from seed, so Wren can check the draw was fair."],
+            ["random\\.seed\\(\\s*seed\\s*\\)", "Start the dice from seed, so Daria can check the draw was fair."],
             ["shuffle\\(", "Mix the whole list where it stands: that's today's practice."],
           ],
           advice: "One line per turn, numbered from 1.",
@@ -208,7 +208,7 @@ export const CLOCKTOWER: Template[] = [
         title: "What Grows Where",
         topic: "random: choice with a seed",
         task: [
-          "Wren can't decide what to sow, so the dice will. For each field in `fields`, in order, draw one crop from `crops`. Two fields may well get the same crop.",
+          "Daria can't decide what to sow, so the dice will. For each field in `fields`, in order, draw one crop from `crops`. Two fields may well get the same crop.",
           "Start the dice from `seed` once, before the first draw.",
           "Print one line per field: the field, a colon and a space, then its crop.",
         ],
@@ -231,7 +231,7 @@ export const CLOCKTOWER: Template[] = [
           "`random.seed(seed)` once, then for each field print it with `random.choice(___)`.",
         ],
         needs: [
-          ["random\\.seed\\(\\s*seed\\s*\\)", "Start the dice from seed, so Wren can check the draw was fair."],
+          ["random\\.seed\\(\\s*seed\\s*\\)", "Start the dice from seed, so Daria can check the draw was fair."],
           ["choice\\(", "One fresh draw for each field is today's practice."],
         ],
         advice: "One line per field, in the order of the list.",
@@ -321,7 +321,7 @@ export const CLOCKTOWER: Template[] = [
         title: "The Fair Sign",
         topic: "dates: strftime",
         task: [
-          "Tock is painting the sign for the harvest fair, held on the day in `fair` (year, month, day).",
+          "Emil is painting the sign for the harvest fair, held on the day in `fair` (year, month, day).",
           "Print one line: the weekday's full name, a space, the day of the month as two digits, a space, then the month's full name.",
         ],
         head: "from datetime import date",
@@ -481,7 +481,7 @@ export const CLOCKTOWER: Template[] = [
       const rows = (n: number): [string, string, number][] => Array.from({ length: n }, () => [r.pick(FOLK), r.pick(crops), r.int(5, 40)]);
       const today = rows(r.int(5, 7));
       today[r.int(0, today.length - 1)][2] = r.int(30, 40);
-      const other: [string, string, number][] = [["Bram", "wheat", 9], ["Sable", "garlic", 25], ["Odo", "wheat", 31], ["Pip", "mint", 24], ["Hazel", "wheat", 6]];
+      const other: [string, string, number][] = [["Bram", "wheat", 9], ["Myriam", "garlic", 25], ["Otto", "wheat", 31], ["Pip", "mint", 24], ["Hazel", "wheat", 6]];
       const intro = "`deliveries.csv` lists today's deliveries to the mill: who brought it, the crop, and the kilos.";
       if (twist === "names") {
         const limit = r.int(15, 28);
@@ -581,7 +581,7 @@ export const CLOCKTOWER: Template[] = [
             "`date(2026, 1, 9) + timedelta(days=3)` is three days later, months and years carried over for you. A function hands its answer back with `return`.",
             `\`def ${fn}(sown, grow):\` and \`return date(sown[0], sown[1], sown[2]) + timedelta(days=___)\``,
           ],
-          needs: [["def\\s+" + fn + "\\s*\\(", `Wren asks for a function named ${fn}.`]],
+          needs: [["def\\s+" + fn + "\\s*\\(", `Daria asks for a function named ${fn}.`]],
           advice: "Hand the date back with return.",
           codex: ["timedelta", "return"],
         };
@@ -616,7 +616,7 @@ export const CLOCKTOWER: Template[] = [
             "`math.ceil(7 / 2)` rounds up to a whole number. `def bake(loaves, oven=3):` gives `oven` a value when the caller leaves it out.",
             `\`def ${fn}(jars, per_crate=${d}):\` and \`return math.___(jars / per_crate)\``,
           ],
-          needs: [["def\\s+" + fn + "\\s*\\(", `Wren asks for a function named ${fn}.`]],
+          needs: [["def\\s+" + fn + "\\s*\\(", `Daria asks for a function named ${fn}.`]],
           advice: "Hand the number back with return.",
           codex: ["math-module", "defaults-keywords"],
         };
@@ -649,7 +649,7 @@ export const CLOCKTOWER: Template[] = [
           "`(date(2026, 8, 1) - date(2026, 5, 25)).days` is a plain number of days, below zero when the first date is the later one. `abs(-4)` drops the minus sign.",
           `\`gap = date(second[0], second[1], second[2]) - date(first[0], first[1], first[2])\`, then \`return ___(gap.days)\``,
         ],
-        needs: [["def\\s+" + fn + "\\s*\\(", `Wren asks for a function named ${fn}.`]],
+        needs: [["def\\s+" + fn + "\\s*\\(", `Daria asks for a function named ${fn}.`]],
         advice: "Hand back a plain number of days with return.",
         codex: ["timedelta", "return"],
       };

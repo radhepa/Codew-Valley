@@ -2,8 +2,8 @@ import type { Building } from "./types.ts";
 
 // The Scribe's Library: building 7, taught with dictionaries (SYLLABUS.md). Each
 // challenge adds one stage of library.glb (art/specs/library.md, stage_01 …
-// stage_14), so the building has exactly 14 challenges. Odo the librarian
-// arrives when the chapter opens and speaks lines that start with "Odo: ".
+// stage_14), so the building has exactly 14 challenges. Otto the librarian
+// arrives when the chapter opens and speaks lines that start with "Otto: ".
 // Stage 3 turns up Ysolde's sealed vault; the last challenge decodes her
 // journal from it (the midpoint reveal).
 const r = String.raw;
@@ -49,35 +49,35 @@ export const LIBRARY: Building = {
   id: "library",
   name: "The Scribe's Library",
   blurb: "Shelves for every record, and something old sealed under the floor.",
-  villager: { name: "Odo", model: "librarian", arrives: "start" },
+  villager: { name: "Otto", model: "librarian", arrives: "start" },
   opening: [
     "A cart is creaking up the valley road. It's so stacked with crates of books that it leans, and somewhere behind the crates, someone is apologising to the horse.",
-    "Odo: Hello! Is this the valley with the speaking stones? Ingrid said, well, she said a great deal about hammers, but also that someone here can read runes. I'm Odo. A scholar. Of forgotten alphabets, mostly.",
-    "Odo: I've been writing a book about them for thirty-one years. It's very nearly... is that a pond? What a lovely pond.",
+    "Otto: Hello! Is this the valley with the speaking stones? Ingrid said, well, she said a great deal about hammers, but also that someone here can read runes. I'm Otto. A scholar. Of forgotten alphabets, mostly.",
+    "Otto: I've been writing a book about them for thirty-one years. It's very nearly... is that a pond? What a lovely pond.",
     "A scholar! With books! The King's charter wants a town that keeps proper records, and there's no better keeper of records than a library.",
-    "Odo: A library needs a catalogue, and a catalogue is only a great many things, each filed under its name so you can find it again. Footnote: I lose things anyway. That's my contribution.",
+    "Otto: A library needs a catalogue, and a catalogue is only a great many things, each filed under its name so you can find it again. Footnote: I lose things anyway. That's my contribution.",
     "In the Old Tongue that's called a **dictionary**: every value filed under a key. Ssso, a dictionary for a scholar. Let's build The Scribe's Library!",
   ],
   finale: [
-    "Odo: That's the last page. Five pages, three hundred years under the yard, and every word of it written for whoever came next.",
-    "Odo: So that's what the Long Quiet was. Not a curse. Not a storm. Only a few people ever spoke the Old Tongue, and they never taught anyone else. When they went away to the cities, there was nobody left who could.",
-    "Odo: Thirty-one years I've written about forgotten alphabets, and I never once asked who forgot to teach them.",
-    "Odo: Well. Not this one. You're learning it, Founder, and the stones answer you. Footnote: I'd very much like to learn it from you. I've brought a notebook. Several. I've lost one already.",
-    "Odo: Pip? You've gone very quiet. You're never quiet.",
+    "Otto: That's the last page. Five pages, three hundred years under the yard, and every word of it written for whoever came next.",
+    "Otto: So that's what the Long Quiet was. Not a curse. Not a storm. Only a few people ever spoke the Old Tongue, and they never taught anyone else. When they went away to the cities, there was nobody left who could.",
+    "Otto: Thirty-one years I've written about forgotten alphabets, and I never once asked who forgot to teach them.",
+    "Otto: Well. Not this one. You're learning it, Founder, and the stones answer you. Footnote: I'd very much like to learn it from you. I've brought a notebook. Several. I've lost one already.",
+    "Otto: Pip? You've gone very quiet. You're never quiet.",
     "...",
-    "Sorry. Just listening. It's a lot to hear all at once. It's a beautiful library, Odo. It really is.",
+    "Sorry. Just listening. It's a lot to hear all at once. It's a beautiful library, Otto. It really is.",
   ],
   chatDuring: [
-    "Odo: Did you know 'dictionary' comes from an old word for 'saying'? A book of sayings. And now the Old Tongue has one too. I'm not crying. It's the ink. It gets everywhere.",
-    "Odo: A dictionary key has to be unique, you know. Two shelves can't both be called 'west'. I tried. The second one won.",
-    "Odo: Pip asked what's in my crates. Books, mostly. A teapot. And, I've just discovered, a sandwich from last spring. Purely archival.",
-    "Odo: My book? Oh, it's, ah, coming along. Is that a new beam? Look at that beam. Lovely beam.",
+    "Otto: Did you know 'dictionary' comes from an old word for 'saying'? A book of sayings. And now the Old Tongue has one too. I'm not crying. It's the ink. It gets everywhere.",
+    "Otto: A dictionary key has to be unique, you know. Two shelves can't both be called 'west'. I tried. The second one won.",
+    "Otto: Pip asked what's in my crates. Books, mostly. A teapot. And, I've just discovered, a sandwich from last spring. Purely archival.",
+    "Otto: My book? Oh, it's, ah, coming along. Is that a new beam? Look at that beam. Lovely beam.",
   ],
   chatAfter: [
-    "Odo: Come in, come in! Mind the rope round the vault. Footnote: the rope is mostly for me. I lean over it to look in, and I lean a great deal.",
-    "Odo: I've copied Ysolde's journal out in plain letters and left it on the bench by the door, so anyone can read it. That seemed rather the point.",
-    "Odo: Every book in here is filed under a key now. Except the ones I'm reading, which are filed under 'Odo, somewhere'.",
-    "Odo: Some evenings I read aloud by the rune stone. Pip says it's for the stone's benefit. I think Pip just likes stories.",
+    "Otto: Come in, come in! Mind the rope round the vault. Footnote: the rope is mostly for me. I lean over it to look in, and I lean a great deal.",
+    "Otto: I've copied Ysolde's journal out in plain letters and left it on the bench by the door, so anyone can read it. That seemed rather the point.",
+    "Otto: Every book in here is filed under a key now. Except the ones I'm reading, which are filed under 'Otto, somewhere'.",
+    "Otto: Some evenings I read aloud by the rune stone. Pip says it's for the stone's benefit. I think Pip just likes stories.",
   ],
   chronicle: {
     title: "A Language Lives While It Is Taught",
@@ -92,11 +92,11 @@ export const LIBRARY: Building = {
     {
       id: "l01-odos-plan",
       part: "Survey stakes",
-      title: "Odo's Plan",
+      title: "Otto's Plan",
       topic: "dictionaries",
       cost: { wood: 4, stone: 2 },
       intro: [
-        "Odo: The plan! Found it. Under my hat. It says the hall is 7 metres wide and 6 deep, and the book turret is marked out from a centre peg with a 1.5 metre measuring string. I think. My handwriting has opinions.",
+        "Otto: The plan! Found it. Under my hat. It says the hall is 7 metres wide and 6 deep, and the book turret is marked out from a centre peg with a 1.5 metre measuring string. I think. My handwriting has opinions.",
         "Numbers scattered on a scrap of paper get lost. A **dictionary** keeps them together, each one filed under a name called its **key**: `{\"oats\": 4, \"milk\": 2}` files 4 under \"oats\" and 2 under \"milk\".",
         "You read a value back with its key in square brackets, like a list but with names instead of positions. Ssso, let's stake out a library!",
       ],
@@ -110,12 +110,12 @@ print(inks["blue"])`,
         why: "inks[\"blue\"] looks up the key \"blue\" and gives back the value filed under it, 5.",
       },
       task: [
-        "Make a dictionary `plan` that files Odo's three measurements under the keys `\"width\"`, `\"depth\"` and `\"turret\"` (the turret's measuring string, centre peg to edge).",
-        "Odo needs one string that runs all the way round the hall, plus the turret's measuring string. Work out `to_cut`, the total length of string to cut, by looking the numbers up in `plan`.",
-        "Print a line telling Odo how many metres of string to cut.",
-        "If Odo changes a number in the plan, `to_cut` and your line should change with it.",
+        "Make a dictionary `plan` that files Otto's three measurements under the keys `\"width\"`, `\"depth\"` and `\"turret\"` (the turret's measuring string, centre peg to edge).",
+        "Otto needs one string that runs all the way round the hall, plus the turret's measuring string. Work out `to_cut`, the total length of string to cut, by looking the numbers up in `plan`.",
+        "Print a line telling Otto how many metres of string to cut.",
+        "If Otto changes a number in the plan, `to_cut` and your line should change with it.",
       ],
-      starter: r`# Odo's scrap of paper (his handwriting has opinions):
+      starter: r`# Otto's scrap of paper (his handwriting has opinions):
 #   the hall: 7 metres wide, 6 metres deep
 #   the turret: 1.5 metres from the centre peg to the edge
 
@@ -124,31 +124,31 @@ print(inks["blue"])`,
 # to_cut =
 `,
       tests: PRE + r`import re
-check("plan" in ns, "Make a dictionary called plan to hold Odo's measurements.")
+check("plan" in ns, "Make a dictionary called plan to hold Otto's measurements.")
 p = ns["plan"]
 check(isinstance(p, dict), "plan should be a dictionary (curly brackets, each number filed under its key), but it is a " + type(p).__name__ + ".")
 for k in ["width", "depth", "turret"]:
     check(k in p, "plan has no key " + repr(k) + ". Its keys are " + repr([x for x in p]) + ". A key has to be spelled exactly, small letters and all.")
-check(len(p) == 3, "plan should hold just Odo's three measurements, but it has " + str(len(p)) + " keys.")
+check(len(p) == 3, "plan should hold just Otto's three measurements, but it has " + str(len(p)) + " keys.")
 for k in p:
     check(type(p[k]) in (int, float), "plan[" + repr(k) + "] is " + repr(p[k]) + ". A measurement is a number, so it needs no quotes.")
 check(p["width"] == 7 and p["depth"] == 6, "The hall is 7 metres wide and 6 metres deep. Check which number is filed under which key.")
 check(p["turret"] == 1.5, "The turret's measuring string runs 1.5 metres from the centre peg to the edge.")
-check("to_cut" in ns, "Work out to_cut: the total length of string Odo has to cut.")
+check("to_cut" in ns, "Work out to_cut: the total length of string Otto has to cut.")
 s = ns["to_cut"]
 check(type(s) in (int, float), "to_cut should be a number of metres, but it is " + repr(s) + ".")
-check(s != 26, "26 metres goes round the hall, but Odo needs the turret's measuring string as well.")
+check(s != 26, "26 metres goes round the hall, but Otto needs the turret's measuring string as well.")
 check(s != 14.5, "All the way round the hall means all four sides: two long ones and two short ones.")
 check(s == 27.5, "to_cut should be the string all the way round the hall plus the turret's string, but it is " + repr(s) + ". Work it out on paper first.")
 v, n = re.subn(r"""(["']width["']\s*[:\]]\s*=?\s*)7(?![\d.])""", r"\g<1>9", src, count=1)
 v, m = re.subn(r"""(["']turret["']\s*[:\]]\s*=?\s*)1\.5(?!\d)""", r"\g<1>2", v, count=1)
-check(n == 1 and m == 1, "Write Odo's numbers into the plan dictionary itself (the width as 7, the turret as 1.5), so the rune can try a different plan.")
+check(n == 1 and m == 1, "Write Otto's numbers into the plan dictionary itself (the width as 7, the turret as 1.5), so the rune can try a different plan.")
 try:
     vns, vlines = rerun(v)
 except Exception as e:
     check(False, "With a different plan your program crashes with " + type(e).__name__ + ": " + str(e) + ".")
 check(vns.get("to_cut") == 32, "If the plan said 9 metres wide and a 2 metre turret string, to_cut should change to match. Look the numbers up in plan instead of typing them.")
-check(any("27.5" in l for l in lines), "Print a line telling Odo how many metres of string to cut.")
+check(any("27.5" in l for l in lines), "Print a line telling Otto how many metres of string to cut.")
 check(any("32" in l for l in vlines), "When the plan changes, your printed line should change too. Put to_cut itself into the line with an f-string.")`,
       hints: [
         "A dictionary is a row of labelled jars: the label is the key, what's inside is the value. Work out on paper which number goes in which jar, and how long a loop of string round a 7 by 6 rectangle is.",
@@ -157,23 +157,23 @@ check(any("32" in l for l in vlines), "When the plan changes, your printed line 
       ],
       solution: r`plan = {"width": 7, "depth": 6, "turret": 1.5}
 to_cut = 2 * (plan["width"] + plan["depth"]) + plan["turret"]
-print(f"Cut {to_cut} metres of string, Odo.")`,
+print(f"Cut {to_cut} metres of string, Otto.")`,
       wrong: [r`plan = [7, 6, 1.5]
 to_cut = 2 * (plan[0] + plan[1]) + plan[2]
-print(f"Cut {to_cut} metres of string, Odo.")`, r`plan = {"Width": 7, "Depth": 6, "Turret": 1.5}
+print(f"Cut {to_cut} metres of string, Otto.")`, r`plan = {"Width": 7, "Depth": 6, "Turret": 1.5}
 to_cut = 2 * (plan["Width"] + plan["Depth"]) + plan["Turret"]
-print(f"Cut {to_cut} metres of string, Odo.")`, r`plan = {"width": "7", "depth": "6", "turret": "1.5"}
+print(f"Cut {to_cut} metres of string, Otto.")`, r`plan = {"width": "7", "depth": "6", "turret": "1.5"}
 to_cut = plan["width"] + plan["depth"] + plan["turret"]
-print(f"Cut {to_cut} metres of string, Odo.")`, r`plan = {"width": 7, "depth": 6, "turret": 1.5}
+print(f"Cut {to_cut} metres of string, Otto.")`, r`plan = {"width": 7, "depth": 6, "turret": 1.5}
 to_cut = 27.5
-print(f"Cut {to_cut} metres of string, Odo.")`, r`plan = {"width": 7, "depth": 6, "turret": 1.5}
+print(f"Cut {to_cut} metres of string, Otto.")`, r`plan = {"width": 7, "depth": 6, "turret": 1.5}
 to_cut = 2 * (plan["width"] + plan["depth"])
-print(f"Cut {to_cut} metres of string, Odo.")`, r`plan = {"width": 7, "depth": 6, "turret": 1.5}
+print(f"Cut {to_cut} metres of string, Otto.")`, r`plan = {"width": 7, "depth": 6, "turret": 1.5}
 to_cut = plan["width"] + plan["depth"] + plan["turret"]
-print(f"Cut {to_cut} metres of string, Odo.")`, r`plan = {"width": 7, "depth": 6, "turret": 1.5}
+print(f"Cut {to_cut} metres of string, Otto.")`, r`plan = {"width": 7, "depth": 6, "turret": 1.5}
 to_cut = 2 * (plan["width"] + plan["depth"]) + plan["turret"]
-print("Cut 27.5 metres of string, Odo.")`],
-      done: "Odo: Twenty-seven and a half metres! I'd have guessed twenty and run out at the turret. Again. Footnote: 'again' is doing a great deal of work in that sentence.",
+print("Cut 27.5 metres of string, Otto.")`],
+      done: "Otto: Twenty-seven and a half metres! I'd have guessed twenty and run out at the turret. Again. Footnote: 'again' is doing a great deal of work in that sentence.",
     },
     {
       id: "l02-stone-tally",
@@ -182,7 +182,7 @@ print("Cut 27.5 metres of string, Odo.")`],
       topic: "adding and changing entries",
       cost: { wood: 0, stone: 9 },
       intro: [
-        "Odo: Stone, stone, everywhere stone, and I'm meant to keep count. I've started a tally. In a dictionary! The same name as my favourite kind of book. I may never recover.",
+        "Otto: Stone, stone, everywhere stone, and I'm meant to keep count. I've started a tally. In a dictionary! The same name as my favourite kind of book. I may never recover.",
         "A dictionary can change. Store a value under a key it already has, and the old value is thrown away. Store one under a key it hasn't seen, and a brand-new entry appears.",
         "And `+=` works on an entry too, as long as the entry is there to add to.",
       ],
@@ -200,26 +200,26 @@ print(jars)`,
       task: [
         "Marlo's barge brings 12 more plinth stones.",
         "The first flagstones for the floor arrive: 18 of them. The tally has no line for flagstones yet, so give it one under the key `\"flagstones\"`.",
-        "Odo recounts the mortar: there are 5 buckets, whatever the tally said before.",
-        "Change `yard` itself (no brand-new dictionary), then print the whole tally so Odo can see it.",
+        "Otto recounts the mortar: there are 5 buckets, whatever the tally said before.",
+        "Change `yard` itself (no brand-new dictionary), then print the whole tally so Otto can see it.",
       ],
-      starter: r`yard = {"plinth stones": 30, "mortar": 3}   # Odo's tally this morning
+      starter: r`yard = {"plinth stones": 30, "mortar": 3}   # Otto's tally this morning
 
 # 1. Marlo's barge
 # 2. The flagstones
-# 3. Odo's recount
+# 3. Otto's recount
 `,
-      tests: PRE + r`check(isinstance(ns.get("yard"), dict), "Keep yard as Odo's tally dictionary.")
+      tests: PRE + r`check(isinstance(ns.get("yard"), dict), "Keep yard as Otto's tally dictionary.")
 y = ns["yard"]
 check("plinth stones" in y, "The tally has lost its \"plinth stones\" entry.")
 check(y["plinth stones"] != 12, "The plinth stones went down to 12: that threw away the 30 already in the yard. The barge brings 12 more.")
 check(y["plinth stones"] == 42, "There were 30 plinth stones and the barge brought 12 more, but the tally says " + repr(y["plinth stones"]) + ".")
 check("flagstones" in y, "The tally has no \"flagstones\" entry yet. Give yard a new key, and its value.")
 check(y["flagstones"] == 18, "18 flagstones arrived, but the tally says " + repr(y["flagstones"]) + ".")
-check(y.get("mortar") != 8, "You added 5 buckets to the 3, but Odo's recount means there are 5 buckets altogether.")
-check(y.get("mortar") == 5, "After Odo's recount the tally should say 5 buckets of mortar, but it says " + repr(y.get("mortar")) + ".")
+check(y.get("mortar") != 8, "You added 5 buckets to the 3, but Otto's recount means there are 5 buckets altogether.")
+check(y.get("mortar") == 5, "After Otto's recount the tally should say 5 buckets of mortar, but it says " + repr(y.get("mortar")) + ".")
 check(len(y) == 3, "The tally should have three entries, but it has " + str(len(y)) + ": " + repr(y))
-check("42" in out and "18" in out, "Print the whole tally for Odo at the end, once every change is made.")
+check("42" in out and "18" in out, "Print the whole tally for Otto at the end, once every change is made.")
 vns, vl = again(('"plinth stones": 30', '"plinth stones": 25'), ('"mortar": 3', '"mortar": 9'))
 vy = vns.get("yard", {})
 check(vy.get("plinth stones") == 37, "If the yard had started with 25 plinth stones, the barge would bring it to 37. Add the 12 to what's already there instead of typing the total.")
@@ -263,7 +263,7 @@ yard["mortar"] = 5
 yard["flagstones"] = 18
 yard["Mortar"] = 5
 print(yard)`],
-      done: "Odo: A floor at last! Flat as a fresh page. I tested it by lying down on it. For science. And a little bit for my back.",
+      done: "Otto: A floor at last! Flat as a fresh page. I tested it by lying down on it. For science. And a little bit for my back.",
     },
     {
       id: "l03-runes-in-the-dig",
@@ -272,9 +272,9 @@ print(yard)`],
       topic: "in and KeyError",
       cost: { wood: 2, stone: 4 },
       intro: [
-        "Odo: Clang! The shovel hit something. Not a rock. Rocks don't have... carvings. Pip! Come and look!",
+        "Otto: Clang! The shovel hit something. Not a rock. Rocks don't have... carvings. Pip! Come and look!",
         "A round stone hatch, sealed tight, with a ring of runes that glow when you speak near it. And in the middle, a coiled serpent. Ssso. That's... a very old seal. Hmm-hmm-hmm. Let's dig round it. Carefully.",
-        "Odo: I know some of these runes! Thirty-one years of forgotten alphabets, and here they are in the dirt. My lexicon will tell us what they mean. Except the ones it won't.",
+        "Otto: I know some of these runes! Thirty-one years of forgotten alphabets, and here they are in the dirt. My lexicon will tell us what they mean. Except the ones it won't.",
         "Look up a key a dictionary doesn't have, and Python stops with a **KeyError**. So ask first: `key in d` is True when `key` is one of the dictionary's **keys**. It never looks at the values.",
       ],
       codex: ["dict-safe", "dictionaries"],
@@ -287,11 +287,11 @@ print("orange" in moons, "frost" in moons)`,
         why: "in only looks at the keys. \"orange\" is a value, so it is not in moons; \"frost\" is a key, so it is.",
       },
       task: [
-        "Odo's `lexicon` goes one way only: from a rune to what it means.",
+        "Otto's `lexicon` goes one way only: from a rune to what it means.",
         "Write a function `meaning(rune, lexicon)` that gives back what `rune` means in the lexicon it is given. For a rune the lexicon has no entry for, it gives back `\"?\"` instead of crashing.",
         "Then go round the `ring` on the hatch, in order, and print one line per rune showing the rune and what it means.",
       ],
-      starter: r`# Odo's lexicon: a rune, and what it means
+      starter: r`# Otto's lexicon: a rune, and what it means
 lexicon = {"ka": "water", "tor": "stone", "ys": "light", "ven": "home", "ul": "speak", "sen": "serpent"}
 
 # The runes carved round the hatch, starting at the top
@@ -395,7 +395,7 @@ print("ka means water")
 print("sen means serpent")
 print("dra means ?")
 print("ven means home")`],
-      done: "Odo: Light... stone... speak... water... serpent... home. Who seals a door with words like those? Pip, you've gone very still. Pip? Ah, humming. Good. Humming is good.",
+      done: "Otto: Light... stone... speak... water... serpent... home. Who seals a door with words like those? Pip, you've gone very still. Pip? Ah, humming. Good. Humming is good.",
     },
     {
       id: "l04-walls-not-yet-begun",
@@ -404,8 +404,8 @@ print("ven means home")`],
       topic: ".get with a default",
       cost: { wood: 1, stone: 9 },
       intro: [
-        "Odo keeps a dictionary of how high each wall has risen. A wall nobody has started isn't in it at all.",
-        "Odo: I tried to look up the south wall and the rune stone said KeyError. Rather rude, I thought. Accurate. But rude.",
+        "Otto keeps a dictionary of how high each wall has risen. A wall nobody has started isn't in it at all.",
+        "Otto: I tried to look up the south wall and the rune stone said KeyError. Rather rude, I thought. Accurate. But rude.",
         "`d.get(key, default)` looks a key up without the fuss: you get its value if it's there, and the default if it isn't. No KeyError, and no `if` needed.",
       ],
       codex: ["dict-safe", "dict-changes"],
@@ -549,7 +549,7 @@ for side in todays_courses:
     add_course(walls, side)
 for side in ["north", "east", "south", "west"]:
     print(f"{side}: {height(walls, side)} m")`],
-      done: "Odo: Two metres on the north side, and gaps for the windows! I measured the gaps with my arms. I have long arms. It's all the reaching for top shelves.",
+      done: "Otto: Two metres on the north side, and gaps for the windows! I measured the gaps with my arms. I have long arms. It's all the reaching for top shelves.",
     },
     {
       id: "l05-every-arch-by-name",
@@ -558,9 +558,9 @@ for side in ["north", "east", "south", "west"]:
       topic: "looping over a dictionary",
       cost: { wood: 0, stone: 10 },
       intro: [
-        "Odo: Arches! Every window and door gets one, built of wedge-shaped stones. The stonecutters want to be told each arch, and how many wedges to cut for it.",
+        "Otto: Arches! Every window and door gets one, built of wedge-shaped stones. The stonecutters want to be told each arch, and how many wedges to cut for it.",
         "A `for` loop over a dictionary visits its **keys**, in the order they were added. `for key, value in d.items():` hands you each key **and** its value together.",
-        "Odo: Footnote: an arch with an odd number of wedges has one stone right in the middle at the top. The keystone. It holds all the others up. I find that terribly moving.",
+        "Otto: Footnote: an arch with an odd number of wedges has one stone right in the middle at the top. The keystone. It holds all the others up. I find that terribly moving.",
       ],
       codex: ["dict-loops"],
       quiz: {
@@ -605,7 +605,7 @@ def arch_lines(ls, arches, when):
             check(name in last, when + "the last line should show the arches with a keystone, but the " + name + " is missing: " + last)
         else:
             check(name not in last, when + "the last line should show only the arches with a keystone, but it has the " + name + ": " + last)
-arch_lines(lines, {"front door": 15, "west window": 11, "east window": 11, "turret window": 9, "cellar vent": 4}, "For Odo's arches, ")
+arch_lines(lines, {"front door": 15, "west window": 11, "east window": 11, "turret window": 9, "cellar vent": 4}, "For Otto's arches, ")
 vns, vl = again(('arches = {"front door": 15, "west window": 11, "east window": 11, "turret window": 9, "cellar vent": 4}', 'arches = {"gate": 7, "loft": 6}'))
 arch_lines(vl, {"gate": 7, "loft": 6}, "If the arches were a gate of 7 and a loft of 6, ")`,
       hints: [
@@ -700,7 +700,7 @@ def keystone_arches(arches):
     return found
 
 print(["front door", "west window", "east window", "turret window"])`],
-      done: "Odo: Four keystones and one humble cellar vent. And the quoins at the corners, like the edging on a good page. I've decided arches are the footnotes of doors. Don't ask me to explain that.",
+      done: "Otto: Four keystones and one humble cellar vent. And the quoins at the corners, like the edging on a good page. I've decided arches are the footnotes of doors. Don't ask me to explain that.",
     },
     {
       id: "l06-books-in-the-tower",
@@ -709,8 +709,8 @@ print(["front door", "west window", "east window", "turret window"])`],
       topic: ".values() with sum and max",
       cost: { wood: 1, stone: 10 },
       intro: [
-        "The book turret rises: a round stone tower just for books! Odo wants to know whether his collection will fit.",
-        "Odo: How many books do I own? Er. Some. A great many some. They're sorted by subject, at least. Roughly. In spirit.",
+        "The book turret rises: a round stone tower just for books! Otto wants to know whether his collection will fit.",
+        "Otto: How many books do I own? Er. Some. A great many some. They're sorted by subject, at least. Roughly. In spirit.",
         "`d.values()` gives just the values, and `sum`, `max` and `min` work on it like on a list. Careful, though: `max(d)` all by itself looks at the **keys**!",
       ],
       codex: ["dict-loops", "min-max"],
@@ -723,10 +723,10 @@ print(max(coins))`,
         why: "max on a dictionary compares its keys, and for text that means A to Z: \"Wed\" comes last. max(coins.values()) would give 7.",
       },
       task: [
-        "`collection` maps each subject to how many of Odo's books are about it.",
+        "`collection` maps each subject to how many of Otto's books are about it.",
         "Write `count_books(collection)`: the total number of books.",
         "Write `biggest_subject(collection)`: the subject with the most books. When two subjects tie, the one that comes first in the dictionary wins. An empty collection has no biggest subject, so it gives back `None`.",
-        "Each turret shelf holds 40 books, and a part-full shelf still needs a whole shelf. Work out `shelves`, how many the turret needs, then print how many books Odo has, his biggest subject, and the shelves.",
+        "Each turret shelf holds 40 books, and a part-full shelf still needs a whole shelf. Work out `shelves`, how many the turret needs, then print how many books Otto has, his biggest subject, and the shelves.",
       ],
       starter: r`collection = {"alphabets": 212, "rivers": 37, "tea": 9, "bells": 58, "serpents": 64, "maps": 41}
 
@@ -743,7 +743,7 @@ r = call("count_books", {})
 check(r == 0, "An empty collection has 0 books, but count_books({}) gave back " + repr(r) + ".")
 r = call("biggest_subject", {"elm": 2, "ash": 9})
 check(r != "elm", "biggest_subject({'elm': 2, 'ash': 9}) gave back 'elm'. max on a dictionary compares the keys (the names, A to Z), not how many books each subject has.")
-check(r != 9, "biggest_subject gave back the number of books. Odo wants the subject's name.")
+check(r != 9, "biggest_subject gave back the number of books. Otto wants the subject's name.")
 check(r == "ash", "biggest_subject({'elm': 2, 'ash': 9}) gave back " + repr(r) + ". It should give back the subject with the most books.")
 r = call("biggest_subject", {"a": 3, "b": 5, "c": 5})
 check(r == "b", "biggest_subject({'a': 3, 'b': 5, 'c': 5}) gave back " + repr(r) + ". When two subjects tie, the first one in the dictionary wins.")
@@ -751,12 +751,12 @@ r = call("biggest_subject", {"tea": 4})
 check(r == "tea", "With only one subject, that subject is the biggest, but biggest_subject({'tea': 4}) gave back " + repr(r) + ".")
 r = call("biggest_subject", {})
 check(r is None, "An empty collection has no biggest subject, so biggest_subject({}) should give back None, not " + repr(r) + ".")
-check("shelves" in ns, "Work out shelves: how many turret shelves Odo's books need.")
-check(ns["shelves"] != 10, "10 shelves hold 400 books, and Odo has more than that. A part-full shelf still needs a whole shelf.")
+check("shelves" in ns, "Work out shelves: how many turret shelves Otto's books need.")
+check(ns["shelves"] != 10, "10 shelves hold 400 books, and Otto has more than that. A part-full shelf still needs a whole shelf.")
 check(ns["shelves"] == 11, "shelves should be how many 40-book shelves the whole collection needs, but it is " + repr(ns["shelves"]) + ".")
-check("421" in out and "alphabets" in out and "11" in out, "Print how many books Odo has, his biggest subject, and how many shelves the turret needs.")
+check("421" in out and "alphabets" in out and "11" in out, "Print how many books Otto has, his biggest subject, and how many shelves the turret needs.")
 vns, vl = again(('collection = {"alphabets": 212, "rivers": 37, "tea": 9, "bells": 58, "serpents": 64, "maps": 41}', 'collection = {"ink": 150, "owls": 250}'))
-check(vns.get("shelves") == 10, "With exactly 400 books, Odo needs exactly 10 shelves, with no part-full one. Work shelves out from the number of books.")
+check(vns.get("shelves") == 10, "With exactly 400 books, Otto needs exactly 10 shelves, with no part-full one. Work shelves out from the number of books.")
 vout = " ".join(vl)
 check("400" in vout and "owls" in vout, "With another collection, your printed lines should change too. Print what your functions give back.")`,
       hints: [
@@ -782,7 +782,7 @@ total = count_books(collection)
 shelves = total // 40
 if total % 40 > 0:
     shelves += 1
-print(f"Odo has {total} books.")
+print(f"Otto has {total} books.")
 print(f"His biggest subject is {biggest_subject(collection)}.")
 print(f"The turret needs {shelves} shelves.")`,
       wrong: [r`collection = {"alphabets": 212, "rivers": 37, "tea": 9, "bells": 58, "serpents": 64, "maps": 41}
@@ -803,7 +803,7 @@ total = sum(collection.values())
 shelves = total // 40
 if total % 40 > 0:
     shelves += 1
-print(f"Odo has {total} books.")
+print(f"Otto has {total} books.")
 print(f"His biggest subject is {biggest_subject(collection)}.")
 print(f"The turret needs {shelves} shelves.")`, r`collection = {"alphabets": 212, "rivers": 37, "tea": 9, "bells": 58, "serpents": 64, "maps": 41}
 
@@ -818,7 +818,7 @@ total = count_books(collection)
 shelves = total // 40
 if total % 40 > 0:
     shelves += 1
-print(f"Odo has {total} books.")
+print(f"Otto has {total} books.")
 print(f"His biggest subject is {biggest_subject(collection)}.")
 print(f"The turret needs {shelves} shelves.")`, r`collection = {"alphabets": 212, "rivers": 37, "tea": 9, "bells": 58, "serpents": 64, "maps": 41}
 
@@ -838,7 +838,7 @@ total = count_books(collection)
 shelves = total // 40
 if total % 40 > 0:
     shelves += 1
-print(f"Odo has {total} books.")
+print(f"Otto has {total} books.")
 print(f"His biggest subject is {biggest_subject(collection)}.")
 print(f"The turret needs {shelves} shelves.")`, r`collection = {"alphabets": 212, "rivers": 37, "tea": 9, "bells": 58, "serpents": 64, "maps": 41}
 
@@ -855,7 +855,7 @@ total = count_books(collection)
 shelves = total // 40
 if total % 40 > 0:
     shelves += 1
-print(f"Odo has {total} books.")
+print(f"Otto has {total} books.")
 print(f"His biggest subject is {biggest_subject(collection)}.")
 print(f"The turret needs {shelves} shelves.")`, r`collection = {"alphabets": 212, "rivers": 37, "tea": 9, "bells": 58, "serpents": 64, "maps": 41}
 
@@ -873,7 +873,7 @@ def biggest_subject(collection):
 
 total = count_books(collection)
 shelves = total // 40
-print(f"Odo has {total} books.")
+print(f"Otto has {total} books.")
 print(f"His biggest subject is {biggest_subject(collection)}.")
 print(f"The turret needs {shelves} shelves.")`, r`collection = {"alphabets": 212, "rivers": 37, "tea": 9, "bells": 58, "serpents": 64, "maps": 41}
 
@@ -891,7 +891,7 @@ def biggest_subject(collection):
 
 total = count_books(collection)
 shelves = total // 40 + 1
-print(f"Odo has {total} books.")
+print(f"Otto has {total} books.")
 print(f"His biggest subject is {biggest_subject(collection)}.")
 print(f"The turret needs {shelves} shelves.")`, r`collection = {"alphabets": 212, "rivers": 37, "tea": 9, "bells": 58, "serpents": 64, "maps": 41}
 
@@ -911,10 +911,10 @@ total = count_books(collection)
 shelves = total // 40
 if total % 40 > 0:
     shelves += 1
-print(f"Odo has {total} books.")
+print(f"Otto has {total} books.")
 print("His biggest subject is alphabets.")
 print(f"The turret needs {shelves} shelves.")`],
-      done: "Odo: Four hundred and twenty-one books, eleven shelves, and a third window to read them by. Footnote: I've just remembered the box under my bed. Let's say eleven and a half.",
+      done: "Otto: Four hundred and twenty-one books, eleven shelves, and a third window to read them by. Footnote: I've just remembered the box under my bed. Let's say eleven and a half.",
     },
     {
       id: "l07-which-rune-is-most-common",
@@ -923,8 +923,8 @@ print(f"The turret needs {shelves} shelves.")`],
       topic: "counting with a dictionary",
       cost: { wood: 10, stone: 0 },
       intro: [
-        "While the oak frame of the upper floor goes up, Odo sits on a beam copying the runes from the vault's ring into his notebook. Each rune is written with two or three little marks, glyphs, and he copies them one glyph at a time.",
-        "Odo: Here's a scholar's trick. In every alphabet some signs turn up far more often than others. Count how often each one appears, and you've a clue to what it stands for!",
+        "While the oak frame of the upper floor goes up, Otto sits on a beam copying the runes from the vault's ring into his notebook. Each rune is written with two or three little marks, glyphs, and he copies them one glyph at a time.",
+        "Otto: Here's a scholar's trick. In every alphabet some signs turn up far more often than others. Count how often each one appears, and you've a clue to what it stands for!",
         "Counting with a dictionary: each thing you meet becomes a key, and its value is how many times you've met it. The first time you meet something, it isn't a key yet, so its count starts from 0.",
       ],
       codex: ["counting", "dict-safe"],
@@ -941,7 +941,7 @@ print(votes)`,
       task: [
         "Write `tally(marks)`: it goes through `marks` (a list, or a string of letters) and gives back a dictionary of how many times each one appears.",
         "Each call starts a fresh count: tallying twice must not add the two counts together.",
-        "Tally the glyphs Odo `copied`, then print each glyph with its count, in the order they first appear, and finally a line saying how many different glyphs there are.",
+        "Tally the glyphs Otto `copied`, then print each glyph with its count, in the order they first appear, and finally a line saying how many different glyphs there are.",
       ],
       starter: r`copied = "ystormirulkasendraven"   # the hatch's ring, glyph by glyph
 
@@ -969,9 +969,9 @@ def glyph_lines(ls, text, when):
     for g, line in zip(t, ls):
         check(g in line and str(t[g]) in line, when + "the line for the glyph " + g + " should show it and how many times it appears, in the order the glyphs first turn up, but it says: " + line)
     check(str(len(t)) in ls[-1], when + "the last line should say how many different glyphs there are, but it says: " + ls[-1])
-glyph_lines(lines, "ystormirulkasendraven", "For Odo's copy, ")
+glyph_lines(lines, "ystormirulkasendraven", "For Otto's copy, ")
 vns, vl = again(('copied = "ystormirulkasendraven"', 'copied = "noon"'))
-glyph_lines(vl, "noon", "If Odo had copied noon, ")`,
+glyph_lines(vl, "noon", "If Otto had copied noon, ")`,
       hints: [
         "Picture a page of tally marks: each new glyph gets its own row, and every time you meet a glyph again, its row gets one more mark. What's different about the very first time?",
         "`if bird in seen:` add one to its value; `else:` give it a value of 1. Or in one line, with a default of 0: `seen[bird] = seen.get(bird, 0) + 1`.",
@@ -1045,7 +1045,7 @@ glyphs = tally(copied)
 for glyph, n in glyphs.items():
     print(f"{glyph}: {n}")
 print(f"{len(copied)} different glyphs")`],
-      done: "Odo: 'r' three times! In nearly every old script I know, the commonest sign is a sound you can't do without. We may read that hatch yet. Footnote: I'm so excited I've put ink in my tea. Again.",
+      done: "Otto: 'r' three times! In nearly every old script I know, the commonest sign is a sound you can't do without. We may read that hatch yet. Footnote: I'm so excited I've put ink in my tea. Again.",
     },
     {
       id: "l08-books-come-home",
@@ -1054,8 +1054,8 @@ print(f"{len(copied)} different glyphs")`],
       topic: "removing entries",
       cost: { wood: 5, stone: 3 },
       intro: [
-        "While the plaster dries, villagers keep turning up at the door with Odo's books under their arms. He lends them out faster than he can remember who has what.",
-        "Odo: My lending list! When a book comes back, it comes off the list, or the list will say Bram has my *Grammar of Owls* until the end of time.",
+        "While the plaster dries, villagers keep turning up at the door with Otto's books under their arms. He lends them out faster than he can remember who has what.",
+        "Otto: My lending list! When a book comes back, it comes off the list, or the list will say Bram has my *Grammar of Owls* until the end of time.",
         "`del d[key]` removes an entry. `d.pop(key)` removes it **and** hands you its value. Both stop with KeyError when the key isn't there, unless you give `pop` a default to hand back instead. And `len(d)` says how many entries are left.",
       ],
       codex: ["dict-changes", "dict-safe"],
@@ -1078,8 +1078,8 @@ print(left, len(hats))`,
     "A Grammar of Owls": "Bram",
     "Knots and Their Meanings": "Marlo",
     "The Patient Oven": "Hazel",
-    "Wind, A Biography": "Wren",
-    "Ledgers for Pleasure": "Sable",
+    "Wind, A Biography": "Daria",
+    "Ledgers for Pleasure": "Myriam",
     "Iron and Gentle Fire": "Ingrid",
 }
 returned = ["The Patient Oven", "A Grammar of Owls", "Moths I Have Known", "Ledgers for Pleasure"]
@@ -1088,32 +1088,32 @@ returned = ["The Patient Oven", "A Grammar of Owls", "Moths I Have Known", "Ledg
 
 # Take back today's books, then say how many are still out
 `,
-      tests: PRE + r`d = {"Fen": "Pip", "Oak": "Tock"}
+      tests: PRE + r`d = {"Fen": "Pip", "Oak": "Emil"}
 r = call("return_book", d, "Fen")
-check(r == "Pip", "return_book({'Fen': 'Pip', 'Oak': 'Tock'}, 'Fen') gave back " + repr(r) + ". It should give back who had the book.")
+check(r == "Pip", "return_book({'Fen': 'Pip', 'Oak': 'Emil'}, 'Fen') gave back " + repr(r) + ". It should give back who had the book.")
 check("Fen" not in d, "return_book gave back the right person, but 'Fen' is still on the loans afterwards. The book has to come off the list too.")
-check(d == {"Oak": "Tock"}, "Returning 'Fen' should leave only the other loan, but the loans are " + repr(d) + ".")
-d = {"Oak": "Tock"}
+check(d == {"Oak": "Emil"}, "Returning 'Fen' should leave only the other loan, but the loans are " + repr(d) + ".")
+d = {"Oak": "Emil"}
 r = call("return_book", d, "Moths")
-check(r is None, "return_book({'Oak': 'Tock'}, 'Moths') gave back " + repr(r) + ". When the book isn't on loan, it should give back None.")
-check(d == {"Oak": "Tock"}, "Returning a book that isn't on loan shouldn't change the loans, but they became " + repr(d) + ".")
-d = {"Oak": "Tock"}
+check(r is None, "return_book({'Oak': 'Emil'}, 'Moths') gave back " + repr(r) + ". When the book isn't on loan, it should give back None.")
+check(d == {"Oak": "Emil"}, "Returning a book that isn't on loan shouldn't change the loans, but they became " + repr(d) + ".")
+d = {"Oak": "Emil"}
 call("return_book", d, "Oak")
 r = call("return_book", d, "Oak")
 check(r is None and d == {}, "Returning the same book twice: the second time nobody has it, so it should give back None and change nothing.")
-want = [("The Patient Oven", "Hazel"), ("A Grammar of Owls", "Bram"), ("Moths I Have Known", None), ("Ledgers for Pleasure", "Sable")]
-people = ["Bram", "Marlo", "Hazel", "Wren", "Sable", "Ingrid"]
+want = [("The Patient Oven", "Hazel"), ("A Grammar of Owls", "Bram"), ("Moths I Have Known", None), ("Ledgers for Pleasure", "Myriam")]
+people = ["Bram", "Marlo", "Hazel", "Daria", "Myriam", "Ingrid"]
 check(len(lines) == 5, "Print one line for each of the 4 returned books, then how many books are still out: 5 lines. You printed " + str(len(lines)) + ".")
 for (title, who), line in zip(want, lines):
     check(title in line, "Each returned book's line should name the book. This one says: " + line)
     if who is not None:
         check(who in line, "The line for " + title + " should say who brought it back, but it says: " + line)
     else:
-        check("None" not in line, "Nobody had " + title + ". Say so in words: Odo doesn't know anyone called None.")
+        check("None" not in line, "Nobody had " + title + ". Say so in words: Otto doesn't know anyone called None.")
         check(not any(p in line for p in people), "Nobody had " + title + " on loan, but the line names someone: " + line)
 check("3" in lines[4] or "three" in lines[4].lower(), "The last line should say how many books are still out, but it says: " + lines[4])
 vns, vl = again(('returned = ["The Patient Oven", "A Grammar of Owls", "Moths I Have Known", "Ledgers for Pleasure"]', 'returned = ["Wind, A Biography"]'))
-check(len(vl) == 2 and "Wren" in vl[0] and "5" in vl[1], "If only Wren's book came back, there'd be one line for it and 5 books still out. Work from returned and loans, not from today's answers.")`,
+check(len(vl) == 2 and "Daria" in vl[0] and "5" in vl[1], "If only Daria's book came back, there'd be one line for it and 5 books still out. Work from returned and loans, not from today's answers.")`,
       hints: [
         "Order matters: you need to know who had the book *before* it comes off the list. And there are two cases to think about: on loan, or not.",
         "`cakes.pop(\"plum\", None)` takes plum out and hands back its value, or hands back None if there was no plum. With `del`, check with `in` first and read the value before you delete it.",
@@ -1123,8 +1123,8 @@ check(len(vl) == 2 and "Wren" in vl[0] and "5" in vl[1], "If only Wren's book ca
     "A Grammar of Owls": "Bram",
     "Knots and Their Meanings": "Marlo",
     "The Patient Oven": "Hazel",
-    "Wind, A Biography": "Wren",
-    "Ledgers for Pleasure": "Sable",
+    "Wind, A Biography": "Daria",
+    "Ledgers for Pleasure": "Myriam",
     "Iron and Gentle Fire": "Ingrid",
 }
 returned = ["The Patient Oven", "A Grammar of Owls", "Moths I Have Known", "Ledgers for Pleasure"]
@@ -1137,14 +1137,14 @@ for title in returned:
     if who is not None:
         print(f"{who} brought back {title}.")
     else:
-        print(f"Nobody had {title}. Odo is puzzled.")
+        print(f"Nobody had {title}. Otto is puzzled.")
 print(f"{len(loans)} books are still out.")`,
       wrong: [r`loans = {
     "A Grammar of Owls": "Bram",
     "Knots and Their Meanings": "Marlo",
     "The Patient Oven": "Hazel",
-    "Wind, A Biography": "Wren",
-    "Ledgers for Pleasure": "Sable",
+    "Wind, A Biography": "Daria",
+    "Ledgers for Pleasure": "Myriam",
     "Iron and Gentle Fire": "Ingrid",
 }
 returned = ["The Patient Oven", "A Grammar of Owls", "Moths I Have Known", "Ledgers for Pleasure"]
@@ -1161,8 +1161,8 @@ print(f"{len(loans)} books are still out.")`, r`loans = {
     "A Grammar of Owls": "Bram",
     "Knots and Their Meanings": "Marlo",
     "The Patient Oven": "Hazel",
-    "Wind, A Biography": "Wren",
-    "Ledgers for Pleasure": "Sable",
+    "Wind, A Biography": "Daria",
+    "Ledgers for Pleasure": "Myriam",
     "Iron and Gentle Fire": "Ingrid",
 }
 returned = ["The Patient Oven", "A Grammar of Owls", "Moths I Have Known", "Ledgers for Pleasure"]
@@ -1178,13 +1178,13 @@ for title in returned:
     if who is not None:
         print(f"{who} brought back {title}.")
     else:
-        print(f"Nobody had {title}. Odo is puzzled.")
+        print(f"Nobody had {title}. Otto is puzzled.")
 print(f"{len(loans)} books are still out.")`, r`loans = {
     "A Grammar of Owls": "Bram",
     "Knots and Their Meanings": "Marlo",
     "The Patient Oven": "Hazel",
-    "Wind, A Biography": "Wren",
-    "Ledgers for Pleasure": "Sable",
+    "Wind, A Biography": "Daria",
+    "Ledgers for Pleasure": "Myriam",
     "Iron and Gentle Fire": "Ingrid",
 }
 returned = ["The Patient Oven", "A Grammar of Owls", "Moths I Have Known", "Ledgers for Pleasure"]
@@ -1199,8 +1199,8 @@ print(f"{len(loans)} books are still out.")`, r`loans = {
     "A Grammar of Owls": "Bram",
     "Knots and Their Meanings": "Marlo",
     "The Patient Oven": "Hazel",
-    "Wind, A Biography": "Wren",
-    "Ledgers for Pleasure": "Sable",
+    "Wind, A Biography": "Daria",
+    "Ledgers for Pleasure": "Myriam",
     "Iron and Gentle Fire": "Ingrid",
 }
 returned = ["The Patient Oven", "A Grammar of Owls", "Moths I Have Known", "Ledgers for Pleasure"]
@@ -1215,8 +1215,8 @@ print(f"{len(loans)} books are still out.")`, r`loans = {
     "A Grammar of Owls": "Bram",
     "Knots and Their Meanings": "Marlo",
     "The Patient Oven": "Hazel",
-    "Wind, A Biography": "Wren",
-    "Ledgers for Pleasure": "Sable",
+    "Wind, A Biography": "Daria",
+    "Ledgers for Pleasure": "Myriam",
     "Iron and Gentle Fire": "Ingrid",
 }
 returned = ["The Patient Oven", "A Grammar of Owls", "Moths I Have Known", "Ledgers for Pleasure"]
@@ -1229,13 +1229,13 @@ for title in returned:
     if who is not None:
         print(f"{who} brought back {title}.")
     else:
-        print(f"Nobody had {title}. Odo is puzzled.")
+        print(f"Nobody had {title}. Otto is puzzled.")
 print("3 books are still out.")`, r`loans = {
     "A Grammar of Owls": "Bram",
     "Knots and Their Meanings": "Marlo",
     "The Patient Oven": "Hazel",
-    "Wind, A Biography": "Wren",
-    "Ledgers for Pleasure": "Sable",
+    "Wind, A Biography": "Daria",
+    "Ledgers for Pleasure": "Myriam",
     "Iron and Gentle Fire": "Ingrid",
 }
 returned = ["The Patient Oven", "A Grammar of Owls", "Moths I Have Known", "Ledgers for Pleasure"]
@@ -1250,9 +1250,9 @@ for title in returned:
     if who is not None:
         print(f"{who} brought back {title}.")
     else:
-        print(f"Nobody had {title}. Odo is puzzled.")
+        print(f"Nobody had {title}. Otto is puzzled.")
 print(f"{len(loans)} books are still out.")`],
-      done: "Odo: Three still out, and my owls are home. Footnote: Bram has left a gravy thumbprint on page forty. I shall treasure it. Furiously. And I don't own a book about moths. Do I? I'd like to.",
+      done: "Otto: Three still out, and my owls are home. Footnote: Bram has left a gravy thumbprint on page forty. I shall treasure it. Furiously. And I don't own a book about moths. Do I? I'd like to.",
     },
     {
       id: "l09-a-shelf-for-every-window",
@@ -1261,9 +1261,9 @@ print(f"{len(loans)} books are still out.")`],
       topic: "dictionaries of lists",
       cost: { wood: 6, stone: 2 },
       intro: [
-        "The windows go in: tall arched ones below, blue-shuttered ones above. Under every window Odo wants a shelf of books, so you can read in the light.",
+        "The windows go in: tall arched ones below, blue-shuttered ones above. Under every window Otto wants a shelf of books, so you can read in the light.",
         "A dictionary's values can be anything, even lists. Then `rooms[\"loft\"]` is a whole list, and `rooms[\"loft\"].append(...)` adds to that list.",
-        "Odo: Footnote: a list inside a dictionary is like a pocket inside a coat. I have eleven pockets. I know what's in four of them.",
+        "Otto: Footnote: a list inside a dictionary is like a pocket inside a coat. I have eleven pockets. I know what's in four of them.",
       ],
       codex: ["nested-data", "dict-safe"],
       quiz: {
@@ -1453,7 +1453,7 @@ for title, window in zip(arrivals, windows):
 for window, books in shelves.items():
     print(f"{window}: {len(books)} books")
 print("Moss is under the", find(shelves, "Moss and Its Many Friends"), "window.")`],
-      done: "Odo: Glass! Leaded and arched and full of sky. And Moss under the dormer, where the light is greenest. I put it there on purpose. Mostly on purpose.",
+      done: "Otto: Glass! Leaded and arched and full of sky. And Moss under the dormer, where the light is greenest. I put it there on purpose. Mostly on purpose.",
     },
     {
       id: "l10-the-card-catalogue",
@@ -1463,7 +1463,7 @@ print("Moss is under the", find(shelves, "Moss and Its Many Friends"), "window."
       cost: { wood: 8, stone: 1 },
       intro: [
         "A library needs a door, and behind every good library door is a catalogue: one card for every book.",
-        "Odo: Each card is a little dictionary: the title, who wrote it, the year. And the catalogue is a list of cards. A list of dictionaries! Footnote: I'm aware I sound like a child on festival morning.",
+        "Otto: Each card is a little dictionary: the title, who wrote it, the year. And the catalogue is a list of cards. A list of dictionaries! Footnote: I'm aware I sound like a child on festival morning.",
         "`cards[0]` is the first card, a whole dictionary, and `cards[0][\"year\"]` reaches into it. A `for` loop over the list hands you one card at a time.",
       ],
       codex: ["nested-data", "dict-loops"],
@@ -1479,7 +1479,7 @@ print(cards[1]["name"], len(cards[0]))`,
         "`catalogue` is a list of cards. Every card has a `\"title\"`, an `\"author\"` and a `\"year\"`.",
         "Write `by_author(catalogue, author)`: a list of the titles that author wrote, in catalogue order.",
         "Write `oldest(catalogue)`: the title of the oldest book, the one with the earliest year. If two share the earliest year, the first in the catalogue wins. An empty catalogue gives back `None`.",
-        "Odo has a feeling one of his authors sounds familiar. Use your functions to print the titles by Ysolde, then the title of the oldest book he owns.",
+        "Otto has a feeling one of his authors sounds familiar. Use your functions to print the titles by Ysolde, then the title of the oldest book he owns.",
       ],
       starter: r`catalogue = [
     {"title": "Rivers I Have Followed", "author": "Marta Reed", "year": 1021},
@@ -1501,22 +1501,22 @@ print(cards[1]["name"], len(cards[0]))`,
 ]
 r = call("by_author", cat, "Bee")
 check(isinstance(r, list), "by_author should give back a list of titles, but it gave back " + repr(r) + ".")
-check(not (r and isinstance(r[0], dict)), "by_author gave back whole cards. Odo only wants the titles from them.")
+check(not (r and isinstance(r[0], dict)), "by_author gave back whole cards. Otto only wants the titles from them.")
 check(r == ["Hops", "Ink"], "by_author gave back " + repr(r) + " for the author Bee, who wrote Hops and Ink. It should give back the titles of every card by that author, in catalogue order.")
 r = call("by_author", cat, "Pip")
 check(r == [], "An author with no cards should give back an empty list, not " + repr(r) + ".")
 r = call("oldest", cat)
-check(r != 700, "oldest gave back the year. Odo wants the title of the oldest book.")
+check(r != 700, "oldest gave back the year. Otto wants the title of the oldest book.")
 check(r != "Ink", "Two books share the earliest year, 700, and oldest gave back the second. The first one in the catalogue should win.")
 check(r == "Moss", "oldest gave back " + repr(r) + " for cards from the years 900, 700 and 700. It should give back the title of the book with the earliest year.")
 r = call("oldest", [{"title": "Solo", "author": "X", "year": 1000}])
 check(r == "Solo", "With only one card, that book is the oldest, but oldest gave back " + repr(r) + ".")
 r = call("oldest", [])
 check(r is None, "An empty catalogue has no oldest book, so oldest([]) should give back None, not " + repr(r) + ".")
-check(src.count("by_author(") >= 2 and src.count("oldest(") >= 2, "Use your two functions to find what Odo asked for: call them, and print what they give back.")
+check(src.count("by_author(") >= 2 and src.count("oldest(") >= 2, "Use your two functions to find what Otto asked for: call them, and print what they give back.")
 check("Runes for Small Hands" in out and "The Stone That Hummed" in out, "Print the titles of the books Ysolde wrote.")
 check("Bells of the Old Lakes" in out, "Print the title of the oldest book in the catalogue.")
-check("Tea, Considered" not in out and "Ninety Kinds of Rain" not in out, "Print only what Odo asked for: Ysolde's titles and the oldest book.")
+check("Tea, Considered" not in out and "Ninety Kinds of Rain" not in out, "Print only what Otto asked for: Ysolde's titles and the oldest book.")
 vns, vl = again(('{"title": "Bells of the Old Lakes", "author": "Ansel Brook", "year": 640}', '{"title": "Bells of the Old Lakes", "author": "Ansel Brook", "year": 1040}'), ('{"title": "Runes for Small Hands", "author": "Ysolde", "year": 712}', '{"title": "Runes for Small Hands", "author": "Marta Reed", "year": 712}'))
 vout = " ".join(vl)
 check("The Stone That Hummed" in vout and "Runes for Small Hands" not in vout and "Bells of the Old Lakes" not in vout, "If the Bells book were newer and the primer were by someone else, Ysolde would have one book, and it would be the oldest. Print what your functions give back, so the lines change with the catalogue.")`,
@@ -1706,7 +1706,7 @@ ysolde = by_author(catalogue, "Ysolde")
 first = oldest(catalogue)
 print("Ysolde wrote: Runes for Small Hands, The Stone That Hummed")
 print("The oldest book is Bells of the Old Lakes")`],
-      done: "Odo: Ysolde? *The* Ysolde, of the old stories? I've owned her little primer for twenty years! Half my rune-letters came out of it, and I never once read the name on the spine. Footnote: I need to sit down. On the new doorstep. Which is lovely, by the way.",
+      done: "Otto: Ysolde? *The* Ysolde, of the old stories? I've owned her little primer for twenty years! Half my rune-letters came out of it, and I never once read the name on the spine. Footnote: I need to sit down. On the new doorstep. Which is lovely, by the way.",
     },
     {
       id: "l11-footnotes-under-the-slates",
@@ -1715,8 +1715,8 @@ print("The oldest book is Bells of the Old Lakes")`],
       topic: "changing nested data",
       cost: { wood: 5, stone: 6 },
       intro: [
-        "The roof goes on: steep blue-grey slate, and a stone chimney so Odo can have a fire that's nowhere near the books.",
-        "With a dry roof overhead at last, Odo fetches the thing he never lets out of his sight: the manuscript of *A Gentle History of Forgotten Alphabets*. He keeps track of it in a dictionary of dictionaries.",
+        "The roof goes on: steep blue-grey slate, and a stone chimney so Otto can have a fire that's nowhere near the books.",
+        "With a dry roof overhead at last, Otto fetches the thing he never lets out of his sight: the manuscript of *A Gentle History of Forgotten Alphabets*. He keeps track of it in a dictionary of dictionaries.",
         "Data inside data is reached one step at a time: `town[\"bakery\"][\"loaves\"]` finds the bakery's dictionary first, then the loaves inside it. Change something in there and it stays changed, because it's the very same inner dictionary.",
       ],
       codex: ["nested-data", "dict-changes"],
@@ -1734,7 +1734,7 @@ print(town["bakery"]["loaves"])`,
         "`manuscript` maps each chapter's name to a small dictionary of its own: its `\"pages\"`, and a list of its `\"footnotes\"`.",
         "Write `count_footnotes(manuscript)`: how many footnotes there are in the whole book.",
         "Write `add_footnote(manuscript, chapter, note)`: it adds `note` to the end of that chapter's footnotes, and every footnote makes its chapter one page longer. A chapter that doesn't exist yet is started first, with no pages and no footnotes.",
-        "Add Odo's `new_notes` to the chapters at the same places in `to_chapters`. Then print how many footnotes the whole book has, and a line for each chapter with its pages.",
+        "Add Otto's `new_notes` to the chapters at the same places in `to_chapters`. Then print how many footnotes the whole book has, and a line for each chapter with its pages.",
       ],
       starter: r`manuscript = {
     "Runes of the Reed People": {"pages": 212, "footnotes": ["On damp reeds", "A rude reed"]},
@@ -1776,7 +1776,7 @@ for c, p in want:
     check(found, "Print a line for the chapter " + c + " with its pages. None of your chapter lines mentions it.")
     check(str(p) in found[0], "The line for " + c + " should show the chapter and its pages, but it says: " + found[0])
 vns, vl = again(('new_notes = ["Knots in wet rope", "Another rude reed", "Where it all ended"]', 'new_notes = ["Owls again"]'), ('to_chapters = ["The Knotted Script", "Runes of the Reed People", "The Last Chapter"]', 'to_chapters = ["Bells That Spelled"]'))
-check(len(vl) == 4 and "4" in vl[0] and "141" in vl[3], "If Odo had only one new footnote, for Bells That Spelled, your lines should change to match. Print what your functions work out.")`,
+check(len(vl) == 4 and "4" in vl[0] and "141" in vl[3], "If Otto had only one new footnote, for Bells That Spelled, your lines should change to match. Print what your functions work out.")`,
       hints: [
         "Reach in one step at a time: first the chapter's own dictionary, then the thing inside it. And for a chapter that doesn't exist yet: what should its little dictionary look like before anything is added?",
         "Two steps of square brackets reach in: `school[\"class A\"][\"pupils\"] -= 1` changes a number inside, and `school[\"class A\"][\"names\"].append(\"Fern\")` adds to a list inside. A value can be any dictionary at all, so `school[\"class B\"] = {\"pupils\": 0, \"names\": []}` makes a new inner one.",
@@ -1921,7 +1921,7 @@ for note, chapter in zip(new_notes, to_chapters):
 print(f"{count_footnotes(manuscript)} footnotes in all")
 for name, chapter in manuscript.items():
     print(f"{name}: {chapter['pages']} pages")`],
-      done: "Odo: A roof! My manuscript is dry for the first time in thirty-one years. And there's a chapter called The Last Chapter now. It's one page long. It's only a footnote. Is that the chimney smoking already? Lovely chimney. Let's go and look at the chimney.",
+      done: "Otto: A roof! My manuscript is dry for the first time in thirty-one years. And there's a chapter called The Last Chapter now. It's one page long. It's only a footnote. Is that the chimney smoking already? Lovely chimney. Let's go and look at the chimney.",
     },
     {
       id: "l12-the-librarians-order",
@@ -1930,9 +1930,9 @@ for name, chapter in manuscript.items():
       topic: "sorting dictionaries",
       cost: { wood: 7, stone: 3 },
       intro: [
-        "At the top of the turret: a little round book room under a tall slate cone. Odo wants its shelves in a proper order. Several proper orders, actually.",
+        "At the top of the turret: a little round book room under a tall slate cone. Otto wants its shelves in a proper order. Several proper orders, actually.",
         "`sorted(d)` gives a list of a dictionary's keys in order. `key=` tells sorted what to sort **by**: hand it a function, like `len` or `d.get`, and sorted asks that function about every item. `reverse=True` turns any order upside down.",
-        "Odo: And librarians have a rule. A title is filed without a 'The' or an 'A' at the front, and capital letters don't count. *The Last Lantern* lives under L! People have fought duels over less. Footnote: one of them was me.",
+        "Otto: And librarians have a rule. A title is filed without a 'The' or an 'A' at the front, and capital letters don't count. *The Last Lantern* lives under L! People have fought duels over less. Footnote: one of them was me.",
       ],
       codex: ["sorting-dicts", "string-methods", "dict-loops"],
       quiz: {
@@ -1979,7 +1979,7 @@ r = call("shelf_order", ["The Fern", "Fern", "Ash"])
 check(r == ["Ash", "The Fern", "Fern"], "shelf_order(['The Fern', 'Fern', 'Ash']) gave back " + repr(r) + ". The Fern and Fern file the same, so they keep their order.")
 r = call("favourites", {"a": 1, "b": 5, "c": 3}, 2)
 check(isinstance(r, list), "favourites should give back a list of titles, but it gave back " + repr(r) + ".")
-check(r != [5, 3], "favourites gave back how many times the titles were borrowed. Odo wants the titles themselves.")
+check(r != [5, 3], "favourites gave back how many times the titles were borrowed. Otto wants the titles themselves.")
 check(r != ["a", "c"], "favourites gave back the least borrowed titles. The most borrowed come first: turn the order round.")
 check(r == ["b", "c"], "favourites({'a': 1, 'b': 5, 'c': 3}, 2) gave back " + repr(r) + ". It should be the 2 most borrowed titles, most borrowed first.")
 r = call("favourites", {"x": 2, "y": 2, "z": 1}, 2)
@@ -2005,7 +2005,7 @@ def shelf_lines(ls, books, when):
     check(ps[0] < ps[1] < ps[2], when + "the last line has the three favourites, but not in shelf order: " + last)
     for t in books:
         check(t in favs or t not in last, when + "the last line should show only the three favourites, but it has " + t + ": " + last)
-shelf_lines(lines, {"The Last Lantern": 4, "A Grammar of Owls": 12, "Moss and Its Many Friends": 12, "Ninety Kinds of Rain": 2, "Tea, Considered": 9, "An Atlas of Puddles": 7}, "For Odo's books, ")
+shelf_lines(lines, {"The Last Lantern": 4, "A Grammar of Owls": 12, "Moss and Its Many Friends": 12, "Ninety Kinds of Rain": 2, "Tea, Considered": 9, "An Atlas of Puddles": 7}, "For Otto's books, ")
 vns, vl = again(('borrowed = {"The Last Lantern": 4, "A Grammar of Owls": 12, "Moss and Its Many Friends": 12, "Ninety Kinds of Rain": 2, "Tea, Considered": 9, "An Atlas of Puddles": 7}', 'borrowed = {"The Fog": 1, "Owls": 5, "A Map": 3, "Ink": 4}'))
 shelf_lines(vl, {"The Fog": 1, "Owls": 5, "A Map": 3, "Ink": 4}, "With other books, ")`,
       hints: [
@@ -2217,7 +2217,7 @@ def favourites(borrowed, n):
 for title in shelf_order(borrowed):
     print(title)
 print(favourites(borrowed, 3))`],
-      done: "Odo: An Atlas, then A Grammar under G, and The Last Lantern under L, exactly where a librarian would look. And a pennant on the cone! A library with a flag. I've no idea what it stands for. Reading, I suppose. Let's say reading.",
+      done: "Otto: An Atlas, then A Grammar under G, and The Last Lantern under L, exactly where a librarian would look. And a pennant on the cone! A library with a flag. I've no idea what it stands for. Reading, I suppose. Let's say reading.",
     },
     {
       id: "l13-an-index-for-the-vault",
@@ -2226,9 +2226,9 @@ print(favourites(borrowed, 3))`],
       topic: "building an index",
       cost: { wood: 6, stone: 0 },
       intro: [
-        "A reading bench by the door, with a cushion, an inkwell and a quill. Odo sits down with all his notes on the vault, and sighs.",
-        "Odo: I wrote down every word I noticed on every page of my notes, and now I can't find anything. What I need is an **index**: for each word, the pages it's on. Footnote: I also dropped them, so the pages are out of order. Naturally.",
-        "An index is a dictionary turned inside out. Odo's notes go page → words; the index goes word → pages. Each word's value is a list that grows every time you meet the word on another page.",
+        "A reading bench by the door, with a cushion, an inkwell and a quill. Otto sits down with all his notes on the vault, and sighs.",
+        "Otto: I wrote down every word I noticed on every page of my notes, and now I can't find anything. What I need is an **index**: for each word, the pages it's on. Footnote: I also dropped them, so the pages are out of order. Naturally.",
+        "An index is a dictionary turned inside out. Otto's notes go page → words; the index goes word → pages. Each word's value is a list that grows every time you meet the word on another page.",
       ],
       codex: ["counting", "sorting-dicts", "nested-data"],
       quiz: {
@@ -2244,12 +2244,12 @@ print(pages)`,
         why: "The list is made once, the first time, and then every page is appended in the order it came, repeats and all. Keeping pages in order, or only once, takes extra care.",
       },
       task: [
-        "`notes` maps each page number to the list of words Odo jotted on that page.",
+        "`notes` maps each page number to the list of words Otto jotted on that page.",
         "Write `make_index(notes)`: a dictionary from each word to the list of pages it's on, in page order. A word jotted twice on one page lists that page only once.",
         "Write `pages_for(index, word)`: the pages for that word, or an empty list if the word isn't in the index.",
-        "Print the index A to Z, a line per word with its pages. Then print what `pages_for` gives back for \"key\", and for \"dragon\" (Odo is sure he wrote that down somewhere).",
+        "Print the index A to Z, a line per word with its pages. Then print what `pages_for` gives back for \"key\", and for \"dragon\" (Otto is sure he wrote that down somewhere).",
       ],
-      starter: r`notes = {   # page number: the words Odo jotted on it (he dropped them, so they're out of order)
+      starter: r`notes = {   # page number: the words Otto jotted on it (he dropped them, so they're out of order)
     2: ["light", "stone", "seal", "light"],
     4: ["seal", "key", "ring", "serpent"],
     1: ["hatch", "serpent", "ring", "light"],
@@ -2483,7 +2483,7 @@ for word in index:
     print(word, index[word])
 print("key:", pages_for(index, "key"))
 print("dragon:", pages_for(index, "dragon"))`],
-      done: "Odo: 'Serpent: pages 1, 3 and 4.' It's everywhere, that serpent. On the seal, in my notes, in my dreams last night. Pip says it's 'a very common sort of serpent'. Pip is humming again.",
+      done: "Otto: 'Serpent: pages 1, 3 and 4.' It's everywhere, that serpent. On the seal, in my notes, in my dreams last night. Pip says it's 'a very common sort of serpent'. Pip is humming again.",
     },
     {
       id: "l14-ysoldes-journal",
@@ -2493,9 +2493,9 @@ print("dragon:", pages_for(index, "dragon"))`],
       cost: { wood: 5, stone: 4 },
       intro: [
         "Evening. The runes on the vault hatch have grown brighter with every piece of the library, and tonight they're blazing. Ssso... I think it's ready. I think it was waiting for a library to sit beside.",
-        "Odo: It opens! It... oh. Wrapped in oilcloth, dry as a biscuit. A little book. Ysolde's journal! And every page is in her rune-letters, the ones from her primer. Footnote: her rune-letters have no capitals, so neither will the reading.",
-        "Odo: I have a card for every rune I've ever worked out. Thirty-one years of cards, oldest first. Each says a rune and the letter it stands for. Where two cards disagree, the newer one is right: I learned as I went.",
-        "This uses the whole library: a list of dictionaries, building a dictionary, safe lookups, loops and strings. One function at a time, and Odo will hang the lanterns and rope off the vault while you read.",
+        "Otto: It opens! It... oh. Wrapped in oilcloth, dry as a biscuit. A little book. Ysolde's journal! And every page is in her rune-letters, the ones from her primer. Footnote: her rune-letters have no capitals, so neither will the reading.",
+        "Otto: I have a card for every rune I've ever worked out. Thirty-one years of cards, oldest first. Each says a rune and the letter it stands for. Where two cards disagree, the newer one is right: I learned as I went.",
+        "This uses the whole library: a list of dictionaries, building a dictionary, safe lookups, loops and strings. One function at a time, and Otto will hang the lanterns and rope off the vault while you read.",
       ],
       codex: ["dict-safe", "nested-data", "counting"],
       quiz: {
@@ -2510,12 +2510,12 @@ print(word.strip())`,
         why: "\"g\" isn't a key, so .get hands back its default, \"?\". Nothing crashes, and the strip() at the end takes off the last space.",
       },
       task: [
-        "`cards` is Odo's catalogue of rune cards, oldest first. Each card has a `\"rune\"` and the `\"letter\"` it stands for.",
+        "`cards` is Otto's catalogue of rune cards, oldest first. Each card has a `\"rune\"` and the `\"letter\"` it stands for.",
         "Write `make_key(cards)`: a dictionary that tells you, for each rune, its letter. When two cards share a rune, the newer card wins.",
         "Write `decode(text, key)`: it gives back `text` with every rune swapped for its letter. Anything that isn't a rune in the key (spaces, commas, full stops) stays exactly as it is.",
-        "Build the key from Odo's cards, then print every page of the `journal`, decoded, in order, one line per page, each numbered from 1.",
+        "Build the key from Otto's cards, then print every page of the `journal`, decoded, in order, one line per page, each numbered from 1.",
       ],
-      starter: r`cards = [   # Odo's rune cards, oldest first
+      starter: r`cards = [   # Otto's rune cards, oldest first
     {"rune": "W", "letter": "a"}, {"rune": "N", "letter": "a"}, {"rune": "Z", "letter": "t"},
     {"rune": "T", "letter": "o"}, {"rune": "K", "letter": "z"}, {"rune": "S", "letter": "h"},
     {"rune": "G", "letter": "n"}, {"rune": "Q", "letter": "i"}, {"rune": "E", "letter": "r"},
@@ -2563,7 +2563,7 @@ for i, (page, line) in enumerate(zip(journal, lines)):
     plain = ""
     for ch in page:
         plain += key.get(ch, ch)
-    check(plain in line, "Line " + str(i + 1) + " should be page " + str(i + 1) + " of the journal, decoded with the key from Odo's cards, but it says: " + line)
+    check(plain in line, "Line " + str(i + 1) + " should be page " + str(i + 1) + " of the journal, decoded with the key from Otto's cards, but it says: " + line)
     check(str(i + 1) in line.replace(plain, ""), "Number the pages from 1: line " + str(i + 1) + " should show its page number.")
 check(src.count("make_key(") >= 2 and src.count("decode(") >= 2, "Use your functions: build the key with make_key, and decode each page with decode.")
 vns, vl = again(('    "W FWGLMWLN FQPNK TGFV ISQFN QZ QK ZWMLSZ.",', '    "ZSN NGR.",'))
@@ -2849,7 +2849,7 @@ def decode(text, key):
 key = make_key(cards)
 for page in journal:
     print(decode(page, key))`],
-      done: "Odo: Five pages. Three hundred years in the dark. And she wrote every one of them for whoever came next. That's you, Founder. That's... that's us.",
+      done: "Otto: Five pages. Three hundred years in the dark. And she wrote every one of them for whoever came next. That's you, Founder. That's... that's us.",
     },
   ],
 };

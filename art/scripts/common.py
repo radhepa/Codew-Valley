@@ -10,7 +10,7 @@ Works in the open Blender (via exec) and with `blender -b -P script.py`.
 import bpy, bmesh, math, os, random
 from mathutils import Vector, Matrix, Euler
 
-ROOT = r"C:\Users\minal\python-village"
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))   # the repo, wherever it lives
 OUT_MODELS = os.path.join(ROOT, "public", "models")
 OUT_BLEND = os.path.join(ROOT, "art", "blend")
 OUT_PREV = os.path.join(ROOT, "art", "previews")
@@ -31,7 +31,7 @@ PALETTE = {
     "hair_grey": "#ADA49B", "pip_belly": "#EEE2B8", "cap": "#3A4262",
     "petal_pink": "#D98AAA", "petal_white": "#F3EEE4", "petal_yellow": "#E9C65C",
     "petal_purple": "#9D8AC9", "tunic": "#465479", "pants": "#5F5446", "scarf": "#B88A3E",
-    # mill + Wren
+    # mill + Daria
     "canvas": "#E2D6BC", "soil": "#7E644C", "soil_dark": "#6A5442", "stone_warm": "#B2A68F", "wheat": "#C9A04A",
     "wheat_light": "#DBB862", "wheat_dark": "#A8883F", "shingle": "#86715C", "shingle_dark": "#665546",
     "shingle_light": "#A08A70", "shutter": "#5C7487", "sack": "#D6C8AA", "flour": "#F0EBE0",

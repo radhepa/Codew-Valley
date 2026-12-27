@@ -5,10 +5,11 @@ import { model } from "../game/models.ts";
 // they always match (and update when the Blender models land).
 const cache = new Map<string, Promise<string>>();
 
-const FRAMING: Record<string, { y: number; dist: number; h: number }> = {
-  pip: { y: 0.45, dist: 1.5, h: 0.42 },
-  innkeeper: { y: 1.25, dist: 1.7, h: 1.3 },
-  player: { y: 1.2, dist: 1.6, h: 1.25 },
+// Frame the upper body from the height of the exported hat or hair. The
+// camera stays at a similar angle across different character heights.
+const PORTRAIT_DISTANCE: Record<string, number> = {
+  pip: 1.12, mayor: 1.33, tinker: 1.24, innkeeper: 1.4,
+  lord_vane: 1.71, fisher: 1.63, merchant: 1.58, captain: 1.58,
 };
 
 // Line art for a voice with no model (heard off-screen): a lantern, in the workshop's wood brown.
@@ -29,10 +30,10 @@ export function portrait(name: string): Promise<string> {
 }
 
 async function render(name: string): Promise<string> {
-  const size = 256;
+  const size = 144;
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = size;
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true, preserveDrawingBuffer: true });
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   const scene = new THREE.Scene();
   scene.add(new THREE.HemisphereLight("#ffffff", "#c9a26b", 1.6));
@@ -41,10 +42,13 @@ async function render(name: string): Promise<string> {
   scene.add(key);
   const obj = await model(name);
   scene.add(obj);
-  const f = FRAMING[name] ?? { y: 1, dist: 2, h: 1 };
+  obj.updateMatrixWorld(true);
+  const height = new THREE.Box3().setFromObject(obj, true).max.y;
+  const dist = PORTRAIT_DISTANCE[name] ?? 1.52;
+  const aim = name === "pip" ? .45 : height - dist * .223;
   const cam = new THREE.PerspectiveCamera(30, 1, 0.05, 20);
-  cam.position.set(0.35, f.y + 0.1, f.dist);
-  cam.lookAt(0, f.h, 0);
+  cam.position.set(0.31, aim + .14, dist);
+  cam.lookAt(0, aim, 0);
   renderer.render(scene, cam);
   const url = canvas.toDataURL("image/png");
   renderer.dispose();

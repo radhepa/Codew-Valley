@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { clone as cloneSkinned } from "three/examples/jsm/utils/SkeletonUtils.js";
 import { PLACEHOLDERS } from "./placeholders.ts";
 
 // Loads public/models/<name>.glb when it exists (see ART.md), otherwise the
@@ -27,9 +28,11 @@ async function fetchGlb(name: string): Promise<THREE.Object3D | null> {
         const mats = Array.isArray(m.material) ? m.material : [m.material];
         for (const mt of mats) {
           const std = mt as THREE.MeshStandardMaterial;
+          if (std.map?.magFilter === THREE.NearestFilter) std.map.minFilter = THREE.NearestMipmapLinearFilter;
           if (std.name?.toLowerCase().startsWith("glow") && std.emissive) {
-            std.emissive.copy(std.color);
-            std.emissiveIntensity = Math.max(std.emissiveIntensity, 1.8);
+            // Painted models carry their hue in the emission channel and vertex colors.
+            if (!std.emissive.getHex()) std.emissive.copy(std.color);
+            std.emissiveIntensity = std.name === "glow_rune" ? .85 : 1.25;
           }
         }
       }
@@ -60,7 +63,7 @@ export async function preload(names: string[]) {
 export async function model(name: string, seed = 1): Promise<THREE.Object3D> {
   await preload([name]);
   const real = await cache.get(name)!;
-  if (real) return real.clone(true);
+  if (real) return real.getObjectByName("ValleyRig") ? cloneSkinned(real) : real.clone(true);
   const make = PLACEHOLDERS[name];
   if (!make) throw new Error(`no model or placeholder for ${name}`);
   return make(seed);

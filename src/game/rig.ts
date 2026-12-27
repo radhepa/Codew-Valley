@@ -1,0 +1,542 @@
+import * as THREE from "three";
+import type { Pose } from "./pose.ts";
+
+// Articulations are specified in game axes (forward +Z, up +Y). A Blender bone's
+// local Y points at its child, so each joint needs its own change of basis.
+const q = new THREE.Quaternion();
+const e = new THREE.Euler();
+const tau = Math.PI * 2;
+const { sin, cos, min, max, acos, atan2, hypot } = Math;
+const { lerp, clamp, smoothstep } = THREE.MathUtils;
+
+// Evenly spaced control points around one stride, starting with that foot
+// supporting the body. Distances are in metres on the founder, pitch in radians.
+// The heel comes up before the knee passes. The boot starts sweeping back
+// before touchdown, so landing doesn't require a sudden reversal.
+const walk = {
+  forward: [-.011, -.09, -.157, -.20, -.231, -.236, -.201, -.131, -.04, .06, .156, .216, .21, .167, .116, .055],
+  rise: [0, 0, .002, .009, .038, .083, .108, .10, .079, .06, .04, .027, .013, .005, 0, 0],
+  pitch: [0, 0, .01, .093, .34, .57, .65, .52, .32, .14, -.055, -.18, -.165, -.064, 0, 0],
+};
+const sprint = {
+  forward: [-.01, -.231, -.337, -.324, -.294, -.253, -.199, -.144, -.088, -.021, .063, .152, .207, .237, .283, .202],
+  rise: [-.002, .009, .123, .136, .168, .202, .23, .227, .198, .164, .13, .109, .094, .072, .09, .003],
+  pitch: [0, .069, .73, .98, 1.1, 1.03, .96, .88, .66, .39, .17, .026, -.1, -.14, -.108, -.034],
+};
+
+// Periodic cubic B-spline. Position, velocity and acceleration all match at
+// the loop seam. Keep the two feet exactly half a cycle apart at any rate.
+function strideCurve(points: number[], t: number) {
+  const i = Math.floor(t), n = points.length;
+  const u = t - i, v = 1 - u;
+  return (v ** 3 * points[(i + n - 1) % n] + (4 - 6 * u * u + 3 * u ** 3) * points[i % n]
+    + (4 - 6 * v * v + 3 * v ** 3) * points[(i + 1) % n] + u ** 3 * points[(i + 2) % n]) / 6;
+}
+
+class Joint {
+  readonly object: THREE.Bone;
+  readonly origin: THREE.Vector3;
+  readonly parentBasis = new THREE.Quaternion();
+  readonly inverse = new THREE.Quaternion();
+  readonly basis = new THREE.Quaternion();
+  readonly rest: THREE.Vector3;
+
+  constructor(model: THREE.Object3D, name: string) {
+    this.object = model.getObjectByName(name) as THREE.Bone;
+    const o = this.object;
+    const toModel = model.matrixWorld.clone().invert();
+    this.origin = o.position.clone();
+    this.rest = new THREE.Vector3().setFromMatrixPosition(toModel.clone().multiply(o.matrixWorld));
+    this.parentBasis.setFromRotationMatrix(toModel.multiply(o.parent!.matrixWorld)).normalize();
+    this.inverse.copy(this.parentBasis).invert();
+    this.basis.copy(this.parentBasis).multiply(o.quaternion);
+  }
+
+  rotate(x: number, y = 0, z = 0) {
+    this.turn(q.setFromEuler(e.set(x, y, z)));
+  }
+
+  turn(delta: THREE.Quaternion) {
+    this.object.quaternion.copy(this.inverse).multiply(delta).multiply(this.basis);
+  }
+
+  blend(target: THREE.Quaternion, weight: number) {
+    this.object.quaternion.slerp(q.copy(this.inverse).multiply(target).multiply(this.basis), weight);
+  }
+
+  offset(x: number, y: number, z: number) {
+    this.object.position.set(x, y, z).applyQuaternion(this.inverse).add(this.origin);
+  }
+}
+
+// Rest poses in character space. Elbow and palm landmarks are in mm with
+// positive depth toward the camera. Angles at the wrist are in radians.
+// Aim each bone independently so a costume change cannot stretch the arms.
+type ArmPose = [number, number, number, number, number, number, number?, number?, number?];
+const rests: Record<string, Partial<Record<"l" | "r", ArmPose>>> = {
+  miller:   { l: [188, 793, 8, 38, 675, 151, .27, -.06, .17] },
+  baker:    { l: [207, 790, 27, 49, 683, 166, .25, -.09, .12] },
+  smith:    { l: [249, 797, 34, 96, 670, 167, .21, -.06, .12],
+              r: [-252, 796, 47, -239, 621, 191, .06, .12, -.76] },
+  librarian:{ l: [212, 803, 60, 110, 679, 189, -.22, -.4, -.08],
+              r: [-212, 803, 60, -110, 679, 189, -.22, .4, .08] },
+  herbalist:{ l: [173, 798, 41, 89, 692, 176, .16, -.19, -.22],
+              r: [-186, 795, 43, -99, 669, 186, .10, .21, .32] },
+  orchard_keeper: {
+    l: [166, 813, 81, 21, 862, 232, .08, -.22, -.32],
+    r: [-230, 821, 84, -91, 710, 194, -.12, .28, .29],
+  },
+};
+
+function restingArm(upper: Joint, fore: Joint, grip: Joint, hipY: number, pose?: ArmPose) {
+  if (!pose) return;
+  const [ex, ey, ez, px, py, pz, pitch = 0, yaw = 0, roll = 0] = pose;
+  const elbow = new THREE.Vector3(ex, ey, ez);
+  const shoulder = upper.rest.clone().multiplyScalar(557 / hipY);
+  const lift = new THREE.Quaternion().setFromUnitVectors(
+    fore.rest.clone().sub(upper.rest).normalize(), elbow.clone().sub(shoulder).normalize());
+  const bend = new THREE.Quaternion().setFromUnitVectors(
+    grip.rest.clone().sub(fore.rest).normalize(), new THREE.Vector3(px, py, pz).sub(elbow).normalize());
+  return { lift, bend: bend.premultiply(lift.clone().invert()), wrist: new THREE.Quaternion().setFromEuler(e.set(pitch, yaw, roll)) };
+}
+
+/**
+ * A damped spring, solved exactly for a target that holds still during the frame, so it moves the
+ * same at any frame rate. w sets the speed (rad/s), z the bounce (1 = none, .4 = loose).
+ */
+export class Spring {
+  x = 0;
+  v = 0;
+  constructor(private w: number, private z = 1) {}
+  to(target: number, dt: number, w = this.w) {
+    const z = this.z, d = this.x - target;
+    const fade = Math.exp(-z * w * dt);
+    if (z >= 1) {
+      const k = this.v + w * d;
+      this.x = target + (d + k * dt) * fade;
+      this.v = (this.v - w * k * dt) * fade;
+    } else {
+      const wd = w * Math.sqrt(1 - z * z), c = cos(wd * dt), s = sin(wd * dt);
+      const k = (this.v + z * w * d) / wd;
+      this.x = target + (d * c + k * s) * fade;
+      this.v = (this.v * c - (z * w * this.v + w * w * d) / wd * s) * fade;
+    }
+    return this.x;
+  }
+  /** Put it somewhere by hand, but keep the speed it moved at. */
+  drag(x: number, dt: number) {
+    this.v = dt > 0 ? clamp((x - this.x) / dt, -9, 9) : 0;
+    this.x = x;
+  }
+  /** Follow an angle the short way round. */
+  turn(target: number, dt: number) {
+    return this.to(this.x + atan2(sin(target - this.x), cos(target - this.x)), dt);
+  }
+}
+
+/** Ease a ground velocity toward the wanted one (m/s): full speed after about a tenth of a second, a short slide to a stop. */
+export function steer(v: { x: number; z: number }, x: number, z: number, dt: number) {
+  const dx = x - v.x, dz = z - v.z, d = hypot(dx, dz), most = (x || z ? 52 : 70) * dt;
+  const k = d > most ? most / d : 1;
+  v.x += dx * k;
+  v.z += dz * k;
+}
+
+/** What the rig needs to know about the frame besides the pose. The animator keeps one and refills it. */
+export class Motion {
+  time = 0;
+  /** Stride clock (rad), how much of the stride shows, how much of it is a run, steps per second. */
+  phase = 0;
+  moving = 0;
+  run = 0;
+  cadence = 1;
+  speed = 0;
+  /** How the character moved over the ground this frame (m, in its own axes) and turned (rad). */
+  dx = 0;
+  dz = 0;
+  turn = 0;
+  /** Whether each arm may hang the way the character likes to carry it. */
+  restL = true;
+  restR = true;
+  /** Turns the whole character about its feet (a spin in the air). */
+  spin = 0;
+  /** Size of the shifts of weight, and breaths per second. */
+  shift = 1;
+  breath = 1.7;
+  /** The right hand uses a tool; the tool itself, and how firmly the left hand helps to hold it. */
+  armed = false;
+  tool: THREE.Object3D | null = null;
+  grab = 0;
+}
+
+const qa = new THREE.Quaternion(), qb = new THREE.Quaternion(), qc = new THREE.Quaternion();
+const va = new THREE.Vector3(), vb = new THREE.Vector3(), vc = new THREE.Vector3(), vd = new THREE.Vector3();
+const down = new THREE.Vector3(0, -1, 0);
+const m4 = new THREE.Matrix4();
+
+function limb(model: THREE.Object3D, side: "l" | "r", id: string, hipY: number) {
+  const joint = (label: string) => new Joint(model, label + "_" + side);
+  const upper = joint("upper"), fore = joint("fore"), grip = joint("grip"), thigh = joint("thigh");
+  const arm = fore.rest.clone().sub(upper.rest), lower = grip.rest.clone().sub(fore.rest);
+  return {
+    rest: restingArm(upper, fore, grip, hipY, rests[id]?.[side]),
+    sign: side === "l" ? 1 : -1, side,
+    collar: joint("collar"), upper, fore, hand: joint("hand"), grip,
+    hem: joint("hem"), trail: joint("trail"), thigh, shin: joint("shin"), foot: joint("foot"), toe: joint("toe"),
+    armLength: arm.length(), foreLength: lower.length(), armAxis: arm.normalize(), foreAxis: lower.normalize(),
+    // the arm follows its pose with a little drag and overshoot
+    ax: new Spring(30, .66), ay: new Spring(30, .72), az: new Spring(30, .72),
+    flex: new Spring(24, .8), wrist: new Spring(20, .55), relaxed: new Spring(16),
+    // where the foot is (its own axes: right of the hips, ahead, toes out), and how far that is off the pose
+    x: thigh.rest.x, z: 0, yaw: 0, offX: new Spring(19), offY: new Spring(19), offZ: new Spring(19), offYaw: new Spring(19),
+    held: true, spent: false, step: -1, fromX: 0, fromZ: 0, fromYaw: 0, rise: 0, pitch: 0, roll: 0,
+  };
+}
+type Limb = ReturnType<typeof limb>;
+
+export class HumanRig {
+  private root: Joint;
+  private hips: Joint;
+  private spine: Joint;
+  private chest: Joint;
+  private neck: Joint;
+  private skull: Joint;
+  private legs: Limb[];
+  private undoHips = new THREE.Quaternion();
+  private strideLength = 1;
+  // momentum: the pace the body has got used to, the lean into a change of pace, the bank into a
+  // turn, the head leading it, and what trails behind (head, coat)
+  private pace = 0;
+  private surge = new Spring(13, .55);
+  private bank = new Spring(12, .6);
+  private lead = new Spring(16, .8);
+  private nod = new Spring(13, .45);
+  private coat = new Spring(10, .32);
+  private swish = new Spring(11, .35);
+  private drop = new Spring(26);
+  readonly hipY: number;
+  readonly grip: THREE.Bone;
+  readonly gripBasis: THREE.Quaternion;
+
+  constructor(model: THREE.Object3D, private id: string) {
+    model.updateWorldMatrix(true, true);
+    this.root = new Joint(model, "root");
+    this.hips = new Joint(model, "hips");
+    this.spine = new Joint(model, "spine");
+    this.chest = new Joint(model, "chest");
+    this.neck = new Joint(model, "neck");
+    this.skull = new Joint(model, "skull");
+    this.hipY = this.hips.rest.y;
+    this.legs = [limb(model, "r", id, this.hipY), limb(model, "l", id, this.hipY)];
+    this.grip = this.legs[0].grip.object;
+    this.gripBasis = this.legs[0].grip.basis.clone().invert();
+  }
+
+  apply(p: Pose, dt: number, m: Motion) {
+    const { time, phase, moving, run, speed } = m;
+    const b = p.v.body, h = p.v.head;
+    const size = this.hipY / .557;
+    const still = 1 - moving;
+    const yawRate = dt > 0 ? clamp(m.turn / dt, -14, 14) : 0;
+    this.pace += (speed - this.pace) * (1 - Math.exp(-dt * 4.2));
+    const surge = this.surge.to(clamp((speed - this.pace) * .06, -.36, .36), dt);
+    const bank = this.bank.to(clamp(-speed * yawRate * .012, -.26, .26), dt);
+    const lead = this.lead.to(clamp(yawRate * .05, -.4, .4), dt);
+    this.root.rotate(0, m.spin);
+    const twist = b[1];
+    const lean = b[0] + surge, tilt = b[2] + bank;
+    const breath = sin(time * m.breath);
+    const stride = sin(phase);
+    const side = cos(phase);
+    // Standing, the weight rests on one leg for a while and then moves over to the other.
+    const rest = Math.tanh(2.4 * sin(time * .52)) * m.shift * still;
+    const sway = -lerp(.023, .012, run) * side * moving + .019 * rest;
+    // The pelvis leads, the chest counter-rotates and the gaze settles last.
+    const yaw = -lerp(.085, .134, run) * stride * moving + twist * .18 + .05 * rest;
+    const roll = -.045 * side * moving + tilt * .21 + .05 * rest;
+    // Walking vaults over the stance foot. Running compresses into support
+    // and reaches its high point during the subsequent flight.
+    const bob = lerp(-.035 + .016 * cos(phase * 2 + .2), -.036 - .03 * cos(phase * 2 - .27), run);
+    let lift = b[4] + size * (lerp(-.014 + .0025 * breath, bob, moving) - .13 * Math.abs(surge) - .08 * Math.abs(bank));
+    const hipX = b[3] + size * (sway - .2 * bank), hipZ = b[5] + size * .24 * surge;
+
+    // Only shorten the stride for a genuine slowdown, such as sliding along
+    // a wall. At rest the locomotion weight already eases both feet home.
+    const length = speed > .1 ? clamp(speed / (m.cadence * size), .2, 1) : 1;
+    this.strideLength += (length - this.strideLength) * (1 - Math.exp(-dt * 12));
+    let short = 0;
+    for (const l of this.legs) {
+      this.place(l, p.v[l.side === "l" ? "leg_l" : "leg_r"], b[4], dt, m, size, yawRate);
+      // Sit lower when a planted foot is too far away for a straight leg.
+      const span = this.hipY - l.foot.rest.y;
+      const reach = hypot(l.x - l.thigh.rest.x - hipX, l.z - hipZ);
+      if (l.held || l.step >= 0) short = min(short, Math.sqrt(max(.02, (.985 * span) ** 2 - reach * reach)) - span + l.rise - lift);
+    }
+    lift += this.drop.to(max(short, -.3 * this.hipY), dt);
+
+    // The whole trunk tips from the hip joints, not just the back.
+    this.undoHips.setFromEuler(e.set(lean * .3, yaw, roll));
+    this.hips.turn(this.undoHips);
+    this.hips.offset(hipX, lift, hipZ);
+    this.spine.rotate(lean * .37, (twist - yaw) * .44 - lead * .12, (tilt - roll) * .54);
+    this.chest.rotate(lean * .33 + .012 * breath, (twist - yaw) * .56 - lead * .1, (tilt - roll) * .46 - .03 * rest);
+    this.chest.offset(0, .006 * size * breath * still, 0);
+    // The head trails the body when it dips or rears, and looks into a turn first.
+    const drag = clamp(this.nod.to(b[0] + lift * 1.6 / size, dt) - b[0] - lift * 1.6 / size, -.3, .3) * .55;
+    const hx = h[0] - surge * .55 + drag, hy = h[1] + lead, hz = h[2] - bank * .5 - .02 * rest;
+    this.neck.rotate(hx * .32, hy * .36, hz * .35);
+    this.skull.rotate(hx * .68, hy * .64, hz * .65);
+    this.skull.offset(h[3], h[4], h[5]);
+
+    // Coat tails stream back with speed, swing past on a stop and fly wide in a turn.
+    this.coat.to(min(.07, .01 * speed), dt);
+    this.swish.to(clamp(-yawRate * .007, -.05, .05), dt);
+    for (const l of this.legs) {
+      this.bendArm(l, p, dt, m, size, breath, surge);
+      this.bendLeg(l, size, hipX, lift, hipZ);
+    }
+  }
+
+  /** Decide where a foot is: planted ones stay put on the ground, whatever the body does above them. */
+  private place(l: Limb, leg: Float32Array, hop: number, dt: number, m: Motion, size: number, yawRate: number) {
+    const { moving, run } = m;
+    const other = this.legs[l.side === "l" ? 0 : 1];
+    const span = this.hipY - l.foot.rest.y;
+    const legPhase = m.phase + (l.sign === 1 ? Math.PI : 0);
+    const cycle = legPhase * walk.forward.length / tau;
+    const weight = moving * this.strideLength;
+    const long = l.hem.rest.y < this.hipY * .755;
+    let rise = lerp(strideCurve(walk.rise, cycle), strideCurve(sprint.rise, cycle), run);
+    const low = rise < .014 && cos(legPhase) > 0;
+    // A long skirt limits the height of the leading knee in late swing.
+    if (long) rise *= 1 - .25 * run * max(0, cos(legPhase - 4.1)) ** 4;
+    l.rise = weight * size * rise;
+    l.pitch = weight * lerp(strideCurve(walk.pitch, cycle), strideCurve(sprint.pitch, cycle), run);
+    // where the stride and the pose would like the foot
+    const wantX = l.thigh.rest.x * (1 - .3 * run * moving) + span * sin(leg[2]);
+    const wantZ = weight * size * lerp(strideCurve(walk.forward, cycle), strideCurve(sprint.forward, cycle), run) - span * sin(leg[0]);
+    // Up on the toes first, turning about the ball of the foot, then off the ground.
+    const air = max(0, hop - .012 * size);
+    const ball = l.toe.rest.z - l.foot.rest.z, high = l.foot.rest.y - l.toe.rest.y;
+    const tip = .55 * (1 - Math.exp(-air / (.5 * ball)));
+    l.rise += max(air, ball * sin(tip) - high * (1 - cos(tip))) + leg[4];
+    l.roll = ball * (1 - cos(tip)) + high * sin(tip);
+    l.pitch += tip + leg[4] * 3 / size;
+
+    // carry the spot on the ground along: the character moved and turned, the ground did not
+    const c = cos(m.turn), s = sin(m.turn);
+    const x = l.x * c - l.z * s - m.dx, z = l.x * s + l.z * c - m.dz, yaw = l.yaw - m.turn;
+    const grounded = air < .05 * size && leg[4] < .004;
+    const contact = grounded && (moving < .35 || low);
+    if (!contact) l.spent = l.held = false;
+    if (l.step >= 0) {
+      // A step in place: lift, swing over, set down.
+      if (moving > .35 || !grounded) l.step = -1;
+      else {
+        const fx = l.fromX * c - l.fromZ * s - m.dx, fz = l.fromX * s + l.fromZ * c - m.dz;
+        l.fromX = fx;
+        l.fromZ = fz;
+        l.fromYaw -= m.turn;
+        l.step = min(1, l.step + dt / (Math.abs(yawRate) > 1.5 ? .17 : .25));
+        // up first, then over, and down on the spot
+        const u = l.step, k = THREE.MathUtils.smoothstep(u, .1, .86);
+        // while turning, set the foot down ahead of the turn
+        const ahead = clamp(yawRate * .09, -.45, .45);
+        const tx = wantX * cos(ahead) + wantZ * sin(ahead), tz = wantZ * cos(ahead) - wantX * sin(ahead);
+        const far = hypot(tx - fx, tz - fz);
+        l.x = lerp(fx, tx, k);
+        l.z = lerp(fz, tz, k);
+        l.yaw = lerp(l.fromYaw, leg[1] + ahead, k);
+        const up = sin(Math.PI * u) ** 1.5;
+        l.offY.x = up * min(.075 * size, .022 * size + far * .22);
+        l.offY.v = 0;
+        l.rise += l.offY.x;
+        l.pitch += sin(tau * min(1, u * 1.1)) * min(.3, far * 1.6) * (1 - u);
+        if (u >= 1) l.step = -1;
+        this.track(l, wantX, wantZ, leg[1], dt);
+        l.held = true;
+        return;
+      }
+    }
+    // a step cut short still comes down gently
+    l.rise += l.offY.to(0, dt);
+    if (l.held) {
+      l.x = x;
+      l.z = z;
+      l.yaw = yaw;
+      this.track(l, wantX, wantZ, leg[1], dt);
+      const off = hypot(l.offX.x, l.offZ.x);
+      if (moving >= .35) {
+        // the leg ran out: let the foot go early rather than drag it
+        if (off > .3 * size || Math.abs(l.offYaw.x) > .9) {
+          l.held = false;
+          l.spent = true;
+        }
+        return;
+      }
+      const error = off / size + Math.abs(l.offYaw.x) * .12;
+      const slack = Math.abs(yawRate) > .35 ? .05 : .026;
+      if (error > slack && m.speed < .1 && (other.step < 0 || other.step > .75)) {
+        l.step = 0;
+        l.fromX = x;
+        l.fromZ = z;
+        l.fromYaw = yaw;
+      }
+      return;
+    }
+    l.x = wantX + l.offX.to(0, dt);
+    l.z = wantZ + l.offZ.to(0, dt);
+    l.yaw = leg[1] + l.offYaw.to(0, dt);
+    if (contact && !l.spent) l.held = true;
+  }
+
+  /** Remember how far a planted foot is off its pose, and how fast that grows, for when it lets go. */
+  private track(l: Limb, x: number, z: number, yaw: number, dt: number) {
+    l.offX.drag(l.x - x, dt);
+    l.offZ.drag(l.z - z, dt);
+    l.offYaw.drag(l.yaw - yaw, dt);
+  }
+
+  private bendArm(l: Limb, p: Pose, dt: number, m: Motion, size: number, breath: number, surge: number) {
+    const { moving, run, phase } = m;
+    const { side, sign } = l;
+    const a = p.v[side === "l" ? "arm_l" : "arm_r"], b = p.v.body;
+    const spot = p.v[side === "l" ? "hand_l" : "hand_r"], aimed = clamp(spot[7], 0, 1);
+    const cane = this.id === "mayor" && side === "r";
+    const book = this.id === "lord_vane" && side === "l";
+    const tackle = this.id === "fisher" && side === "l";
+    const carry = book || this.id === "fisher" || (side === "r" && (this.id === "smith" || this.id === "baker"));
+    const tool = side === "r" && m.armed;
+    const level = cane || book || tackle;
+    // A tool has to land on time, so a swinging arm follows its pose closely. When the character
+    // pulls up or sets off, free arms are left behind and swing past before they hang still.
+    const loose = tool || level ? 0 : carry ? .35 : 1;
+    const ax = l.ax.to(a[0] + surge * 1.5 * loose, dt, tool ? 400 : 30);
+    const ay = l.ay.to(a[1], dt, tool ? 400 : 30);
+    const az = l.az.to(a[2] + sign * Math.abs(surge) * .9 * loose, dt, tool ? 400 : 30);
+    const raised = clamp((-ax + Math.abs(az) - .48) * .64, 0, 1);
+    const pump = -sign * sin(phase + .42);
+    const overhead = clamp((-ax - 1.79) * 1.72, 0, 1);
+    const flex = .19 + .03 * breath + raised * .76 + moving * (.18 + .12 * run + .16 * pump);
+    // Small delays distinguish shoulder, forearm and wrist even on sharp key changes.
+    const bend = l.flex.to(cane ? .045 : carry ? min(flex, .46) : tool ? flex * .33 : lerp(flex, .23, overhead), dt);
+    const flop = clamp(-l.ax.v * .02, -.35, .35);
+    const wrist = l.wrist.to(level ? .56 * bend - clamp(a[0] + b[0], -.76, .65) :
+      carry ? .48 * bend : tool ? .12 * bend : raised * .24 + flop, dt);
+    const shrug = sign * (.16 * raised + .023 * moving * pump) + sign * .012 * breath * (1 - moving);
+    l.collar.rotate(0, .03 * pump * moving, shrug);
+    l.upper.offset(a[3], a[4], a[5]);
+    // Keep the book and tackle box outside the coat when the arm settles.
+    const margin = this.id === "innkeeper" || this.id === "captain" || this.id === "mayor" ? .15 :
+      this.id === "smith" && side === "r" ? .135 : .077;
+    const separation = margin * (1 - raised);
+    const spread = sign * (level ? clamp(sign * az, cane ? .13 : .15, .29) :
+      max(separation, .84 * overhead, min(1.78, sign * az)));
+    const drive = carry || tool || cane ? 0 : moving * run;
+    l.upper.rotate(ax + bend * (.43 - .07 * drive), ay * (1 - .89 * overhead), spread - shrug * .7);
+    l.fore.rotate(-bend, 0, -sign * drive * (.14 + .1 * pump));
+    l.hand.rotate(wrist, 0, level ? -spread * .94 : sign * raised * .11);
+
+    // Fade the character's habitual posture out when they start gesturing.
+    const settle = l.relaxed.to(Number(side === "l" ? m.restL : m.restR), dt) * (1 - moving);
+    if (l.rest && settle > 0) {
+      l.upper.blend(l.rest.lift, settle);
+      l.fore.blend(l.rest.bend, settle);
+      l.hand.blend(l.rest.wrist, settle);
+    }
+    if (aimed > .001) {
+      const k = 1 / aimed / 557 * this.hipY;
+      this.reach(l, vd.set(spot[0] * k, spot[1] * k, spot[2] * k), spot[3] / aimed, spot[4] / aimed, spot[5] / aimed, spot[6] / aimed, aimed * aimed * (3 - 2 * aimed));
+    }
+    if (side === "l" && m.tool && m.grab > .001) {
+      // The helping hand holds the end of the handle, as far as it can reach.
+      m.tool.updateWorldMatrix(true, false);
+      m4.copy(this.chest.object.matrixWorld).invert().multiply(m.tool.matrixWorld);
+      vd.set(0, -.1 * size, 0).applyMatrix4(m4).applyQuaternion(this.chest.basis).add(this.chest.rest);
+      const far = vb.copy(vd).sub(l.upper.rest).length() / (l.armLength + l.foreLength);
+      const w = m.grab * (1 - THREE.MathUtils.smoothstep(far, 1.02, 1.32));
+      if (w > .001) this.reach(l, vd, 0, 0, 0, 0, w);
+    }
+  }
+
+  /** Bend an arm so its palm lands on a spot in the chest's space. out lifts the elbow away from the ribs. */
+  private reach(l: Limb, to: THREE.Vector3, out: number, pitch: number, twist: number, roll: number, weight: number) {
+    const A = l.armLength, B = l.foreLength;
+    va.copy(to).sub(l.upper.rest);
+    const d = clamp(va.length(), Math.abs(A - B) + .02, (A + B) * .985);
+    va.normalize();
+    const along = (A * A + d * d - B * B) / (2 * d), off = Math.sqrt(max(0, A * A - along * along));
+    // the elbow hangs down, back and a little out
+    vb.set(l.sign * (.5 + out), -.8 + .5 * out, -.35);
+    vb.addScaledVector(va, -vb.dot(va)).normalize();
+    vc.copy(va).multiplyScalar(along).addScaledVector(vb, off);
+    vb.copy(va).multiplyScalar(d).sub(vc).normalize();
+    qa.setFromUnitVectors(l.armAxis, vc.normalize());
+    l.upper.blend(qa, weight);
+    qb.setFromUnitVectors(l.foreAxis, vb).premultiply(qa.invert());
+    // the forearm takes half of the wrist's twist
+    l.fore.blend(qb.multiply(qc.setFromAxisAngle(down, -twist * .5)), weight);
+    l.hand.blend(qc.setFromEuler(e.set(pitch, twist * .5, roll)), weight);
+  }
+
+  private bendLeg(l: Limb, size: number, hipX: number, lift: number, hipZ: number) {
+    const span = this.hipY - l.foot.rest.y;
+    const long = l.hem.rest.y < this.hipY * .755;
+    // from the hip joint to the ankle, seen from the side the foot points to
+    va.copy(l.thigh.rest).sub(this.hips.rest).applyQuaternion(this.undoHips);
+    const x = l.x - hipX - this.hips.rest.x - va.x, z = l.z + l.roll - hipZ - this.hips.rest.z - va.z;
+    const c = cos(l.yaw), s = sin(l.yaw);
+    const out = x * c - z * s, forward = x * s + z * c;
+    const deep = max(.07, va.y + this.hips.rest.y + lift - l.foot.rest.y - l.rise);
+    const tilt = atan2(out, deep), fall = hypot(out, deep);
+    // Soften the last few percent of extension. The slope of acos tends to
+    // infinity at a locked knee, which used to pop the leg within one frame.
+    const reachRatio = hypot(fall, forward) / span;
+    const half = acos(reachRatio < .97 ? reachRatio : .97 + .028 * (1 - Math.exp((.97 - reachRatio) / .028)));
+    const reach = atan2(-forward, fall);
+    qa.setFromEuler(e.set(reach - half, l.yaw, 0));
+    // the hip joint lets the leg out sideways before it swings
+    qb.setFromAxisAngle(va.set(0, 0, 1), tilt);
+    qa.setFromAxisAngle(vb.set(0, 1, 0), l.yaw).multiply(qb).multiply(qc.setFromAxisAngle(vc.set(1, 0, 0), reach - half));
+    l.thigh.turn(qa.premultiply(qc.copy(this.undoHips).invert()));
+    l.shin.rotate(2 * half);
+    // the sole stays flat on the ground whatever the leg does
+    qa.setFromAxisAngle(vc, -reach - half).multiply(qb.invert()).multiply(qc.setFromAxisAngle(vc, l.pitch));
+    l.foot.turn(qa);
+    l.toe.rotate(-l.pitch * .62);
+    // A tunic slides forward over the knee. A robe also lifts at its edge.
+    const push = span * .5 * max(0, sin(half - reach) - (long ? .22 : .44));
+    l.hem.offset(0, push * (long ? .76 : .49), push * (long ? 1.76 : 1.68));
+    // The back of a skirt swings from the waist with the thigh, so the cloth keeps its length.
+    // A heel kicked up as high as the edge pushes it out further.
+    const drop = this.hipY * 1.14 - l.hem.rest.y;
+    const heel = clamp((.07 * size - l.z + l.trail.rest.z) / drop, 0, .8) * smoothstep(l.rise / l.hem.rest.y, .25, .65);
+    const swing = min(1.05, max(0, reach - half, Math.asin(heel)) + this.coat.x * size * 1.5 / drop);
+    l.trail.offset(this.swish.x * size, drop * (1 - cos(swing)), -drop * sin(swing));
+  }
+}
+
+export class SerpentRig {
+  private rise: Joint[];
+  private curl: Joint[];
+  private skull: Joint;
+  private crest: Joint;
+  private attention = 0;
+  constructor(model: THREE.Object3D) {
+    model.updateWorldMatrix(true, true);
+    this.rise = Array.from({ length: 6 }, (_, i) => new Joint(model, "rise_" + (i + 1)));
+    this.curl = Array.from({ length: 6 }, (_, i) => new Joint(model, "curl_" + (i + 1)));
+    this.skull = new Joint(model, "skull");
+    this.crest = new Joint(model, "crest");
+  }
+  update(t: number, dt: number, near: boolean) {
+    this.attention += (Number(near) - this.attention) * (1 - Math.exp(-dt * 4));
+    const a = this.attention;
+    this.rise.forEach((joint, i) => joint.rotate(.012 * sin(2.2 * t - i * .34) - .006 * a, 0,
+      .013 * sin(1.35 * t - i * .31)));
+    this.curl.forEach((joint, i) => joint.rotate(.031 * cos(2 * t - i * .52),
+      .038 * sin(t * 1.35 - i * .45), (.032 + .024 * a) * sin(t * 2.5 - i * .4)));
+    this.skull.rotate(.044 * sin(t * 2.2 - 1.3) - .11 * a, .07 * sin(t * .98), .074 * sin(t * 1.38));
+    this.crest.rotate(.093 * sin(t * 2.2 - 2), 0, .08 * sin(t * 1.38 - .93));
+  }
+}

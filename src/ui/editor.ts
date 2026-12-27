@@ -5,15 +5,15 @@ import { python } from "@codemirror/lang-python";
 import { HighlightStyle, syntaxHighlighting, indentUnit, bracketMatching } from "@codemirror/language";
 import { tags as t } from "@lezer/highlight";
 
-// A dark walnut slate with warm syntax colours.
+// Blue slate and gold caret, shared with the lesson panes.
 const theme = EditorView.theme(
   {
-    "&": { backgroundColor: "#2b2119", color: "#f3e8d4" },
-    ".cm-content": { fontFamily: "var(--mono)", padding: "12px 0", caretColor: "#d6b16a" },
-    ".cm-gutters": { backgroundColor: "#2b2119", color: "#86705a", border: "none", paddingLeft: "6px" },
+    "&": { backgroundColor: "var(--code-bg)", color: "var(--code-ink)" },
+    ".cm-content": { fontFamily: "var(--mono)", padding: "12px 0", caretColor: "#ffd378" },
+    ".cm-gutters": { backgroundColor: "var(--code-bg)", color: "#83a7ad", border: "none", paddingLeft: "6px" },
     ".cm-activeLine": { backgroundColor: "rgba(255,255,255,0.04)" },
     ".cm-activeLineGutter": { backgroundColor: "transparent", color: "#c8bfac" },
-    "&.cm-focused .cm-cursor": { borderLeftColor: "#d6b16a", borderLeftWidth: "2px" },
+    "&.cm-focused .cm-cursor": { borderLeftColor: "#ffd378", borderLeftWidth: "2px" },
     "&.cm-focused .cm-selectionBackground, .cm-selectionBackground, ::selection": { backgroundColor: "rgba(214, 177, 106, 0.22) !important" },
     ".cm-matchingBracket": { backgroundColor: "rgba(95, 199, 173, 0.22)", outline: "none" },
     ".cm-scroller": { lineHeight: "1.6" },
@@ -22,13 +22,13 @@ const theme = EditorView.theme(
 );
 
 const highlight = HighlightStyle.define([
-  { tag: t.keyword, color: "#e0a26a", fontWeight: "600" },
-  { tag: [t.string, t.special(t.string)], color: "#a9c98a" },
+  { tag: t.keyword, color: "#ffab8b", fontWeight: "600" },
+  { tag: [t.string, t.special(t.string)], color: "#a1e5a7" },
   { tag: t.number, color: "#e3c27d" },
   { tag: [t.bool, t.null], color: "#e3c27d", fontWeight: "600" },
-  { tag: t.comment, color: "#958069", fontStyle: "italic" },
-  { tag: [t.function(t.variableName), t.function(t.propertyName)], color: "#8cc6d6" },
-  { tag: t.standard(t.variableName), color: "#8cc6d6" },
+  { tag: t.comment, color: "#97b2b2", fontStyle: "italic" },
+  { tag: [t.function(t.variableName), t.function(t.propertyName)], color: "#7de6e0" },
+  { tag: t.standard(t.variableName), color: "#7de6e0" },
   { tag: t.propertyName, color: "#d9c3a5" },
   { tag: t.operator, color: "#c8bfac" },
   { tag: t.variableName, color: "#e9e3d5" },

@@ -54,9 +54,9 @@ for i in range(3):
       { code: r`def greet(name):
     print(f"Morning, {name}!")
 
-greet("Wren")
-greet("Bram")`, out: "Morning, Wren!\nMorning, Bram!" },
-      { p: "The value in the call is called an **argument**. Here `\"Wren\"` is the argument, and `name` is the parameter that receives it. Inside the function, use the parameter like any variable." },
+greet("Daria")
+greet("Bram")`, out: "Morning, Daria!\nMorning, Bram!" },
+      { p: "The value in the call is called an **argument**. Here `\"Daria\"` is the argument, and `name` is the parameter that receives it. Inside the function, use the parameter like any variable." },
       { p: "Calls in a loop hand in a different value each round:" },
       { code: r`def greet(name):
     print(f"Morning, {name}!")
@@ -410,7 +410,7 @@ print(eggs)`, out: "8" },
         return None
     return name[0].upper()
 
-print(initials("odo"))
+print(initials("otto"))
 print(initials(""))`, out: "O\nNone" },
       { p: "Guards are good at stopping trouble before it starts: an empty text, a missing item, a number that would make a sum crash." },
       { h: "Testing for None: is None" },

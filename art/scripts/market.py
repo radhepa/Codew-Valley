@@ -40,7 +40,7 @@ POLE_TOP = 4.45
 
 STALLS = [   # (centre, rotation of the frame, width, depth, stripe materials)
     dict(c=(-4.3, 4.4), rot=0, W=2.6, D=1.5, stripe=("cloth", "canvas")),       # 1 produce
-    dict(c=(0.0, 4.5), rot=0, W=3.3, D=1.6, stripe=("plum", "mustard")),        # 2 Sable's trading stall
+    dict(c=(0.0, 4.5), rot=0, W=3.3, D=1.6, stripe=("plum", "mustard")),        # 2 Myriam's trading stall
     dict(c=(4.3, 4.4), rot=0, W=2.6, D=1.5, stripe=("shutter", "canvas")),      # 3 cloth and pottery
     dict(c=(-5.5, 0.2), rot=90, W=2.6, D=1.5, stripe=("door", "canvas")),       # 4 fish
     dict(c=(5.5, 0.2), rot=-90, W=2.6, D=1.5, stripe=("mustard", "canvas")),    # 5 bread and flour
@@ -516,7 +516,7 @@ def counter_z(st):
 
 def stage_08(p, rnd, extra):
     """The village's own goods: the produce stall (apples, cabbages, carrots, pumpkins, a basket of
-    potatoes, onions hanging) and the bread and flour stall (loaves, buns, Wren's flour sacks, a sheaf)."""
+    potatoes, onions hanging) and the bread and flour stall (loaves, buns, Daria's flour sacks, a sheaf)."""
     st = STALLS[0]
     T, W, D, cz = frame(st), st["W"], st["D"], counter_z(st)
     cy = -D / 2 + 0.44
@@ -603,8 +603,8 @@ def stage_09(p, rnd, extra):
 
 
 def stage_10(p, rnd, extra):
-    """Sable's trading stall, the grandest: a brass balance, an open chest of coins, bottles and
-    trinkets, rugs over the rail, an iron-banded chest, and Sable's hanging coin sign."""
+    """Myriam's trading stall, the grandest: a brass balance, an open chest of coins, bottles and
+    trinkets, rugs over the rail, an iron-banded chest, and Myriam's hanging coin sign."""
     st = STALLS[1]
     T, W, D, cz = frame(st), st["W"], st["D"], counter_z(st)
     cy = -D / 2 + 0.44
@@ -654,7 +654,7 @@ def stage_10(p, rnd, extra):
         R = T @ M((W / 2 + 0.2 + 0.1 * k, D / 2 - 0.25 - 0.28 * k, COB), (0, -10 - 4 * k, 0))
         p.add(bm_cyl(0.1, 0.1, 1.5 - 0.2 * k, 8), m, R)
         p.add(bm_cyl(0.105, 0.105, 0.05, 8), "mustard", R @ M((0, 0, 0.3)))
-    # Sable's sign: a board with a brass coin hung from an arm on the right front post
+    # Myriam's sign: a board with a brass coin hung from an arm on the right front post
     x0 = W / 2 - 0.08
     beam(p, (x0, -D / 2 + 0.08, FH - 0.3), (x0 + 0.62, -D / 2 + 0.08, FH - 0.3), 0.05, "iron", T=T)
     for dx in (0.2, 0.5):
@@ -751,7 +751,7 @@ def stage_13(p, rnd, extra):
 
 def stage_14(p, rnd, extra):
     """Opening day: lanterns on every stall and on the front poles (glass in `glow`), flower
-    planters at the entrance, and Lord Vane's writ nailed to the notice post with a red seal."""
+    planters at the entrance, and Lord Chuck's writ nailed to the notice post with a red seal."""
     for st in STALLS:
         T, W, D = frame(st), st["W"], st["D"]
         lantern_bracket(p, T, -(W / 2 - 0.08) - 0.07, -(D / 2 - 0.08), FH - 0.18, (-0.42, -0.05))
@@ -774,7 +774,7 @@ def stage_14(p, rnd, extra):
             a, d = rnd.uniform(0, TAU), rnd.uniform(0.0, 0.24)
             ball(p, F, 0.05, (d * math.cos(a), d * math.sin(a), 0.5 + rnd.uniform(0, 0.08)),
                  rnd.choice(["petal_pink", "petal_white", "petal_yellow", "petal_pink"]))
-    # Lord Vane's writ: the largest sheet, over the others, sealed in red wax with a black ribbon
+    # Lord Chuck's writ: the largest sheet, over the others, sealed in red wax with a black ribbon
     T = NOTICE
     B(p, T, (0.36, 0.012, 0.5), (0.02, -0.18, COB + 1.55), "parchment", rot=(0, 2, 0))
     for k in range(6):

@@ -1,9 +1,9 @@
 import type { Person } from "../types.ts";
 
-export const VANE: Person = {
+export const CRISPIN: Person = {
   id: "lord_vane",
-  name: "Vane",
-  title: "Lord of the Vane Trading Company",
+  name: "Chuck",
+  title: "Lord of the Chuck Trading Company",
   home: "market",
   traits: ["pompous", "devoted to paperwork", "secretly lonely", "better than he lets on"],
   voice: "Stiff, formal and long-winded; speaks in clauses, sub-clauses and 'per regulation'; offers a form for everything and notes things 'for the record'; tries very hard not to be charmed and fails. As he warms, short honest sentences slip out and seem to surprise him. Goes vague about his family and very awkward about mills.",
@@ -12,7 +12,7 @@ export const VANE: Person = {
   want: "To set right what his grandfather did. His grandfather (with eleven greats in front, by the Company's count) once left this valley behind, and Aldous has come to believe the valley paid for it.",
   talk: [
     [
-      "Lord Aldous Vane, Vane Trading Company. You may call me Lord Vane. You may also call me 'Your Lordship', but there's a form for that.",
+      "Lord Aldous Chuck, Chuck Trading Company. You may call me 'Your Lordship'. You may also call me Lord Chuck, if you can keep a straight face. There's a form for those who can't.",
       "Per the writ: no royal charter by midsummer, and the valley reverts to the Company. Nothing personal. It's all in triplicate, which is the very opposite of personal.",
       "I have inspected your market. The stalls are charming. The signage is non-compliant. I've drafted you a pamphlet. Forty pages. Light reading.",
       "The serpent hissed at me. Then it apologised. Then it hissed again, more politely. I've logged it as a formal complaint and a formal apology.",
@@ -33,7 +33,7 @@ export const VANE: Person = {
       "My grandfather was one of the speakers who left this valley, and he took the Old Tongue with him. I can't undo that. But I can help you teach it.",
       "I have written to head office about a certain mill with a blue door. Forty-one forms. I've finished forty. The last needs her signature, and I haven't yet found the courage to ask.",
       "I used to think a man was measured by his ledgers. Now I think it's by who would notice if he stopped visiting. You would. I checked. Informally. Without a form.",
-      "Aldous. Call me Aldous. There's no form for that either. I've decided some things shouldn't need one.",
+      "Chuck. Call me Chuck. No 'Lord'. There's no form for that either. Go on, you may smile. I've decided I like it when you do.",
     ],
   ],
   rain: [
@@ -114,6 +114,10 @@ export const VANE: Person = {
     "My grandfather left this valley and never came back. I came here to take it, and instead it took me in. I've kept records all my life, and you are the one entry I would never let anyone strike out. Thank you, friend. Truly. No form required.",
   ],
   sayings: [
+    { say: "The name is Chuck. It is a very old name. It is said exactly as it is spelled, which I am told is the problem.", max: 3 },
+    { say: "I applied to head office to have the first C in 'Chuck' made silent. It came back stamped 'No'. Underneath, in pencil: 'Nice try, Chuck.'", max: 5 },
+    { say: "I asked Bram not to smile when he says my name. He says that's only his face. I have observed his face. It is not only his face.", min: 2, max: 6 },
+    { say: "Chuck. I used to hear a joke in it. You say it as though you'd saved me a seat. I find it is rather a good name.", min: 8 },
     // 0–1 hearts: the Company man
     { say: "Good day. Or, per the almanac, a day of average quality. I shall reserve judgement until noon.", max: 2 },
     { say: "I have prepared a form for those wishing to speak with me. You may skip it. Today. As a courtesy. Do not tell head office.", max: 2 },
@@ -151,8 +155,8 @@ export const VANE: Person = {
     { say: "I have been invited to supper at the tavern. Not on business. I asked what the agenda was. Bram said 'stew'. That was, in fact, the entire agenda.", min: 3, max: 6 },
     { say: "Pip asked if I have a family. I said I have a Company. Pip said that was not what Pip had asked. The serpent is unexpectedly precise.", min: 3, max: 6 },
     { say: "I sit in this square every market day, purely to observe compliance. I now know everybody's name, their favourite bread, and that Marlo hums. Compliance is excellent.", after: "market", min: 3 },
-    { say: "Sable sold me an umbrella 'at cost'. I am fairly sure the cost was invented on the spot. I am also fairly sure I enjoyed it.", after: "market", min: 2, max: 6 },
-    { say: "The miller and I passed on the bridge. She said 'Lord Vane'. I said 'Miss Wren'. The pond froze slightly. Or so it seemed.", after: "mill", min: 2, max: 6 },
+    { say: "Myriam sold me an umbrella 'at cost'. I am fairly sure the cost was invented on the spot. I am also fairly sure I enjoyed it.", after: "market", min: 2, max: 6 },
+    { say: "The miller and I passed on the bridge. She said 'Lord Chuck'. I said 'Miss Daria'. The pond froze slightly. Or so it seemed.", after: "mill", min: 2, max: 6 },
     { say: "I walk the long way round, past the pond, to avoid the mill. It adds nine minutes. I have budgeted for them.", after: "mill", min: 2, max: 6 },
     { say: "The fisher lent me a rod. I caught a boot. I filed it as lost property. Nobody has claimed it. It is now, technically, the Company's boot.", after: "dock", min: 2 },
     { say: "The baker's receipt to the envoy was a model of clarity. Four lines, no gaps. I have studied it. I have, if I'm honest, been jealous of it.", after: "bakery", min: 2 },
@@ -165,7 +169,7 @@ export const VANE: Person = {
     { say: "Head office asks me to 'return at once'. I have replied that the valley requires further study. It does. I am studying it. Chiefly the bread.", after: "townhall", min: 2 },
     { say: "The mayor sent me the minutes. All of them. Item six concerns a duck. I have read item six eleven times. It is the finest thing in the archive.", after: "townhall", min: 2 },
     { say: "The tinker set my pocket watch two minutes fast, 'before it starts losing them'. I am now always early. It is dreadful. Nobody is ever ready.", after: "clocktower", min: 2 },
-    { say: "Recruit Vane, the recruit. I have had it framed. The captain says I'll have it carried. I don't fully understand military humour, but I know when I've been included in it.", after: "guildhall", min: 2 },
+    { say: "Recruit Chuck, the recruit. I have had it framed. The captain says I'll have it carried. I don't fully understand military humour, but I know when I've been included in it.", after: "guildhall", min: 2 },
     { say: "I drill each morning with a practice sword in one hand and a clipboard in the other. The clipboard is improving. The sword is a matter of ongoing concern.", when: "morning", after: "guildhall", min: 2 },
     { say: "My boots have now met every puddle in the valley. They are on first-name terms. I am not.", when: "rain", min: 2, max: 6 },
     { say: "I took my morning constitutional by the pond. The heron and I nodded. He is the only resident who maintains a proper reserve.", when: "morning", after: "dock", min: 2, max: 6 },
@@ -173,7 +177,7 @@ export const VANE: Person = {
     { say: "I keep a candle in my window late. Regulations require a light in an occupied dwelling. There are no such regulations. I checked.", when: "night", min: 2, max: 6 },
 
     // 5–7 hearts: the family ledger
-    { say: "My father taught me to sign my name before I could read it. 'A Vane signs first and reads later,' he said. I have found that to be poor advice.", min: 5 },
+    { say: "My father taught me to sign my name before I could read it. 'A Chuck signs first and reads later,' he said. I have found that to be poor advice.", min: 5 },
     { say: "I was raised in rooms with very tall ceilings and very quiet meals. I didn't know supper could be loud. Bram's is deafening. I have come to like the noise.", min: 5 },
     { say: "I am told I say 'per regulation' less often. I have begun saying 'I think' instead. It is a far more frightening phrase.", min: 5 },
     { say: "I have begun reading your programs over your shoulder. Not to audit them. To understand them. I haven't written a line. I am working up to it.", min: 5 },
@@ -181,17 +185,17 @@ export const VANE: Person = {
     { say: "Your valley taught me something no ledger did: a thing can be correct and still be wrong. I am trying to be less correct, and more right.", min: 6 },
     { say: "The miller's family mill. I've heard the story in pieces. A debt, collectors, a blue door. I find I'm afraid to ask whose collectors. I think I know.", after: "market", min: 6 },
     { say: "You asked once why I avoid the mill. Not today. One day, when I have the paperwork in order. When I have the courage in order.", after: "mill", min: 6 },
-    { say: "Sable sets aside the second-best ribbon for me 'at the friend rate'. I asked what the friend rate is. Sable said, 'Free, don't make it weird.' I am trying not to make it weird.", after: "market", min: 5 },
+    { say: "Myriam sets aside the second-best ribbon for me 'at the friend rate'. I asked what the friend rate is. Myriam said, 'Free, don't make it weird.' I am trying not to make it weird.", after: "market", min: 5 },
     { say: "Ysolde wrote, 'We were proud of being few.' I've heard that sentence before. At every Company dinner I ever attended.", after: "library", min: 5 },
     { say: "At the hearing I asked to see the old charter, and the witnesses' names. One of them I knew, from the oldest ledgers. I put down my pen because my hand would not keep still.", after: "townhall", min: 5 },
     { say: "When the grey came down, the villagers simply talked louder. To the stones, to each other. No form, no order. It worked. I've stopped expecting things to need my signature to work.", after: "townhall", before: "observatory", min: 5 },
     { say: "Bram sends me home with a jar of stew most evenings. I return it washed, with a note of thanks. He keeps the notes in a drawer. He showed me. I didn't know what to say.", after: "townhall", min: 5 },
     { say: "The mayor and I take tea weekly to discuss procedure. We have not yet discussed procedure. Chiefly the duck. I look forward to it all week.", after: "townhall", min: 5 },
-    { say: "Edric Vane. Eleven greats back. He kept the village ledgers in a beautiful hand, Ysolde says. Then he left, and kept the Old Tongue in a drawer. I have kept things in drawers my whole life.", after: "guildhall", min: 5 },
+    { say: "Edric Chuck. Eleven greats back. He kept the village ledgers in a beautiful hand, Ysolde says. Then he left, and kept the Old Tongue in a drawer. I have kept things in drawers my whole life.", after: "guildhall", min: 5 },
     { say: "I told the whole guild about my grandfather, standing on a crate. My voice did something peculiar halfway through. Rook said 'well said'. Nobody has ever said that to me.", after: "guildhall", min: 3 },
     { say: "My umbrella is very small. The captain has ruled that it counts. I have never been so grateful for a ruling.", after: "guildhall", min: 3 },
     { say: "The serpent is free. I watched it slide onto the grass, and I am told I wept. I contest the word 'wept'. I accept 'leaked'.", after: "observatory", min: 2 },
-    { say: "Pip came to my window and said, 'Hello, Aldous.' Nobody has said my name in that tone since I was a boy. I had to sit down.", after: "observatory", min: 6 },
+    { say: "Pip came to my window and said, 'Hello, Chuck.' No giggle. No hiss. Nobody has said my name like that since I was a boy. I had to sit down.", after: "observatory", min: 6 },
     { say: "Rain again, and I find I don't mind the boots. They were always going to get muddy here. I simply hadn't admitted it.", when: "rain", min: 5 },
     { say: "I take my tea on the bakery bench at dawn now. The baker and I don't speak. It is the most companionable silence I have ever kept.", when: "morning", after: "bakery", min: 5 },
     { say: "I waved first today, across the square, at the fisher. He waved back. I've written the date in my diary. Not a ledger. A diary. I've bought a diary.", when: "evening", after: "market", min: 5 },
@@ -200,14 +204,14 @@ export const VANE: Person = {
     { say: "The fisher showed me a knot. It took nine attempts. He waited through all nine without a word. I have never been taught anything so patiently.", after: "dock", min: 5 },
     { say: "The baker says I hold a loaf as though it might file a complaint. I have been practising. It no longer files complaints. It merely lodges concerns.", after: "bakery", min: 5 },
     { say: "The herbalist gave me chamomile 'for the ledgers'. I asked what ledgers need with chamomile. She said, 'Not the ledgers, dear. You.'", after: "apothecary", min: 6 },
-    { say: "I spent the afternoon helping Sable count buttons. I did not offer. I was asked, and said yes before I could find a form to refuse on.", when: "day", after: "market", min: 5 },
+    { say: "I spent the afternoon helping Myriam count buttons. I did not offer. I was asked, and said yes before I could find a form to refuse on.", when: "day", after: "market", min: 5 },
     { say: "A fine, clear day, and I have left my umbrella at home. It is a small act. I wished someone to know about it.", when: "clear", min: 5 },
     { say: "The tower chimed seven and I realised I'd stopped checking my watch. I keep time by the bell now, and by when Bram puts the stew on. Both are accurate.", when: "evening", after: "clocktower", min: 5 },
 
     // 8–10 hearts: no form required
     { say: "I wrote my name with the friend pen today. It looked different. Less like a signature. More like a name.", min: 8 },
     { say: "There is no form for 'thank you for not giving up on me'. So I shall say it plainly. Thank you. That will have to do.", min: 8 },
-    { say: "I was raised to believe a Vane must be impressive. You've shown me it's enough to be useful. And present. And on time for supper.", min: 8 },
+    { say: "I was raised to believe a Chuck must be impressive. You've shown me it's enough to be useful. And present. And on time for supper.", min: 8 },
     { say: "I have been reading the Old Tongue privately. Not writing yet. Only reading. It reads like a well-kept ledger. My grandfather would have found it easy. I find it humbling.", min: 8 },
     {
       say: [
@@ -222,9 +226,9 @@ export const VANE: Person = {
     { say: "I have one regret in this valley: that I arrived with a writ instead of a basket of bread. If I could redo the paperwork, I would.", after: "market", min: 8 },
     { say: "Head office wrote at last, asking when I'm coming back. I replied, 'Per regulation, I am not.' There is no such regulation. I wrote one.", after: "townhall", min: 9 },
     { say: "The miller asked me to pass the salt yesterday. No 'Lord'. Just 'pass the salt'. I passed it with both hands, like a treaty.", after: "mill", min: 8 },
-    { say: "Sable asked what I'd do if I weren't a lord. I said keep the town's records, for nothing, forever. Sable said, 'You already do that.' I am, apparently, very happy.", after: "townhall", min: 8 },
+    { say: "Myriam asked what I'd do if I weren't a lord. I said keep the town's records, for nothing, forever. Myriam said, 'You already do that.' I am, apparently, very happy.", after: "townhall", min: 8 },
     { say: "Pip corrected my posture while teaching the children indentation. I have been corrected by a serpent, and I have never felt more welcome.", after: "observatory", min: 8 },
-    { say: "Aldous would like to invite you to tea. Aldous is aware that speaking of himself in the third person is the serpent's habit. Aldous has caught it. Aldous is mortified.", min: 9 },
+    { say: "Chuck would like to invite you to tea. Chuck is aware that speaking of himself in the third person is the serpent's habit. Chuck has caught it. Chuck is mortified.", min: 9 },
     { say: "Good morning, friend. I have drafted nothing today. Not one form. I only came out to say good morning. It felt like the correct procedure.", when: "morning", min: 8 },
     { say: "I waved at the whole square tonight. Everyone waved back. I have stopped counting. Some things ought not to be tallied.", when: "evening", after: "market", min: 8 },
     { say: "Rain, and mud, and my boots are ruined, and I am laughing about it. You'll want to note that in your records. I have noted it in mine.", when: "rain", min: 8 },

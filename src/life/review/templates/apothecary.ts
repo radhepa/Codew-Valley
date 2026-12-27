@@ -6,7 +6,7 @@ import { CROPS, FIELDS, PEOPLE } from "../rng.ts";
 
 const L = (...lines: string[]) => lines.join("\n");
 const HERBS = ["mint", "sage", "thyme", "rosemary", "chamomile", "lavender", "basil", "dill", "fennel", "marigold"];
-const GARDENERS = ["Mirela", "Hazel", "Sable", "Bram", "Odo", "Ingrid"];
+const GARDENERS = ["Luciana", "Hazel", "Myriam", "Bram", "Otto", "Ingrid"];
 
 export const APOTHECARY: Template[] = [
   {
@@ -15,7 +15,7 @@ export const APOTHECARY: Template[] = [
     difficulty: 1,
     make(r): Spec {
       const twist = r.pick(["pieces", "glue", "count"] as const);
-      const who = r.pick(PEOPLE.filter((p) => p !== "Wren"));
+      const who = r.pick(PEOPLE.filter((p) => p !== "Daria"));
       if (twist === "pieces") {
         const messy = (xs: string[]) => xs.map((c, i) => (i === 1 || (i > 1 && r.chance(0.5)) ? " ".repeat(r.int(1, 2)) : "") + c + (r.chance(0.4) ? " " : "")).join(",");
         const today = messy(r.sample(CROPS, r.int(3, 5)));
@@ -24,7 +24,7 @@ export const APOTHECARY: Template[] = [
           title: "The Crop List",
           topic: "split and strip",
           task: [
-            `${who} left Wren a list of crops to bring in, with commas between them. The spacing is all over the place.`,
+            `${who} left Daria a list of crops to bring in, with commas between them. The spacing is all over the place.`,
             "Print each crop on a line of its own, in the list's order, with no spaces before or after it.",
           ],
           data: { wanted: today },
@@ -46,7 +46,7 @@ export const APOTHECARY: Template[] = [
             "`\"eggs ;  milk\".split(\";\")` gives `['eggs ', '  milk']`, and `\"  milk\".strip()` gives `'milk'`.",
             "`for crop in wanted.split(___):` and print each `crop.strip()`.",
           ],
-          needs: [["\\.split\\(", "Cut the list into pieces: Wren swaps in other lists to try your program."]],
+          needs: [["\\.split\\(", "Cut the list into pieces: Daria swaps in other lists to try your program."]],
           advice: "One crop per line, and nothing else on the line.",
           codex: ["split-join"],
         };
@@ -62,7 +62,7 @@ export const APOTHECARY: Template[] = [
           title: "Chalk on the Board",
           topic: "join",
           task: [
-            "Wren chalks today's crops on the board by the field, all on one line.",
+            "Daria chalks today's crops on the board by the field, all on one line.",
             `Print the crops in the list's order, with ${said} between each crop and the next, and nothing before the first or after the last.`,
           ],
           data: { crops: r.sample(CROPS, r.int(3, 5)) },
@@ -104,7 +104,7 @@ export const APOTHECARY: Template[] = [
       return {
         title: "Words on the Slate",
         topic: "split",
-        task: [`${who} left a message on Wren's slate. Some of the gaps between words are wider than others.`, "Print how many words the message has, as one number."],
+        task: [`${who} left a message on Daria's slate. Some of the gaps between words are wider than others.`, "Print how many words the message has, as one number."],
         data: { message },
         plan: ["Cut the message into words", "Count them"],
         body: "print(len(message.split()))",
@@ -140,16 +140,16 @@ export const APOTHECARY: Template[] = [
           title: "The Morning Weigh-In",
           topic: "numbers from text",
           task: [
-            "Wren wrote down the morning's weigh-in as one line of text: each entry is a name, a space, then the kilos, with commas between the entries.",
+            "Daria wrote down the morning's weigh-in as one line of text: each entry is a name, a space, then the kilos, with commas between the entries.",
             "Print how many kilos came in altogether, as one number.",
           ],
           data: { log },
           plan: ["Cut the line into entries", "Cut each entry into a name and its kilos", "Add up the kilos"],
           body: L("total = 0", 'for entry in log.split(","):', "    name, kilos = entry.split()", "    total += int(kilos)", "print(total)"),
           variants: [
-            { data: { log: "Rook 9, Pip 14, Odo 0" }, note: "Odo brought nothing today." },
-            { data: { log: "Sable 27" }, note: "Only one entry." },
-            { data: { log: "Tock 5,Hazel 12 , Bram 30" }, note: "The spacing round the commas is uneven." },
+            { data: { log: "Rook 9, Pip 14, Otto 0" }, note: "Otto brought nothing today." },
+            { data: { log: "Myriam 27" }, note: "Only one entry." },
+            { data: { log: "Emil 5,Hazel 12 , Bram 30" }, note: "The spacing round the commas is uneven." },
           ],
           wrong: [
             L("total = 0", 'for entry in log.split(","):', "    name, kilos = entry.split()", "total += int(kilos)", "print(total)"),
@@ -161,7 +161,7 @@ export const APOTHECARY: Template[] = [
             "`beast, legs = \"ox 4\".split()` names both pieces of `\"ox 4\"`, and `int(legs)` makes the 4 a number you can add.",
             "`for entry in log.split(\",\"):`, then `name, kilos = entry.split()` and `total += ___`.",
           ],
-          needs: [["\\.split\\(", "Cut the line into pieces: Wren swaps in other weigh-ins."]],
+          needs: [["\\.split\\(", "Cut the line into pieces: Daria swaps in other weigh-ins."]],
           advice: "One number: all the kilos added up.",
           codex: ["parsing", "unpacking"],
         };
@@ -170,7 +170,7 @@ export const APOTHECARY: Template[] = [
           title: "Biggest Load",
           topic: "numbers from text",
           task: [
-            "Wren wrote down the morning's weigh-in as one line of text: each entry is a name, a space, then the kilos, with commas between the entries.",
+            "Daria wrote down the morning's weigh-in as one line of text: each entry is a name, a space, then the kilos, with commas between the entries.",
             "Print the name of whoever brought the most kilos, and nothing else.",
             "If two tie for the most, the one written first wins.",
           ],
@@ -178,9 +178,9 @@ export const APOTHECARY: Template[] = [
           plan: ["Walk the entries", "Keep the biggest weight so far, and whose it was"],
           body: L('best = ""', "most = -1", 'for entry in log.split(","):', "    name, kilos = entry.split()", "    if int(kilos) > most:", "        most = int(kilos)", "        best = name", "print(best)"),
           variants: [
-            { data: { log: "Rook 9, Pip 14, Odo 14" }, note: "Pip and Odo tie: the one written first wins." },
+            { data: { log: "Rook 9, Pip 14, Otto 14" }, note: "Pip and Otto tie: the one written first wins." },
             { data: { log: "Hazel 9, Bram 12" }, note: "9 against 12: compare them as numbers, not as text." },
-            { data: { log: "Tock 3, Sable 5, Ingrid 21" }, note: "The heaviest is written last." },
+            { data: { log: "Emil 3, Myriam 5, Ingrid 21" }, note: "The heaviest is written last." },
           ],
           wrong: [
             L('best = ""', "most = -1", 'for entry in log.split(","):', "    name, kilos = entry.split()", "    if int(kilos) >= most:", "        most = int(kilos)", "        best = name", "print(best)"),
@@ -192,7 +192,7 @@ export const APOTHECARY: Template[] = [
             "Compared as text, `\"9\" > \"12\"` is True, because text is compared letter by letter. `int(\"9\") > int(\"12\")` is False.",
             "Inside the loop: `name, kilos = entry.split()`, and when `int(kilos) ___ most`, remember both the weight and the name.",
           ],
-          needs: [["\\.split\\(", "Cut the line into pieces: Wren swaps in other weigh-ins."]],
+          needs: [["\\.split\\(", "Cut the line into pieces: Daria swaps in other weigh-ins."]],
           advice: "Just the name, nothing else on the line.",
           codex: ["parsing", "unpacking"],
         };
@@ -201,7 +201,7 @@ export const APOTHECARY: Template[] = [
         title: "Both Ends of the Scale",
         topic: "returning two values",
         task: [
-          "Wren keeps the day's sacks as a list of pairs: a name, then the kilos.",
+          "Daria keeps the day's sacks as a list of pairs: a name, then the kilos.",
           "Write a function `lightest_and_heaviest(sacks)` that is given such a list and hands back two values: the name with the lightest sack, then the name with the heaviest.",
           "If two sacks tie, the one earlier in the list counts. The list always has at least one sack.",
         ],
@@ -220,8 +220,8 @@ export const APOTHECARY: Template[] = [
         ),
         drive: call("sacks"),
         variants: [
-          { drive: call(py([tup("Rook", 9), tup("Pip", 4), tup("Odo", 4), tup("Hazel", 20), tup("Tock", 20)])), note: "Two ties: the earlier name wins both." },
-          { drive: call(py([tup("Sable", 12)])), note: "One sack is both the lightest and the heaviest." },
+          { drive: call(py([tup("Rook", 9), tup("Pip", 4), tup("Otto", 4), tup("Hazel", 20), tup("Emil", 20)])), note: "Two ties: the earlier name wins both." },
+          { drive: call(py([tup("Myriam", 12)])), note: "One sack is both the lightest and the heaviest." },
           { drive: call(py([tup("Ingrid", 33), tup("Marlo", 18), tup("Bram", 7)])), note: "The heaviest comes first, the lightest last." },
         ],
         wrong: [
@@ -275,7 +275,7 @@ export const APOTHECARY: Template[] = [
           "`for hen, eggs in coop:` unpacks each pair as it comes; `return fewest, most` hands back two values, and `a, b = count_eggs(coop)` catches them.",
           "Start both answers from `sacks[0]`, update them inside `for name, kilos in sacks:`, and finish with `return low_name, ___`.",
         ],
-        needs: [["def\\s+lightest_and_heaviest\\s*\\(", "Wren asks for a function named lightest_and_heaviest."]],
+        needs: [["def\\s+lightest_and_heaviest\\s*\\(", "Daria asks for a function named lightest_and_heaviest."]],
         advice: "Hand back two names with return: the lightest first.",
         codex: ["unpacking", "tuples"],
       };
@@ -288,13 +288,13 @@ export const APOTHECARY: Template[] = [
     make(r): Spec {
       const twist = r.pick(["both", "only", "count", "visitors"] as const);
       if (twist === "visitors") {
-        const folk = r.sample(PEOPLE.filter((p) => p !== "Mirela"), r.int(3, 4));
+        const folk = r.sample(PEOPLE.filter((p) => p !== "Luciana"), r.int(3, 4));
         const visitors = r.shuffle([...folk, r.pick(folk), r.pick(folk)]);
         return {
           title: "Who Came By",
           topic: "sets: add, in, len",
           task: [
-            "Mirela keeps a list of everyone who came by the herb garden today, in the order they came. Some came more than once.",
+            "Luciana keeps a list of everyone who came by the herb garden today, in the order they came. Some came more than once.",
             "Print each visitor's name the first time they turn up in the list, one per line. Then, on a last line, print how many different visitors there were.",
           ],
           data: { visitors },
@@ -302,7 +302,7 @@ export const APOTHECARY: Template[] = [
           body: L("seen = set()", "for name in visitors:", "    if name not in seen:", "        print(name)", "        seen.add(name)", "print(len(seen))"),
           variants: [
             { data: { visitors: ["Pip", "Pip", "Pip"] }, note: "Only Pip, three times over." },
-            { data: { visitors: ["Odo", "Hazel", "Rook", "Hazel", "Odo"] } },
+            { data: { visitors: ["Otto", "Hazel", "Rook", "Hazel", "Otto"] } },
             { data: { visitors: [] }, note: "Nobody came by today." },
           ],
           wrong: [
@@ -441,7 +441,7 @@ export const APOTHECARY: Template[] = [
           title: "Smudged Slips",
           topic: "keeping good lines, counting bad ones",
           task: [
-            "The rain got at Wren's harvest slips. A readable slip is a crop and a whole number of sacks, with a space between.",
+            "The rain got at Daria's harvest slips. A readable slip is a crop and a whole number of sacks, with a space between.",
             "Print one line per crop, in the order the crops first turn up on readable slips: the crop, a colon and a space, then its sacks added up.",
             "Then one more line: how many slips couldn't be read, as a plain number.",
             "Blank slips (empty, or only spaces) are just gaps: skip them, and don't count them as unreadable. One bad slip mustn't stop the rest being read.",
@@ -508,9 +508,9 @@ export const APOTHECARY: Template[] = [
         title: "Sharing the Sacks",
         topic: "several excepts and else",
         task: [
-          "Wren shares out each crop's sacks among helpers. Each line in `shares` is a crop, a space, then how many helpers.",
+          "Daria shares out each crop's sacks among helpers. Each line in `shares` is a crop, a space, then how many helpers.",
           "Print one line per share, in order, starting with the crop, a colon and a space. After that:",
-          "if all is well, how many whole sacks each helper gets, a space, and the word `each` (Wren keeps any left over);",
+          "if all is well, how many whole sacks each helper gets, a space, and the word `each` (Daria keeps any left over);",
           "if the crop isn't in the harvest, the words `not grown`; if the helpers aren't a whole number, the words `bad number`; if there are no helpers, the words `no helpers`.",
         ],
         data: { harvest, shares },
@@ -577,7 +577,7 @@ export const APOTHECARY: Template[] = [
           title: "Reading a Sack Label",
           topic: "raise",
           task: [
-            `Every sack at the mill has a label: a crop, a space, then its kilos. Wren's sacks hold at least 1 kilo and at most ${most}.`,
+            `Every sack at the mill has a label: a crop, a space, then its kilos. Daria's sacks hold at least 1 kilo and at most ${most}.`,
             "Write a function `read_sack(text)` that is given a label and hands back two values: the crop's name in lowercase, and the kilos as a whole number.",
             "If the label isn't exactly a crop and a whole number, or the kilos are outside what a sack can hold, raise a ValueError (the message is up to you).",
           ],
@@ -610,7 +610,7 @@ export const APOTHECARY: Template[] = [
             `After cutting the label up and turning the kilos into a number: \`if kilos < 1 or kilos > ${most}:\` then \`___ ValueError(...)\`, and at the end \`return crop.lower(), kilos\`.`,
           ],
           needs: [
-            ["def\\s+read_sack\\s*\\(", "Wren asks for a function named read_sack."],
+            ["def\\s+read_sack\\s*\\(", "Daria asks for a function named read_sack."],
             ["\\braise\\b", "Turn a bad label away by raising a ValueError."],
           ],
           advice: "Hand back the lowercase crop and the kilos; raise a ValueError for a bad label.",
@@ -645,7 +645,7 @@ export const APOTHECARY: Template[] = [
         title: "Fair Shares",
         topic: "raise",
         task: [
-          "Wren splits a pile of kilos fairly among helpers: everyone gets the same whole number of kilos, and whatever can't be shared stays behind.",
+          "Daria splits a pile of kilos fairly among helpers: everyone gets the same whole number of kilos, and whatever can't be shared stays behind.",
           "Write a function `share(kilos, helpers)` that hands back two values: how many kilos each helper gets, then how many are left over.",
           "If there's nobody to share with (fewer than 1 helper), or the kilos are below zero, raise a ValueError (the message is up to you).",
         ],
@@ -673,7 +673,7 @@ export const APOTHECARY: Template[] = [
           "`if helpers < 1:` then `raise ValueError(...)`, the same for negative kilos, and at the end `return kilos // helpers, ___`.",
         ],
         needs: [
-          ["def\\s+share\\s*\\(", "Wren asks for a function named share."],
+          ["def\\s+share\\s*\\(", "Daria asks for a function named share."],
           ["\\braise\\b", "Turn an impossible share away by raising a ValueError."],
         ],
         advice: "Hand back two numbers: each helper's kilos, then the leftover.",
@@ -691,7 +691,7 @@ export const APOTHECARY: Template[] = [
       const entries = r.shuffle([`${c[0]}:${r.int(2, 15)}`, `${c[1]}:${r.int(2, 15)}`, `${c[2]}:${r.int(2, 15)}`, `${c[0]}:${r.int(2, 15)}`]);
       const ledger = entries.join(r.pick([", ", ","]));
       const add = L("totals = {}", 'for entry in ledger.split(","):', '    crop, amount = entry.strip().split(":")', "    totals[crop] = totals.get(crop, 0) + int(amount)");
-      const task0 = "Wren's ledger is one line of text: entries with commas between them, each a crop, a colon, then sacks. A crop can turn up in more than one entry.";
+      const task0 = "Daria's ledger is one line of text: entries with commas between them, each a crop, a colon, then sacks. A crop can turn up in more than one entry.";
       if (twist === "totals") {
         const show = L("for crop, amount in totals.items():", '    print(f"{crop}: {amount}")');
         return {
@@ -716,7 +716,7 @@ export const APOTHECARY: Template[] = [
             "`fruit, n = \"fig:3\".split(\":\")` gives `\"fig\"` and `\"3\"`; `basket[fruit] = basket.get(fruit, 0) + int(n)` adds to a tally whether or not the fruit is in it yet.",
             "`crop, amount = entry.strip().split(\":\")` and then `totals[crop] = totals.get(crop, 0) + ___`.",
           ],
-          needs: [["\\.split\\(", "Cut the ledger into pieces: Wren swaps in other ledgers."]],
+          needs: [["\\.split\\(", "Cut the ledger into pieces: Daria swaps in other ledgers."]],
           advice: "One line per crop: the crop, a colon and a space, then its total.",
           codex: ["parsing", "counting"],
         };
@@ -744,7 +744,7 @@ export const APOTHECARY: Template[] = [
           "`basket[fruit] = basket.get(fruit, 0) + int(n)` builds a tally; `for fruit, n in basket.items():` walks it, in the order the fruit went in.",
           "Build `totals` first, then walk `totals.items()`, and when `amount ___ most` remember the crop.",
         ],
-        needs: [["\\.split\\(", "Cut the ledger into pieces: Wren swaps in other ledgers."]],
+        needs: [["\\.split\\(", "Cut the ledger into pieces: Daria swaps in other ledgers."]],
         advice: "Just the crop's name.",
         codex: ["parsing", "counting"],
       };

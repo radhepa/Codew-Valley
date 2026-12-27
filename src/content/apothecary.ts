@@ -3,8 +3,8 @@ import type { Building } from "./types.ts";
 // Apothecary and Herb Garden: building 8, taught with split / join, tuples, sets
 // and try / except (SYLLABUS.md). Each challenge adds one stage of
 // apothecary.glb (art/specs/apothecary.md, stage_01 … stage_14), so the building
-// has exactly 14 challenges. Mirela arrives when the chapter opens and speaks
-// lines that start with "Mirela: ". The Hush comes down from the north hill
+// has exactly 14 challenges. Luciana arrives when the chapter opens and speaks
+// lines that start with "Luciana: ". The Hush comes down from the north hill
 // during the build, and Pip grows faint until the tonic (stage 14).
 const r = String.raw;
 
@@ -85,36 +85,36 @@ export const APOTHECARY: Building = {
   id: "apothecary",
   name: "Apothecary and Herb Garden",
   blurb: "Herbs, tonics and a greenhouse full of green.",
-  villager: { name: "Mirela", model: "herbalist", arrives: "start" },
+  villager: { name: "Luciana", model: "herbalist", arrives: "start" },
   opening: [
     "Pip's been quiet since the vault under the library. Pip is only thinking. About old things. Don't mind Pip.",
-    "Mirela: Hello? Oh! Careful, careful, you're standing on a seedling. There. No harm done. It says it forgives you.",
-    "Mirela: I'm Mirela. I grow herbs, and I talk to them, and before you ask: yes, they listen. Odo wrote to me about this valley. He said the soil here remembers being a garden.",
-    "Mirela: My mother grew herbs on a windowsill in the city. Three pots and a dream. I've brought the dream, and rather a lot more pots.",
+    "Luciana: Hello? Oh! Careful, careful, you're standing on a seedling. There. No harm done. It says it forgives you.",
+    "Luciana: I'm Luciana. I grow herbs, and I talk to them, and before you ask: yes, they listen. Otto wrote to me about this valley. He said the soil here remembers being a garden.",
+    "Luciana: My mother grew herbs on a windowsill in the city. Three pots and a dream. I've brought the dream, and rather a lot more pots.",
     "A town that wants a royal charter needs a healer. Ssso the envoy said. And here's one, walking up our path with a basket of seedlings!",
-    "Mirela: I'll need a cottage for drying and brewing, a greenhouse for the tender ones, and a garden. And help with my labels and lists. My handwriting is... lively.",
+    "Luciana: I'll need a cottage for drying and brewing, a greenhouse for the tender ones, and a garden. And help with my labels and lists. My handwriting is... lively.",
     "Then we'll teach the stone to read. Not just numbers: whole lines of text, cut into pieces, tidied, and kept going even when a line makes no sense. Let's build the Apothecary!",
   ],
   finale: [
-    "Mirela: Bottles on the sill, herbs drying under the eaves, and the tonic in the big flask with its paper tag. Now: one drop, right on the rune stone.",
+    "Luciana: Bottles on the sill, herbs drying under the eaves, and the tonic in the big flask with its paper tag. Now: one drop, right on the rune stone.",
     "...oh. Oh! Pip can feel the runes again. All of them, humming like bees. Founder, look, Pip's scales are glowing!",
-    "Mirela: The fog's drawn back up the north hill. Not gone. Waiting. The flowers on that side still lean away from it.",
+    "Luciana: The fog's drawn back up the north hill. Not gone. Waiting. The flowers on that side still lean away from it.",
     "It's called the Hush. Pip... remembers the name. Pip doesn't know how Pip remembers it.",
-    "Mirela: Then we keep the stone lit. A drop of tonic every morning, and runes spoken here every day. That's the cure for a hush, I think. Talking.",
-    "Mirela: Now, everyone in. Chamomile for the whole valley. Bram, put the kettle on. Pip, you're having the first cup, and no arguing.",
+    "Luciana: Then we keep the stone lit. A drop of tonic every morning, and runes spoken here every day. That's the cure for a hush, I think. Talking.",
+    "Luciana: Now, everyone in. Chamomile for the whole valley. Bram, put the kettle on. Pip, you're having the first cup, and no arguing.",
     "A healer, a greenhouse and a garden that grows. One more building and the charter hearing comes. Pip will be strong for it. Pip promises.",
   ],
   chatDuring: [
-    "Mirela: The seedlings like the sound of you working at the rune stone. It sounds like rain on a roof.",
-    "Mirela: Cut the text, tidy the pieces, keep the good ones and set the bad ones aside. That's just weeding, really. You're a born gardener.",
-    "Mirela: Pip hums when nervous, did you know? Pip's been humming all week. I hum back. It seems to help us both.",
-    "Mirela: The fog leaves a grey dew on the leaves. I wipe each one by hand and tell it it's doing very well.",
+    "Luciana: The seedlings like the sound of you working at the rune stone. It sounds like rain on a roof.",
+    "Luciana: Cut the text, tidy the pieces, keep the good ones and set the bad ones aside. That's just weeding, really. You're a born gardener.",
+    "Luciana: Pip hums when nervous, did you know? Pip's been humming all week. I hum back. It seems to help us both.",
+    "Luciana: The fog leaves a grey dew on the leaves. I wipe each one by hand and tell it it's doing very well.",
   ],
   chatAfter: [
-    "Mirela: A drop of tonic on the stone every morning, and Pip's scales stay bright. I keep a list of the mornings. A set, really. No repeats.",
-    "Mirela: My mother would have cried at this greenhouse. Happy crying. I did, a little, on the first night.",
-    "Mirela: The old clay pot sits on my sill now, runes facing out. I put a sprig of lavender in it. It seemed to want one.",
-    "Mirela: Three herbs still missing from my pressed-leaf book: feverfew, betony and valerian. They'll turn up. Things come back.",
+    "Luciana: A drop of tonic on the stone every morning, and Pip's scales stay bright. I keep a list of the mornings. A set, really. No repeats.",
+    "Luciana: My mother would have cried at this greenhouse. Happy crying. I did, a little, on the first night.",
+    "Luciana: The old clay pot sits on my sill now, runes facing out. I put a sprig of lavender in it. It seemed to want one.",
+    "Luciana: Three herbs still missing from my pressed-leaf book: feverfew, betony and valerian. They'll turn up. Things come back.",
   ],
   chronicle: {
     title: "The Hush",
@@ -133,7 +133,7 @@ export const APOTHECARY: Building = {
       topic: "split()",
       cost: { wood: 3, stone: 1 },
       intro: [
-        "Mirela: Every garden starts with a list. Mine starts with a seed packet. I wrote the names on it myself, in between conversations with the seeds.",
+        "Luciana: Every garden starts with a list. Mine starts with a seed packet. I wrote the names on it myself, in between conversations with the seeds.",
         "Ssso the packet is one long string. To Python it's just letters and spaces in a row: it has no idea where one herb ends and the next begins.",
         "**`.split()`** cuts a string into a **list** of pieces. Once it's a list, you already know how to count it and pick things out of it by position.",
       ],
@@ -147,12 +147,12 @@ print(len(words))`,
         why: "split() with empty brackets cuts at every stretch of spaces, however long, so there are three words. 17 would be the letters and spaces of the whole string.",
       },
       task: [
-        "`herbs`: the herb names from `packet`, as a list, in the order Mirela wrote them. She sometimes leaves two spaces between names, and that must not make an extra, empty herb.",
+        "`herbs`: the herb names from `packet`, as a list, in the order Luciana wrote them. She sometimes leaves two spaces between names, and that must not make an extra, empty herb.",
         "Print how many kinds of seed the packet holds.",
         "Print the herb she'll sow first (the first on the packet) and the one she'll sow last. Just those two, not the whole packet.",
-        "It must still work if Mirela writes a different packet tomorrow, with more herbs or fewer.",
+        "It must still work if Luciana writes a different packet tomorrow, with more herbs or fewer.",
       ],
-      starter: r`packet = "sage mint  rosemary thyme chamomile lavender"   # Mirela's handwriting
+      starter: r`packet = "sage mint  rosemary thyme chamomile lavender"   # Luciana's handwriting
 
 # herbs =
 
@@ -167,7 +167,7 @@ check(isinstance(h, list), "herbs should be a list of names, but it is " + repr(
 check("" not in h, "One of your herbs is an empty string ''. Where two spaces sit side by side, cutting at every single space leaves nothing between them. With empty brackets, Python cuts at each stretch of spaces instead.")
 check(h == ["sage", "mint", "rosemary", "thyme", "chamomile", "lavender"], "herbs should hold the six names from the packet, in order, but it is " + repr(h) + ".")
 check(len(lines) > 0, "The rune heard nothing. Print how many kinds there are, and the first and last herb.")
-check("44" not in out, "44 is how many letters and spaces the packet string has. Mirela wants the number of herbs: count the list, not the string.")
+check("44" not in out, "44 is how many letters and spaces the packet string has. Luciana wants the number of herbs: count the list, not the string.")
 check("6" in out, "The rune can't see how many kinds of seed there are. Print the number of herbs in your list.")
 check("sage" in out and "lavender" in out, "Print the herb sown first and the herb sown last.")
 check("rosemary" not in out and "thyme" not in out, "Print only the first and the last herb, not the whole packet.")
@@ -214,16 +214,16 @@ herbs = packet.split()
 print("Kinds of seed: 6")
 print("Sow first:", herbs[0])
 print("Sow last:", herbs[-1])`],
-      done: "Mirela: Six kinds, from sage to lavender. The stakes are in, the string's pulled tight, and the seedlings are watching. They like to see where they'll live.",
+      done: "Luciana: Six kinds, from sage to lavender. The stakes are in, the string's pulled tight, and the seedlings are watching. They like to see where they'll live.",
     },
     {
       id: "a02-delivery-note",
       part: "Stone plinth and floor",
-      title: "Sable's Delivery Note",
+      title: "Myriam's Delivery Note",
       topic: "split(\",\") and strip()",
       cost: { wood: 0, stone: 7 },
       intro: [
-        "Mirela: Sable sent the floor stones up with a delivery note. Sable writes the way Sable talks: fast, with commas flying everywhere.",
+        "Luciana: Myriam sent the floor stones up with a delivery note. Myriam writes the way Myriam talks: fast, with commas flying everywhere.",
         "This list can't be cut at the spaces: some stones have two words in their name. Put a separator in the brackets and **`.split()`** cuts only there.",
         "But a cut keeps everything between the separators, spaces and all. The pieces will want tidying, and `.strip()` tidies one string at a time.",
       ],
@@ -239,9 +239,9 @@ print(len(parts[1]))`,
       task: [
         "`stones`: a list of the stones on `note`, in the note's order, each name tidy: no spaces at either end.",
         "A name like \"river stone\" is one stone, not two.",
-        "Then print the stones one per line, tidy, and nothing else, so Mirela can tick them off as they're laid.",
+        "Then print the stones one per line, tidy, and nothing else, so Luciana can tick them off as they're laid.",
       ],
-      starter: r`note = "flagstone, cobble ,  river stone,slate , flagstone"   # Sable's delivery note
+      starter: r`note = "flagstone, cobble ,  river stone,slate , flagstone"   # Myriam's delivery note
 
 # stones =
 
@@ -291,7 +291,7 @@ stones = []
 for piece in note.split(","):
     stones.append(piece.strip())
 print(stones)`],
-      done: "Mirela: Flagstones down, swept and cool underfoot. The mint keeps peeking at the floor. It's never had a floor before.",
+      done: "Luciana: Flagstones down, swept and cool underfoot. The mint keeps peeking at the floor. It's never had a floor before.",
     },
     {
       id: "a03-chalk-line",
@@ -300,10 +300,10 @@ print(stones)`],
       topic: "join()",
       cost: { wood: 0, stone: 8 },
       intro: [
-        "Mirela: Along this wall go my shelves. I want to chalk on the stones what lives on each shelf, top to bottom, so the jars don't argue about it.",
+        "Luciana: Along this wall go my shelves. I want to chalk on the stones what lives on each shelf, top to bottom, so the jars don't argue about it.",
         "We've been cutting strings into lists. **`.join()`** goes the other way: it glues a list of strings into one string, with whatever you choose between them.",
         "It's written glue-first: `\" - \".join(words)` puts a space, a dash and a space between every pair of words.",
-        "Mirela: But I want it to read the way you'd say it. Nobody says \"thyme, sage, mint\" and just stops. You say \"and\" before the last one.",
+        "Luciana: But I want it to read the way you'd say it. Nobody says \"thyme, sage, mint\" and just stops. You say \"and\" before the last one.",
       ],
       codex: ["split-join"],
       quiz: {
@@ -316,7 +316,7 @@ print(stones)`],
       task: [
         "Write a function `chalk_line(names)`. It takes a list of shelf names and gives back (returns, not prints) one string that reads the way you'd say it out loud, like a shopping list: `eggs, milk and flour`.",
         "So: a comma and a space between names, except the last two, which have the word \"and\" between them, with a space each side. No comma before \"and\".",
-        "Two names: just the two with \"and\" between. One name: only that name. Mirela's list must not be changed by your function.",
+        "Two names: just the two with \"and\" between. One name: only that name. Luciana's list must not be changed by your function.",
         "This wall is for practising `join`: let it glue the comma part of the line.",
       ],
       starter: r`shelves = ["thyme", "sage", "mint", "chamomile"]   # top shelf to bottom
@@ -329,7 +329,7 @@ print(stones)`],
       tests: PRE + r`want_fn("chalk_line")
 four = ["thyme", "sage", "mint", "chamomile"]
 r1 = call("chalk_line", four)
-check(four == ["thyme", "sage", "mint", "chamomile"], "chalk_line changed the list it was given (now it's " + repr(four) + "). Mirela still needs her shelves! Read names by position or with a slice instead of taking them out.")
+check(four == ["thyme", "sage", "mint", "chamomile"], "chalk_line changed the list it was given (now it's " + repr(four) + "). Luciana still needs her shelves! Read names by position or with a slice instead of taking them out.")
 check(r1 is not None, "chalk_line gives back None. Does it print the line instead of returning it? The rune needs return.")
 check(isinstance(r1, str), "chalk_line should give back one string, but it gave back " + repr(r1) + ".")
 check(" and " in r1, "Say it the way you would out loud: the last two names have the word and between them. chalk_line gave back " + repr(r1) + ".")
@@ -383,7 +383,7 @@ print(chalk_line(shelves))`,
         line = line + ", " + name
     return line + " and " + names[-1]`, r`def chalk_line(names):
     return "thyme, sage, mint and chamomile"`],
-      done: "Mirela: \"Thyme, sage, mint and chamomile.\" Chalked as neat as a seed row. The walls are up to my waist now, and the stones are warm from the sun.",
+      done: "Luciana: \"Thyme, sage, mint and chamomile.\" Chalked as neat as a seed row. The walls are up to my waist now, and the stones are warm from the sun.",
     },
     {
       id: "a04-timber-tally",
@@ -393,7 +393,7 @@ print(chalk_line(shelves))`,
       cost: { wood: 9, stone: 0 },
       intro: [
         "Ingrid has sent the frame timbers up from the forge on two carts, with a tally pinned to each one.",
-        "Mirela: She writes the way she hammers. Short and certain. But it's all words, and I need to know how many timbers to sort before the frame goes up.",
+        "Luciana: She writes the way she hammers. Short and certain. But it's all words, and I need to know how many timbers to sort before the frame goes up.",
         "Careful: text that *looks* like a number is still text. `\"12\" + \"4\"` is `\"124\"`. Pull each number out of its piece, turn it into a real number with `int()`, and then it adds up properly.",
       ],
       codex: ["parsing", "split-join"],
@@ -468,7 +468,7 @@ print(count_timbers(tally))`,
         words = entry.split()
         total += int(words[-1])
         return total`],
-      done: "Mirela: Forty-one timbers, every one where it belongs. The frame leans a little to the east, like it's listening for something. Ingrid says that's on purpose. I don't believe her.",
+      done: "Luciana: Forty-one timbers, every one where it belongs. The frame leans a little to the east, like it's listening for something. Ingrid says that's on purpose. I don't believe her.",
     },
     {
       id: "a05-plaster-mix",
@@ -477,9 +477,9 @@ print(count_timbers(tally))`,
       topic: "tuples",
       cost: { wood: 1, stone: 5 },
       intro: [
-        "Mirela: Plaster next, between the timbers. My mother's mix: lime, sand and water, in that order, always. Two, five and one. I don't let anyone change it. Not even me.",
+        "Luciana: Plaster next, between the timbers. My mother's mix: lime, sand and water, in that order, always. Two, five and one. I don't let anyone change it. Not even me.",
         "Then keep it in a **tuple**: like a list, but in round brackets, and once it's made nothing in it can change. You still read it by position, like a list.",
-        "Mirela: There's a grey haze on the north hill this morning. Look, the lavender seedlings have turned their backs on it.",
+        "Luciana: There's a grey haze on the north hill this morning. Look, the lavender seedlings have turned their backs on it.",
         "Hm? Oh. Fog. Only fog. Let's... let's plaster, shall we?",
       ],
       codex: ["tuples", "errors"],
@@ -493,12 +493,12 @@ print(oven)`,
         why: "A tuple can't be changed once it's made, so putting 200 into it stops the program with a TypeError. Nothing gets printed.",
       },
       task: [
-        "Run the starter first. Mirela's helper tried to make the gable batch by changing her recipe itself, and the rune stone refused. Read the error.",
+        "Run the starter first. Luciana's helper tried to make the gable batch by changing her recipe itself, and the rune stone refused. Read the error.",
         "`gable`: a new mix for the tall gable walls, with twice as much of everything as the recipe.",
         "`damp`: a new mix for the damp back wall, just like the recipe but with one scoop less water.",
-        "`recipe` must stay exactly as Mirela wrote it, and both new mixes must be tuples too, so nobody can change them either.",
+        "`recipe` must stay exactly as Luciana wrote it, and both new mixes must be tuples too, so nobody can change them either.",
       ],
-      starter: r`recipe = (2, 5, 1)   # Mirela's plaster: scoops of lime, sand and water. Never changes!
+      starter: r`recipe = (2, 5, 1)   # Luciana's plaster: scoops of lime, sand and water. Never changes!
 
 # The helper's go at a gable batch:
 gable = recipe
@@ -509,18 +509,18 @@ gable[2] = gable[2] * 2
 # damp =
 `,
       tests: PRE + r`rc = ns.get("recipe")
-check(isinstance(rc, tuple) and rc == (2, 5, 1), "recipe must stay exactly as Mirela wrote it, (2, 5, 1), and still a tuple, but now it is " + repr(rc) + ". Make new mixes instead of changing hers.")
+check(isinstance(rc, tuple) and rc == (2, 5, 1), "recipe must stay exactly as Luciana wrote it, (2, 5, 1), and still a tuple, but now it is " + repr(rc) + ". Make new mixes instead of changing hers.")
 for name in ["gable", "damp"]:
     check(name in ns, "Make the variable " + name + ": a new mix of its own.")
     m = ns[name]
-    check(isinstance(m, tuple), name + " is " + repr(m) + ", which isn't a tuple. Mirela keeps her mixes in round brackets, so nobody can change them by accident.")
+    check(isinstance(m, tuple), name + " is " + repr(m) + ", which isn't a tuple. Luciana keeps her mixes in round brackets, so nobody can change them by accident.")
     check(len(m) != 6, name + " has six amounts: " + repr(m) + ". Multiplying a whole tuple repeats it, the way \"ab\" * 2 is \"abab\". Double each amount on its own.")
     check(len(m) == 3, name + " should hold three amounts (lime, sand, water), but it holds " + str(len(m)) + ".")
 check(ns["gable"] == (4, 10, 2), "gable should have twice as much of each thing as the recipe, but it is " + repr(ns["gable"]) + ".")
 check(ns["damp"] == (2, 5, 0), "damp should be the recipe with one scoop less water, and the lime and sand just as they were. It is " + repr(ns["damp"]) + ".")
 vns, vl = again(("recipe = (2, 5, 1)", "recipe = (3, 4, 2)"))
-check(vns.get("gable") == (6, 8, 4), "If Mirela's recipe were (3, 4, 2), your gable mix would come out as " + repr(vns.get("gable")) + ". Build gable from the recipe's own amounts instead of typing numbers.")
-check(vns.get("damp") == (3, 4, 1), "If Mirela's recipe were (3, 4, 2), your damp mix would come out as " + repr(vns.get("damp")) + ". Build damp from the recipe's own amounts too.")`,
+check(vns.get("gable") == (6, 8, 4), "If Luciana's recipe were (3, 4, 2), your gable mix would come out as " + repr(vns.get("gable")) + ". Build gable from the recipe's own amounts instead of typing numbers.")
+check(vns.get("damp") == (3, 4, 1), "If Luciana's recipe were (3, 4, 2), your damp mix would come out as " + repr(vns.get("damp")) + ". Build damp from the recipe's own amounts too.")`,
       hints: [
         "Run it and read the last line of the error. If a tuple can't be changed, what's the other way to end up with a tuple that has different numbers in it?",
         "You can't change a tuple, but you can build a new one from its parts: with `tray = (12, 6)`, `bigger = (tray[0] + 1, tray[1])` is a fresh tuple, and `tray` is left alone.",
@@ -547,7 +547,7 @@ gable = (recipe[0] * 2, recipe[1] * 2, recipe[2] * 2)
 recipe = list(recipe)
 recipe[2] = recipe[2] - 1
 damp = tuple(recipe)`],
-      done: "Mirela: Smooth and white between the timbers, like cream on bread. And the recipe's still two, five and one. Good. The haze on the hill is thicker, though. The lavender still won't look at it.",
+      done: "Luciana: Smooth and white between the timbers, like cream on bread. And the recipe's still two, five and one. Good. The haze on the hill is thicker, though. The lavender still won't look at it.",
     },
     {
       id: "a06-slate-tally",
@@ -556,8 +556,8 @@ damp = tuple(recipe)`],
       topic: "unpacking and swapping",
       cost: { wood: 4, stone: 6 },
       intro: [
-        "Sable's slate cart has rattled up the path, and the carter's tally with it: each course of the roof and how many slates it takes, as pairs.",
-        "Mirela: Some of the pairs are backwards. Number first, then the course. The carter says it was raining. The moss says the carter was eating a pie.",
+        "Myriam's slate cart has rattled up the path, and the carter's tally with it: each course of the roof and how many slates it takes, as pairs.",
+        "Luciana: Some of the pairs are backwards. Number first, then the course. The carter says it was raining. The moss says the carter was eating a pie.",
         "A pair can be **unpacked** into two names in one go: `day, rain = pair`. A loop can unpack each pair as it walks: `for bird, eggs in nests:`. And two names can swap their values in one line: `a, b = b, a`.",
       ],
       codex: ["unpacking", "tuples", "types"],
@@ -694,7 +694,7 @@ def count_slates(tally):
     for course, slates in fix_tally(tally):
         total += slates
     return total`],
-      done: "Mirela: Every course on, in the right order, and the moss already moving in. I asked it to. Moss is very obliging, if you ask nicely.",
+      done: "Luciana: Every course on, in the right order, and the moss already moving in. I asked it to. Moss is very obliging, if you ask nicely.",
     },
     {
       id: "a07-doorstep-slate",
@@ -703,8 +703,8 @@ def count_slates(tally):
       topic: "returning two values",
       cost: { wood: 7, stone: 2 },
       intro: [
-        "Mirela: The door's on, green as a new leaf. I've hung a little slate beside it. Anyone who needs something writes their name and what they need, with a colon between, and I'll know before I open the door.",
-        "Mirela: But everybody writes however they please. Shouting capitals, whispering lowercase, spaces wherever the chalk slipped.",
+        "Luciana: The door's on, green as a new leaf. I've hung a little slate beside it. Anyone who needs something writes their name and what they need, with a colon between, and I'll know before I open the door.",
+        "Luciana: But everybody writes however they please. Shouting capitals, whispering lowercase, spaces wherever the chalk slipped.",
         "A function can give back **two** values at once: `return low, high` hands back a pair (a tuple), and the caller unpacks it: `cold, warm = coldest_warmest(temps)`.",
       ],
       codex: ["unpacking", "tuples", "string-methods"],
@@ -722,7 +722,7 @@ print(edges("pip"))`,
         "Write `read_note(note)`. It gives back two values: the person's name, tidy and starting with a capital letter (the rest small), and what they need, tidy and all in lowercase. Each note has exactly one colon.",
         "Write `tally_needs(notes)`. It takes a list of notes and gives back a dictionary: each need, and how many people wrote it. Let `read_note` do the reading of each note.",
       ],
-      starter: r`slate = ["bram: sleep", "  HAZEL :Sore Throat", "wren:sleep ", "Marlo : calm", "odo: Sleep"]
+      starter: r`slate = ["bram: sleep", "  HAZEL :Sore Throat", "daria:sleep ", "Marlo : calm", "otto: Sleep"]
 
 # def read_note(note):
 
@@ -745,21 +745,21 @@ check(rp == ("Pell", "a splinter"), "read_note('pell:a splinter') gave back " + 
 rd = call("read_note", " dagny  :  SORE FEET  ")
 check(rd == ("Dagny", "sore feet"), "read_note(' dagny  :  SORE FEET  ') gave back " + repr(rd) + ".")
 want_fn("tally_needs")
-t = call("tally_needs", ["bram: sleep", "  HAZEL :Sore Throat", "wren:sleep ", "Marlo : calm", "odo: Sleep"])
+t = call("tally_needs", ["bram: sleep", "  HAZEL :Sore Throat", "daria:sleep ", "Marlo : calm", "otto: Sleep"])
 check(isinstance(t, dict), "tally_needs should give back a dictionary of needs and how many people wrote each. It gave back " + repr(t) + ".")
-check("Bram" not in t and "bram" not in t, "tally_needs is counting people. Mirela wants each need as a key, and how many people wrote it.")
+check("Bram" not in t and "bram" not in t, "tally_needs is counting people. Luciana wants each need as a key, and how many people wrote it.")
 check(t == {"sleep": 3, "sore throat": 1, "calm": 1}, "For the slate by the door, tally_needs gave back " + repr(t) + ". The same need written in different ways is still the same need.")
 t2 = call("tally_needs", ["ingrid: calm", "Hollis :CALM"])
 check(t2 == {"calm": 2}, "tally_needs(['ingrid: calm', 'Hollis :CALM']) gave back " + repr(t2) + ".")
 t3 = call("tally_needs", [])
 check(t3 == {}, "An empty slate should give back an empty dictionary, but tally_needs gave back " + repr(t3) + ".")
-check(uses("tally_needs", "read_note", (["sable: a map"],)), "tally_needs gets the right answers, but it reads each note by itself. Let read_note do the reading, and catch its two values: one job, one function.")`,
+check(uses("tally_needs", "read_note", (["myriam: a map"],)), "tally_needs gets the right answers, but it reads each note by itself. Let read_note do the reading, and catch its two values: one job, one function.")`,
       hints: [
         "One note at a time: where does the name stop and the need start? Each half then needs its own clean-up, and the two halves go back to the caller together.",
         "`\"rye: 3\".split(\":\")` gives `['rye', ' 3']`, which unpacks into two names. `return low, high` gives back both at once, and `low, high = some_function(...)` catches them. A dictionary tally grows with `counts[key] = counts.get(key, 0) + 1`.",
         "`read_note`: split at the colon into two names, then `return` the first tidied and `.title()`d, and the second tidied and lowercased. `tally_needs`: loop over the notes, start each round with `name, need = read_note(note)`, and count `need` in a dictionary.",
       ],
-      solution: r`slate = ["bram: sleep", "  HAZEL :Sore Throat", "wren:sleep ", "Marlo : calm", "odo: Sleep"]
+      solution: r`slate = ["bram: sleep", "  HAZEL :Sore Throat", "daria:sleep ", "Marlo : calm", "otto: Sleep"]
 
 def read_note(note):
     name, need = note.split(":")
@@ -847,7 +847,7 @@ def tally_needs(notes):
         name, need = read_note(note)
         counts[need] = counts.get(need, 0) + 1
     return counts`],
-      done: "Mirela: Three people need sleep. Of course they do: you've all been building since dawn. Chamomile for everyone, then. And look at the doormat. It says WELCOME. The mint helped.",
+      done: "Luciana: Three people need sleep. Of course they do: you've all been building since dawn. Chamomile for everyone, then. And look at the doormat. It says WELCOME. The mint helped.",
     },
     {
       id: "a08-window-boxes",
@@ -856,9 +856,9 @@ def tally_needs(notes):
       topic: "sets",
       cost: { wood: 5, stone: 2 },
       intro: [
-        "Mirela: The windows are in. Diamond panes! And flower boxes under the front ones. I have a rule for window boxes: one of every flower the bees visited this week. Only one of each. Bees can't abide repeats.",
+        "Luciana: The windows are in. Diamond panes! And flower boxes under the front ones. I have a rule for window boxes: one of every flower the bees visited this week. Only one of each. Bees can't abide repeats.",
         "The bee list has the same flowers again and again, written every which way. A **set** keeps each thing only **once**: add it twice and it's still there once. `in` and `len()` work on sets too.",
-        "Mirela: Pip, you've gone very quiet. The fog's come down as far as the garden fence.",
+        "Luciana: Pip, you've gone very quiet. The fog's come down as far as the garden fence.",
         "Pip's fine! Pip is thinking. About sets. Yes. Sets are very interesting.",
       ],
       codex: ["sets", "unpacking"],
@@ -986,7 +986,7 @@ def box_note(box):
 
 def box_note(box):
     return 5, True`],
-      done: "Mirela: Five flowers in each box, one of everything, and a marigold winking in the corner. The panes catch the light like dragonfly wings. Well. They would, if the fog would lift.",
+      done: "Luciana: Five flowers in each box, one of everything, and a marigold winking in the corner. The panes catch the light like dragonfly wings. Well. They would, if the fog would lift.",
     },
     {
       id: "a09-pressed-leaves",
@@ -996,8 +996,8 @@ def box_note(box):
       cost: { wood: 2, stone: 8 },
       intro: [
         "The chimney's going up the gable and... the rune stone flickered. Did you see? Like a candle in a draught.",
-        "Mirela: It's the fog. It's crept over the garden and lies on everything like a grey blanket. The leaves are curling up tight. I've never seen plants go so quiet.",
-        "Mirela: Let's work, and talk while we work. Plants like talk. Here: my pressed-leaf book, every herb that ever grew in this valley, as far as I know. I want a bed of every one. I need to know where I stand.",
+        "Luciana: It's the fog. It's crept over the garden and lies on everything like a grey blanket. The leaves are curling up tight. I've never seen plants go so quiet.",
+        "Luciana: Let's work, and talk while we work. Plants like talk. Here: my pressed-leaf book, every herb that ever grew in this valley, as far as I know. I want a bed of every one. I need to know where I stand.",
         "Two sets can be compared in one stroke: `a & b` is what's in **both**, `a | b` is everything in **either**, and `a - b` is what's in `a` but **not** in `b`.",
       ],
       codex: ["set-ops", "sets"],
@@ -1011,7 +1011,7 @@ print(len(a | b), len(a & b))`,
         why: "a | b is {1, 2, 3, 4}: everything, each once, so 4. a & b is {2, 3}: only what's in both, so 2.",
       },
       task: [
-        "`book` holds the herbs pressed in Mirela's book (a few are pressed twice). `found` holds what she's dug up in the valley so far, scribbled down with muddy hands, some of it twice.",
+        "`book` holds the herbs pressed in Luciana's book (a few are pressed twice). `found` holds what she's dug up in the valley so far, scribbled down with muddy hands, some of it twice.",
         "`growing`: the herbs from the book she has already found.",
         "`missing`: the herbs from the book she hasn't found yet.",
         "`new_pages`: the herbs she found that her book doesn't have yet. She'll press one of each.",
@@ -1110,7 +1110,7 @@ growing = {"sage", "mint", "comfrey"}
 missing = {"yarrow", "feverfew", "betony", "valerian"}
 new_pages = {"wild garlic", "nettle"}
 only_one = {"yarrow", "feverfew", "betony", "valerian", "wild garlic", "nettle"}`],
-      done: "Mirela: Four still to find: yarrow, feverfew, betony and valerian. I will. And the chimney's drawing well: look at that curl of smoke. The fog doesn't like smoke. It's backing off the doorstep. A little.",
+      done: "Luciana: Four still to find: yarrow, feverfew, betony and valerian. I will. And the chimney's drawing well: look at that curl of smoke. The fog doesn't like smoke. It's backing off the doorstep. A little.",
     },
     {
       id: "a10-smudged-marks",
@@ -1119,7 +1119,7 @@ only_one = {"yarrow", "feverfew", "betony", "valerian", "wild garlic", "nettle"}
       topic: "try / except",
       cost: { wood: 6, stone: 4 },
       intro: [
-        "Mirela: Now the greenhouse. My mother always wanted one. And the fog has been into my measuring book overnight. Half the marks are smudged: this one says 120, and this one says... a sad grey smear.",
+        "Luciana: Now the greenhouse. My mother always wanted one. And the fog has been into my measuring book overnight. Half the marks are smudged: this one says 120, and this one says... a sad grey smear.",
         "Sorry. Pip's a bit... faint today. The fog makes Pip's scales feel heavy. Pip will be fine. Let's measure.",
         "`int(\"smear\")` stops the whole program with a `ValueError`. Put the risky line inside **`try:`**, and say what to do instead under **`except ValueError:`**. Then the program carries on.",
       ],
@@ -1247,7 +1247,7 @@ for mark in marks:
     length = read_mark(mark)
     if length is not None:
         total += length`],
-      done: "Mirela: Posts, rafters and a door frame. The greenhouse has its bones. Every mark we could read was right, and the smudged ones I'll measure with my thumb, the way my mother did.",
+      done: "Luciana: Posts, rafters and a door frame. The greenhouse has its bones. Every mark we could read was right, and the smudged ones I'll measure with my thumb, the way my mother did.",
     },
     {
       id: "a11-potting-bench",
@@ -1257,7 +1257,7 @@ for mark in marks:
       cost: { wood: 3, stone: 3 },
       intro: [
         "Glass! You can see right through it. The seedlings can see out... and the fog can see in. Pip doesn't care for that.",
-        "Mirela: Inside, where it's warm, I pot up the seedlings. I share each tray out evenly between the pots, and whatever won't share evenly stays in the tray for spares.",
+        "Luciana: Inside, where it's warm, I pot up the seedlings. I share each tray out evenly between the pots, and whatever won't share evenly stays in the tray for spares.",
         "Different troubles want different answers. One `try` can have **several** `except` blocks, one for each kind of error, and an **`else:`** after them runs only when nothing went wrong.",
         "Asking a dictionary for a key it hasn't got is a `KeyError`. Dividing by zero is a `ZeroDivisionError`.",
       ],
@@ -1384,7 +1384,7 @@ print(pot_up(bench, "mint", 0))`,
         return 0, trays[herb]
     else:
         return each, trays[herb]`],
-      done: "Mirela: Two basil in every pot, two spare in the tray, and the lemon tree in the corner looking very pleased with itself. It's warm in here. Pip, I'll bring a sprig of lemon out to your stone. You look pale. Paler. Less green?",
+      done: "Luciana: Two basil in every pot, two spare in the tray, and the lemon tree in the corner looking very pleased with itself. It's warm in here. Pip, I'll bring a sprig of lemon out to your stone. You look pale. Paler. Less green?",
     },
     {
       id: "a12-planting-list",
@@ -1393,9 +1393,9 @@ print(pot_up(bench, "mint", 0))`,
       topic: "keeping good lines, counting bad ones",
       cost: { wood: 6, stone: 4 },
       intro: [
-        "Mirela: Spades out! Three raised beds, a herb spiral and a wattle fence. I wrote the planting list last night, and look at it now. The fog's been at it like a slug at a lettuce.",
-        "Mirela: Oh! My spade's hit something. A clay pot, very old, with runes scratched round the rim. And there's a card inside, rolled up tight.",
-        "That's... Willowmere writing. Keep it safe, Mirela. Keep it dry. We'll read it once the garden's planted.",
+        "Luciana: Spades out! Three raised beds, a herb spiral and a wattle fence. I wrote the planting list last night, and look at it now. The fog's been at it like a slug at a lettuce.",
+        "Luciana: Oh! My spade's hit something. A clay pot, very old, with runes scratched round the rim. And there's a card inside, rolled up tight.",
+        "That's... Willowmere writing. Keep it safe, Luciana. Keep it dry. We'll read it once the garden's planted.",
         "For the list, the stone must **try** each line, keep the good ones and count the bad ones, instead of giving up at the first smudge. Remember: unpacking the wrong number of pieces is a `ValueError` too.",
       ],
       codex: ["try-except", "unpacking", "parsing"],
@@ -1447,13 +1447,13 @@ plants, bad = rr
 check(isinstance(plants, dict), "The first value should be a dictionary of herbs and plants, but it is " + repr(plants) + ".")
 check(isinstance(bad, int), "The second value should be a number, how many lines were smudged, but it is " + repr(bad) + ".")
 check("chamomile" in plants or "Chamomile" in plants, "Nothing after the first smudge made it into the dictionary: " + repr(plants) + ". Does one smudge end the whole loop? Each line needs its own try.")
-check(all(isinstance(k, str) and k == k.lower() for k in plants), "Mirela wants the herb names in lowercase: " + repr(plants) + ".")
+check(all(isinstance(k, str) and k == k.lower() for k in plants), "Luciana wants the herb names in lowercase: " + repr(plants) + ".")
 check("thyme" not in plants, "\"thyme -1\" isn't a planting: nobody can put in fewer than one plant. A number of 0 or less makes a line smudged.")
 check("marigold" not in plants, "\"marigold 3 4\" has three parts, and a good line has exactly two. Count it as smudged.")
 check(plants.get("sage") != 4 and plants.get("sage") != 2, "Sage is on the list twice, as \"sage 4\" and \"SAGE 2\". Both lines count: add them up instead of keeping one.")
-check(plants == {"lavender": 6, "sage": 6, "chamomile": 5}, "For Mirela's list the dictionary came out as " + repr(plants) + ". Check that every good line made it in, with its number as a real number.")
+check(plants == {"lavender": 6, "sage": 6, "chamomile": 5}, "For Luciana's list the dictionary came out as " + repr(plants) + ". Check that every good line made it in, with its number as a real number.")
 check(bad != 6, "Blank lines are gaps between beds, not smudges. Skip them without counting them.")
-check(bad == 4, "Mirela's list has 4 smudged lines, but read_planting counted " + repr(bad) + ".")
+check(bad == 4, "Luciana's list has 4 smudged lines, but read_planting counted " + repr(bad) + ".")
 r2 = call("read_planting", ["Fennel 2", "fennel x", "dill 0", "basil 1"])
 check(r2 == ({"fennel": 2, "basil": 1}, 2), "read_planting(['Fennel 2', 'fennel x', 'dill 0', 'basil 1']) gave back " + repr(r2) + ". Work from the lines it is given.")
 r3 = call("read_planting", ["Mint 2", "mint 3", "MINT 1"])
@@ -1602,7 +1602,7 @@ print(plants, smudged)`,
         herb = herb.lower()
         plants[herb] = plants.get(herb, 0) + number
     return plants`],
-      done: "Mirela: Beds dug, the spiral built, the fence woven. Seventeen plants to go in: twelve for the beds and five up the spiral, and the four smudges I'll fill in from memory. Now. That card from the pot...",
+      done: "Luciana: Beds dug, the spiral built, the fence woven. Seventeen plants to go in: twelve for the beds and five up the spiral, and the four smudges I'll fill in from memory. Now. That card from the pot...",
     },
     {
       id: "a13-watering-rune",
@@ -1611,9 +1611,9 @@ print(plants, smudged)`,
       topic: "raise",
       cost: { wood: 0, stone: 0 },
       intro: [
-        "Mirela: The card from the pot. It's a recipe, in old, careful writing. *A tonic for a tired stone.* Well. I know a stone that's tired.",
+        "Luciana: The card from the pot. It's a recipe, in old, careful writing. *A tonic for a tired stone.* Well. I know a stone that's tired.",
         "Pip doesn't remember everything. But Pip remembers that smell. Lavender and rain.",
-        "Mirela: Then first the herbs must grow, and quickly. They grow when they're watered, and when runes are spoken near them. I'll do the watering. You do the speaking.",
+        "Luciana: Then first the herbs must grow, and quickly. They grow when they're watered, and when runes are spoken near them. I'll do the watering. You do the speaking.",
         "A good rune says **no** clearly when it's asked something impossible. `raise ValueError(\"...\")` stops your function and hands the trouble, with your message, back to whoever called it. They can catch it with `try` / `except`, just like Python's own errors.",
       ],
       codex: ["raise", "try-except", "unpacking"],
@@ -1658,11 +1658,11 @@ for herb, days, want in [("sage", 7, 2), ("mint", 7, 7), ("lavender", 6, 0), ("b
 def says_no(herb, days, mention, what):
     label, got, err = attempt("waterings", herb, days)
     check(err is not None, label + " gave back " + repr(got) + " instead of saying no. Raise a ValueError when the rune is asked the impossible.")
-    check(not isinstance(err, KeyError), label + " let Python's own KeyError slip out. Check for the trouble first, and raise your own ValueError with a message Mirela can understand.")
+    check(not isinstance(err, KeyError), label + " let Python's own KeyError slip out. Check for the trouble first, and raise your own ValueError with a message Luciana can understand.")
     check(isinstance(err, ValueError), label + " raised " + type(err).__name__ + ", but the rune expects a ValueError.")
     msg = str(err)
     check(msg.strip() != "", label + " raised a ValueError with no message. Say what's wrong, inside the brackets.")
-    check(mention == "" or mention.lower() in msg.lower(),label + " says " + repr(msg) + ". Put " + what + " in the message, so Mirela knows which request went wrong.")
+    check(mention == "" or mention.lower() in msg.lower(),label + " says " + repr(msg) + ". Put " + what + " in the message, so Luciana knows which request went wrong.")
 says_no("yarrow", 5, "yarrow", "the herb's name")
 says_no("nettle", 3, "nettle", "the herb's name")
 says_no("mint", -3, "-3", "the number of days")
@@ -1686,7 +1686,7 @@ check(isinstance(r2, tuple) and len(r2) == 2 and r2[0] == {"mint": 3} and r2[1] 
 r3 = call("plan_week", [])
 check(r3 == ({}, []), "No requests should give back an empty dictionary and an empty list, but plan_week gave back " + repr(r3) + ".")`,
       hints: [
-        "First the happy path: how many full gaps between waterings fit into the days? Then list the two impossible asks, and decide what each message should tell Mirela.",
+        "First the happy path: how many full gaps between waterings fit into the days? Then list the two impossible asks, and decide what each message should tell Luciana.",
         "`if eggs < 0:` / `    raise ValueError(f\"{eggs} eggs? That can't be right.\")` stops the function right there. A caller catches it with `except ValueError as problem:`, and `str(problem)` is your message.",
         "`waterings`: two guards at the top, each raising a `ValueError` with an f-string message, then one line of arithmetic. `plan_week`: loop over the pairs, `try:` the call, `except ValueError as problem:`. What goes into each of your two results?",
       ],
@@ -1856,7 +1856,7 @@ def plan_week(requests):
         except ValueError as problem:
             print(problem)
     return plan, problems`],
-      done: "Mirela: Look at them. Seventeen clumps, swaying, and the fog curling back from the beds wherever the runes reach. Lavender and rain, Pip. Can you smell it? Now: the tonic.",
+      done: "Luciana: Look at them. Seventeen clumps, swaying, and the fog curling back from the beds wherever the runes reach. Lavender and rain, Pip. Can you smell it? Now: the tonic.",
     },
     {
       id: "a14-tonic",
@@ -1866,8 +1866,8 @@ def plan_week(requests):
       cost: { wood: 6, stone: 5 },
       intro: [
         "The stone is so dim now. Pip can hardly... hold the light. Sorry. Pip is being dramatic. Pip is also very, very tired.",
-        "Mirela: Then we brew. Now. The card from the pot is the recipe, but three hundred years haven't been kind to it. Some lines are fine, some are cracked, and every measure is written the old way: the herb, an equals sign, then the scoops.",
-        "Mirela: And I can only brew with what's on my shelf. Whatever's missing, someone will have to run down to the village and fetch.",
+        "Luciana: Then we brew. Now. The card from the pot is the recipe, but three hundred years haven't been kind to it. Some lines are fine, some are cracked, and every measure is written the old way: the herb, an equals sign, then the scoops.",
+        "Luciana: And I can only brew with what's on my shelf. Whatever's missing, someone will have to run down to the village and fetch.",
         "This uses the whole garden at once: cutting and tidying text, unpacking, `int()`, `try` / `except`, your own `raise`, sets and a dictionary. Write the small functions first and test each one, then let them work together.",
       ],
       codex: ["raise", "try-except", "parsing", "set-ops"],
@@ -1882,9 +1882,9 @@ print(herb.strip().upper(), int(n) + 1)`,
       },
       task: [
         "`read_line(line)`: reads one line of the card and gives back the pair: the herb (tidy and lowercase; some herbs have two words) and the scoops as a whole number. A line it can't read raises a `ValueError`: no equals sign, more than one, no herb before it, or scoops that aren't a whole number above 0.",
-        "`brew(card, shelf)`: `card` is a list of lines and `shelf` a set of the herbs Mirela has. It gives back three values: the recipe as a dictionary (herb → total scoops; a herb on two lines adds up), the set of herbs the recipe needs that aren't on the shelf, and how many lines were too cracked to read. Blank lines are just gaps. Let `read_line` do the reading.",
+        "`brew(card, shelf)`: `card` is a list of lines and `shelf` a set of the herbs Luciana has. It gives back three values: the recipe as a dictionary (herb → total scoops; a herb on two lines adds up), the set of herbs the recipe needs that aren't on the shelf, and how many lines were too cracked to read. Blank lines are just gaps. Let `read_line` do the reading.",
         "`fetch_list(missing)`: one string to send down to the village: the missing herbs in alphabetical order, with a comma and a space between them. If nothing is missing, it says `nothing to fetch`.",
-        "Finally, brew the old card with Mirela's shelf, and print what has to be fetched.",
+        "Finally, brew the old card with Luciana's shelf, and print what has to be fetched.",
       ],
       starter: r`card = [
     "Lavender = 3",
@@ -1898,7 +1898,7 @@ print(herb.strip().upper(), int(n) + 1)`,
     "feverfew = 0",
     "yarrow = 2",
 ]
-shelf = {"lavender", "chamomile", "mint", "sage", "rosemary"}   # what Mirela has
+shelf = {"lavender", "chamomile", "mint", "sage", "rosemary"}   # what Luciana has
 
 # def read_line(line):
 
@@ -1932,7 +1932,7 @@ check(isinstance(recipe, dict), "The recipe should be a dictionary of herbs and 
 check(recipe.get("lavender") != 3 and recipe.get("lavender") != 1, "Lavender is on the card twice. Add both lines' scoops together.")
 check(recipe == {"lavender": 4, "lemon balm": 2, "chamomile": 1, "yarrow": 2}, "The recipe from the old card came out as " + repr(recipe) + ".")
 check(isinstance(missing, set), "The missing herbs should be a set, but brew gave back " + repr(missing) + ".")
-check(missing != {"mint", "sage", "rosemary"}, "Those are the shelf herbs the tonic doesn't use. Mirela wants it the other way round: herbs the recipe needs that the shelf hasn't got.")
+check(missing != {"mint", "sage", "rosemary"}, "Those are the shelf herbs the tonic doesn't use. Luciana wants it the other way round: herbs the recipe needs that the shelf hasn't got.")
 check(missing == {"lemon balm", "yarrow"}, "The missing herbs came out as " + repr(sorted(missing)) + ". Which of the recipe's herbs aren't on the shelf?")
 check(cracked != 5, "Blank lines are gaps on the card, not cracks. Skip them without counting them.")
 check(cracked == 4, "The old card has 4 cracked lines, but brew counted " + repr(cracked) + ".")
@@ -1951,7 +1951,7 @@ for herbs, want in [({"yarrow", "lemon balm"}, "lemon balm, yarrow"), ({"tansy"}
     check(g == want, "For the herbs " + repr(herbs) + ", fetch_list gave back " + repr(g) + ". The herbs go in alphabetical order, with a comma and a space between them, and nothing else.")
 ge = call("fetch_list", set())
 check(ge == "nothing to fetch", "When nothing is missing, fetch_list should say nothing to fetch, but it gave back " + repr(ge) + ".")
-check("lemon balm, yarrow" in out, "Brew the old card with Mirela's shelf, and print what has to be fetched, using fetch_list.")`,
+check("lemon balm, yarrow" in out, "Brew the old card with Luciana's shelf, and print what has to be fetched, using fetch_list.")`,
       hints: [
         "Write and test one function at a time, starting with `read_line` on one good line and one cracked one. How many ways can a line be cracked? Python notices some of them on its own; the others only you can spot.",
         "`\"rye flour = 2\".split(\"=\")` gives `['rye flour ', ' 2']`, ready to unpack (and a line with two `=` won't unpack: a ValueError for free). For the rest, `raise ValueError(\"...\")`. Sets subtract with `-`, and `sorted()` gives a list in alphabetical order, ready for `\", \".join(...)`.",
@@ -2229,7 +2229,7 @@ def fetch_list(missing):
 
 recipe, missing, cracked = brew(card, shelf)
 print("The tonic:", recipe)`],
-      done: "Mirela: Lavender, lemon balm, chamomile and yarrow. Bram ran down for the lemon balm, Wren for the yarrow, and the flask is glowing like a little sun. Drink up, stone. There. Pip? Pip, look: you're shining.",
+      done: "Luciana: Lavender, lemon balm, chamomile and yarrow. Bram ran down for the lemon balm, Daria for the yarrow, and the flask is glowing like a little sun. Drink up, stone. There. Pip? Pip, look: you're shining.",
     },
   ],
 };

@@ -1,7 +1,8 @@
 import { BUILDINGS } from "../content/index.ts";
 import type { Building, Challenge } from "../content/types.ts";
 import type { PythonRunner } from "../python/runner.ts";
-import { store, GAME_TITLE } from "../state.ts";
+import { showTitle, villageMenu } from "./menu.ts";
+import { store } from "../state.ts";
 import { sfx } from "../game/audio.ts";
 import { music } from "../game/music.ts";
 import { soundscape } from "../game/soundscape.ts";
@@ -20,6 +21,7 @@ import { friendsBook, heartRow } from "./friendsbook.ts";
 import { chronicleSheet } from "./chronicle.ts";
 import { installLife } from "../life/index.ts";
 import type { LifeApp, LifeRune } from "../life/context.ts";
+import { itemSprite } from "./sprites.ts";
 import { bagSheet, giftPicker, itemIcon } from "../life/bagbook.ts";
 import { canGift, give, knownLoves } from "../life/gifts.ts";
 import { villageChat } from "../life/cooking/pantry.ts";
@@ -27,7 +29,7 @@ import { wrenOffer } from "../life/review/index.ts";
 import { item } from "../life/items.ts";
 import { markRune, runeSolved } from "../life/save.ts";
 
-const ICON: Record<Resource, string> = { wood: `<i class="px px-wood"></i>`, stone: `<i class="px px-stone"></i>` };
+const ICON: Record<Resource, string> = { wood: itemSprite("log_pile"), stone: itemSprite("rock_large") };
 const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"];
 
 /** Everything drawn over the 3D world: HUD, dialogue, menus. */
@@ -97,11 +99,13 @@ export class App {
       res.append(r);
     }
     const buttons = el(`<div class="hud-buttons">
-      <button class="icon-btn bag-btn" title="Bag (B)" aria-label="Open your bag"><i class="px x3 px-bag"></i></button>
-      <button class="icon-btn friends-btn" title="Friends (F)" aria-label="Open your friends journal"><i class="px x3 px-friends"></i></button>
-      <button class="icon-btn codex-btn" title="The Codex (C)" aria-label="Open the Codex"><i class="px x3 px-book"></i></button>
-      <button class="icon-btn mute-btn" title="Sound on/off (M)" aria-label="Toggle sound"><i class="px px-sound"></i></button>
+      <button class="icon-btn bag-btn" data-key="B" title="Bag (B)" aria-label="Open your bag"><i class="px x3 px-bag"></i></button>
+      <button class="icon-btn friends-btn" data-key="F" title="Friends (F)" aria-label="Open your friends journal"><i class="px x3 px-friends"></i></button>
+      <button class="icon-btn codex-btn" data-key="C" title="The Codex (C)" aria-label="Open the Codex"><i class="px x3 px-book"></i></button>
+      <button class="icon-btn mute-btn" data-key="M" title="Sound on/off (M)" aria-label="Toggle sound"><i class="px px-sound"></i></button>
+      <button class="icon-btn menu-btn" title="Menu (Esc)" aria-label="Village menu" data-key="Esc"><i aria-hidden="true"></i></button>
     </div>`);
+    buttons.querySelector(".menu-btn")!.addEventListener("click", () => this.openMenu());
     buttons.querySelector(".codex-btn")!.addEventListener("click", () => this.openCodex());
     buttons.querySelector(".friends-btn")!.addEventListener("click", () => this.openFriends());
     buttons.querySelector(".bag-btn")!.addEventListener("click", () => this.openBag());
@@ -120,6 +124,7 @@ export class App {
       if (e.key === "Escape") {
         if (this.modal) this.closeModal();
         else if (this.dialogEl) this.closeDialog();
+        else this.openMenu();
       } else if (e.key.toLowerCase() === "c" && !this.modal && !this.dialogEl && !this.world.paused) this.openCodex();
       else if (e.key.toLowerCase() === "f" && !this.modal && !this.dialogEl && !this.world.paused) this.openFriends();
       else if (e.key.toLowerCase() === "b" && !this.modal && !this.dialogEl && !this.world.paused) this.openBag();
@@ -209,9 +214,9 @@ export class App {
     this.world.paused = true;
     return new Promise((resolve) => {
       let i = 0;
-      const box = el(`<div class="dialog" role="dialog" aria-live="polite">
-        <div class="plate talk"><div class="head"></div><div class="text"></div><div class="next"></div></div>
-        <div class="plate speaker"><img class="portrait" alt=""><div class="who"></div></div>
+      const box = el(`<div class="dialog plate" role="dialog" aria-live="polite">
+        <div class="speaker"><img class="portrait" alt=""></div>
+        <div class="talk"><div class="heading"><div class="who"></div><div class="head"></div></div><div class="text"></div><div class="next"></div></div>
       </div>`);
       this.dialogEl = box;
       this.ui.append(box);
@@ -229,7 +234,10 @@ export class App {
       };
       const step = () => {
         const line = lines[i];
-        void portrait(modelOf(line.who)).then((u) => (img.src = u));
+        const active = i;
+        void portrait(modelOf(line.who)).then((u) => {
+          if (i === active && u) img.src = u;
+        });
         img.alt = nameTag(line.who);
         const person = personById.get(modelOf(line.who));
         who.textContent = nameTag(line.who);
@@ -246,6 +254,7 @@ export class App {
           if (n % 6 === 0) sfx.blip();
           if (n >= plain.length) finishTyping();
         }, 22);
+        if (matchMedia("(prefers-reduced-motion: reduce)").matches) finishTyping();
         next.innerHTML = "";
         const last = i === lines.length - 1;
         if (last && finalButtons) {
@@ -259,7 +268,7 @@ export class App {
             next.append(b);
           }
         } else {
-          const b = el<HTMLButtonElement>(last ? `<button class="btn">Okay</button>` : `<button class="btn quiet next-arrow" aria-label="Next"><i class="px px-next"></i></button>`);
+          const b = el<HTMLButtonElement>(last ? `<button class="btn">Okay</button>` : `<button class="btn quiet next-arrow" aria-label="Next">Next <i class="px px-next"></i></button>`);
           b.addEventListener("click", advance);
           next.append(b);
         }
@@ -273,7 +282,7 @@ export class App {
         } else step();
       };
       box.addEventListener("click", (e) => {
-        if (!(e.target as HTMLElement).closest("button")) advance();
+        if (!(e.target as HTMLElement).closest("button") && (typing || !finalButtons || i < lines.length - 1)) advance();
       });
       const key = (e: KeyboardEvent) => {
         if (this.dialogEl !== box) return window.removeEventListener("keydown", key);
@@ -282,19 +291,31 @@ export class App {
           advance();
         }
       };
-      setTimeout(() => window.addEventListener("keydown", key), 50);
+      const bind = window.setTimeout(() => window.addEventListener("keydown", key), 50);
+      box.addEventListener("dialog:close", () => {
+        clearTimeout(bind);
+        clearInterval(typing);
+        window.removeEventListener("keydown", key);
+        resolve();
+      }, { once: true });
       step();
     });
   }
 
   private closeDialog() {
     if (!this.dialogEl) return;
+    this.dialogEl.dispatchEvent(new Event("dialog:close"));
     this.dialogEl.remove();
     this.dialogEl = null;
     if (!this.modal) this.world.paused = false;
   }
 
   // ---- modals -----------------------------------------------------------------
+
+  private openMenu() {
+    if (this.world.paused || this.world.hold || this.modal || this.dialogEl) return;
+    this.openModal(villageMenu(() => this.closeModal()));
+  }
 
   private openModal(content: HTMLElement) {
     this.closeModal();
@@ -320,22 +341,21 @@ export class App {
 
   openCodex(page?: string) {
     // The Codex opens on top of the workbench without closing it.
-    const book = codexBook(this.runner, page, () => {
-      layer.remove();
-      if (!this.modal) this.world.paused = false;
-    });
     const layer = el(`<div class="modal-back" style="z-index:40"></div>`);
-    layer.append(book);
-    layer.addEventListener("pointerdown", (e) => e.target === layer && layer.remove());
-    const esc = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && layer.isConnected) {
-        e.stopImmediatePropagation();
-        layer.remove();
-        if (!this.modal) this.world.paused = false;
-      }
-      if (!layer.isConnected) window.removeEventListener("keydown", esc, true);
+    const close = () => {
+      layer.remove();
+      window.removeEventListener("keydown", escape, true);
+      if (!this.modal) this.world.paused = false;
     };
-    window.addEventListener("keydown", esc, true);
+    const escape = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.stopImmediatePropagation();
+        close();
+      }
+    };
+    layer.append(codexBook(this.runner, page, close));
+    layer.addEventListener("pointerdown", (e) => { if (e.target === layer) close(); });
+    window.addEventListener("keydown", escape, true);
     this.world.paused = true;
     this.ui.append(layer);
   }
@@ -406,6 +426,7 @@ export class App {
       slot.append(card);
     }
     this.openModal(root);
+    tabs.querySelector(".on")?.scrollIntoView({ block: "nearest", inline: "center" });
   }
 
   openBench(c: Challenge) {
@@ -522,7 +543,7 @@ export class App {
       },
       openRune: (rune, onSolved) => this.openLifeRune(rune, onSolved),
       hudButton: (o) => {
-        const b = el<HTMLButtonElement>(`<button class="icon-btn" title="${esc(o.title)}${o.key ? ` (${o.key.toUpperCase()})` : ""}" aria-label="${esc(o.title)}">${o.icon}</button>`);
+        const b = el<HTMLButtonElement>(`<button class="icon-btn" data-key="${esc(o.key?.toUpperCase() ?? "")}" title="${esc(o.title)}${o.key ? ` (${o.key.toUpperCase()})` : ""}" aria-label="${esc(o.title)}">${o.key === "j" ? itemSprite("golden_koi") : o.key === "k" ? itemSprite("wheat") : o.key === "r" ? itemSprite("bram_stew") : o.icon}</button>`);
         b.addEventListener("click", o.onClick);
         this.hudButtons.insertBefore(b, this.hudButtons.querySelector(".codex-btn"));
         if (o.key) this.hotkeys.set(o.key.toLowerCase(), o.onClick);
@@ -585,7 +606,7 @@ export class App {
     if (!q) {
       // a gift can follow any chat that doesn't end in a question
       const gift = canGift(p.id) ? [{ label: "Give a gift", cls: "gold", action: () => this.openGift(p) }, { label: "Goodbye", cls: "quiet", action: () => {} }] : undefined;
-      // Wren offers her daily question (src/life/review)
+      // Daria offers her daily question (src/life/review)
       const offer = wrenOffer(p.id);
       await this.say(lines, offer ? [offer, ...(gift ?? [{ label: "Goodbye", cls: "quiet", action: () => {} }])] : gift);
       this.heartToast(talk);
@@ -643,55 +664,8 @@ export class App {
   // ---- start ------------------------------------------------------------------
 
   titleScreen(onStart: () => void) {
-    const hasSave = store.hasSave;
-    // The pixel wordmark, square wooden plaques and pixel petals over the 3D valley,
-    // with Pip (rendered from the 3D model) peeking in from the corner.
-    const petals = Array.from({ length: 16 }, (_, i) => {
-      const r = (n: number) => ((Math.sin(i * 12.9898 + n * 78.233) * 43758.5453) % 1 + 1) % 1;
-      return `<i style="--x:${(r(1) * 100).toFixed(1)}vw;--d:${(9 + r(2) * 9).toFixed(1)}s;--w:${(-r(3) * 18).toFixed(1)}s;--s:${(0.6 + r(4) * 0.7).toFixed(2)};--sway:${(20 + r(5) * 60).toFixed(0)}px"></i>`;
-    }).join("");
-    const screen = el(`<div class="title-screen">
-      <div class="petals" aria-hidden="true">${petals}</div>
-      <div class="title-center">
-        <h1 class="logo" role="img" aria-label="${esc(GAME_TITLE)}"></h1>
-        <nav class="title-menu" aria-label="Main menu"></nav>
-      </div>
-      <div class="title-pip"><img alt=""><span class="plate">Psst. The stone is waiting!</span></div>
-      <div class="title-foot">
-        <span class="plate status status-dot"></span>
-        <span class="plate controls"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> walk <kbd>E</kbd> gather &amp; talk <kbd>C</kbd> Codex</span>
-      </div>
-    </div>`);
-    void portrait("pip").then((u) => {
-      if (u) screen.querySelector<HTMLImageElement>(".title-pip img")!.src = u;
-      else screen.querySelector(".title-pip")!.remove();
-    });
-    const row = screen.querySelector<HTMLElement>(".title-menu")!;
-    const status = screen.querySelector<HTMLElement>(".status")!;
-    const sign = (label: string, px: string, cls = "") => el<HTMLButtonElement>(`<button class="sign ${cls}"><i class="px x3 px-${px}"></i><span>${label}</span></button>`);
-    const begin = sign(hasSave ? "Continue" : "Begin", "play", "gold");
-    this.ui.classList.add("titling");
-    begin.addEventListener("click", () => {
-      sfx.click();
-      this.ui.classList.remove("titling");
-      screen.remove();
-      onStart();
-    });
-    row.append(begin);
-    if (hasSave) {
-      const fresh = sign("New game", "rune");
-      fresh.addEventListener("click", () => {
-        if (!confirm("Start over? Your village and code will be erased.")) return;
-        store.reset();
-        location.reload();
-      });
-      row.append(fresh);
-    }
-    this.runner.onStatus((s) => {
-      status.textContent = s.state === "ready" ? `${s.message}, entirely offline` : s.message;
-      status.classList.toggle("ready", s.state === "ready");
-    });
-    this.ui.append(screen);
+    const chapter = "Chapter " + ROMAN[BUILDINGS.indexOf(this.building)] + " · " + this.building.name;
+    showTitle(this.ui, this.world, this.runner, chapter, onStart);
   }
 
   async intro() {

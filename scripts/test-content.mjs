@@ -6,7 +6,8 @@
 //   npm test -- dock market   only these buildings' challenges and Codex pages
 //   npm test -- dock -v       also print why each listed mistake fails
 //   npm test -- life          only the village runes (src/life)
-//   npm test -- review        only Wren's practice questions (src/life/review), 20 seeds each
+//   npm test -- base          only the Codex pages that belong to no building
+//   npm test -- review        only Daria's practice questions (src/life/review), 20 seeds each
 //   npm test -- review:mk-    only the question templates whose id starts with mk-
 import { loadPyodide } from "pyodide";
 import { HELPER } from "../src/python/helper.ts";
@@ -116,7 +117,7 @@ function check(code, tests, files) {
 
 // Building filter from the command line (anything that isn't a flag).
 const only = process.argv.slice(2).filter((a) => !a.startsWith("-"));
-for (const id of only) if (id !== "life" && !id.startsWith("review") && !BUILDINGS.some((b) => b.id === id)) throw new Error(`No building "${id}". Try one of: ${BUILDINGS.map((b) => b.id).join(", ")}, life`);
+for (const id of only) if (id !== "life" && id !== "base" && !id.startsWith("review") && !BUILDINGS.some((b) => b.id === id)) throw new Error(`No building "${id}". Try one of: ${BUILDINGS.map((b) => b.id).join(", ")}, life`);
 const wanted = (id) => !only.length || only.includes(id);
 /** Parts in each building's model (art/specs): one challenge per part. */
 const STAGES = { tavern: 12, mill: 14, dock: 12, market: 14, bakery: 14, forge: 15, library: 14, apothecary: 14, townhall: 14, clocktower: 14, guildhall: 16, observatory: 16 };
@@ -133,7 +134,7 @@ for (const page of CODEX) {
   if (pageIds.has(page.id)) fail(`codex/${page.id}`, "duplicate page id");
   pageIds.add(page.id);
 }
-const checkedPages = Object.entries(PAGES_BY_BUILDING).filter(([home]) => (home === "base" ? !only.length : wanted(home))).flatMap(([, pages]) => pages);
+const checkedPages = Object.entries(PAGES_BY_BUILDING).filter(([home]) => wanted(home)).flatMap(([, pages]) => pages);
 for (const page of checkedPages) {
   page.blocks.forEach((b, i) => {
     if (!("code" in b)) return;
@@ -215,7 +216,7 @@ for (const r of LIFE_RUNES) {
   else if (!only.length || only.includes("life")) checkChallenge(`life/${r.id}`, r, at);
 }
 
-// Wren's daily practice (src/life/review): every question template, built with 20 seeds.
+// Daria's daily practice (src/life/review): every question template, built with 20 seeds.
 // The solution passes, the starter, every listed mistake and a typed-in copy of the output
 // fail (without tripping the checker), a seed always builds the same question, the task and
 // hints never give away the output, and nothing uses Python its buildings haven't taught.

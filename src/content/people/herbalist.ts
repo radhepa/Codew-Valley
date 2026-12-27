@@ -1,8 +1,8 @@
 import type { Person } from "../types.ts";
 
-export const MIRELA: Person = {
+export const LUCIANA: Person = {
   id: "herbalist",
-  name: "Mirela",
+  name: "Luciana",
   title: "Herbalist of the Apothecary",
   home: "apothecary",
   traits: ["gentle", "talks to plants", "notices everything that grows", "forgets to eat"],
@@ -114,6 +114,7 @@ export const MIRELA: Person = {
     "I came to this valley to grow a garden. I never thought I'd grow a home as well. You're the best thing that's ever taken root here. The plants agree. It was unanimous.",
   ],
   sayings: [
+    { say: "I said 'Lord Chuck' to the mint and it shook for an hour. I'm almost sure that was the wind.", after: "apothecary" },
     // 0–1 hearts: soft voice, muddy knees
     { say: "Oh, hello. Mind your feet, dear, the thyme's spreading. It does that when it's happy.", max: 1 },
     { say: "Shh. Not for me. The seedlings are sleeping. Garden voice, please.", max: 1 },
@@ -122,12 +123,12 @@ export const MIRELA: Person = {
     { say: "Muddy knees are the sign of a good morning. Look at mine. Very good morning.", max: 2 },
     { say: "Tidying text before you use it is just brushing the soil off a root before you plant it. Everyone needs a little tidying first.", max: 3 },
     { say: "When a line won't come right, don't pull it up. Look closer. There's usually one little stone in the way of the root.", max: 3 },
-    { say: "Odo wrote me a letter about this valley. Nine pages. Eight were footnotes. The ninth said 'the soil remembers'. That was enough.", max: 2 },
+    { say: "Otto wrote me a letter about this valley. Nine pages. Eight were footnotes. The ninth said 'the soil remembers'. That was enough.", max: 2 },
     { say: "The chamomile is very calm. Too calm. I think it's asleep. Chamomile, wake up! ...No. Let it sleep. It's earned it.", max: 2 },
     { say: "I don't shout near the greenhouse. Not because the plants mind. Because the bees do, and the bees are in charge.", max: 2 },
     { say: "Lavender for sleep, chamomile for nerves, mint for a bad tummy, and a kind word for everything else. That's most of medicine, dear.", max: 3 },
     { say: "Your hands are too dry. Here: calendula and beeswax. Rub it in. No, all of it. Builders always forget their hands.", max: 2 },
-    { say: "Mint will take over anything you let it. Lovely, generous, completely unstoppable. Rather like Sable.", after: "market", max: 3 },
+    { say: "Mint will take over anything you let it. Lovely, generous, completely unstoppable. Rather like Myriam.", after: "market", max: 3 },
     { say: "Pip's paler than I'd like. I told Pip to eat more greens. Pip says Pip doesn't eat. Then sit in the sun, I said. Doctor's orders.", before: "observatory", max: 3 },
     { say: "Where will the garden go? There, where the soil's darkest. It's been waiting a long time. It told me so.", before: "apothecary" },
     { say: "Three pots and a dream, my mother had. I've brought the dream. And forty-two pots. I counted. The pots counted too.", before: "apothecary" },
@@ -152,7 +153,7 @@ export const MIRELA: Person = {
     { say: "Three still missing from the pressed-leaf book. Feverfew, betony, valerian. I look on every walk. I look so hard I walk into hedges.", after: "apothecary", min: 2, max: 6 },
     { say: "A set is like a seed tray where every seed's different. Put two the same in and it quietly keeps one. Very tidy. Very kind about it.", after: "apothecary", min: 2, max: 5 },
     { say: "Two handfuls of chamomile, water just off the boil, and let it think. You made it! I can smell it on you. Good. You let it think.", after: "apothecary", min: 2, max: 6 },
-    { say: "Bram ran for the lemon balm, Wren for the yarrow. Neither knew what lemon balm looks like. Both came back with exactly the right thing. Love's very good at botany.", after: "apothecary", min: 2 },
+    { say: "Bram ran for the lemon balm, Daria for the yarrow. Neither knew what lemon balm looks like. Both came back with exactly the right thing. Love's very good at botany.", after: "apothecary", min: 2 },
     { say: "Bram brings me soup when I forget to eat. Says he's 'passing'. The tavern isn't on the way to anything. I eat the soup.", after: "apothecary", min: 2 },
     { say: "The north-side flowers still lean away from the hill. I've hung a little bell up there. When the wind rings it, they lean back a bit. Sound helps.", after: "apothecary", before: "observatory", min: 2 },
     { say: "The Hush grows where nobody speaks, Ysolde wrote. So I talk to every bed every morning, even the ones that don't answer. Especially those.", after: "apothecary", before: "observatory", min: 3 },
@@ -160,12 +161,12 @@ export const MIRELA: Person = {
     { say: "Marlo asked if fish feel the Hush. I didn't know, so I asked the reeds. They said yes. Then I wrote down what Marlo said. His was better.", after: "dock", min: 3 },
     { say: "Marlo gave me a fish for the compost. A whole perch. I couldn't. I tucked it under the roses instead. The roses were grateful. Marlo was confused.", after: "dock", min: 2 },
     { say: "Ingrid made me a narrow trowel that doesn't hurt the roots. I thanked it. She looked put out. I thanked her too. She looked more put out.", after: "forge", min: 2 },
-    { say: "Odo reads to my seedlings on Thursdays. Odo forgets it's Thursday. The seedlings remember.", after: "library", min: 2 },
-    { say: "Sable sold some of my seedlings at the market and gave the money to the seedlings. In a little pot. The seedlings are very rich now.", after: "market", min: 2 },
-    { say: "Wren's slate had a question about loops. I said 'water each bed until they're all done'. Wren said that's actually very good. I glowed for an hour.", after: "mill", min: 2 },
+    { say: "Otto reads to my seedlings on Thursdays. Otto forgets it's Thursday. The seedlings remember.", after: "library", min: 2 },
+    { say: "Myriam sold some of my seedlings at the market and gave the money to the seedlings. In a little pot. The seedlings are very rich now.", after: "market", min: 2 },
+    { say: "Daria's slate had a question about loops. I said 'water each bed until they're all done'. Daria said that's actually very good. I glowed for an hour.", after: "mill", min: 2 },
     { say: "The mayor wants a flower in his buttonhole for every meeting. That's a great many flowers. Some of the meetings are just him and the duck.", after: "townhall", min: 2 },
-    { say: "Lord Vane asked if there's a herb for feeling foolish. I gave him chamomile and told him there isn't. Feeling foolish is how you know you're growing.", after: "townhall", min: 3 },
-    { say: "Tock asked, very politely, whether the greenhouse could be quieter while he oiled the bell. I asked whether the bell could. We settled on ferns. In ears.", after: "clocktower", min: 2 },
+    { say: "Lord Chuck asked if there's a herb for feeling foolish. I gave him chamomile and told him there isn't. Feeling foolish is how you know you're growing.", after: "townhall", min: 3 },
+    { say: "Emil asked, very politely, whether the greenhouse could be quieter while he oiled the bell. I asked whether the bell could. We settled on ferns. In ears.", after: "clocktower", min: 2 },
     { say: "Rain-barrel's full! Rainwater's softer than the well. The ferns can tell. They drink it like a treat.", when: "rain", min: 2, max: 6 },
     { say: "Out at first light before the bees, counting what grew overnight. Something always grows overnight. It's the most hopeful arithmetic there is.", when: "morning", min: 2, max: 6 },
     { say: "Busy, busy. Hold this. Not like that. Gently, like a sleeping bird. Yes. There. You've lovely garden hands.", when: "day", min: 2, max: 5 },
@@ -200,7 +201,7 @@ export const MIRELA: Person = {
 
     { say: "You've stopped stepping on the seedlings. You used to, every time. Now you walk as if you're listening for them. That's a gardener's walk.", min: 5 },
     { say: "Hazel and I trade herbs for bread. Neither of us talks much while we do it. It's the most restful bargain in the valley.", after: "bakery", min: 5 },
-    { say: "Sable asked what the plants think of the price of honey. They said 'too high'. Sable said plants aren't traders. They aren't. They're right, though.", after: "market", min: 5 },
+    { say: "Myriam asked what the plants think of the price of honey. They said 'too high'. Myriam said plants aren't traders. They aren't. They're right, though.", after: "market", min: 5 },
     { say: "Marlo says his gran's float has a mark on it. He won't show me yet. I don't push. Some things come up in their own season.", after: "dock", min: 5 },
     { say: "Clear and bright. The greenhouse is warm as a held hand. Come and stand in it. You look like you need warming through.", when: "clear", min: 6 },
 

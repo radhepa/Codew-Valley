@@ -22,7 +22,7 @@ const NOTICE_LINES = [
   "Lanterns go up along the lane at dusk",
   "The bakery needs more flour",
   "Fresh nets are drying by the dock",
-  "Odo has found another old book",
+  "Otto has found another old book",
 ];
 const PLOTS = ["north", "river", "hill", "orchard", "meadow", "pond"];
 
@@ -43,7 +43,7 @@ export const TOWNHALL: Template[] = [
         return {
           title: "How Long Is the Notice?",
           topic: "counting words in a file",
-          task: [`Thistle pinned ${name} up in the Town Hall, and Wren wants to know how long it is.`, "Print how many words the file holds, as one number. Some gaps between words are wider than one space, and some lines are empty."],
+          task: [`Thistle pinned ${name} up in the Town Hall, and Daria wants to know how long it is.`, "Print how many words the file holds, as one number. Some gaps between words are wider than one space, and some lines are empty."],
           files: files(today),
           plan: ["Open the file", "Count the words on every line"],
           body: L("words = 0", open, "    for line in f:", "        words += len(line.split())", "print(words)"),
@@ -62,7 +62,7 @@ export const TOWNHALL: Template[] = [
             "`for row in f:` walks an open file one line at a time; `\"oats  and   hay\".split()` gives `['oats', 'and', 'hay']`, and an empty line splits into nothing.",
             `\`${open}\`, then for each line, \`words += len(line.___())\`.`,
           ],
-          needs: [["open\\(", "Open the file itself: Wren pins up other notices to try your program."]],
+          needs: [["open\\(", "Open the file itself: Daria pins up other notices to try your program."]],
           advice: "One number: every word in the file.",
           codex: ["files-lines", "files-reading"],
         };
@@ -89,14 +89,14 @@ export const TOWNHALL: Template[] = [
             "`for row in f:` walks the file; `\" plums \\n\".strip()` is `'plums'`; an empty string counts as False in an `if`; `.upper()` shouts.",
             "`for line in f:` then `if line.strip():` and print `line.strip().___()`.",
           ],
-          needs: [["open\\(", "Open the file itself: Wren pins up other notices to try your program."]],
+          needs: [["open\\(", "Open the file itself: Daria pins up other notices to try your program."]],
           advice: "Each line in capitals, no gaps, no empty lines.",
           codex: ["files-lines", "files-reading"],
         };
       return {
         title: "Room on the Slate",
         topic: "counting lines in a file",
-        task: [`Wren is copying ${name} onto the slate by the field and wants to know how much room to leave.`, "Print how many lines have writing on them, as one number. Empty lines, and lines with only spaces, don't count."],
+        task: [`Daria is copying ${name} onto the slate by the field and wants to know how much room to leave.`, "Print how many lines have writing on them, as one number. Empty lines, and lines with only spaces, don't count."],
         files: files(today),
         plan: ["Open the file", "Count the lines with something on them"],
         body: L("count = 0", open, "    for line in f:", "        if line.strip():", "            count += 1", "print(count)"),
@@ -115,7 +115,7 @@ export const TOWNHALL: Template[] = [
           "`for row in f:` walks the file; `\"   \\n\".strip()` is `''`, which counts as False in an `if`.",
           "Inside `for line in f:`, `if line.___():` add one to the count.",
         ],
-        needs: [["open\\(", "Open the file itself: Wren pins up other notices to try your program."]],
+        needs: [["open\\(", "Open the file itself: Daria pins up other notices to try your program."]],
         advice: "One number: the lines with writing on them.",
         codex: ["files-lines", "files-reading"],
       };
@@ -165,7 +165,7 @@ export const TOWNHALL: Template[] = [
         title: "The Weather Diary",
         topic: "adding to a file",
         task: [
-          "Wren keeps a weather diary in diary.txt, one line per day.",
+          "Daria keeps a weather diary in diary.txt, one line per day.",
           "Add today's line at the end: the word Day, a space, the day's number, a colon and a space, then the sky. Everything already in the diary stays.",
         ],
         data: { day: start + 3, sky: r.pick(SKY) },
@@ -177,7 +177,7 @@ export const TOWNHALL: Template[] = [
           {
             data: { day: 30, sky: "windy" },
             drive: L('with open("diary.txt", "a") as _f:', '    _f.write("Day 31: misty\\n")', showFile("diary.txt")),
-            note: "Wren writes tomorrow's line straight after yours, so yours must finish its line.",
+            note: "Daria writes tomorrow's line straight after yours, so yours must finish its line.",
           },
           { data: { day: 1, sky: "sunny" }, files: { "diary.txt": "" }, note: "A brand-new, empty diary." },
         ],
@@ -242,7 +242,7 @@ export const TOWNHALL: Template[] = [
             "`hen, coop, eggs = \"Moss,east,4\".split(\",\")` gives three fields, all text; `int(eggs)` makes a number. `f.readlines()[1:]` skips the first line.",
             "`name, field, kilos = line.strip().split(\",\")`, and `if name == crop:` add `___` to the total.",
           ],
-          needs: [["open\\(", "Read harvest.csv itself: Wren swaps in other harvests."]],
+          needs: [["open\\(", "Read harvest.csv itself: Daria swaps in other harvests."]],
           advice: "One number: that crop's kilos.",
           codex: ["records", "files-lines"],
         };
@@ -266,7 +266,7 @@ export const TOWNHALL: Template[] = [
             "`hen, coop, eggs = \"Moss,east,4\".split(\",\")` names all three fields at once; `f.readlines()[1:]` skips the first line, and `if not row.strip():` spots a blank one.",
             "`name, field, kilos = line.strip().split(\",\")` and `if name == crop:` print the ___.",
           ],
-          needs: [["open\\(", "Read harvest.csv itself: Wren swaps in other harvests."]],
+          needs: [["open\\(", "Read harvest.csv itself: Daria swaps in other harvests."]],
           advice: "One field name per line.",
           codex: ["records", "files-lines"],
         };
@@ -292,7 +292,7 @@ export const TOWNHALL: Template[] = [
           "`f.readlines()[1:]` skips the first line; `hen, coop, eggs = \"Moss,east,4\".split(\",\")` names the fields; `int(eggs)` compares as a number.",
           "After cutting each record up: when `int(kilos) ___ most`, remember the kilos and the field.",
         ],
-        needs: [["open\\(", "Read harvest.csv itself: Wren swaps in other harvests."]],
+        needs: [["open\\(", "Read harvest.csv itself: Daria swaps in other harvests."]],
         advice: "Just the field's name.",
         codex: ["records", "files-lines"],
       };
@@ -327,7 +327,7 @@ export const TOWNHALL: Template[] = [
           body: read(['        if row["crop"] == crop:', '            print(f"{row[\'who\']}: {row[\'sacks\']}")']),
           variants: [
             { files: { "deliveries.csv": csvText("sacks,crop,who", [[4, c[0], "Hazel"], [2, c[1], "Bram"], [7, c[0], "Pip"]]) }, note: "The columns come in a different order this time." },
-            { data: { crop: "pumpkin" }, files: { "deliveries.csv": csvText("crop,who,sacks", [["garlic", "Odo", 3]]) }, note: "Nobody brought pumpkins: print nothing." },
+            { data: { crop: "pumpkin" }, files: { "deliveries.csv": csvText("crop,who,sacks", [["garlic", "Otto", 3]]) }, note: "Nobody brought pumpkins: print nothing." },
             { files: { "deliveries.csv": "who,crop,sacks\n" }, note: "Only the header line." },
           ],
           wrong: [
@@ -357,7 +357,7 @@ export const TOWNHALL: Template[] = [
       const intro = "orders.csv has a header line, then one order per line: the basket, the coins paid and who bought it. A basket with more than one crop is written in quotes, with commas inside.";
       const read = L("import csv", 'with open("orders.csv", newline="") as f:', "    rows = list(csv.reader(f))", "for basket, coins, who in rows[1:]:");
       const bySplit = L('with open("orders.csv") as f:', "    lines = f.readlines()", "for line in lines[1:]:", '    basket, coins, who = line.strip().split(",")');
-      const files2 = { "orders.csv": csvText("basket,coins,who", [[quoted("wheat", "mint"), 7, "Rook"], ["garlic", 3, "Pip"], [quoted("mint", "potato"), 10, "Sable"]]) };
+      const files2 = { "orders.csv": csvText("basket,coins,who", [[quoted("wheat", "mint"), 7, "Rook"], ["garlic", 3, "Pip"], [quoted("mint", "potato"), 10, "Myriam"]]) };
       if (twist === "coins")
         return {
           title: "The Day's Coins",
@@ -369,7 +369,7 @@ export const TOWNHALL: Template[] = [
           variants: [
             { files: files2 },
             { files: { "orders.csv": "basket,coins,who\n" }, note: "Only the header line: no orders yet." },
-            { files: { "orders.csv": csvText("basket,coins,who", [[quoted("carrot", "cabbage"), 12, "Odo"]]) }, note: "A single order, with commas in its basket." },
+            { files: { "orders.csv": csvText("basket,coins,who", [[quoted("carrot", "cabbage"), 12, "Otto"]]) }, note: "A single order, with commas in its basket." },
           ],
           wrong: [
             L("total = 0", bySplit, "    total += int(coins)", "print(total)"),
@@ -581,7 +581,7 @@ export const TOWNHALL: Template[] = [
           ]),
         );
       const files = { "harvest.csv": year([c[0], c[1], c[2]]), "last_year.csv": year([c[1], c[2], c[3]]) };
-      const intro = "Wren's harvest files all look alike: a header line naming the columns crop, field and kilos, then one row per pick. harvest.csv is this year; last_year.csv is last year.";
+      const intro = "Daria's harvest files all look alike: a header line naming the columns crop, field and kilos, then one row per pick. harvest.csv is this year; last_year.csv is last year.";
       if (twist === "total") {
         const fn = (head: string[], ret: string[], name = "filename") =>
           L(
@@ -619,7 +619,7 @@ export const TOWNHALL: Template[] = [
             "`def jars_in(path, hive):` can `with open(path, newline=\"\") as f:` and walk `csv.DictReader(f)`; `return` hands the answer back once the loop has finished.",
             "Inside `def total_for(filename, crop):`, open `filename`, add `int(row[\"kilos\"])` for each row whose crop matches, and after the loop `return ___`.",
           ],
-          needs: [["def\\s+total_for\\s*\\(", "Wren asks for a function named total_for."]],
+          needs: [["def\\s+total_for\\s*\\(", "Daria asks for a function named total_for."]],
           advice: "Hand the total back with return.",
           codex: ["csv-dicts", "return"],
         };
@@ -667,7 +667,7 @@ export const TOWNHALL: Template[] = [
           "`def ripest(path, tree):` can open `path` and walk `csv.DictReader(f)`; a variable can start as `None` and only change when something is found. `int(row[\"apples\"])` compares as a number.",
           "When the row's crop matches and `int(row[\"kilos\"]) ___ most`, remember the kilos and `row[\"field\"]`; after the loop, `return best`.",
         ],
-        needs: [["def\\s+best_field\\s*\\(", "Wren asks for a function named best_field."]],
+        needs: [["def\\s+best_field\\s*\\(", "Daria asks for a function named best_field."]],
         advice: "Hand the field's name back with return, or None.",
         codex: ["csv-dicts", "none-guards"],
       };
@@ -714,7 +714,7 @@ export const TOWNHALL: Template[] = [
             "`with open(\"jobs.txt\", \"a\") as f:` adds to the end of jobs.txt; `f.write(f\"{n} {job}\\n\")` writes one whole line.",
             "Inside `def log_catch(fish, count):`, `with open(\"catch_log.txt\", \"___\") as f:` and write the line, ending in `\\n`.",
           ],
-          needs: [["def\\s+log_catch\\s*\\(", "Wren asks for a function named log_catch."]],
+          needs: [["def\\s+log_catch\\s*\\(", "Daria asks for a function named log_catch."]],
           advice: "Each call adds one line at the end: the count, a space, the fish.",
           codex: ["files-writing", "functions"],
         };
@@ -726,7 +726,7 @@ export const TOWNHALL: Template[] = [
         title: "Lists on Paper",
         topic: "a function that writes a file",
         task: [
-          "Wren writes lists out for the villagers. Write a function `save_list(filename, items)` that writes the items into the file with that name, one per line, in order.",
+          "Daria writes lists out for the villagers. Write a function `save_list(filename, items)` that writes the items into the file with that name, one per line, in order.",
           "The file holds only this list afterwards, even if it held something before. The function hands back how many items it wrote.",
         ],
         files: { "shopping.txt": old.join("\n") + "\n" },
@@ -743,7 +743,7 @@ export const TOWNHALL: Template[] = [
           "`with open(path, \"w\") as f:` starts the file empty; `f.write(job + \"\\n\")` adds one line; `return len(jobs)` hands a count back.",
           "Inside `def save_list(filename, items):` open `filename` with `\"___\"`, write each item and a line break, then `return len(items)`.",
         ],
-        needs: [["def\\s+save_list\\s*\\(", "Wren asks for a function named save_list."]],
+        needs: [["def\\s+save_list\\s*\\(", "Daria asks for a function named save_list."]],
         advice: "Write the list over the file, and hand back how many items went in.",
         codex: ["files-writing", "return"],
       };

@@ -1,16 +1,14 @@
-# Python Village art
+# Codew Valley art
 
-Models for the game, built entirely by Blender Python scripts (Blender 5.2). The contract
+Models for the game, built entirely by Blender Python scripts (Blender 5.3.1). The contract
 for names, pivots and budgets is `ART.md` at the repo root.
 
 ## Look
 
-Soft and atmospheric, after the user's reference (Pokémon Legends: Arceus): muted natural
-palette, chunky low-poly shapes, and **ambient occlusion baked into vertex colours**
-(glTF `COLOR_0`) on every model. Three.js `GLTFLoader` turns `vertexColors` on
-automatically. Keep it on, because it multiplies the base colour. Previews use AgX
-(Punchy), a warm sun, a gradient sky and distance haze. The game should do the same
-(tone mapping, fog, hemisphere light). See `../ART.md` for the contract.
+The cast and village share a late-1990s console style with faceted outlines,
+painted low-resolution textures and baked vertex colour. Keep `COLOR_0`
+and `TEXCOORD_0` on the meshes. Three.js multiplies the painted textures
+by the vertex colours, then applies daylight, weather and shadows.
 
 ## Layout
 
@@ -19,22 +17,47 @@ automatically. Keep it on, because it multiplies the base colour. Previews use A
 | `scripts/common.py` | Palette, `Part` mesh builder, AO bake, export, preview rig (meadow, hills, clouds, fog) |
 | `scripts/tavern.py` | `tavern.glb`, 12 cumulative stages + per-stage previews |
 | `scripts/mill.py` | `mill.glb`, 14 cumulative stages (`sails` spins on the hub, `wheat_01..24` sway) + per-stage previews |
-| `scripts/pip.py`, `player.py`, `innkeeper.py`, `miller.py`, `chibi.py` | characters |
-| `scripts/nature.py` | trees, rocks, plants and props (`ONLY=[...]` to rebuild some) |
+| `scripts/valley_cast.py`, `valley_costume.py`, `pip.py` | Cast, garments and serpent geometry |
+| `scripts/weave.py`, `valley_mesh.py`, `valley_rig.py` | Pixel textures, mesh export and character rigging |
+| `textures/` | One 128 × 128 atlas per character, also embedded in the Blender and GLB files |
+| `scripts/sculpt.py` | Fused forms, mesh markings, painted corners and tinted AO |
+| `scripts/world_paint.py` | Reproducible pixel tiles in `textures/valley/` and terrain maps in `../public/textures/` |
+| `scripts/valley_scenery.py` | Trees, ore, rocks, plants, fixtures, architectural details and village crests |
+| `scripts/valley_finish.py` | Street-facing vines, signs and trade ornaments added once to each building's last stage |
+| `scripts/valley_world.py` | World mesh processing, material packing and export |
 | `scripts/scene_preview.py` | preview-only village scene that imports the exported `.glb`s |
 | `blend/` | source `.blend` per model |
 | `previews/` | one render per model, `tavern_stage_01..12.png`, `mill_stage_01..14.png`, `village_scene*.png` |
 
 ## Rebuilding a model
 
-In the open Blender (Scripting tab or the MCP):
+### Characters
 
-```python
-path = r"C:\Users\minal\python-village\art\scripts\tavern.py"
-exec(compile(open(path).read(), path, "exec"), {"__file__": path, "RUN_MAIN": True})
+See [the cast sheet](specs/characters.md) for the full roster and animation contract.
+Run the individual entry script in background Blender 5.3.1 from the repository root.
+
+```sh
+blender -b --factory-startup --python-exit-code 1 -P art/scripts/pip.py
+blender -b --factory-startup --python-exit-code 1 -P art/scripts/innkeeper.py
 ```
 
-Or headless: `blender -b --python art/scripts/tavern.py -- ` (each script runs `main()`
-as `__main__`). Every run clears the open file first, then builds the model, bakes the AO,
-exports `public/models/<name>.glb`, renders `art/previews/<name>.png` and saves
-`art/blend/<name>.blend`.
+### Village and landscape
+
+Run from the repository root. This example rebuilds the oak and exports the inn.
+
+```sh
+python art/scripts/world_paint.py
+blender -b --factory-startup --python-exit-code 1 -P art/scripts/valley_world.py -- tree_oak tavern
+```
+
+Omit the names to process all 39 world assets. The 14 nature and fixture
+models regenerate from geometry in `valley_scenery.py` on each run. The
+buildings and smaller items use the files in `art/blend/`. Painted files
+retain edits to their meshes and packed images on re-export.
+
+To rebuild a building from its construction script, run that script first in
+background Blender and then run the world exporter on the same name. This
+applies the architectural details and the new texture pass once. The exporter
+also accepts `--source <directory>` before the names to read unpainted
+Blender files from another folder. Back up manual edits before regenerating
+a source model. Each export writes a game GLB and `art/blend/<name>.blend`.

@@ -78,7 +78,7 @@ export interface Challenge {
 
 /**
  * A villager. Story lines anywhere in the content are spoken by Pip unless
- * they start with the villager's name and a colon, e.g. "Wren: Morning!".
+ * they start with the villager's name and a colon, e.g. "Daria: Morning!".
  */
 export interface Villager {
   name: string;

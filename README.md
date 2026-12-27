@@ -28,7 +28,7 @@ idea, so you never need to search the web.
   entirely offline. Each challenge has a story, a lesson, a quick check, a task,
   three hints and friendly error messages.
 - **Village life.** Fishing, cooking and baking, a bag of gathered things, and
-  Wren's daily practice that keeps old topics fresh. Python questions turn up
+  Daria's daily practice that keeps old topics fresh. Python questions turn up
   at the pond and the kitchen too.
 - **Villagers to befriend.** About a hundred everyday sayings each, gifts,
   questions and heart levels.
@@ -51,6 +51,12 @@ You need [Node.js](https://nodejs.org) 22 or newer.
 npm install
 npm run dev      # then open http://localhost:5190
 ```
+
+On Windows, after `npm install`, double-click `Launch Codew Valley.cmd` to start
+the local server and open the game in your default browser.
+
+`Launch Test Village.cmd` (or `http://localhost:5190/?showcase`) opens a finished
+village with every character out. It never touches your save.
 
 Walk with **WASD** (or click), gather and talk with **E**, open the Codex with
 **C**. Your game saves itself in the browser.

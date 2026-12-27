@@ -1,11 +1,15 @@
 import * as THREE from "three";
+import { dressFooting, footShadow, loadLandscape, pondMaterial, shoreline, terrainMaterial, trailStones, waterLilies } from "./landscape.ts";
+import { villageLights, lanternStrength } from "./lanterns.ts";
+import { batchArchitecture, constructionView, revealPlayer } from "./architecture.ts";
 import { model, preload, realModels } from "./models.ts";
 import { Particles } from "./particles.ts";
 import { Animator, SWING, lineup, type AnyAnim } from "./anim.ts";
 import { Blinker } from "./blink.ts";
+import { SerpentRig, Spring, steer } from "./rig.ts";
 import { sfx } from "./audio.ts";
-import { ATMOS, WEATHER_U, addWeather, createComposer, createHills, createMeadow, createSky, fbm2, meadowRoot } from "./atmosphere.ts";
-import { foliage } from "./foliage.ts";
+import { ATMOS, WEATHER_U, addWeather, createComposer, createHills, createMeadow, createSky, fbm2, seeded } from "./atmosphere.ts";
+import { foliage, joinOakCrown } from "./foliage.ts";
 import { Weather } from "./weather.ts";
 import { weatherState } from "./weather-state.ts";
 import type { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
@@ -90,6 +94,12 @@ interface Collider {
 const NODE_HP = 3;
 const RESPAWN_S = 30;
 const PLAY_RADIUS = 46;
+const WALK_FOV = 36;
+// Two small stands mark the turns beyond the clock and the guild's yard.
+const BLOSSOMS = [
+  [37.7, 9.1, .92, .4], [40.4, 5.1, .68, 2.1],
+  [-39.8, 11.7, .85, 2.7], [-41.6, 8.6, .64, .95],
+];
 const TAVERN_POS = new THREE.Vector3(0, 0, -7);
 const RUNE_POS = new THREE.Vector3(6.2, 0, -1.6);
 const PIP_POS = new THREE.Vector3(7.4, 0, -0.9);
@@ -101,6 +111,7 @@ export const POND = { x: 13, z: 9, r: 4.2 };
 const PATHS: [number, number][][] = [
   [
     [0, 14],
+    [.27, 7.4],
     [0, 4],
     [0, TAVERN_POS.z + 3.6],
   ],
@@ -112,7 +123,7 @@ const PATHS: [number, number][][] = [
   [
     [0, 3],
     [-7, 3],
-    [-14, 1],
+    [-14, 2.25],
   ],
   [
     [4, 0],
@@ -156,12 +167,14 @@ const PATHS: [number, number][][] = [
   ],
   // guild hall past the grove, library to the north-west
   [
-    [-14, 1],
-    [-22, 3],
+    [-14, 2.25],
+    [-18.2, 3.9],
+    [-22, 3.8],
     [-29, 10],
   ],
   [
     [-8, -5],
+    [-14, -5.82],
     [-20, -8],
     [-28, -9.5],
   ],
@@ -189,6 +202,13 @@ const PATHS: [number, number][][] = [
     [-8.6, -13],
     [-9, -15.8],
   ],
+  // Foot traffic around both sides of Marlo's hut and on to the fishing spot.
+  [[4, 0], [7.1, 1.84], [8.7, 4], [10.4, 4.4]],
+  [[16, -4], [17.95, 2.25], [18.22, 5.21], [17.85, 7.65]],
+  [[-16, 29.2], [-16.3, 27.13]],
+  [[14.5, 29.3], [13, 28], [12.75, 27.4]],
+  [[-29, 10], [-31, 9.78]],
+  [[0, 32.7], [0, 30.4]],
 ];
 
 interface Rect {
@@ -210,18 +230,13 @@ interface Site {
   villagerRot?: number;
   /** Glow materials light from this stage on (the first stage that has any). */
   litAt: number;
-  /** Rough height, for the default build camera. */
-  height: number;
-  /** Camera look-at and position for the build cinematic of stage n, relative to pos. */
-  cine?(n: number): { look: [number, number, number]; view: [number, number, number] };
 }
 
 /** A site; `who` is where its villager stands, relative to the site: [dx, dz, facing]. */
-const site = (x: number, z: number, area: Rect, solid: Rect, height: number, litAt: number, who?: [number, number, number]): Site => ({
+const site = (x: number, z: number, area: Rect, solid: Rect, litAt: number, who?: [number, number, number]): Site => ({
   pos: new THREE.Vector3(x, 0, z),
   area,
   solid,
-  height,
   litAt,
   ...(who ? { villager: new THREE.Vector3(x + who[0], 0, z + who[1]), villagerRot: who[2] } : {}),
 });
@@ -234,8 +249,6 @@ const SITES: Record<string, Site> = {
     villager: new THREE.Vector3(2.3, 0, TAVERN_POS.z + 4.8),
     villagerRot: 0.2,
     litAt: 11,
-    height: 8,
-    cine: () => ({ look: [0, 2, 0], view: [7, 8, 13] }),
   },
   mill: {
     pos: MILL_POS,
@@ -244,27 +257,19 @@ const SITES: Record<string, Site> = {
     villager: new THREE.Vector3(MILL_POS.x + 2.6, 0, MILL_POS.z + 4),
     villagerRot: -0.5,
     litAt: 14,
-    height: 11,
-    cine: (n) => (n >= 11 && n <= 13 ? { look: [-5, 0.8, 0], view: [-1, 9, 15] } : { look: [0, 4.6, 0], view: [9, 10, 26] }),
   },
   // footprints and glow stages from art/specs/<id>.md
-  dock: site(13, 3, { x: -0.3, z: 2.85, hw: 4.6, hd: 6.9 }, { x: 0, z: -1.5, hw: 2.4, hd: 2.2 }, 6, 12, [2.6, 1.2, -0.5]),
-  market: site(0, 24, { x: 0, z: 0.35, hw: 7.8, hd: 7.2 }, { x: 0, z: 0, hw: 0.6, hd: 0.6 }, 4.5, 4, [1.7, 1.9, 0.3]),
-  bakery: site(14, 24, { x: 1.05, z: 0, hw: 5.2, hd: 4.1 }, { x: -0.5, z: 0, hw: 3, hd: 2.6 }, 7, 11, [-2.6, 3.7, 0.4]),
-  forge: site(30, -6, { x: 0, z: 0, hw: 5.5, hd: 4.5 }, { x: 0, z: -0.5, hw: 3.6, hd: 2.6 }, 8, 5, [-2.4, 3.3, 0.4]),
-  library: site(-30, -15, { x: 0.5, z: 0.5, hw: 6, hd: 5.5 }, { x: 0, z: 0, hw: 3.6, hd: 2.6 }, 10, 3, [2.7, 3.8, -0.4]),
-  apothecary: site(-16, 22, { x: -0.5, z: 0.55, hw: 6.5, hd: 5 }, { x: 0.5, z: -0.5, hw: 3.4, hd: 2.6 }, 7.5, 14, [-1.8, 3.2, 0.3]),
-  townhall: site(14, -25, { x: 0, z: 0, hw: 7.5, hd: 5.5 }, { x: 0, z: -1, hw: 5.4, hd: 3.4 }, 13.6, 14, [2.2, 3.8, -0.3]),
-  clocktower: site(31, 13, { x: -1.2, z: 0.2, hw: 4.5, hd: 3.6 }, { x: 0, z: 0, hw: 1.8, hd: 1.8 }, 14.5, 12, [2.0, 2.9, -0.4]),
-  guildhall: site(-31, 4, { x: 0, z: 0, hw: 9, hd: 5.5 }, { x: 0, z: -1, hw: 6, hd: 2.6 }, 8.5, 13, [3.4, 3.6, -0.3]),
-  observatory: site(0, -37, { x: 0, z: 0.2, hw: 5.9, hd: 6.2 }, { x: 0, z: 0.2, hw: 4.4, hd: 4.4 }, 10.5, 16),
+  dock: site(13, 3, { x: -0.3, z: 2.85, hw: 4.6, hd: 6.9 }, { x: 0, z: -1.5, hw: 2.4, hd: 2.2 }, 12, [3.5, 1.2, -0.5]),
+  market: site(0, 24, { x: 0, z: 0.35, hw: 7.8, hd: 7.2 }, { x: 0, z: 0, hw: 0.6, hd: 0.6 }, 4, [1.4, 1.6, 0.3]),
+  bakery: site(14, 24, { x: 1.05, z: 0, hw: 5.2, hd: 4.1 }, { x: -0.5, z: 0, hw: 3, hd: 2.6 }, 11, [-2.6, 3.7, 0.4]),
+  forge: site(30, -6, { x: 0, z: 0, hw: 5.5, hd: 4.5 }, { x: 0, z: -0.5, hw: 3.6, hd: 2.6 }, 5, [-2.4, 3.3, 0.4]),
+  library: site(-30, -15, { x: 0.5, z: 0.5, hw: 6, hd: 5.5 }, { x: 0, z: 0, hw: 3.6, hd: 2.6 }, 3, [2, 4.1, -0.4]),
+  apothecary: site(-16, 22, { x: -0.5, z: 0.55, hw: 6.5, hd: 5 }, { x: 0.5, z: -0.5, hw: 3.4, hd: 2.6 }, 14, [-1.8, 3.2, 0.3]),
+  townhall: site(14, -25, { x: 0, z: 0, hw: 7.5, hd: 5.5 }, { x: 0, z: -1, hw: 5.4, hd: 3.4 }, 14, [2.1, 5.6, -0.3]),
+  clocktower: site(31, 13, { x: -1.2, z: 0.2, hw: 4.5, hd: 3.6 }, { x: 0, z: 0, hw: 1.8, hd: 1.8 }, 12, [2.0, 3.2, -0.4]),
+  guildhall: site(-31, 4, { x: 0, z: 0, hw: 9, hd: 5.5 }, { x: 0, z: -1, hw: 6, hd: 2.6 }, 13, [3.4, 3.6, -0.3]),
+  observatory: site(0, -37, { x: 0, z: 0.2, hw: 5.9, hd: 6.2 }, { x: 0, z: 0.2, hw: 4.4, hd: 4.4 }, 16, [2.8, 5.8, -0.3]),
 };
-
-/** A camera that frames the whole building from the front-right. */
-function defaultCine(s: Site) {
-  const d = Math.max(14, Math.max(s.area.hw * 2, s.height * 1.3) * 1.35);
-  return { look: [s.area.x, s.height * 0.4, s.area.z] as [number, number, number], view: [s.area.x + d * 0.3, s.height * 0.4 + d * 0.42, s.area.z + d * 0.9] as [number, number, number] };
-}
 
 /** 1 inside a site's (or reserved) area, fading to 0 four metres out. */
 function siteMask(x: number, z: number) {
@@ -343,19 +348,13 @@ function isShown(o: THREE.Object3D) {
   return true;
 }
 
-/** Turn from angle a toward b the short way round. */
-function lerpAngle(a: number, b: number, t: number) {
-  const d = Math.atan2(Math.sin(b - a), Math.cos(b - a));
-  return a + d * t;
-}
-
 /** Ease with a little overshoot, for things popping into place. */
 const easeOutBack = (t: number) => 1 + 2.4 * Math.pow(t - 1, 3) + 1.4 * Math.pow(t - 1, 2);
 
 export class World {
   readonly renderer: THREE.WebGLRenderer;
   readonly scene = new THREE.Scene();
-  readonly camera = new THREE.PerspectiveCamera(34, 1, 0.1, 400);
+  readonly camera = new THREE.PerspectiveCamera(WALK_FOV, 1, 0.1, 400);
   /** Freezes the player while a menu is open. */
   paused = true;
 
@@ -369,9 +368,13 @@ export class World {
   /** Lantern glows and lights that brighten at dusk and in rain (base strength in userData.glow / userData.base). */
   private glows = new Set<THREE.MeshStandardMaterial>();
   private lamps = new Set<THREE.PointLight>();
+  private refreshLamps = () => {};
   private butterflyShow = 1;
   private particles: Particles;
   private player!: THREE.Object3D;
+  /** How fast the player is really going (m/s) and turning: they need a moment to speed up, stop and come round. */
+  private velocity = new THREE.Vector3();
+  private heading = new Spring(22);
   /** Animations: the player's, and each villager's by building id (dev lineup: "dev:<model>"). */
   private anim!: Animator;
   private animators = new Map<string, Animator>();
@@ -386,8 +389,18 @@ export class World {
   private greeted = new Map<string, number>();
   private pip!: THREE.Object3D;
   private pipEyes: Blinker | null = null;
+  private pipRig?: SerpentRig;
   private villagers = new Map<string, THREE.Object3D>();
-  private sites = new Map<string, { root: THREE.Object3D; stages: THREE.Object3D[]; shown: number; lights: THREE.PointLight[]; glow: THREE.MeshStandardMaterial[] }>();
+  private sightTarget = new THREE.Vector3();
+  private sites = new Map<string, {
+    root: THREE.Object3D;
+    stages: THREE.Object3D[];
+    shown: number;
+    lights: THREE.PointLight[];
+    glow: THREE.MeshStandardMaterial[];
+    panes: Set<THREE.MeshStandardMaterial>;
+    settle: (stage: number) => void;
+  }>();
   /** Named moving parts from the building specs (sails, clock hands, gears, bellows). */
   private special = new Map<string, THREE.Object3D>();
   private flags: { obj: THREE.Object3D; phase: number; base: number }[] = [];
@@ -403,12 +416,14 @@ export class World {
   private pendingInteract: Node | Npc | Spot | null = null;
   private facing = Math.PI;
   private cooldown = 0;
-  private zoom = 1.2;
-  /** Trees that turn see-through when they stand between the camera and the player. */
-  private fadeables: { obj: THREE.Object3D; mats: THREE.MeshStandardMaterial[]; opacity: number }[] = [];
+  private zoom = 1.05;
+  /** Foreground trees and posts that can obscure the player. */
+  private fadeables: { obj: THREE.Object3D; mats: THREE.MeshStandardMaterial[]; opacity: number; post: boolean; bounds: THREE.Box3 }[] = [];
+  private sightLine = new THREE.Ray();
+  private sightHit = new THREE.Vector3();
   private cam = new THREE.Vector3();
   private cinematic: { t: number; dur: number; look: THREE.Vector3; pos: THREE.Vector3 } | null = null;
-  private building: { meshes: THREE.Object3D[]; base: { y: number; s: THREE.Vector3 }[]; t: number; at: THREE.Vector3 } | null = null;
+  private building: { id: string; meshes: THREE.Object3D[]; base: { y: number; s: THREE.Vector3 }[]; t: number; at: THREE.Vector3 } | null = null;
   private smokeTimer = 0;
   private time = 0;
   private raycaster = new THREE.Raycaster();
@@ -423,10 +438,9 @@ export class World {
 
   constructor(canvas: HTMLCanvasElement, hooks: WorldHooks) {
     this.hooks = hooks;
-    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: "high-performance" });
     this.renderer.shadowMap.enabled = true;
-    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.renderer.shadowMap.type = THREE.PCFShadowMap;
     this.renderer.toneMapping = THREE.AgXToneMapping;
     this.renderer.toneMappingExposure = 1.3;
     this.composer = createComposer(this.renderer, this.scene, this.camera);
@@ -439,7 +453,7 @@ export class World {
 
   /** progress: parts built per building id. */
   async build(progress: Record<string, number>) {
-    await preload([...BUILDINGS.flatMap((b) => (b.villager ? [b.id, b.villager.model] : [b.id])), "tree_oak", "tree_pine", "tree_stump", "rock_large", "rock_small", "bush", "flowers", "grass_tuft", "fence", "log_pile", "stone_pile", "rune_stone", "signpost", "lantern_post", "player", "pip"]);
+    await Promise.all([loadLandscape(), preload([...BUILDINGS.flatMap((b) => (b.villager ? [b.id, b.villager.model] : [b.id])), "tree_oak", "tree_pine", "tree_stump", "rock_large", "rock_small", "bush", "flowers", "grass_tuft", "fence", "log_pile", "stone_pile", "rune_stone", "signpost", "lantern_post", "player", "pip"])]);
     this.tickSky = createSky(this.scene);
     createHills(this.scene);
     this.lights();
@@ -450,6 +464,8 @@ export class World {
     await this.placeCharacters();
     await this.placeResources();
     await this.placeDecor();
+    this.refreshLamps = villageLights(this.scene);
+    this.refreshLamps();
     this.weather = new Weather(
       { scene: this.scene, sun: this.sun, hemi: this.hemi, ground: this.groundMat, grassWet: (w) => this.tickMeadow(w), pond: { ...POND, y: -0.18 }, puddles: puddleSpots() },
       this.camera,
@@ -457,9 +473,15 @@ export class World {
     // cloud shadows and the rainbow on everything lit; collect the lanterns for dusk
     this.scene.traverse((o) => {
       const m = o as THREE.Mesh;
-      if (m.isMesh) for (const mt of [m.material].flat()) addWeather(mt);
+      if (m.isMesh) for (const mt of [m.material].flat()) {
+        // Distant shingle and timber lines stay steady while moving.
+        const map = (mt as THREE.MeshStandardMaterial).map;
+        if (map && mt.name.startsWith("Valley_")) map.minFilter = THREE.LinearMipmapLinearFilter;
+        addWeather(mt);
+      }
       const mt = m.material as THREE.MeshStandardMaterial | undefined;
       if (m.isMesh && mt?.name.toLowerCase().startsWith("glow")) {
+        if (mt.name === "glow") mt.emissive.set("#ffc457");
         mt.userData.glow ??= mt.emissiveIntensity;
         this.glows.add(mt);
       }
@@ -493,87 +515,87 @@ export class World {
   }
 
   private ground() {
-    const size = 320;
-    const seg = 320;
-    const geo = new THREE.PlaneGeometry(size, size, seg, seg);
+    // Half-metre cells for the paths, progressively wider triangles beyond the forest.
+    const geo = new THREE.PlaneGeometry(128, 128, 256, 256);
     geo.rotateX(-Math.PI / 2);
     const pos = geo.getAttribute("position");
-    for (let i = 0; i < pos.count; i++) pos.setY(i, groundHeight(pos.getX(i), pos.getZ(i)));
-    geo.setAttribute("color", new THREE.Float32BufferAttribute(new Float32Array(pos.count * 3).fill(0.5), 3));
+    const stretch = (v: number) => v + Math.sign(v) * Math.max(0, Math.abs(v) - 50) ** 2 * .51;
+    for (let i = 0; i < pos.count; i++) {
+      const x = stretch(pos.getX(i)), z = stretch(pos.getZ(i));
+      pos.setXYZ(i, x, groundHeight(x, z), z);
+    }
     geo.computeVertexNormals();
-    // dithered so the dim dusk ground fades smoothly instead of in bands
-    this.groundMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, dithering: true });
+    this.groundMat = terrainMaterial();
     const ground = new THREE.Mesh(geo, this.groundMat);
     ground.receiveShadow = true;
     ground.name = "ground";
     this.scene.add(ground);
   }
 
-  /**
-   * Colour the ground once everything is placed: the meadow's own root colours under the grass
-   * (so the field reads as one soft mass), shorter worn lawn where the grass stops, dirt paths
-   * with soft, wobbly worn edges, and darker earth in the shade under the grove trees.
-   */
-  private paintGround(clear: (x: number, z: number, pad?: number) => boolean) {
+  /** Blend painted turf into a stony trail. Vertex shades mark clearings and canopy shadows. */
+  private paintGround(clear: (x: number, z: number, pad?: number) => boolean, forest: THREE.Vector3[]) {
     const ground = this.scene.getObjectByName("ground") as THREE.Mesh;
     const pos = ground.geometry.getAttribute("position");
-    const col = ground.geometry.getAttribute("color");
-    const lawn = new THREE.Color("#8FA75A");
-    const worn = new THREE.Color("#A3A56C");
-    const dirt = new THREE.Color("#C2A97F");
-    const dirtDark = new THREE.Color("#A48B63");
-    const shade = new THREE.Color("#5D6E3A");
-    const c = new THREE.Color();
-    const t = new THREE.Color();
-    const smooth = (a: number, b: number, x: number) => {
-      const k = Math.min(1, Math.max(0, (x - a) / (b - a)));
-      return k * k * (3 - 2 * k);
-    };
-    const trees = this.nodes.filter((n) => n.kind === "wood");
+    const wear = new Float32Array(pos.count);
+    const colors = new Float32Array(pos.count * 3);
+    const grove = this.nodes.filter((n) => n.kind === "wood").map((n) => n.pos);
+    for (const [x, z] of BLOSSOMS) grove.push(new THREE.Vector3(x, 0, z));
+    const quarry = this.nodes.filter((n) => n.kind === "stone");
+    const smooth = THREE.MathUtils.smoothstep;
     for (let i = 0; i < pos.count; i++) {
-      const x = pos.getX(i);
-      const z = pos.getZ(i);
-      const r = Math.hypot(x, z);
-      meadowRoot(x, z, c).multiplyScalar(1.3);
-      if (r < PLAY_RADIUS + 8) {
-        // bare ground where the grass is kept off: a lighter, mown lawn tinted by the same patches,
-        // fading in as the meadow thins toward its edge (the same steps as in createMeadow)
-        const grassy = (clear(x, z, -0.7) ? 0.3 : 0) + (clear(x, z, 0) ? 0.35 : 0) + (clear(x, z, 0.9) ? 0.35 : 0);
-        if (grassy < 1) c.lerp(t.copy(lawn).multiplyScalar(0.92 + fbm2(x * 0.3, z * 0.3) * 0.16), 1 - grassy);
-        for (const n of trees) {
-          const d = Math.hypot(x - n.pos.x, z - n.pos.z);
-          if (d < 3.2) c.lerp(shade, (1 - smooth(1.0, 3.2, d)) * 0.55);
+      const x = pos.getX(i), z = pos.getZ(i);
+      const patch = fbm2(.15*x, .15*z);
+      let shadow = 1, grass = .8;
+      const radiusSq = x*x + z*z;
+      if (radiusSq < (PLAY_RADIUS + 8) ** 2) {
+        grass = Number(clear(x,z,.25)) * .5 + Number(clear(x,z,-.55)) * .5;
+        const dist = pathDist(x,z) + (fbm2(.94*x,.94*z)-.5)*.67;
+        const bank = Math.abs(Math.hypot(x-POND.x,z-POND.z)-POND.r+.15);
+        wear[i] = Math.max(1-smooth(dist,.38,1.42), .94*(1-smooth(bank,.21,.93)));
+        for (const rock of quarry) {
+          const d = (x-rock.pos.x)**2 + (z-rock.pos.z)**2;
+          shadow = Math.min(shadow, .4+.6*smooth(d,.19,3.05));
+          wear[i] = Math.max(wear[i], .96*(1-smooth(d,.5,5.8+patch*3)));
         }
-        const w = pathDist(x, z) + (fbm2(x * 0.9, z * 0.9) - 0.5) * 0.45;
-        c.lerp(worn, (1 - smooth(0.85, 1.4, w)) * 0.45);
-        const onPath = 1 - smooth(0.75, 1.05, w);
-        if (onPath > 0) c.lerp(t.copy(dirtDark).lerp(dirt, smooth(0.9, 0.2, w)).multiplyScalar(0.95 + fbm2(x * 2.2, z * 2.2) * 0.1), onPath);
       }
-      col.setXYZ(i, c.r, c.g, c.b);
+      if (radiusSq < (PLAY_RADIUS + 16) ** 2) {
+        for (const tree of grove) {
+          const d = (x-tree.x)**2 + (z-tree.z)**2;
+          shadow = Math.min(shadow, .32 + .68*smooth(d, .32, 14));
+        }
+        if (radiusSq > (PLAY_RADIUS - 4) ** 2) for (const tree of forest) {
+          const d = (x-tree.x)**2 + (z-tree.z)**2;
+          shadow = Math.min(shadow, .32 + .68*smooth(d, .32, 23));
+        }
+      }
+      // Three broad painted values: cool hollows, turf, and sunlit rises.
+      const tone = (smooth(patch,.36,.44) + smooth(patch,.54,.62)) / 2;
+      const brightness = (.83+tone*.34) * shadow;
+      const amount = grass * (1-wear[i]);
+      // Cool the woodland floor under the trees and keep the sunlit
+      // clearings yellow-green, with a warm neutral centre on the roads.
+      colors.set([
+        brightness * (1.02 - (.46-.24*tone)*amount) * (.48 + .52*shadow),
+        brightness * (1.03 - .09*amount),
+        brightness * (1.0 + .22*amount) * (1.9 - .9*shadow)
+      ], i*3);
     }
-    col.needsUpdate = true;
+    ground.geometry.setAttribute("wear",new THREE.BufferAttribute(wear,1));
+    ground.geometry.setAttribute("color",new THREE.BufferAttribute(colors,3));
+    // The nearest vertex of the half-metre grid laid out in ground().
+    const cell = (v: number) => THREE.MathUtils.clamp(Math.round(v * 2) + 128, 0, 256);
+    return (x: number, z: number) => colors[(cell(z) * 257 + cell(x)) * 3 + 1];
   }
 
   private water() {
-    const geo = new THREE.CircleGeometry(POND.r + 0.3, 28);
+    const geo = new THREE.CircleGeometry(POND.r + .35, 40);
     geo.rotateX(-Math.PI / 2);
-    const water = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: "#4C8CA3", roughness: 0.08, metalness: 0.2, transparent: true, opacity: 0.82 }));
+    const water = new THREE.Mesh(geo, pondMaterial(WEATHER_U.windTime));
+    shoreline(this.scene, POND, seeded(906));
     water.position.set(POND.x, -0.18, POND.z);
     water.receiveShadow = true;
     this.scene.add(water);
-    const pad = new THREE.MeshStandardMaterial({ color: "#5E9A3A", roughness: 0.8, flatShading: true });
-    for (let i = 0; i < 6; i++) {
-      const a = i * 1.9;
-      const p = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 0.03, 9, 1, false, 0.4, Math.PI * 1.8), pad);
-      p.position.set(POND.x + Math.cos(a) * (1 + (i % 3)), -0.15, POND.z + Math.sin(a) * (1 + (i % 3)));
-      p.rotation.y = a;
-      this.scene.add(p);
-      if (i % 2 === 0) {
-        const f = new THREE.Mesh(new THREE.IcosahedronGeometry(0.09, 0), new THREE.MeshStandardMaterial({ color: "#F6B8C8", flatShading: true }));
-        f.position.copy(p.position).add(new THREE.Vector3(0.05, 0.07, 0.05));
-        this.scene.add(f);
-      }
-    }
+    waterLilies(this.scene, POND, seeded(287));
     this.colliders.push({ x: POND.x, z: POND.z, r: POND.r - 0.3 });
   }
 
@@ -582,6 +604,7 @@ export class World {
     const root = await model(id);
     root.position.copy(site.pos);
     this.scene.add(root);
+    dressFooting(root);
     const stages: THREE.Object3D[] = [];
     for (let i = 1; ; i++) {
       const st = root.getObjectByName(`stage_${String(i).padStart(2, "0")}`);
@@ -590,22 +613,46 @@ export class World {
     }
     const lights: THREE.PointLight[] = [];
     const glow: THREE.MeshStandardMaterial[] = [];
+    const panes = new Set<THREE.MeshStandardMaterial>();
     root.traverse((o) => {
       if ((o as THREE.PointLight).isPointLight) lights.push(o as THREE.PointLight);
       const m = o as THREE.Mesh;
       const mt = m.material as THREE.MeshStandardMaterial | undefined;
+      // The packed wash material also covers solid props. Only the separate
+      // greenhouse panes should reveal the plants behind them.
+      if (m.isMesh && mt && o.name === "greenhouse_glass") {
+        const glass = mt.clone();
+        glass.transparent = true;
+        glass.depthWrite = false;
+        glass.opacity = .38;
+        glass.color.set("#8ddceb");
+        glass.roughness = .3;
+        glass.side = THREE.FrontSide;
+        m.material = glass;
+        m.castShadow = false;
+      }
       if (m.isMesh && mt?.name.toLowerCase().startsWith("glow")) {
         // own copy, so lighting this building doesn't light another
         m.material = mt.clone();
         glow.push(m.material as THREE.MeshStandardMaterial);
       }
-      if (/^(wheat|herb|awning|banner|net_|bunting|bucket)/i.test(o.name) || (o.name === "sign" && id !== "tavern"))
+      if (m.isMesh && mt?.name === "Valley_glass") {
+        mt.emissive.set("#ff992c");
+        mt.emissiveMap = mt.map;
+        mt.emissiveIntensity = 0;
+        panes.add(mt);
+      }
+      // The GLB splits a multi-material banner into meshes below a shared pivot.
+      if ((!o.parent?.name.startsWith("banner_crest") && /^(wheat|herb|awning|banner|net_|bunting|bucket)/i.test(o.name)) || (o.name === "sign" && id !== "tavern"))
         this.swaying.push({ obj: o, phase: o.position.x * 1.7 + o.position.z, base: o.rotation.clone(), cloth: /^(awning|banner|net_|bunting)/i.test(o.name) });
       if (/^flag/i.test(o.name)) this.flags.push({ obj: o, phase: o.position.x, base: o.rotation.y });
       if (o.name === "smoke") this.smokers.push({ obj: o, timer: Math.random() * 0.5 });
       if (["sails", "hand_hour", "hand_minute", "gear_01", "gear_02", "bellows_lever"].includes(o.name)) this.special.set(o.name, o);
     });
-    this.sites.set(id, { root, stages, shown: 0, lights, glow });
+    const settle = batchArchitecture(root, stages);
+    // Keep the low well and paving intact when passing through the open market.
+    revealPlayer(root, this.sightTarget, id === "market" ? 1.6 : .33);
+    this.sites.set(id, { root, stages, shown: 0, lights, glow, panes, settle });
     this.showStages(id, stage);
     // the plot turns solid once building starts (see the movement code)
     const r = site.solid;
@@ -622,10 +669,11 @@ export class World {
     this.npcs.push({ id: "rune", obj: rune, pos: RUNE_POS, radius: 0.8, label: "Use the rune stone" });
     this.colliders.push({ x: RUNE_POS.x, z: RUNE_POS.z, r: 0.75 });
     const sign = await model("signpost");
-    sign.position.set(-1.6, 0, 5);
+    sign.position.set(-2.65, 0, 4.17);
     sign.rotation.y = 0.3;
     this.scene.add(sign);
-    this.colliders.push({ x: -1.6, z: 5, r: 0.3 });
+    this.addFade(sign, true);
+    this.colliders.push({ x: sign.position.x, z: sign.position.z, r: 0.3 });
   }
 
   /** Parts built so far for a building. */
@@ -637,28 +685,29 @@ export class World {
     const site = this.sites.get(id);
     if (!site) return;
     site.shown = n;
+    site.settle(n);
     site.stages.forEach((st, i) => (st.visible = i < n));
     const lit = n >= SITES[id].litAt;
     for (const l of site.lights) l.intensity = l.userData.base = lit ? 5 : 0;
-    for (const m of site.glow) m.emissiveIntensity = m.userData.glow = lit ? 2.6 : 0.15;
+    for (const m of site.glow) m.emissiveIntensity = m.userData.glow = lit ? 1.35 : 0.15;
+    this.refreshLamps();
   }
 
   /** Reveal stage n of a building with a building animation and a short camera move. */
   buildStage(id: string, n: number) {
     this.showStages(id, n);
-    const st = this.sites.get(id)?.stages[n - 1];
-    if (!st) return;
+    const building = this.sites.get(id);
+    const st = building?.stages[n - 1];
+    if (!st || !building) return;
+    building.settle(n - 1);
     const site = SITES[id];
-    const meshes: THREE.Object3D[] = [];
-    st.traverse((o) => {
-      if ((o as THREE.Mesh).isMesh && o.parent === st) meshes.push(o);
-    });
-    if (!meshes.length) st.children.forEach((c) => meshes.push(c));
+    // glTF can mix single meshes and groups of painted primitives in one stage.
+    const meshes = st.children.filter((o) => (o as THREE.Mesh).isMesh || o.children.length > 0);
     const base = meshes.map((m) => ({ y: m.position.y, s: m.scale.clone() }));
     meshes.forEach((m) => m.scale.setScalar(0.0001));
-    const { look, view } = site.cine?.(n) ?? defaultCine(site);
+    const [view, look] = constructionView(id, n);
     const at = site.pos.clone().add(new THREE.Vector3(...look));
-    this.building = { meshes, base, t: 0, at };
+    this.building = { id, meshes, base, t: 0, at };
     this.cinematic = { t: 0, dur: 3.6, look: at, pos: site.pos.clone().add(new THREE.Vector3(...view)) };
     // the player casts toward the site while it builds, then celebrates as the camera comes back;
     // the building's villager is happy as the last part lands
@@ -675,23 +724,33 @@ export class World {
     const b = BUILDINGS.find((x) => x.id === id);
     const site = SITES[id];
     if (!b?.villager || !site?.villager) return;
-    const v = await model(b.villager.model);
-    if (this.villagers.has(id)) return;
+    const v = await this.stand(id, b.villager.model, site.villager, site.villagerRot);
+    if (v) this.npcs.push({ id: `v:${id}`, obj: v, pos: site.villager, radius: 0.5, label: `Talk to ${b.villager.name}` });
+  }
+
+  /** Stand a character somewhere: they idle, turn to the player and wave, but have nothing to say. */
+  async stand(id: string, name: string, at: THREE.Vector3, rot = 0) {
+    const v = await model(name);
+    if (this.villagers.has(id)) return null;
     this.villagers.set(id, v);
-    this.animators.set(id, new Animator(v, b.villager.model));
-    v.position.copy(site.villager);
-    v.rotation.y = site.villagerRot ?? 0;
-    v.userData.rot = site.villagerRot ?? 0;
+    this.animators.set(id, new Animator(v, name));
+    v.position.copy(at);
+    v.rotation.y = rot;
+    v.userData.rot = rot;
+    const heading = (v.userData.heading = new Spring(5));
+    heading.x = rot;
+    footShadow(v);
     this.scene.add(v);
     if (this.weather) v.traverse((o) => (o as THREE.Mesh).isMesh && [(o as THREE.Mesh).material].flat().forEach(addWeather));
-    this.npcs.push({ id: `v:${id}`, obj: v, pos: site.villager, radius: 0.5, label: `Talk to ${b.villager.name}` });
-    this.colliders.push({ x: site.villager.x, z: site.villager.z, r: 0.4 });
+    this.colliders.push({ x: at.x, z: at.z, r: 0.4 });
+    return v;
   }
 
   private async placeCharacters() {
     this.player = await model("player");
     this.player.position.copy(SPAWN);
     this.player.rotation.y = this.facing;
+    footShadow(this.player);
     this.scene.add(this.player);
     this.anim = new Animator(this.player, "player");
     this.anim.talkIntensity = 0.6;
@@ -699,8 +758,10 @@ export class World {
     this.pip = await model("pip");
     this.pip.position.copy(PIP_POS);
     this.pip.scale.setScalar(1.6);
+    footShadow(this.pip, .35);
     this.scene.add(this.pip);
     this.pipEyes = Blinker.on(this.pip.getObjectByName("pip_head"));
+    if (this.pip.getObjectByName("coil") instanceof THREE.Bone) this.pipRig = new SerpentRig(this.pip);
     this.npcs.push({ id: "pip", obj: this.pip, pos: PIP_POS, radius: 0.5, label: "Talk to Pip" });
     this.colliders.push({ x: PIP_POS.x, z: PIP_POS.z, r: 0.45 });
   }
@@ -723,7 +784,8 @@ export class World {
       this.scene.add(obj, stump);
       this.addSway(obj);
       this.addFade(obj);
-      foliage(obj, kind === "tree_pine" ? 0.4 : 0.6, (seed * 0.618) % 1);
+      foliage(stump);
+      foliage(obj, kind === "tree_pine" ? .12 : .28, (seed * 0.618) % 1);
       this.nodes.push({ kind: "wood", obj, stump, pos: new THREE.Vector3(x, 0, z), radius: 0.55, hp: NODE_HP, respawnAt: 0, shake: 0, falling: 0 });
       seed++;
     }
@@ -744,6 +806,7 @@ export class World {
     logs.rotation.y = 0.4;
     const stones = await model("stone_pile");
     stones.position.set(9.5, 0, -3);
+    foliage(logs);
     this.scene.add(logs, stones);
     this.colliders.push({ x: -8, z: 0.5, r: 0.8 }, { x: 9.5, z: -3, r: 0.6 });
   }
@@ -763,6 +826,7 @@ export class World {
       return true;
     };
     // a ring of big trees around the valley edge
+    const forest: THREE.Vector3[] = [];
     let seed = 50;
     for (let i = 0; i < 110; i++) {
       const a = (i / 110) * Math.PI * 2 + rnd() * 0.05;
@@ -776,9 +840,23 @@ export class World {
       t.scale.setScalar(1.1 + rnd() * 0.6);
       t.rotation.y = rnd() * 6;
       this.scene.add(t);
+      forest.push(t.position);
+      if (kind === "tree_oak") joinOakCrown(t);
       this.addSway(t);
       this.addFade(t);
-      foliage(t, kind === "tree_pine" ? 0.4 : 0.6, rnd());
+      foliage(t, kind === "tree_pine" ? .12 : .28, rnd());
+    }
+    for (const [x, z, size, turn] of BLOSSOMS) {
+      const tree = await model("tree_oak");
+      tree.position.set(x, groundHeight(x, z) - .06, z);
+      tree.scale.setScalar(size);
+      tree.rotation.y = turn;
+      joinOakCrown(tree, true);
+      this.addSway(tree);
+      this.addFade(tree);
+      foliage(tree, .28, .65);
+      this.scene.add(tree);
+      this.colliders.push({ x, z, r: .46 * size });
     }
     for (let i = 0; i < 55; i++) {
       const a = rnd() * Math.PI * 2;
@@ -804,8 +882,8 @@ export class World {
       f.rotation.y = rnd() * 6;
       this.scene.add(f);
     }
-    this.tickMeadow = createMeadow(this.scene, { radius: PLAY_RADIUS, height: groundHeight, clear });
-    this.paintGround(clear);
+    const shade = this.paintGround(clear, forest);
+    this.tickMeadow = createMeadow(this.scene, { radius: PLAY_RADIUS, height: groundHeight, clear, shade });
     // fence along the tavern plot's sides, lantern posts on the path
     for (const [x, z, ry] of [
       [-6.2, TAVERN_POS.z - 2, Math.PI / 2], [-6.2, TAVERN_POS.z + 0.1, Math.PI / 2], [6.2, TAVERN_POS.z - 2, Math.PI / 2], [-5.1, TAVERN_POS.z - 4.3, 0], [5.1, TAVERN_POS.z - 4.3, 0], [3, TAVERN_POS.z - 4.3, 0], [-3, TAVERN_POS.z - 4.3, 0],
@@ -815,10 +893,18 @@ export class World {
       f.rotation.y = ry;
       this.scene.add(f);
     }
-    for (const [x, z] of [[-1.5, 0.8], [-1.3, 7.5]] as [number, number][]) {
+    trailStones(this.scene, PATHS, groundHeight, seeded(271));
+    for (const [x, z, turn] of [
+      [-1.86, .25, 0], [1.98, 6.29, Math.PI], [-1.76, 12.31, 0],
+      [-7.75, 20.1, Math.PI], [7.73, 27.29, 0], [-10.85,-11.7,0],
+      [10.52,-13.8,Math.PI], [23.8,-3.73,1.5], [-24.5,-10.8,-1.5],
+      [-24.42,8.74,Math.PI], [26.25,14.74,0], [-3.68,-27.7,0],
+    ]) {
       const l = await model("lantern_post");
       l.position.set(x, 0, z);
+      l.rotation.y = turn;
       this.scene.add(l);
+      this.addFade(l, true);
       this.colliders.push({ x, z, r: 0.25 });
     }
     // butterflies
@@ -838,7 +924,7 @@ export class World {
     }
   }
 
-  private addFade(obj: THREE.Object3D) {
+  private addFade(obj: THREE.Object3D, post = false) {
     const mats: THREE.MeshStandardMaterial[] = [];
     obj.traverse((o) => {
       const m = o as THREE.Mesh;
@@ -846,21 +932,33 @@ export class World {
       m.material = (m.material as THREE.MeshStandardMaterial).clone();
       mats.push(m.material as THREE.MeshStandardMaterial);
     });
-    this.fadeables.push({ obj, mats, opacity: 1 });
+    const bounds = new THREE.Box3().setFromObject(obj).expandByScalar(.28);
+    this.fadeables.push({ obj, mats, opacity: 1, post, bounds });
   }
 
   private updateFades(dt: number) {
-    const p = this.player.position;
+    // A large oak on the rim can reach the lens even when its trunk is
+    // several metres beyond the player. Test the actual zoomed sight line.
+    const ray = this.sightLine;
+    ray.origin.copy(this.camera.position);
+    ray.direction.copy(this.player.position);
+    ray.direction.y += 1;
+    ray.direction.sub(ray.origin);
+    const distanceSq = ray.direction.lengthSq();
+    ray.direction.normalize();
     for (const f of this.fadeables) {
-      const dz = f.obj.position.z - p.z;
-      const dx = Math.abs(f.obj.position.x - p.x);
-      const blocking = !this.cinematic && f.obj.visible && dz > -3 && dz < 9 && dx < 2.6;
-      const target = blocking ? 0.28 : 1;
+      let target = 1;
+      if (f.bounds.containsPoint(ray.origin)) target = 0;
+      else if (!this.cinematic && f.obj.visible && ray.intersectBox(f.bounds, this.sightHit)
+        && ray.origin.distanceToSquared(this.sightHit) < distanceSq) target = f.post ? .08 : .19;
       if (Math.abs(f.opacity - target) < 0.01) continue;
       f.opacity = THREE.MathUtils.lerp(f.opacity, target, Math.min(1, dt * 8));
       if (Math.abs(f.opacity - target) < 0.01) f.opacity = target;
       for (const m of f.mats) {
-        m.transparent = f.opacity < 1;
+        if (m.transparent !== (f.opacity < 1)) {
+          m.transparent = f.opacity < 1;
+          m.needsUpdate = true;
+        }
         m.depthWrite = f.opacity >= 1;
         m.opacity = f.opacity;
       }
@@ -869,7 +967,7 @@ export class World {
 
   private addSway(obj: THREE.Object3D) {
     obj.traverse((o) => {
-      if (/^leaves/i.test(o.name)) this.swaying.push({ obj: o, phase: Math.random() * 10, base: o.rotation.clone() });
+      if (/^leaves/i.test(o.name) && !/^leaves/i.test(o.parent?.name ?? "")) this.swaying.push({ obj: o, phase: Math.random() * 10, base: o.rotation.clone() });
     });
   }
 
@@ -1003,14 +1101,17 @@ export class World {
   // ---- loop ---------------------------------------------------------------------
 
   private camOffset() {
-    return new THREE.Vector3(0, 12.5, 13.5).multiplyScalar(this.zoom);
+    return new THREE.Vector3(0, 9.15, 13.6).multiplyScalar(this.zoom);
   }
 
   private resize() {
     const w = innerWidth;
     const h = innerHeight;
-    this.renderer.setSize(w, h, false);
-    this.composer?.setSize(w, h);
+    // Keep a consistent pixel grid in the valley. HTML, text and the editor stay native.
+    const pixelScale = Math.min(1, 768 / Math.min(w, h));
+    const width = Math.round(w * pixelScale), height = Math.round(h * pixelScale);
+    this.renderer.setSize(width, height, false);
+    this.composer?.setSize(width, height);
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
   }
@@ -1034,14 +1135,17 @@ export class World {
       this.pendingHit = null;
     }
     if (!this.cinematic && !this.paused && !this.hold) this.movePlayer(dt);
-    else this.animatePlayer(dt, 0);
+    else {
+      this.velocity.set(0, 0, 0);
+      this.animatePlayer(dt, 0);
+    }
     if (!this.paused && this.keys.has("e") && this.nearest && "kind" in this.nearest) this.doInteract(this.nearest);
     this.updateNodes(dt);
     this.weather.update(dt, this.player.position);
     this.updateAmbient(dt);
-    this.updateFades(dt);
     this.updateBuild(dt);
     this.updateCamera(dt);
+    this.updateFades(dt);
     this.updatePrompt();
     for (const f of this.frameHooks) f(dt, this.time);
     this.particles.update(dt);
@@ -1065,14 +1169,27 @@ export class World {
         dir.set(0, 0, 0);
       }
     }
+    const v = this.velocity;
     let speed = 0;
     if (dir.lengthSq() > 0) {
       dir.normalize();
-      // Shift runs, and so does a long click-to-walk trip (easing into a walk near the end)
-      speed = k.has("shift") || (this.target !== null && this.target.distanceTo(this.player.position) > 7) ? 7.4 : 5.2;
+      // Blend out of a sprint on the approach. Slow the last step so a
+      // click target cannot be overshot on a long frame.
+      const distance = this.target?.distanceTo(this.player.position) ?? 0;
+      speed = k.has("shift") ? 7.4 : THREE.MathUtils.lerp(5.2, 7.4, THREE.MathUtils.smoothstep(distance, 5, 9));
+      if (this.target) speed = Math.min(speed, 10 * distance);
       this.facing = Math.atan2(dir.x, dir.z);
-      const next = this.player.position.clone().addScaledVector(dir, speed * dt);
+    }
+    // stepping up to a tree or rock has its own move
+    if (this.stepIn) v.set(0, 0, 0);
+    else steer(v, dir.x * speed, dir.z * speed, dt);
+    speed = 0;
+    if (dt > 0 && v.lengthSq() > 1e-4) {
+      const next = this.player.position.clone().addScaledVector(v, dt);
       this.resolve(next);
+      // a wall takes the push out of the stride
+      v.copy(next).sub(this.player.position).divideScalar(dt);
+      speed = v.length();
       this.player.position.copy(next);
     }
     this.animatePlayer(dt, speed);
@@ -1099,9 +1216,8 @@ export class World {
   }
 
   private animatePlayer(dt: number, speed: number) {
-    let dRot = this.facing - this.player.rotation.y;
-    dRot = Math.atan2(Math.sin(dRot), Math.cos(dRot));
-    this.player.rotation.y += dRot * Math.min(1, dt * 12);
+    this.heading.x = this.player.rotation.y;
+    this.player.rotation.y = this.heading.turn(this.facing, dt);
     // cast while a stage builds, talk while a dialogue is open; look at whoever is in reach
     if (this.talkTo && !this.paused) this.talkTo = null;
     const loop = this.building ? "cast" : this.talkTo ? "talk" : "idle";
@@ -1169,7 +1285,12 @@ export class World {
     }
     this.particles.wind.set(dir.x, 0, dir.y).multiplyScalar(0.2 + w * 2.6);
     // lanterns glow brighter at dusk, at night and under rain clouds
-    const boost = 1 + this.weather.lamps * 1.3;
+    const boost = 1.14 + this.weather.lamps * .78;
+    lanternStrength.value = this.weather.lamps;
+    for (const [id, site] of this.sites) {
+      const interior = site.shown >= SITES[id].litAt ? this.weather.lamps * 1.22 : 0;
+      for (const pane of site.panes) pane.emissiveIntensity = interior;
+    }
     for (const m of this.glows) m.emissiveIntensity = m.userData.glow > 1 ? m.userData.glow * boost : m.userData.glow;
     for (const l of this.lamps) l.intensity = l.userData.base * (0.8 + this.weather.lamps * 1.7);
     // butterflies shelter from rain and settle for the night
@@ -1191,18 +1312,15 @@ export class World {
       const toPlayer = Math.atan2(this.player.position.x - PIP_POS.x, this.player.position.z - PIP_POS.z);
       const near = this.player.position.distanceTo(PIP_POS) < 7;
       this.pip.rotation.y = THREE.MathUtils.lerp(this.pip.rotation.y, near ? toPlayer : -0.6, Math.min(1, dt * 3));
-      if (head) {
-        head.position.y = (head.userData.y ??= head.position.y) + Math.sin(t * 2.2) * 0.03;
+      if (this.pipRig) this.pipRig.update(t, dt, near);
+      else if (head) {
+        head.position.y = (head.userData.y ??= head.position.y) + Math.sin(t * 2.2) * 0.015;
         head.rotation.z = Math.sin(t * 1.3) * 0.12;
       }
       // Pip blinks, and blinks again on turning to the player
       if (near !== this.pip.userData.near) this.pipEyes?.blink();
       this.pip.userData.near = near;
       this.pipEyes?.update(dt);
-      for (let i = 1; i <= 8; i++) {
-        const s = this.pip.getObjectByName(`seg_${String(i).padStart(2, "0")}`);
-        if (s) s.scale.setScalar(1 + Math.sin(t * 2.2 - i * 0.5) * 0.04);
-      }
     }
     // villagers (anim.ts): the head turns to the player first and the body follows; they wave
     // hello when the player comes close (the player waves back) and gesture while talking
@@ -1210,7 +1328,7 @@ export class World {
       const d = this.player.position.distanceTo(v.position);
       const near = d < 5;
       const to = Math.atan2(this.player.position.x - v.position.x, this.player.position.z - v.position.z);
-      v.rotation.y = lerpAngle(v.rotation.y, near ? to : v.userData.rot, Math.min(1, dt * 3));
+      v.rotation.y = (v.userData.heading as Spring).turn(near ? to : v.userData.rot, dt);
       const a = this.animators.get(id);
       if (!a) continue;
       a.lookAt(near ? to - v.rotation.y : null);
@@ -1252,12 +1370,14 @@ export class World {
       this.smokeTimer -= dt;
       if (this.smokeTimer <= 0) {
         this.smokeTimer = 0.45;
-        this.particles.smoke(TAVERN_POS.clone().add(new THREE.Vector3(2.4, 8, -1.3)));
+        this.particles.smoke(TAVERN_POS.clone().add(new THREE.Vector3(-4.37, 9.46, -1.22)));
       }
     }
-    // keep the shadow camera centred on the player
-    this.sun.position.copy(this.player.position).addScaledVector(ATMOS.sunDir, 50);
-    this.sun.target.position.copy(this.player.position);
+    // A build can take place across the valley from the player at the rune.
+    // Track the shot so distant steps and eaves keep their contact shadows.
+    const focus = this.cinematic?.look ?? this.player.position;
+    this.sun.position.copy(focus).addScaledVector(ATMOS.sunDir, 50);
+    this.sun.target.position.copy(focus);
   }
 
   private updateBuild(dt: number) {
@@ -1275,6 +1395,8 @@ export class World {
       m.position.y = b.base[i].y + (1 - t) * 2.5;
     });
     if (doneAll) {
+      const building = this.sites.get(b.id)!;
+      building.settle(building.shown);
       this.particles.sparkles(b.at, 30, 4);
       this.building = null;
     }
@@ -1293,11 +1415,21 @@ export class World {
       look = this.player.position.clone().add(new THREE.Vector3(0, 1, 0));
       pos = this.player.position.clone().add(this.camOffset());
     }
+    // Widen the lens for portrait screens without moving the camera into
+    // trees or neighbouring buildings. Restore the walking lens on return.
+    const fov = c && this.camera.aspect < 1.5
+      ? 2 * THREE.MathUtils.radToDeg(Math.atan(Math.tan(THREE.MathUtils.degToRad(WALK_FOV / 2)) * 1.5 / this.camera.aspect))
+      : WALK_FOV;
+    if (Math.abs(this.camera.fov - fov) > .001) {
+      this.camera.fov = THREE.MathUtils.lerp(this.camera.fov, fov, Math.min(1, dt*6));
+      this.camera.updateProjectionMatrix();
+    }
     this.cam.lerp(pos, Math.min(1, dt * (c ? 2 : 5)));
     this.camera.position.copy(this.cam);
     const curLook = (this.camera.userData.look ??= look.clone()) as THREE.Vector3;
     curLook.lerp(look, Math.min(1, dt * (c ? 2 : 6)));
     this.camera.lookAt(curLook);
+    this.sightTarget.copy(c ? this.camera.position : look);
   }
 
   private updatePrompt() {
@@ -1338,6 +1470,7 @@ export class World {
 
   /** Where the player stands, for the dev hook. */
   teleport(x: number, z: number) {
+    this.velocity.set(0, 0, 0);
     this.player.position.set(x, 0, z);
   }
 

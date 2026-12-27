@@ -706,7 +706,8 @@ export class FishingTrip {
     const armL = pl.getObjectByName("arm_l");
     if (!hold || !armL) return w.playerPos.add(V(0, 1.75, 0));
     const r = hold.getWorldPosition(new THREE.Vector3());
-    const l = armL.localToWorld(V(-hold.position.x, hold.position.y, hold.position.z));
+    const l = pl.getObjectByName("grip_l")?.getWorldPosition(new THREE.Vector3())
+      ?? armL.localToWorld(V(-hold.position.x, hold.position.y, hold.position.z));
     const f = w.playerFacing;
     // between the two mittens, a hand's width in front so the catch sits in them, not through them
     return r.add(l).multiplyScalar(0.5).add(V(Math.sin(f) * 0.1, 0.03, Math.cos(f) * 0.1));

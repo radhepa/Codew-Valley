@@ -12,7 +12,7 @@ import { CLOCKTOWER } from "./clocktower.ts";
 import { GUILDHALL } from "./guildhall.ts";
 import { OBSERVATORY } from "./observatory.ts";
 
-// Every question template Wren can ask (see ../README.md). One file per building's Python;
+// Every question template Daria can ask (see ../README.md). One file per building's Python;
 // a mixed question lives with the latest building it uses.
 export const TEMPLATES: Template[] = [
   ...TAVERN,

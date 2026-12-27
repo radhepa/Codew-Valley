@@ -59,7 +59,7 @@ export const DOCK: Building = {
   blurb: "A pier over the pond, nets in the sun, and an old bell waiting under the water.",
   villager: { name: "Marlo", model: "fisher", arrives: "start" },
   opening: [
-    "Wren: Founder! There's an old man sitting on our shore. He's been there since dawn and he hasn't moved once. I think he's fishing. Or asleep. Possibly both.",
+    "Daria: Founder! There's an old man sitting on our shore. He's been there since dawn and he hasn't moved once. I think he's fishing. Or asleep. Possibly both.",
     "Marlo: ...Both, some days. Morning. Marlo. Heard there was a pond over the ridge with nobody fishing it. Seemed a shame.",
     "Marlo: Pushed my boat here on a handcart. She complained the whole way. Boats do.",
     "Marlo: My gran used to tell me about a valley like this one. Willows on the water. A bell under a lake that rang on its own. ...Daft story. I still listen, mind.",
@@ -72,7 +72,7 @@ export const DOCK: Building = {
     "*DONNNG.* Oh! Oh, feel that! It went right through the rune stone. Right through Pip's scales! Pip is glowing. Is Pip glowing? Pip is definitely glowing.",
     "Marlo: Gran said it rang for anyone learning something new. ...I thought that was a story for children.",
     "Bram: I heard that from the kitchen! Dropped a whole ladle of stew. Worth it.",
-    "Wren: I heard it from the top of the mill! Is it going to do that every time?",
+    "Daria: I heard it from the top of the mill! Is it going to do that every time?",
     "It is! From now on, every time a rune comes right, Willowmere's old bell will ring. Home again, after all this time.",
     "Marlo: ...Here. A spare rod. It was Gran's. Casts a bit to the left. So did she. The fish in this pond have had it easy for a long while. Let's see how they like company.",
   ],

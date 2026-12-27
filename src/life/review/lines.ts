@@ -1,4 +1,4 @@
-// Wren's words for the daily question, in her voice: brisk, practical, weather first,
+// Daria's words for the daily question, in her voice: brisk, practical, weather first,
 // everything an if/else, "Why not both?". Pick with pickLine so the same day says the same.
 
 export const WREN_LINES = {
@@ -48,7 +48,7 @@ export const WREN_LINES = {
   /** Extra practice solved. */
   extraDone: ["Nicely done. That one goes in the journal, not the basket.", "Good. Sharp as a new sickle."],
   /** The Sharpness page. */
-  journal: ["Wren's field notes on what you know. Green is fresh. Droopy wants a little water."],
+  journal: ["Daria's field notes on what you know. Green is fresh. Droopy wants a little water."],
 };
 
 /** Pick a line by a number (a day, a seed) so the same moment always says the same thing. */

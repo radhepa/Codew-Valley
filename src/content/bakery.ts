@@ -76,10 +76,10 @@ export const BAKERY: Building = {
   blurb: "A domed brick oven and the smell of warm bread all day long.",
   villager: { name: "Hazel", model: "baker", arrives: "start" },
   opening: [
-    "Lord Vane's writ is still nailed to the market post. Pip has read it eleven times. It doesn't get any shorter.",
-    "But this morning Sable's traders brought another letter, with a real wax seal: the King's. Ssso listen. A royal charter can be granted to any valley that proves it is a **real town**.",
+    "Lord Chuck's writ is still nailed to the market post. Pip has read it eleven times. It doesn't get any shorter.",
+    "But this morning Myriam's traders brought another letter, with a real wax seal: the King's. Ssso listen. A royal charter can be granted to any valley that proves it is a **real town**.",
     "The proof: bread, a forge, records kept properly, a healer and a hall. And first of all, the King's envoy is coming to a feast. A feast needs bread. Lots of bread.",
-    "Hazel: Is this the valley that wants a baker? Sable's notice said 'urgent, royal, bring your own yeast'. I brought my own yeast.",
+    "Hazel: Is this the valley that wants a baker? Myriam's notice said 'urgent, royal, bring your own yeast'. I brought my own yeast.",
     "Hazel: Hazel. I bake. I measure. I don't do loud entrances, so this is as loud as I get.",
     "A baker! Bram will be so pleased. Bram runs the Sleepy Serpent, our tavern. Big man, big laugh, tells every story twice...",
     "Hazel: ...Burns the onions. Yes. I know Bram. He's my brother. We haven't spoken in ten years. Where would you like the oven?",
@@ -462,7 +462,7 @@ while n > 0:
     print(n)
     n -= 1
 print("Heave!")`],
-      done: "Hazel: Eleven rafters, sixty apart. I measured every one. Wren says I'm 'thorough'. Wren says it like it's a warning.",
+      done: "Hazel: Eleven rafters, sixty apart. I measured every one. Daria says I'm 'thorough'. Daria says it like it's a warning.",
     },
     {
       id: "b05-plaster",
@@ -471,7 +471,7 @@ print("Heave!")`],
       topic: "accumulators",
       cost: { wood: 1, stone: 5 },
       intro: [
-        "Hazel: Wren's come over to mix the plaster. She asked how much. I said 'enough'. She said that isn't a number. She's right, which is annoying.",
+        "Hazel: Daria's come over to mix the plaster. She asked how much. I said 'enough'. She said that isn't a number. She's right, which is annoying.",
         "To add things up in a loop, keep a running total: make a variable **before** the loop, starting at 0, and add to it in every round. That's an **accumulator**.",
         "Counting is the same trick: start at 0 and add 1, but only in the rounds where your `if` says so.",
         "`sum()` from the market adds a whole list in one go, but it can't help when some items count double. That needs you.",
@@ -567,7 +567,7 @@ for area in panels:
     print(area)
 print("Buckets: 34")
 print("Second coats: 2")`],
-      done: "Hazel: Thirty-four buckets, exactly. Wren mixed thirty-five. She says the spare one is 'for luck'. I've told her what I think of luck.",
+      done: "Hazel: Thirty-four buckets, exactly. Daria mixed thirty-five. She says the spare one is 'for luck'. I've told her what I think of luck.",
     },
     {
       id: "b06-keystone",
@@ -685,7 +685,7 @@ print("Keystone: 21 cm, bricks picked up: 4")`],
       topic: "building a new list",
       cost: { wood: 6, stone: 1 },
       intro: [
-        "While Wren hangs the green door, Hazel sits at the trestle with her recipe card and a pencil behind her ear.",
+        "While Daria hangs the green door, Hazel sits at the trestle with her recipe card and a pencil behind her ear.",
         "Hazel: My card makes one batch. The envoy's feast needs a great deal more. I am not crossing out my card to do it. Write the new amounts somewhere new.",
         "To make a new list from an old one: start an empty list `[]` before the loop, and every round `append` a changed item to it. The old list stays exactly as it was.",
       ],

@@ -416,7 +416,7 @@ export const BAKERY: Template[] = [
           title: "Hazel's Shopping List",
           topic: "lists and for loops",
           task: [
-            "`stock` is what Sable has on the stall; `wanted` is Hazel's shopping list (she sometimes writes a thing twice).",
+            "`stock` is what Myriam has on the stall; `wanted` is Hazel's shopping list (she sometimes writes a thing twice).",
             "Make a list of the things Hazel wants that the stall doesn't have, each written only once, in A-to-Z order.",
             "Print that list (an empty list if nothing is missing).",
           ],
@@ -450,8 +450,8 @@ export const BAKERY: Template[] = [
         title: "After the Morning Rush",
         topic: "lists and for loops",
         task: [
-          "`stall` lists the crates on Sable's stall, one crop per crate. `sold` lists what was sold this morning, one crate per entry.",
-          "Take one crate off the stall for each sale. If something was sold that isn't on the stall (Sable sold it from the cart), leave the stall alone for that one.",
+          "`stall` lists the crates on Myriam's stall, one crop per crate. `sold` lists what was sold this morning, one crate per entry.",
+          "Take one crate off the stall for each sale. If something was sold that isn't on the stall (Myriam sold it from the cart), leave the stall alone for that one.",
           "Then print the stall's crates in A-to-Z order.",
         ],
         data: { stall, sold },

@@ -3,13 +3,13 @@ import { CROPS, PEOPLE, seedOf, type Rng } from "../rng.ts";
 
 // The Observatory: searching, sorting by hand, sort keys, recursion, generators, and small whole programs.
 
-/** Villagers who can be listed (Wren asks the question, so she never is the answer). */
-const FOLK = PEOPLE.filter((p) => p !== "Wren");
+/** Villagers who can be listed (Daria asks the question, so she never is the answer). */
+const FOLK = PEOPLE.filter((p) => p !== "Daria");
 const CHORES = ["weeding", "milking", "baking", "mending", "sweeping", "fishing", "feeding hens", "chopping wood"];
-const NO_INDEX: [string, string] = ["^(?![\\s\\S]*\\.index\\()", "Walk the list yourself today, without .index(): Wren wants to see the search."];
-const NO_SORT: [string, string] = ["^(?![\\s\\S]*(\\bsorted\\(|\\.sort\\())", "Do the sorting by hand today, with no sorted() or .sort(): Wren wants to see every swap."];
+const NO_INDEX: [string, string] = ["^(?![\\s\\S]*\\.index\\()", "Walk the list yourself today, without .index(): Daria wants to see the search."];
+const NO_SORT: [string, string] = ["^(?![\\s\\S]*(\\bsorted\\(|\\.sort\\())", "Do the sorting by hand today, with no sorted() or .sort(): Daria wants to see every swap."];
 const csv = (rows: [string, string, number][]) => "name,crop,kilos\n" + rows.map((x) => x.join(",")).join("\n") + "\n";
-/** A starter line that changes with today's file: Wren's own answer is remembered by its code, so code that only reads files needs one. */
+/** A starter line that changes with today's file: Daria's own answer is remembered by its code, so code that only reads files needs one. */
 const bookLine = (text: string) => `# Harvest book no. ${10000 + (seedOf(text) % 90000)}`;
 
 /** Two names where the first comes later in the alphabet (so ties expose the tie-break). */
@@ -36,7 +36,7 @@ export const OBSERVATORY: Template[] = [
           title: "The Seed Cabinet",
           topic: "linear search",
           task: [
-            "Wren's seed cabinet has a row of drawers. A list of what's in each drawer, from the left, is called `drawers`.",
+            "Daria's seed cabinet has a row of drawers. A list of what's in each drawer, from the left, is called `drawers`.",
             `Write a function \`${fn}(drawers, wanted)\` that hands back the place of the first drawer holding \`wanted\` (places count from 0), or -1 when no drawer holds it.`,
             "Walk the drawers yourself, one by one.",
           ],
@@ -58,7 +58,7 @@ export const OBSERVATORY: Template[] = [
             "`for i in range(len(eggs)):` walks the places; `return i` stops the whole function as soon as you find what you want.",
             `In the loop, \`if drawers[i] == wanted: return i\`; after the loop, \`return ___\``,
           ],
-          needs: [["def\\s+" + fn + "\\s*\\(", `Wren asks for a function named ${fn}.`], NO_INDEX],
+          needs: [["def\\s+" + fn + "\\s*\\(", `Daria asks for a function named ${fn}.`], NO_INDEX],
           advice: "Hand back a place number, or -1.",
           codex: ["searching"],
         };
@@ -95,7 +95,7 @@ export const OBSERVATORY: Template[] = [
             "`for i in range(len(jars)):` walks the places, `jars[i]` is the item there, and `return i` stops as soon as one passes the test.",
             `In the loop, \`if stars[i] ___ limit: return i\`; after the loop, \`return -1\``,
           ],
-          needs: [["def\\s+" + fn + "\\s*\\(", `Wren asks for a function named ${fn}.`], NO_INDEX],
+          needs: [["def\\s+" + fn + "\\s*\\(", `Daria asks for a function named ${fn}.`], NO_INDEX],
           advice: "Hand back a place number, or -1.",
           codex: ["searching"],
         };
@@ -107,7 +107,7 @@ export const OBSERVATORY: Template[] = [
         title: "Halving the Shelf",
         topic: "binary search",
         task: [
-          "Odo's star charts stand on a long shelf, sorted from shortest to tallest, and no two are the same height.",
+          "Otto's star charts stand on a long shelf, sorted from shortest to tallest, and no two are the same height.",
           `Write a function \`${fn}(heights, target)\` that hands back the place (counting from 0) of the chart that is \`target\` tall, or -1 when there is none.`,
           "Be quick about it: look at the middle of the part still left each time, and throw away the half it can't be in.",
         ],
@@ -128,7 +128,7 @@ export const OBSERVATORY: Template[] = [
           "With `lo = 0` and `hi = len(row) - 1`, `mid = (lo + hi) // 2` is the middle. If `row[mid]` is too small, the answer is to the right: `lo = mid + 1`.",
           `\`while lo ___ hi:\`, then look at \`mid = (lo + hi) // 2\` and move \`lo\` or \`hi\`.`,
         ],
-        needs: [["def\\s+" + fn + "\\s*\\(", `Wren asks for a function named ${fn}.`], ["\\bwhile\\b", "Let a while loop keep halving until the markers cross."], ["//\\s*2", "Look at the middle each time: halfway between the two markers."], NO_INDEX],
+        needs: [["def\\s+" + fn + "\\s*\\(", `Daria asks for a function named ${fn}.`], ["\\bwhile\\b", "Let a while loop keep halving until the markers cross."], ["//\\s*2", "Look at the middle each time: halfway between the two markers."], NO_INDEX],
         advice: "Hand back a place number, or -1.",
         codex: ["binary-search", "searching"],
       };
@@ -172,7 +172,7 @@ export const OBSERVATORY: Template[] = [
             "`row[:]` is a copy of `row`. `row[a], row[b] = row[b], row[a]` swaps two items. Remember where the smallest so far is, not just its value.",
             "For each `i`, look at every `j` in `range(i + 1, ___)` for something lighter, then swap it into place `i`.",
           ],
-          needs: [["def\\s+" + fn + "\\s*\\(", `Wren asks for a function named ${fn}.`], NO_SORT],
+          needs: [["def\\s+" + fn + "\\s*\\(", `Daria asks for a function named ${fn}.`], NO_SORT],
           advice: "A new list, lightest first, and the old one untouched.",
           codex: ["sorting-algorithms"],
         };
@@ -197,9 +197,9 @@ export const OBSERVATORY: Template[] = [
         plan: ["Decide what to sort by", "Print the names in that order"],
         body,
         variants: [
-          { data: { sacks: [tup(p, 20), tup(q, 20), tup("Odo", 31)] }, note: "Two sacks weigh the same." },
+          { data: { sacks: [tup(p, 20), tup(q, 20), tup("Otto", 31)] }, note: "Two sacks weigh the same." },
           { data: { sacks: [tup(p, 5)] }, note: "Just one sack." },
-          { data: { sacks: [tup("Tock", 12), tup("Bram", 30), tup("Pip", 12), tup("Hazel", 12)] }, note: "Three sacks tie." },
+          { data: { sacks: [tup("Emil", 12), tup("Bram", 30), tup("Pip", 12), tup("Hazel", 12)] }, note: "Three sacks tie." },
         ],
         wrong: [
           "for name, kg in sorted(sacks, key=lambda s: (s[1], s[0]), reverse=True):\n    print(name)",
@@ -232,7 +232,7 @@ export const OBSERVATORY: Template[] = [
           title: "Baskets in Baskets",
           topic: "recursion over nested lists",
           task: [
-            "Wren's stores are a muddle: some baskets hold apples' weights as numbers, some hold smaller baskets, which hold numbers or yet smaller baskets, as deep as you like.",
+            "Daria's stores are a muddle: some baskets hold apples' weights as numbers, some hold smaller baskets, which hold numbers or yet smaller baskets, as deep as you like.",
             `Write a function \`${fn}(pile)\` that hands back the total of every number in the pile, however deep it sits.`,
             "Let the function handle the baskets inside by calling itself.",
           ],
@@ -253,7 +253,7 @@ export const OBSERVATORY: Template[] = [
             "`isinstance(thing, list)` says whether you're holding another list. A function may call itself on the smaller part and use what it hands back.",
             `For each \`x\`: if it's a list, \`total += ___(x)\`; otherwise \`total += x\`.`,
           ],
-          needs: [["def\\s+" + fn + "\\s*\\(", `Wren asks for a function named ${fn}.`], [`${fn}\\s*\\([\\s\\S]*${fn}\\s*\\(`, `Let ${fn} call itself for the baskets inside baskets.`]],
+          needs: [["def\\s+" + fn + "\\s*\\(", `Daria asks for a function named ${fn}.`], [`${fn}\\s*\\([\\s\\S]*${fn}\\s*\\(`, `Let ${fn} call itself for the baskets inside baskets.`]],
           advice: "Hand back one total.",
           codex: ["recursion-data", "recursion"],
         };
@@ -285,7 +285,7 @@ export const OBSERVATORY: Template[] = [
             "`yield n` hands out n and pauses. `next(gen)` asks for one value; `next(gen, 0)` gives 0 when nothing is left; `list(gen)` collects them all.",
             "In the loop, when `rain[i] >= limit`, `yield ___`",
           ],
-          needs: [["def\\s+" + fn + "\\s*\\(", `Wren asks for a generator named ${fn}.`], ["\\byield\\b", "This one is generator practice: hand the days out one at a time with yield."]],
+          needs: [["def\\s+" + fn + "\\s*\\(", `Daria asks for a generator named ${fn}.`], ["\\byield\\b", "This one is generator practice: hand the days out one at a time with yield."]],
           advice: "Day numbers count from 1.",
           codex: ["generators", "generator-expressions"],
         };
@@ -305,7 +305,7 @@ export const OBSERVATORY: Template[] = [
         body,
         drive: `g = sowing_days(${start}, ${gap})\nprint(next(g), next(g), next(g))\nprint(first_after(${start}, ${gap}, ${day}))`,
         variants: [
-          { drive: `print(first_after(3, 5, 18))\nprint(first_after(10, 4, 2))`, note: "Day 18 is itself a sowing day: Wren wants the one after. Then a day before the first sowing." },
+          { drive: `print(first_after(3, 5, 18))\nprint(first_after(10, 4, 2))`, note: "Day 18 is itself a sowing day: Daria wants the one after. Then a day before the first sowing." },
           { drive: `print(first_after(1, 3, 500))`, note: "A day far into the year." },
         ],
         wrong: [
@@ -318,7 +318,7 @@ export const OBSERVATORY: Template[] = [
           "`while True:` with a `yield` inside never ends, safely. `next(n for n in nums if n > 10)` gives the first value that passes the test and looks no further.",
           "`return next(d for d in sowing_days(start, gap) if d ___ day)`",
         ],
-        needs: [["def\\s+sowing_days\\s*\\(", "Wren asks for a generator named sowing_days."], ["\\byield\\b", "Hand the days out one at a time with yield."], ["def\\s+first_after\\s*\\(", "Wren asks for a function named first_after."], ["next\\(", "Take days from the generator with next()."]],
+        needs: [["def\\s+sowing_days\\s*\\(", "Daria asks for a generator named sowing_days."], ["\\byield\\b", "Hand the days out one at a time with yield."], ["def\\s+first_after\\s*\\(", "Daria asks for a function named first_after."], ["next\\(", "Take days from the generator with next()."]],
         advice: "The first sowing day strictly after the given day.",
         codex: ["generator-expressions", "generators"],
       };
@@ -336,9 +336,9 @@ export const OBSERVATORY: Template[] = [
       const what = by === "crop" ? "crop" : "villager";
       const tie: [string, string, number][] =
         by === "crop"
-          ? [["Odo", "wheat", 10], ["Pip", "mint", 6], ["Bram", "garlic", 4], ["Odo", "carrot", 9], ["Hazel", "mint", 4]]
-          : [["Tock", "wheat", 8], ["Bram", "mint", 5], ["Tock", "garlic", 2], ["Bram", "carrot", 5], ["Sable", "mint", 3], ["Ingrid", "wheat", 1]];
-      const two: [string, string, number][] = [["Rook", "potato", 7], ["Mirela", "chamomile", 3], ["Rook", "potato", 2]];
+          ? [["Otto", "wheat", 10], ["Pip", "mint", 6], ["Bram", "garlic", 4], ["Otto", "carrot", 9], ["Hazel", "mint", 4]]
+          : [["Emil", "wheat", 8], ["Bram", "mint", 5], ["Emil", "garlic", 2], ["Bram", "carrot", 5], ["Myriam", "mint", 3], ["Ingrid", "wheat", 1]];
+      const two: [string, string, number][] = [["Rook", "potato", 7], ["Luciana", "chamomile", 3], ["Rook", "potato", 2]];
       const body = `import csv\n\ntotals = {}\nwith open("harvest.csv") as f:\n    for row in csv.DictReader(f):\n        key = row["${by}"]\n        totals[key] = totals.get(key, 0) + int(row["kilos"])\n\n\ndef heaviest_first(key):\n    return (-totals[key], key)\n\n\nfor key in sorted(totals, key=heaviest_first)[:3]:\n    print(f"{key}: {totals[key]}")`;
       return {
         title: "The Week's Top Three",
@@ -404,7 +404,7 @@ export const OBSERVATORY: Template[] = [
           drive: `print(ranking([${list.join(", ")}]))`,
           variants: [
             { drive: `print(ranking([]))\nprint(ranking([Angler("${q}", 2)]))`, note: "Nobody fished; then just one angler." },
-            { drive: `print(ranking([Angler("Tock", 5), Angler("Bram", 5), Angler("Pip", 5), Angler("Odo", 9)]))`, note: "Three anglers tie." },
+            { drive: `print(ranking([Angler("Emil", 5), Angler("Bram", 5), Angler("Pip", 5), Angler("Otto", 9)]))`, note: "Three anglers tie." },
           ],
           wrong: [
             cls + "def ranking(anglers):\n    return [a.name for a in sorted(anglers, key=lambda a: (a.fish, a.name), reverse=True)]",
@@ -417,7 +417,7 @@ export const OBSERVATORY: Template[] = [
             "`sorted(cakes, key=cheap_then_tall)` with `def cheap_then_tall(c): return (c.price, -c.height)` sorts by price, then tallest first on a tie.",
             "`def by_catch(a): return (___, a.name)`, then the names from `sorted(anglers, key=by_catch)`.",
           ],
-          needs: [["class\\s+Angler\\b", "Wren asks for a class named Angler."], ["def\\s+ranking\\s*\\(", "Wren asks for a function named ranking."]],
+          needs: [["class\\s+Angler\\b", "Daria asks for a class named Angler."], ["def\\s+ranking\\s*\\(", "Daria asks for a function named ranking."]],
           advice: "A list of names, most fish first.",
           codex: ["sort-keys", "object-lists"],
         };
@@ -453,7 +453,7 @@ export const OBSERVATORY: Template[] = [
           "`def cheap_then_tall(c): return (c.price, -c.height)` as a key sorts by price, then tallest first on a tie. `def __str__(self):` hands back the text a print shows.",
           "`def shelf_key(s): return (s.crop, ___)`, then `return sorted(sacks, key=shelf_key)`.",
         ],
-        needs: [["class\\s+Sack\\b", "Wren asks for a class named Sack."], ["def\\s+shelf_order\\s*\\(", "Wren asks for a function named shelf_order."], ["def\\s+__str__\\s*\\(", "Printing a sack should show its text: that's what __str__ is for."]],
+        needs: [["class\\s+Sack\\b", "Daria asks for a class named Sack."], ["def\\s+shelf_order\\s*\\(", "Daria asks for a function named shelf_order."], ["def\\s+__str__\\s*\\(", "Printing a sack should show its text: that's what __str__ is for."]],
         advice: "Crops A to Z, heaviest first within a crop.",
         codex: ["sort-keys", "str-method"],
       };
@@ -472,14 +472,14 @@ export const OBSERVATORY: Template[] = [
       const body =
         "def plan_day(chores, free):\n    order = sorted([(mins, name) for name, mins in chores.items()])\n    done = []\n    i = 0\n    while i < len(order) and order[i][0] <= free:\n        free -= order[i][0]\n        done.append(order[i][1])\n        i += 1\n    return done";
       return {
-        title: "Planning Wren's Day",
+        title: "Planning Daria's Day",
         topic: "a small program: functions, while and a dictionary",
         task: [
-          "`chores` is a dictionary of today's chores and how many minutes each one takes. Wren has `free` minutes.",
-          "Write a function `plan_day(chores, free)` that hands back the list of chores Wren does, in the order she does them.",
+          "`chores` is a dictionary of today's chores and how many minutes each one takes. Daria has `free` minutes.",
+          "Write a function `plan_day(chores, free)` that hands back the list of chores Daria does, in the order she does them.",
           "She does the shortest chore first, then the next shortest, and so on; two chores of the same length go in alphabetical order. She keeps going while the next chore still fits in the minutes she has left, and stops at the first one that doesn't.",
         ],
-        plan: ["Put the chores in Wren's order", "Walk them while there's time", "Hand back what she did"],
+        plan: ["Put the chores in Daria's order", "Walk them while there's time", "Hand back what she did"],
         body,
         drive: `print(plan_day(${JSON.stringify(chores)}, ${free}))`,
         variants: [
@@ -494,11 +494,11 @@ export const OBSERVATORY: Template[] = [
           body.replace("while i < len(order) and order[i][0] <= free:", "while i < len(order) and free > 0:"),
         ],
         hints: [
-          "Two jobs: first put the chores in Wren's order, then walk that order while there's still time. A loop that stops on a condition is a good fit for the walk.",
+          "Two jobs: first put the chores in Daria's order, then walk that order while there's still time. A loop that stops on a condition is a good fit for the walk.",
           "Tuples sort by their first item, then their second on a tie: `sorted([(3, \"plum\"), (1, \"fig\"), (3, \"apple\")])`. `while i < len(row) and row[i] <= left:` stops at the first that doesn't fit.",
           "`while i < len(order) and order[i][0] ___ free:` do it: take its minutes off `free`, add its name, and move on.",
         ],
-        needs: [["def\\s+plan_day\\s*\\(", "Wren asks for a function named plan_day."], ["\\bwhile\\b", "Walk the chores with a while loop: it stops at the first one that doesn't fit."]],
+        needs: [["def\\s+plan_day\\s*\\(", "Daria asks for a function named plan_day."], ["\\bwhile\\b", "Walk the chores with a while loop: it stops at the first one that doesn't fit."]],
         advice: "A list of chore names, in the order she does them.",
         codex: ["big-programs", "sort-keys", "while"],
       };

@@ -6,7 +6,7 @@ import { ORDER, learned, reviewSave, staleness, syncLearned } from "./memory.ts"
 import { TOPIC_NAME } from "./pool.ts";
 import { WREN_LINES, pickLine } from "./lines.ts";
 
-// The Sharpness page: Wren's field notes on what the founder knows. Every learned building's
+// The Sharpness page: Daria's field notes on what the founder knows. Every learned building's
 // Python is a plant, drawn in ink with a watercolour wash: upright and green when fresh,
 // drooping and straw-coloured when it hasn't been practised in a while. Unlearned ones are
 // seed markers. Nothing here is a score; it says what's worth practising.
@@ -142,7 +142,7 @@ export function sharpnessSheet(h: SharpnessHooks): HTMLElement {
   const root = el(`<div class="sheet modal sharp" role="dialog" aria-label="Sharpness">
     <div class="modal-head">
       <span class="mark">${reviewIcon("sprout")}</span>
-      <div class="titles"><div class="eyebrow">Wren's field notes</div><h2>Sharpness</h2></div>
+      <div class="titles"><div class="eyebrow">Daria's field notes</div><h2>Sharpness</h2></div>
       <button class="close" aria-label="Close">${icon("close")}</button>
     </div>
     <div class="sharp-body"></div>
@@ -193,7 +193,7 @@ export function sharpnessSheet(h: SharpnessHooks): HTMLElement {
     const go = el<HTMLButtonElement>(`<button class="btn">${reviewIcon("slate")} Practise ${due.length ? "what's wilting" : "something"}</button>`);
     go.addEventListener("click", () => h.practise(due.map((r) => r.id)));
     foot.append(go);
-  } else foot.append(el(`<p class="small">Finish the mill and Wren will start planting what you've learned.</p>`));
+  } else foot.append(el(`<p class="small">Finish the mill and Daria will start planting what you've learned.</p>`));
   body.append(foot);
   return root;
 }

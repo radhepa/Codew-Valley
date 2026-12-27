@@ -53,9 +53,9 @@ export const LIBRARY: Template[] = [
       const prices: Record<string, number> = {};
       for (const k of keys) prices[k] = r.int(2, 12);
       return {
-        title: "Sable's Board",
+        title: "Myriam's Board",
         topic: "in and KeyError",
-        task: ["`prices` maps each crop on Sable's board to its price in coins.", "Print the price of `crop`. If it isn't on the board, print `not sold here` instead."],
+        task: ["`prices` maps each crop on Myriam's board to its price in coins.", "Print the price of `crop`. If it isn't on the board, print `not sold here` instead."],
         data: { prices, crop: r.pick(keys) },
         plan: ["Is it on the board?", "Its price, or the not-sold words"],
         body: L("if crop in prices:", "    print(prices[crop])", "else:", '    print("not sold here")'),
@@ -112,7 +112,7 @@ export const LIBRARY: Template[] = [
       return {
         title: "Sold Out",
         topic: "removing entries",
-        task: [ledger, "Sable bought every sack of `crop`. Take it out of the ledger, if it's there at all.", "Print the ledger, then on the next line how many crops are left in it."],
+        task: [ledger, "Myriam bought every sack of `crop`. Take it out of the ledger, if it's there at all.", "Print the ledger, then on the next line how many crops are left in it."],
         data: { store, crop },
         plan: ["Take the crop out, if it's there", "Show the ledger and how many crops"],
         body: L("if crop in store:", "    del store[crop]", "print(store)", "print(len(store))"),
@@ -295,9 +295,9 @@ export const LIBRARY: Template[] = [
               data: { sacks: [{ who: "Bram", crop: "wheat", kg: 10 }, { who: "Hazel", crop: "mint", kg: 4 }, { who: "Hazel", crop: "wheat", kg: 6 }] },
               note: "Bram and Hazel both brought 10 kilos: Bram appeared first.",
             },
-            { data: { sacks: [{ who: "Odo", crop: "garlic", kg: 7 }] }, note: "Only one sack today." },
+            { data: { sacks: [{ who: "Otto", crop: "garlic", kg: 7 }] }, note: "Only one sack today." },
             {
-              data: { sacks: [{ who: "Tock", crop: "potato", kg: 9 }, { who: "Sable", crop: "mint", kg: 6 }, { who: "Sable", crop: "carrot", kg: 6 }] },
+              data: { sacks: [{ who: "Emil", crop: "potato", kg: 9 }, { who: "Myriam", crop: "mint", kg: 6 }, { who: "Myriam", crop: "carrot", kg: 6 }] },
               note: "The heaviest single sack isn't the biggest total.",
             },
           ],
@@ -361,7 +361,7 @@ export const LIBRARY: Template[] = [
         if (r.chance(0.5)) sales[keys[keys.length - 1]] = sales[keys[0]];
         const print = L("for name in ranked[:n]:", '    print(f"{name}: {sales[name]}")');
         return {
-          title: "Odo's Best Sellers",
+          title: "Otto's Best Sellers",
           topic: "sorting dictionaries",
           task: [
             "`sales` maps each crop to how many sacks of it sold this season.",
@@ -398,10 +398,10 @@ export const LIBRARY: Template[] = [
       const right = build("1", "    index[c].append(day)");
       const show = L("for c in sorted(index):", '    print(f"{c}: {index[c]}")');
       return {
-        title: "Odo's Index",
+        title: "Otto's Index",
         topic: "building an index",
         task: [
-          "`days` lists the crop Sable sold most of on each market day, in order (the first is day 1).",
+          "`days` lists the crop Myriam sold most of on each market day, in order (the first is day 1).",
           "Build an index: for every crop, the list of days it was the best seller.",
           "Print one line per crop in A-to-Z order: the crop, a colon and a space, then its list of days.",
         ],
@@ -524,7 +524,7 @@ export const LIBRARY: Template[] = [
         variants: [
           { data: { sellers: ["Hazel", "Bram", "Hazel", "Bram"], loaves: [5, 3, 2, 4] }, note: "Both bakers sold 7: the one who appears first wins." },
           { data: { sellers: ["Pip"], loaves: [6] }, note: "One sale today." },
-          { data: { sellers: ["Tock", "Sable", "Sable"], loaves: [9, 6, 6] }, note: "No single sale tells you the totals." },
+          { data: { sellers: ["Myriam", "Emil", "Emil"], loaves: [9, 6, 6] }, note: "No single sale tells you the totals." },
         ],
         wrong: [
           L(tally, pick(cmp + "=")),
@@ -572,7 +572,7 @@ export const LIBRARY: Template[] = [
             "`def light(jars, most):` can walk `for name, n in jars.items():`, append the names it wants to a list, and `return` that list after the loop.",
             "Inside the loop: `if n ___ low:` append the crop; after the loop, `return out`.",
           ],
-          needs: [["def\\s+restock\\s*\\(", "Wren asks for a function named restock."]],
+          needs: [["def\\s+restock\\s*\\(", "Daria asks for a function named restock."]],
           advice: "Hand the list back with return.",
           codex: ["list-functions", "dict-loops"],
         };
@@ -600,7 +600,7 @@ export const LIBRARY: Template[] = [
           "`for name, n in jars.items():` walks one dictionary while `costs.get(name, 0)` looks the same name up in another, with 0 if it's missing.",
           "Inside the loop: `total += n * prices.get(crop, ___)`; after it, `return total`.",
         ],
-        needs: [["def\\s+worth\\s*\\(", "Wren asks for a function named worth."]],
+        needs: [["def\\s+worth\\s*\\(", "Daria asks for a function named worth."]],
         advice: "Hand the coins back with return.",
         codex: ["list-functions", "dict-safe"],
       };

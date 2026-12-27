@@ -18,7 +18,7 @@ export const MILL: Template[] = [
           title: "A Milling Day?",
           topic: "and / not",
           task: [
-            "Wren only grinds when the sails can turn and the grain stays dry.",
+            "Daria only grinds when the sails can turn and the grain stays dry.",
             `\`wind\` is today's wind in km/h, and \`raining\` says whether it rains. She grinds when the wind is ${calm} or more and it isn't raining.`,
             "Print True if she grinds today and False if she doesn't.",
           ],
@@ -74,7 +74,7 @@ export const MILL: Template[] = [
         topic: "or",
         task: [
           "The millstones can turn by wind, or by hand if enough neighbours come to push the bars.",
-          `\`wind\` is today's wind in km/h and \`helpers\` is how many neighbours came. Wren grinds when the wind is ${calm} or more, or when at least ${n} helpers came.`,
+          `\`wind\` is today's wind in km/h and \`helpers\` is how many neighbours came. Daria grinds when the wind is ${calm} or more, or when at least ${n} helpers came.`,
           "Print True if she grinds today and False if not.",
         ],
         data: { wind: r.int(calm - 6, calm + 6), helpers: r.int(0, n + 2) },
@@ -87,7 +87,7 @@ export const MILL: Template[] = [
         ],
         wrong: [`print(wind >= ${calm} and helpers >= ${n})`, `print(wind >= ${calm} or helpers > ${n})`, `print(wind > ${calm} or helpers >= ${n})`],
         hints: [
-          "Either way works for Wren. Ask the two questions separately, then join them.",
+          "Either way works for Daria. Ask the two questions separately, then join them.",
           "`sunny or warm` is True when at least one of them is True. `>=` means 'at least'.",
           `\`print(wind >= ${calm} ___ helpers >= ${n})\``,
         ],
@@ -101,7 +101,7 @@ export const MILL: Template[] = [
     topics: ["mill"],
     difficulty: 1,
     make(r): Spec {
-      const [a, b, c, d] = r.sample(PEOPLE.filter((p) => p !== "Wren"), 4);
+      const [a, b, c, d] = r.sample(PEOPLE.filter((p) => p !== "Daria"), 4);
       const [kg1, kg2] = r.ints(2, 20, 90);
       const crop = r.pick(["pumpkin", "potato", "cabbage", "carrot"]);
       const story = `Two neighbours are weighing their ${crop} harvests at the mill. The starter holds each name and the kilos that go with it.`;
@@ -164,7 +164,7 @@ export const MILL: Template[] = [
           title: "Three Baskets",
           topic: "if / elif / else",
           task: [
-            `Wren sorts ${crop} into three baskets by weight. \`grams\` is the weight of the one in her hand.`,
+            `Daria sorts ${crop} into three baskets by weight. \`grams\` is the weight of the one in her hand.`,
             `Under ${lo} grams goes in basket 1. From ${lo} to ${hi} grams, both included, goes in basket 2. Over ${hi} grams goes in basket 3.`,
             "Print just the basket's number.",
           ],
@@ -195,7 +195,7 @@ export const MILL: Template[] = [
         title: "Three Baskets",
         topic: "if / elif / else",
         task: [
-          `Wren sorts ${crop} into three baskets by weight. \`grams\` is the weight of the one in her hand.`,
+          `Daria sorts ${crop} into three baskets by weight. \`grams\` is the weight of the one in her hand.`,
           `Up to ${lo} grams, ${lo} included, goes in basket 1. More than ${lo} but under ${hi} grams goes in basket 2. ${hi} grams or more goes in basket 3.`,
           "Print just the basket's number.",
         ],
@@ -235,7 +235,7 @@ export const MILL: Template[] = [
         title: "Which Crop in Which Row",
         topic: "% 2 and or",
         task: [
-          "Wren's field has `rows` rows, numbered from 1.",
+          "Daria's field has `rows` rows, numbered from 1.",
           "The first row and the last row are edge rows: they always get `edge_crop`, which keeps the pests off.",
           "Every other row gets `even_crop` if its number is even and `odd_crop` if it is odd.",
           "Print just the crop for row number `row`.",
@@ -279,7 +279,7 @@ export const MILL: Template[] = [
         title: "The Word on the Door",
         topic: "if / elif / else and in",
         task: [
-          "Each morning Wren chalks one word on the mill door. The starter holds today's day and weather.",
+          "Each morning Daria chalks one word on the mill door. The starter holds today's day and weather.",
           "Any sky with rain in it means `cover`, whatever the wind does.",
           `Otherwise it's down to the wind: below ${lo} km/h means \`wait\`, above ${hi} means \`brake\`, and from ${lo} to ${hi} (both included) means \`grind\`.`,
           "Print one line: the day, a colon and a space, then the word.",

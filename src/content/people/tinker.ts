@@ -1,15 +1,15 @@
 import type { Person } from "../types.ts";
 
-export const TOCK: Person = {
+export const EMIL: Person = {
   id: "tinker",
-  name: "Tock",
+  name: "Emil",
   title: "Tinkerer of the Clock Tower",
   home: "clocktower",
   traits: ["restless hands", "fixes things before they break", "precise to the second", "pockets full of springs"],
   voice: "Quick and clipped, like a ticking clock: short bursts, then a sudden 'Ah!' when an idea lands; gives exact times and counts down out loud; tinkers mid-sentence and narrates it; sees gears and tests in everything and offers to tighten whatever's nearest, buttons included; goes shy and halting about the empty stool at the workbench.",
   likes: ["a fresh tin of oil", "the click of a gear seating", "things that run on time", "being asked how something works"],
   dislikes: ["'if it isn't broken, don't fix it'", "sticky springs", "being rushed while counting"],
-  want: "To take on an apprentice. Tock keeps a second stool at the workbench and a second set of tiny screwdrivers, and nobody has ever stayed longer than an afternoon.",
+  want: "To take on an apprentice. Emil keeps a second stool at the workbench and a second set of tiny screwdrivers, and nobody has ever stayed longer than an afternoon.",
   talk: [
     [
       "Hello! Hold this. No, the other end. Ah! Perfect. You're a natural. Don't let go.",
@@ -25,7 +25,7 @@ export const TOCK: Person = {
     ],
     [
       "I've had four apprentices. One lasted a morning, two lasted an afternoon, and one was a cat. The cat was the best of them. Didn't stay either.",
-      "Everyone says, 'Tock, it isn't broken.' But it will be. Everything will be, one day. I just like to get there first, with a spanner.",
+      "Everyone says, 'Emil, it isn't broken.' But it will be. Everything will be, one day. I just like to get there first, with a spanner.",
       "Since the big clock started again I sit on the gallery at dusk and listen to the valley go round. Tick, tick, tick. Lovely.",
       "You read an error message the way I listen for a rattle. Something's loose. Find it. Tighten it. Try again. Same kind of person, you and me.",
     ],
@@ -114,6 +114,7 @@ export const TOCK: Person = {
     "I spend my whole life fixing things before they break. Never thought anyone would do that for me. You did. Every visit. Tick, tock. That's all I've got. It means everything.",
   ],
   sayings: [
+    { say: "Dropped a spanner down the tower. It went 'chuck' on every step. Forty-one steps. Lord Chuck called 'Yes?' forty-one times.", after: "clocktower", min: 1 },
     // 0–1 hearts: tick, tick, ah!
     { say: "Hello! Three seconds. Hold this. Two. One. There. Thank you. That was a hinge.", max: 1 },
     { say: "Your collar's crooked. No, the other way. Ah! Now the other side is. Hold still. ...Perfect. Symmetry.", max: 2 },
@@ -139,13 +140,13 @@ export const TOCK: Person = {
     { say: "Clear sky. The sundial and the tower agree to the second today. Ah! I could cry. I won't. I'll oil something.", when: "clear", after: "clocktower", max: 3 },
     { say: "Dusk. Oil time. Forty-two turns. Count with me? One. Two. ...You'll get bored at nine. Everyone does at nine.", when: "evening", after: "clocktower", max: 3 },
     { say: "Can't sleep. The clock ticks. I tick. We tick together. It's very companionable. Very loud.", when: "night", max: 4 },
-    { say: "I timed Wren's sails. Fourteen turns a minute in a west wind. Sixteen when she's watching. They like an audience.", max: 3 },
+    { say: "I timed Daria's sails. Fourteen turns a minute in a west wind. Sixteen when she's watching. They like an audience.", max: 3 },
 
     // 2–4 hearts: the tower, the town, the second stool
     { say: "Ah! Your watch is two seconds slow. You haven't got a watch? Then you're two seconds slow. Hold still. ...There. Caught up.", min: 2, max: 5 },
-    { say: "A while loop's a clock with no hands. Round, round, round. Needs something to stop it. A condition. A bell. A Tock.", min: 2, max: 5 },
+    { say: "A while loop's a clock with no hands. Round, round, round. Needs something to stop it. A condition. A bell. An Emil.", min: 2, max: 5 },
     { say: "Dates in Python are lovely. Ask what day it'll be in forty days and it just knows. I used to count on my fingers. Ran out of fingers. And toes. And Pip's patience.", min: 2, max: 5 },
-    { say: "Everyone says 'Tock, it isn't broken.' I say 'yet'. They say 'Tock'. I say 'yes?' It's become a little song.", min: 2, max: 5 },
+    { say: "Everyone says 'Emil, it isn't broken.' I say 'yet'. They say 'Emil'. I say 'yes?' It's become a little song.", min: 2, max: 5 },
     { say: "Your hands are steady. Ah! Hold this gear while I seat the pin. Don't breathe. ...Breathe. Breathe! Done. You're very good at not breathing.", min: 2, max: 5 },
     { say: "Cooking's just chemistry with a timer. I time everything. Bram times nothing. Bram's food is better. I don't understand it. I'm working on it.", min: 2, max: 6 },
     { say: "I've had four apprentices. One was a cat. Did I tell you? I told you. The cat would want me to tell you again.", min: 3, max: 6 },
@@ -157,20 +158,20 @@ export const TOCK: Person = {
     { say: "The willows went gold the second the hands moved. Green, then autumn, between one tick and the next. I timed it. Of course I timed it.", after: "clocktower", min: 2 },
     { say: "There's a little stone cat behind the old dial, asleep at four o'clock. I've left it be. It looks like it's waiting. I don't move things that are waiting.", after: "clocktower", before: "observatory", min: 2 },
     { say: "Pip asked how many days the clock was stopped, then knew the answer before I said it. Pip says Pip was guessing. Pip doesn't guess. I've watched.", after: "clocktower", before: "observatory", min: 3 },
-    { say: "Mirela asked, with a fern in each ear, if the bell could be quieter. I said it's a bell. She said it's a very loud bell. Fair. Proper hours only now.", after: "clocktower", min: 2, max: 6 },
-    { say: "Lord Vane's watch was perfect. I set it two minutes fast. Now he's always early. He thanked me. I think he meant it. He wrote a form.", after: "clocktower", min: 2 },
-    { say: "Sable's balance was a hair off. Now it's exact. Sable has had to re-price everything and keeps saying 'ugh, thanks'. Best review I've ever had.", after: "clocktower", min: 2 },
+    { say: "Luciana asked, with a fern in each ear, if the bell could be quieter. I said it's a bell. She said it's a very loud bell. Fair. Proper hours only now.", after: "clocktower", min: 2, max: 6 },
+    { say: "Lord Chuck's watch was perfect. I set it two minutes fast. Now he's always early. He thanked me. I think he meant it. He wrote a form.", after: "clocktower", min: 2 },
+    { say: "Myriam's balance was a hair off. Now it's exact. Myriam has had to re-price everything and keeps saying 'ugh, thanks'. Best review I've ever had.", after: "clocktower", min: 2 },
     { say: "Hazel set her bake by my chime and told me it was two minutes slow. Two minutes! Ah! Fixed it in one. She timed me.", after: "clocktower", min: 2 },
     { say: "Borrowed Ingrid's file. Gave it back sharper. She said 'annoying'. Then 'good work'. In that order. I'll take both.", after: "clocktower", min: 2 },
-    { say: "Odo says a clock is a story told in one line, over and over. I say it's gears. He's lovely. He's wrong. He's a bit right.", min: 3 },
+    { say: "Otto says a clock is a story told in one line, over and over. I say it's gears. He's lovely. He's wrong. He's a bit right.", min: 3 },
     { say: "Marlo casts sixty times an hour. I counted. He didn't know. He looked at me as if I'd told him a secret. I had, I suppose.", min: 2 },
     { say: "Fishing. Waiting. No gears. Marlo says that's the point. I brought a small spring to fiddle with. Caught nothing. Fixed the spring.", min: 2 },
     { say: "Tightened every chair in the town hall. Some had people on them. Thistle says the meeting went very smoothly.", min: 2 },
-    { say: "Wren writes her slate question at six oh four every morning. I've timed it. Every day. She's a clock and she doesn't know it.", min: 2 },
-    { say: "Rain days I take apart something that isn't broken and put it back better. Today, a teapot. It pours faster. Sable will be thrilled. It's Sable's.", when: "rain", min: 2, max: 6 },
-    { say: "Morning! Henrietta's laid, the tower's chimed, and I've tightened Wren's weathervane. It was fine. It's finer now.", when: "morning", after: "clocktower", min: 2, max: 6 },
+    { say: "Daria writes her slate question at six oh four every morning. I've timed it. Every day. She's a clock and she doesn't know it.", min: 2 },
+    { say: "Rain days I take apart something that isn't broken and put it back better. Today, a teapot. It pours faster. Myriam will be thrilled. It's Myriam's.", when: "rain", min: 2, max: 6 },
+    { say: "Morning! Henrietta's laid, the tower's chimed, and I've tightened Daria's weathervane. It was fine. It's finer now.", when: "morning", after: "clocktower", min: 2, max: 6 },
     { say: "Busy! Ah! Hold this. And this. Now hold both and don't think about it. ...You thought about it.", when: "day", min: 2, max: 5 },
-    { say: "Evening. The valley's going round at its proper speed. Bram's pot on at six, Wren's sails slowing at half past, lamps at seven. I know everyone's evening.", when: "evening", after: "clocktower", min: 2, max: 6 },
+    { say: "Evening. The valley's going round at its proper speed. Bram's pot on at six, Daria's sails slowing at half past, lamps at seven. I know everyone's evening.", when: "evening", after: "clocktower", min: 2, max: 6 },
     { say: "Night. The tower ticks slower in the cold. Not really. It only sounds slower. I check anyway. It's exact. It's always exact.", when: "night", after: "clocktower", min: 2 },
 
     // 5–7 hearts: holding the screws
@@ -185,7 +186,7 @@ export const TOCK: Person = {
     { say: "The Long Quiet stopped every clock. The speakers stopped speaking and the valley stopped counting. Things that aren't spoken aren't counted. Things that aren't counted get lost.", after: "clocktower", min: 5 },
     { say: "Ysolde wrote that every clock stopped when the great stone went dark. The clocks were listening to the stone. Everything here listens to the stone. Ah. Even me, now.", after: "clocktower", min: 5 },
     { say: "Bram and Hazel each asked me to fix the same gate, the one between their two doors. Separately. I've hung it so it swings both ways.", after: "clocktower", min: 5 },
-    { say: "Thistle wants a ceremonial bell. Loud, he says. Mirela wants it soft. I've made one that's loud on Tuesdays.", after: "clocktower", min: 5 },
+    { say: "Thistle wants a ceremonial bell. Loud, he says. Luciana wants it soft. I've made one that's loud on Tuesdays.", after: "clocktower", min: 5 },
     { say: "Rook made me guild scout. Two spyglasses on my hat now. The first one wasn't broken. Now neither is the second.", after: "guildhall", min: 2 },
     { say: "Rook's map case had a sticky clasp. I fixed it while Rook was talking. Rook didn't notice for a week. Then said 'hm'. Highest honour, from Rook.", after: "guildhall", min: 4 },
     { say: "The railing! Explained using the railing! Ysolde explains the railing with the railing. I've been giggling for a week. It works. Of course it works.", after: "observatory", min: 3 },
@@ -199,7 +200,7 @@ export const TOCK: Person = {
 
     { say: "You never say 'it isn't broken'. You say 'what are you making?' Ah. Best question there is. Nobody asks it.", min: 5 },
     { say: "Gears only work in pairs. One gear on its own is just a coin with ideas. I was a coin with ideas for a long time.", min: 6 },
-    { say: "Odo asked me to fix his spectacles. Not broken. On his head. I fixed them anyway. Tighter hinges. Now they stay on his head.", min: 5 },
+    { say: "Otto asked me to fix his spectacles. Not broken. On his head. I fixed them anyway. Tighter hinges. Now they stay on his head.", min: 5 },
     { say: "I've made a clock for every house. Bram's runs on stew time. Marlo's only shows mornings. Hazel's is exact. Hazel checked.", after: "clocktower", min: 5 },
     { say: "Clear and still. The pendulum swings true on days like this. Come and listen from the stairs. Sixty a minute, exactly. Ah.", when: "clear", after: "clocktower", min: 6 },
 
@@ -219,7 +220,7 @@ export const TOCK: Person = {
     { say: "The clock's never been wrong since you came. Not once. I don't believe in coincidences. I believe in very small gears.", after: "clocktower", min: 8 },
     { say: "I used to count down to things. Festivals, seasons, chimes. Now I count up. Days since you first sat on the stool. Big number. Keeps getting bigger.", min: 8 },
     { say: "I timed how long you take to smile when a rune comes right. Point four seconds. Mine's point three. We're very close. Ah. I mean that two ways.", min: 8 },
-    { say: "Most people hear the clock and think 'time's passing'. I hear it and think 'we're still here'. Tick. Still here. Tock. Still here.", after: "clocktower", min: 8 },
+    { say: "Most people hear the clock and think 'time's passing'. I hear it and think 'we're still here'. Tick. Still here. Emil. Still here.", after: "clocktower", min: 8 },
     { say: "Bram says I've slowed down. I haven't. I've started stopping. Little stops, to look at things. You taught me stops.", min: 8 },
     { say: "Pip asked to learn to wind the tower. Pip has no hands. We used the tail. Took forty minutes. Forty-two turns. Perfect.", after: "observatory", min: 8 },
     { say: "If the tower ever stops, I'll start it again. If I ever get stuck, you'll start me. That's the deal. I've engraved it on a gear. Tiny writing.", min: 9 },

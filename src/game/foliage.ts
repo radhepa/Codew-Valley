@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { WEATHER_U } from "./atmosphere.ts";
 
 // Trees and bushes: fuller, softer canopies. Each leaf clump is shaded as one soft ball
@@ -75,6 +76,47 @@ function softenClump(meshes: THREE.Mesh[], amount: number) {
   }
 }
 
+const BARK = new THREE.Color(.64, .84, .88);
+
+// The woodland border can sway as whole crowns. Keep the individual branches
+// on harvestable oaks, where the player can watch them move up close.
+const crowns = new WeakMap<THREE.BufferGeometry, THREE.BufferGeometry>();
+const blossoms = new WeakMap<THREE.BufferGeometry, THREE.BufferGeometry>();
+export function joinOakCrown(root: THREE.Object3D, flowering = false) {
+  const trunk = root.getObjectByName("trunk");
+  if (!trunk) return;
+  const leaves = trunk.children.filter((o): o is THREE.Mesh =>
+    (o as THREE.Mesh).isMesh && /^leaves/.test(o.name));
+  const first = leaves[0];
+  if (leaves.length < 2 || !leaves.every(m => m.material === first.material)) return;
+  const cache = flowering ? blossoms : crowns;
+  let crown = cache.get(first.geometry);
+  if (!crown) {
+    first.updateMatrix();
+    const local = first.matrix.clone().invert();
+    const parts = leaves.map(m => {
+      softenClump([m], .28);
+      m.updateMatrix();
+      return m.geometry.clone().applyMatrix4(new THREE.Matrix4().multiplyMatrices(local, m.matrix));
+    });
+    crown = mergeGeometries(parts);
+    if (!crown) return;
+    crown.userData.softened = true;
+    // Map the painted light and shade on the original clusters to rose and
+    // peach. The same stippled leaf tile breaks up the blossom silhouettes.
+    const colors = crown.getAttribute("color");
+    if (flowering && colors) {
+      for (let i = 0; i < colors.count; i++) {
+        const v = colors.getY(i);
+        colors.setXYZ(i, Math.min(1, .23 + 1.84*v), .035 + .84*v, .16 + 1.08*v);
+      }
+    }
+    cache.set(first.geometry, crown);
+  }
+  first.geometry = crown;
+  trunk.remove(...leaves.slice(1));
+}
+
 /**
  * Give a tree or bush (any "leaves*" parts) the soft canopy look; tint 0..1 picks its shade of
  * green. Shared geometry is only changed once. Call it after the materials are cloned (addFade).
@@ -82,6 +124,12 @@ function softenClump(meshes: THREE.Mesh[], amount: number) {
 export function foliage(root: THREE.Object3D, amount = 0.6, tint = 0.5) {
   const treeTint = { value: tint };
   root.traverse((o) => {
+    // Umber bark: the raw paint turns salmon in the haze and competes with the roofs.
+    const bark = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined;
+    if (bark?.name === "Valley_bark" && !bark.userData.bark) {
+      bark.userData.bark = true;
+      bark.color.multiply(BARK);
+    }
     if (!/^leaves/i.test(o.name)) return;
     const meshes: THREE.Mesh[] = [];
     o.traverse((c) => (c as THREE.Mesh).isMesh && meshes.push(c as THREE.Mesh));

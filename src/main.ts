@@ -11,7 +11,7 @@ import "./style.css";
 import { PythonRunner } from "./python/runner.ts";
 import { World } from "./game/world.ts";
 import { App } from "./ui/app.ts";
-import { store } from "./state.ts";
+import { SHOWCASE, store } from "./state.ts";
 import { BUILDINGS } from "./content/index.ts";
 import { settings as soundSettings, soundLog } from "./game/audio.ts";
 import { music } from "./game/music.ts";
@@ -19,6 +19,14 @@ import { soundscape } from "./game/soundscape.ts";
 import { allItems, bag } from "./life/items.ts";
 import { clock } from "./life/clock.ts";
 import { bond, hearts, PER_HEART } from "./friends.ts";
+
+if (SHOWCASE) {
+  store.data.introSeen = true;
+  store.data.opened = BUILDINGS.map((b) => b.id);
+  store.data.done = BUILDINGS.flatMap((b) => b.challenges.map((c) => c.id));
+  // Lord Chuck has no building of his own, and nobody lives at the observatory.
+  BUILDINGS.find((b) => b.id === "observatory")!.villager = { name: "Chuck", model: "lord_vane", arrives: "start" };
+}
 
 // Python starts loading straight away (in its worker) while the world builds.
 const runner = new PythonRunner();
@@ -35,10 +43,15 @@ const world = new World(document.getElementById("scene") as HTMLCanvasElement, {
 await world.build(app.progress());
 app.attach(world);
 world.start();
-app.titleScreen(() => {
-  if (!store.data.introSeen) void app.intro();
-  else app.resume();
-});
+if (SHOWCASE) {
+  // Asha has a model but no part in the story yet.
+  void world.stand("orchard_keeper", "orchard_keeper", world.playerPos.set(-3, 0, 10.5), 0.3);
+  app.resume();
+} else
+  app.titleScreen(() => {
+    if (!store.data.introSeen) void app.intro();
+    else app.resume();
+  });
 
 // Dev hook for testing from the console or the preview browser.
 declare global {

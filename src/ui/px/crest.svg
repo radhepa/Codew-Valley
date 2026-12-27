@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="322" height="157" viewBox="0 0 322 157" xmlns:xlink="http://www.w3.org/1999/xlink">
+  <defs>
+    <linearGradient id="sun" x2="0" y2="1">
+      <stop offset="0" stop-color="#fffacf"/><stop offset=".26" stop-color="#ffe889"/>
+      <stop offset=".58" stop-color="#ffcd57"/><stop offset=".59" stop-color="#f8ab3c"/>
+      <stop offset=".82" stop-color="#e7892a"/><stop offset="1" stop-color="#ffdb75"/>
+    </linearGradient>
+    <linearGradient id="silk" x2="0" y2="1">
+      <stop stop-color="#3b9888"/><stop offset=".22" stop-color="#1d7067"/>
+      <stop offset=".63" stop-color="#124b4d"/><stop offset="1" stop-color="#142b3b"/>
+    </linearGradient>
+    <path id="letters" fill-rule="evenodd" d="M75 30L78 55L65 45Q52 39 40 48Q26 57 31 78Q36 99 58 92L74 80L67 103Q37 113 20 96Q7 81 12 61Q17 34 49 30Q60 29 68 33ZM99 45C115 44 126 54 126 71C126 88 116 100 100 100C84 100 73 90 73 72C73 55 84 46 99 45ZM98 53C90 53 87 62 88 73C89 84 93 92 101 92C110 91 112 83 111 71C110 60 106 53 98 53ZM126 44L154 44C173 44 184 54 184 70C184 86 173 98 154 98H126L132 92V50ZM147 53V89H153C164 89 168 80 168 70C168 59 163 53 152 53ZM183 45H225L228 60L218 54H204V67H213L219 62V80L213 75H204V90H218L230 82L226 99H183L189 93V51ZM222 43L249 40L245 47L256 78L265 52L260 42L280 39L277 46L287 75L296 39L289 34L314 28L307 39L287 106L269 66L253 104L229 49Z"/>
+    <path id="leaves" d="M157 37Q138 17 112 19L124 24Q101 21 92 12Q97 35 120 39L114 33Q129 41 157 37Z"/>
+    <g id="branch">
+      <use xlink:href="#leaves" fill="#255c3d" stroke="#152d2a" stroke-width="5"/>
+      <use xlink:href="#leaves" fill="#40924b" stroke="#b6b747" stroke-width="1.5"/>
+      <path d="M94 16Q107 28 149 34L123 34L106 28Z" fill="#b4da66"/>
+      <path d="M154 32L131 27L123 17L116 8L134 12L143 18Z" fill="#77b741" stroke="#172b21" stroke-width="2.5"/>
+      <path d="M149 29L129 16L120 11L137 16Z" fill="#e3f590"/>
+      <path d="M140 37L121 29L130 36L108 29L117 35" fill="none" stroke="#1b6342" stroke-width="2"/>
+    </g>
+    <g id="ribbon">
+      <path d="M65 102L20 99L33 114L22 130L54 133L71 144L80 109Z" fill="#25444b" stroke="#192027" stroke-width="4"/>
+      <path d="M65 102L20 99L33 114L22 130L54 133L71 144L80 109Z" fill="#237167" stroke="#b67e3e" stroke-width="1"/>
+      <path d="M67 141L41 126L48 120L57 116L58 105L77 112Z" fill="#0e2a32"/>
+      <path d="M26 103L50 106M28 127L43 128" fill="none" stroke="#ddb66b" stroke-width="1.5"/>
+    </g>
+    <path id="band" d="M45 104Q161 91 277 104L262 142Q161 131 60 142Z"/>
+    <g id="small" fill-rule="evenodd">
+      <path d="M76 111H86L84 114L90 127L95 114L93 111H101L98 114L89 134L79 114Z"/>
+      <path d="M105 132L108 128L116 109L119 108L128 128L131 130L121 131L122 128L121 126H112L111 129L113 132ZM113 123H120L117 115Z"/>
+      <path id="ell" d="M136 108H146L144 111V127H150L154 122L153 130H136L139 127V111Z"/>
+      <use xlink:href="#ell" x="25"/>
+      <path d="M186 108L203 109L204 115L200 112L194 111V118H198L200 116V122L198 120H194V128H201L205 125L203 131L186 130L189 127V111Z"/>
+      <path d="M213 110L223 111L221 113L225 120L231 113L229 111L237 112L232 116L227 124V130L229 133L219 132L222 129V123L216 114Z"/>
+    </g>
+    <g id="jewel">
+      <path d="M161 4L176 25L161 47L146 25Z" fill="#dd9a43" stroke="#222128" stroke-width="4"/>
+      <path d="M161 4L176 25L161 47L146 25Z" fill="#e2a549" stroke="#ffdf83" stroke-width="1.5"/>
+      <path d="M161 10L171 25L161 40L151 25Z" fill="#167a76" stroke="#252728" stroke-width="2"/>
+      <path d="M161 11L161 25H152L155 20Z" fill="#ceffe1"/>
+      <path d="M161 11L170 25H161Z" fill="#5ae5bd"/>
+      <path d="M161 39L161 25H170Z" fill="#11454c"/>
+    </g>
+    <path id="glint" d="M0-11L2-2L10 0L2 2L0 11L-2 2L-10 0L-2-2Z" fill="#fffadb"/>
+  </defs>
+  <use xlink:href="#branch"/><use xlink:href="#branch" transform="translate(322 0) scale(-1 1)"/>
+  <use xlink:href="#jewel"/>
+  <g stroke-linejoin="round">
+    <use xlink:href="#letters" y="5" fill="#21212a" stroke="#17202a" stroke-width="9"/>
+    <use xlink:href="#letters" fill="#924121" stroke="#18242a" stroke-width="9"/>
+    <use xlink:href="#letters" y="4" fill="#964a27" stroke="#74301d" stroke-width="4"/>
+    <use xlink:href="#letters" y="1" fill="#8d371a" stroke="#bf6925" stroke-width="4"/>
+    <use xlink:href="#letters" fill="url(#sun)" stroke="#ffda70" stroke-width="2"/>
+    <use xlink:href="#letters" fill="url(#sun)" stroke="#fff6c3" stroke-width="1" transform="translate(-.6 -1)"/>
+  </g>
+  <use xlink:href="#ribbon"/><use xlink:href="#ribbon" transform="translate(322 0) scale(-1 1)"/>
+  <use xlink:href="#band" stroke-linejoin="round" stroke="#132027" stroke-width="8" fill="#533324"/>
+  <use xlink:href="#band" stroke="#f6c675" stroke-width="2" fill="url(#silk)"/>
+  <path d="M51 108Q161 95 271 108M63 138Q161 127 259 138" fill="none" stroke="#c99743"/>
+  <use xlink:href="#small" x="3" y="1" fill="#161623" stroke="#152623" stroke-width="1.7"/>
+  <use xlink:href="#small" x="3" fill="#ffedb1"/>
+  <use xlink:href="#jewel" transform="translate(80 124) scale(.5) translate(0 12)"/>
+  <use xlink:href="#glint" transform="translate(65 120) scale(.64)"/>
+  <use xlink:href="#glint" transform="translate(257 120) scale(.64)"/>
+  <use xlink:href="#glint" transform="translate(43 31)"/>
+  <use xlink:href="#glint" transform="translate(221 46) scale(.7)"/>
+  <use xlink:href="#glint" transform="translate(156 19) scale(.7)"/>
+</svg>

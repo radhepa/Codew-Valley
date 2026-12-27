@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 72 72" width="72" height="72" shape-rendering="crispEdges">
+  <defs>
+    <g id="corner">
+      <path d="M36 0H7V3H3V7H0V36H10V17H13V13H17V10H36Z" fill="#11161d"/>
+      <path d="M36 2H8V5H5V8H2V36H8V16H12V12H16V8H36Z" fill="#724329"/>
+      <path d="M36 2H8V5H5V8H2V36H4V12H7V7H12V4H36Z" fill="#ffda82"/>
+      <path d="M36 6H15V8H36ZM6 15V36H8V15Z" fill="#d39642"/>
+      <path d="M11 19V36H13V22H16V19ZM19 11V16H22V13H36V11Z" fill="#ad8445"/>
+      <path d="M11 7L17 12L12 17L7 12Z" fill="#24181c" stroke="#261b19" stroke-width="4"/>
+      <path d="M11 6L17 12L12 17L6 12Z" fill="#189183" stroke="#ffd774" stroke-width="2"/>
+      <path d="M8 12L11 8L15 12L11 11L11 15Z" fill="#a6f6d6"/>
+    </g>
+  </defs>
+  <use xlink:href="#corner"/><use xlink:href="#corner" transform="translate(72 0) scale(-1 1)"/>
+  <use xlink:href="#corner" transform="translate(72 72) scale(-1 -1)"/><use xlink:href="#corner" transform="translate(0 72) scale(1 -1)"/>
+</svg>

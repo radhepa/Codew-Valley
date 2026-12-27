@@ -240,9 +240,9 @@ for n, flower in enumerate(flowers):
       { p: "Put two names between `for` and `in`, with a comma between them: the number first, then the item." },
       { h: "Counting from 1" },
       { p: "Like `range`, `enumerate` counts from 0 unless you tell it otherwise. `start=1` makes it count the way people do." },
-      { code: r`queue = ["Wren", "Marlo", "Sable"]
+      { code: r`queue = ["Daria", "Marlo", "Myriam"]
 for place, name in enumerate(queue, start=1):
-    print(f"{place}: {name}")`, out: "1: Wren\n2: Marlo\n3: Sable" },
+    print(f"{place}: {name}")`, out: "1: Daria\n2: Marlo\n3: Myriam" },
       { p: "The numbers come from `enumerate`; the list itself isn't changed." },
       { h: "Using the number" },
       { p: "The number is an ordinary whole number, so it works in sums and `if`s. Here every even-numbered seat gets a cushion:" },
@@ -289,11 +289,11 @@ for f, b, e in zip(fruit, boxes, each):
     summary: "Grow a string piece by piece with +=, and remember the item before.",
     blocks: [
       { p: "A string can be an accumulator too. Start with an empty string `\"\"` before the loop and add a piece each round with `+=`." },
-      { code: r`names = ["Pip", "Wren", "Bram"]
+      { code: r`names = ["Pip", "Daria", "Bram"]
 initials = ""
 for name in names:
     initials += name[0]
-print(initials)`, out: "PWB" },
+print(initials)`, out: "PDB" },
       { h: "Choosing each piece" },
       { p: "An `if` in the loop decides which piece gets added this round." },
       { code: r`skies = ["sun", "rain", "sun", "cloud"]

@@ -136,8 +136,8 @@ export const FORGE: Building = {
   opening: [
     "Someone's coming down the east road. One cart, one very large anvil, one woman with arms like oak beams. And a crate with a burgundy crest on it... crossed out in chalk. Very firmly.",
     "Ingrid: Ingrid. Smith. Heard your charter wants a forge. A town that can't mend a hinge isn't a town.",
-    "Ingrid: Twelve years I made tools for the Vane Company. Then I put my hammer down and walked. Don't ask why. Not yet.",
-    "A Vane Company smith? Pip is going to keep one eye on that crate.",
+    "Ingrid: Twelve years I made tools for the Chuck Company. Then I put my hammer down and walked. Don't ask why. Not yet.",
+    "A Chuck Company smith? Pip is going to keep one eye on that crate.",
     "Ingrid: Keep both on it. It's kindling. ...Mostly.",
     "Ingrid: Smithing's simple. A good tool does one job, does it well, and you use it a thousand times. You make it once.",
     "Then the rune stone needs tools of its own! In Python they're called **functions**: write a job once, give it a name, and use it whenever you like. Let's build the Forge!",
@@ -145,11 +145,11 @@ export const FORGE: Building = {
   finale: [
     "Ingrid: Lanterns lit. Sign's up. Forge is open.",
     "Ingrid: Now. The paper from the bottom of that crate. I said I'd tell you why I walked.",
-    "Ingrid: Vane's plan for the valley. Copied it off his desk at the works the day I quit. Pumps on the pond till it's a mud flat. Picks in the hills till they're a quarry. Stone sold to the cities by the cartload.",
+    "Ingrid: Chuck's plan for the valley. Copied it off his desk at the works the day I quit. Pumps on the pond till it's a mud flat. Picks in the hills till they're a quarry. Stone sold to the cities by the cartload.",
     "Ingrid: That order you just ran was the start of it. I was meant to make the tools. I didn't.",
     "Ingrid: There. Pinned to the wall with my best knife. Everyone who walks in here sees what we're up against.",
     "Drain the pond? Marlo's bell came out of that pond! Pip is very small, but Pip can be very, very loud.",
-    "Ingrid: Good. Loud's useful. Vane's not cruel, mind. He's never stood next to a drained pond, that's all. Men who only read maps forget there's water under them.",
+    "Ingrid: Good. Loud's useful. Chuck's not cruel, mind. He's never stood next to a drained pond, that's all. Men who only read maps forget there's water under them.",
     "Ingrid: So we show him. Every door in this valley gets a good tool. When the King's people come counting, they'll count a town that can build and mend for itself.",
     "A forge, tools for the whole town, and a plan on the wall that will never, ever happen. Pip feels very brave. Pip may need to sit down.",
   ],
@@ -986,7 +986,7 @@ print(f"The chimney needs {courses} courses.")`],
       topic: "choosing what to return",
       cost: { wood: 9, stone: 0 },
       intro: [
-        "Ingrid: Roof frame. Rafters, a ridge beam, a tie beam. Timber came on Sable's cart. I don't trust timber I haven't graded.",
+        "Ingrid: Roof frame. Rafters, a ridge beam, a tie beam. Timber came on Myriam's cart. I don't trust timber I haven't graded.",
         "Ingrid: Every beam is one of three things. Good. Patch it. Scrap.",
         "One function, three possible answers. Put a `return` in each branch of an `if` / `elif` / `else`. The first `return` Python reaches ends the function on the spot, so the order of your questions matters.",
       ],
@@ -1009,7 +1009,7 @@ print(size(12))`,
         "Ingrid's rules: a split beam is scrap, always. So is a beam shorter than 300 cm. A sound beam that's long enough but has more than 4 knots needs a patch. Anything else is good.",
         "Grade every beam in the starter, then print how many came out good, how many need a patch and how many are scrap: one line each, with its word in it.",
       ],
-      starter: r`# Sable's timber: one beam for each position in the three lists.
+      starter: r`# Myriam's timber: one beam for each position in the three lists.
 lengths = [320, 305, 290, 340, 300, 315, 330, 310, 360, 300]
 knots = [2, 6, 1, 0, 4, 3, 9, 5, 2, 1]
 splits = [False, False, False, True, False, False, False, True, False, False]
@@ -1247,7 +1247,7 @@ def grade(length, knots, split):
 print("Good beams: 5")
 print("To patch: 2")
 print("Scrap: 3")`],
-      done: "Ingrid: Good timber up, patches where patches go, scrap in the kindling box. Sable can have the scrap back. With my compliments.",
+      done: "Ingrid: Good timber up, patches where patches go, scrap in the kindling box. Myriam can have the scrap back. With my compliments.",
     },
     {
       id: "f08-tile-order",
@@ -2629,8 +2629,8 @@ print("All five: 109 coins")`],
       cost: { wood: 5, stone: 5 },
       intro: [
         "Ingrid: Last of it. Lanterns on the piers, the old horseshoe over the lintel for luck, a sign with an anvil and hammer. Then the forge is open, and the orders start.",
-        "Ingrid: Got them already. Bram, Wren, Marlo, Sable, Hazel. Half of them asked for things I don't make. Scales. A bread peel. I'm a smith, not a carpenter.",
-        "Ingrid: And one more. From the bottom of the Company crate: my last order from the Vane works. Never filled it. Run it through too. You'll see why.",
+        "Ingrid: Got them already. Bram, Daria, Marlo, Myriam, Hazel. Half of them asked for things I don't make. Scales. A bread peel. I'm a smith, not a carpenter.",
+        "Ingrid: And one more. From the bottom of the Company crate: my last order from the Chuck works. Never filled it. Run it through too. You'll see why.",
         "This is the whole forge in one program: a few small functions, each with one job, and a main part that uses them. Plan it on paper first, then build the smallest piece.",
       ],
       codex: ["function-patterns", "none-guards", "defaults-keywords", "list-functions"],
@@ -2660,12 +2660,12 @@ book_hours = [3, 2, 3, 4, 2, 1, 3, 1]
 
 # The town's orders.
 bram = ["cleaver", "hook", "hook"]
-wren = ["hoe", "rake", "shovel"]
+daria = ["hoe", "rake", "shovel"]
 marlo = ["hook", "nails", "nails", "nails"]
-sable = ["scales", "hook"]
+myriam = ["scales", "hook"]
 hazel = ["peel", "shovel"]
 
-# The order from the bottom of the Vane Company crate.
+# The order from the bottom of the Chuck Company crate.
 company = ["pick", "pick", "pump", "pick", "pump", "pick", "pick", "pump", "drill", "pick"]
 `,
       tests: PRE + r`look = "A kind that isn't in the book makes .index crash. Check whether the kind is in book_kinds first."
@@ -2690,7 +2690,7 @@ check(ps[1].default == 6, "Ingrid works 6 hours a day unless she says otherwise:
 for args, kw, n, why in [((12,), {}, 2, "12 hours is exactly two 6-hour days."), ((13,), {}, 3, "13 hours is two full days and one hour more, and a part-day still takes a whole day."), ((1,), {}, 1, "Even one hour takes a day."), ((0,), {}, 0, "No hours, no days."), ((10, 4), {}, 3, "10 hours at 4 a day: two full days and a part-day."), ((10,), {"per_day": 5}, 2, "10 hours at 5 a day.")]:
     want("days_needed", args, n, why, kw=kw)
 def town_ok(ls, hrs, days, comp_hours, comp_refused, when):
-    for name, h in zip(["bram", "wren", "marlo", "sable", "hazel"], hrs):
+    for name, h in zip(["bram", "daria", "marlo", "myriam", "hazel"], hrs):
         found = [l for l in ls if name in l.lower()]
         check(found, when + "the rune couldn't find a line for " + name.title() + ". Your program printed:" + show(ls))
         check(h in nums(found[0]), when + name.title() + "'s line has the wrong hours:" + show(found[:1]) + chr(10) + "Work them out with order_hours, so kinds Ingrid doesn't make add nothing.")
@@ -2715,9 +2715,9 @@ town_ok(got, [5, 7, 4, 1, 3], 4, 4, 1, "With company = [\"pick\", \"pump\"], ")`
 book_hours = [3, 2, 3, 4, 2, 1, 3, 1]
 
 bram = ["cleaver", "hook", "hook"]
-wren = ["hoe", "rake", "shovel"]
+daria = ["hoe", "rake", "shovel"]
 marlo = ["hook", "nails", "nails", "nails"]
-sable = ["scales", "hook"]
+myriam = ["scales", "hook"]
 hazel = ["peel", "shovel"]
 
 company = ["pick", "pick", "pump", "pick", "pump", "pick", "pick", "pump", "drill", "pick"]
@@ -2749,7 +2749,7 @@ def days_needed(hours, per_day=6):
     return days
 
 town = 0
-for name, order in zip(["Bram", "Wren", "Marlo", "Sable", "Hazel"], [bram, wren, marlo, sable, hazel]):
+for name, order in zip(["Bram", "Daria", "Marlo", "Myriam", "Hazel"], [bram, daria, marlo, myriam, hazel]):
     h = order_hours(order)
     town += h
     print(f"{name}: {h} hours")
@@ -2760,9 +2760,9 @@ print(f"Tools Ingrid refuses to make: {refused(company)}")`,
 book_hours = [3, 2, 3, 4, 2, 1, 3, 1]
 
 bram = ["cleaver", "hook", "hook"]
-wren = ["hoe", "rake", "shovel"]
+daria = ["hoe", "rake", "shovel"]
 marlo = ["hook", "nails", "nails", "nails"]
-sable = ["scales", "hook"]
+myriam = ["scales", "hook"]
 hazel = ["peel", "shovel"]
 
 company = ["pick", "pick", "pump", "pick", "pump", "pick", "pick", "pump", "drill", "pick"]
@@ -2791,7 +2791,7 @@ def days_needed(hours, per_day=6):
     return days
 
 town = 0
-for name, order in zip(["Bram", "Wren", "Marlo", "Sable", "Hazel"], [bram, wren, marlo, sable, hazel]):
+for name, order in zip(["Bram", "Daria", "Marlo", "Myriam", "Hazel"], [bram, daria, marlo, myriam, hazel]):
     h = order_hours(order)
     town += h
     print(f"{name}: {h} hours")
@@ -2801,9 +2801,9 @@ print(f"Tools Ingrid refuses to make: {refused(company)}")`, r`book_kinds = ["ax
 book_hours = [3, 2, 3, 4, 2, 1, 3, 1]
 
 bram = ["cleaver", "hook", "hook"]
-wren = ["hoe", "rake", "shovel"]
+daria = ["hoe", "rake", "shovel"]
 marlo = ["hook", "nails", "nails", "nails"]
-sable = ["scales", "hook"]
+myriam = ["scales", "hook"]
 hazel = ["peel", "shovel"]
 
 company = ["pick", "pick", "pump", "pick", "pump", "pick", "pick", "pump", "drill", "pick"]
@@ -2833,7 +2833,7 @@ def days_needed(hours, per_day=6):
     return days
 
 town = 0
-for name, order in zip(["Bram", "Wren", "Marlo", "Sable", "Hazel"], [bram, wren, marlo, sable, hazel]):
+for name, order in zip(["Bram", "Daria", "Marlo", "Myriam", "Hazel"], [bram, daria, marlo, myriam, hazel]):
     h = order_hours(order)
     town += h
     print(f"{name}: {h} hours")
@@ -2843,9 +2843,9 @@ print(f"Tools Ingrid refuses to make: {refused(company)}")`, r`book_kinds = ["ax
 book_hours = [3, 2, 3, 4, 2, 1, 3, 1]
 
 bram = ["cleaver", "hook", "hook"]
-wren = ["hoe", "rake", "shovel"]
+daria = ["hoe", "rake", "shovel"]
 marlo = ["hook", "nails", "nails", "nails"]
-sable = ["scales", "hook"]
+myriam = ["scales", "hook"]
 hazel = ["peel", "shovel"]
 
 company = ["pick", "pick", "pump", "pick", "pump", "pick", "pick", "pump", "drill", "pick"]
@@ -2874,7 +2874,7 @@ def days_needed(hours, per_day=6):
     return hours // per_day
 
 town = 0
-for name, order in zip(["Bram", "Wren", "Marlo", "Sable", "Hazel"], [bram, wren, marlo, sable, hazel]):
+for name, order in zip(["Bram", "Daria", "Marlo", "Myriam", "Hazel"], [bram, daria, marlo, myriam, hazel]):
     h = order_hours(order)
     town += h
     print(f"{name}: {h} hours")
@@ -2884,9 +2884,9 @@ print(f"Tools Ingrid refuses to make: {refused(company)}")`, r`book_kinds = ["ax
 book_hours = [3, 2, 3, 4, 2, 1, 3, 1]
 
 bram = ["cleaver", "hook", "hook"]
-wren = ["hoe", "rake", "shovel"]
+daria = ["hoe", "rake", "shovel"]
 marlo = ["hook", "nails", "nails", "nails"]
-sable = ["scales", "hook"]
+myriam = ["scales", "hook"]
 hazel = ["peel", "shovel"]
 
 company = ["pick", "pick", "pump", "pick", "pump", "pick", "pick", "pump", "drill", "pick"]
@@ -2915,7 +2915,7 @@ def days_needed(hours, per_day=6):
     return hours // per_day + 1
 
 town = 0
-for name, order in zip(["Bram", "Wren", "Marlo", "Sable", "Hazel"], [bram, wren, marlo, sable, hazel]):
+for name, order in zip(["Bram", "Daria", "Marlo", "Myriam", "Hazel"], [bram, daria, marlo, myriam, hazel]):
     h = order_hours(order)
     town += h
     print(f"{name}: {h} hours")
@@ -2925,9 +2925,9 @@ print(f"Tools Ingrid refuses to make: {refused(company)}")`, r`book_kinds = ["ax
 book_hours = [3, 2, 3, 4, 2, 1, 3, 1]
 
 bram = ["cleaver", "hook", "hook"]
-wren = ["hoe", "rake", "shovel"]
+daria = ["hoe", "rake", "shovel"]
 marlo = ["hook", "nails", "nails", "nails"]
-sable = ["scales", "hook"]
+myriam = ["scales", "hook"]
 hazel = ["peel", "shovel"]
 
 company = ["pick", "pick", "pump", "pick", "pump", "pick", "pick", "pump", "drill", "pick"]
@@ -2959,7 +2959,7 @@ def days_needed(hours, hours_a_day=6):
     return days
 
 town = 0
-for name, order in zip(["Bram", "Wren", "Marlo", "Sable", "Hazel"], [bram, wren, marlo, sable, hazel]):
+for name, order in zip(["Bram", "Daria", "Marlo", "Myriam", "Hazel"], [bram, daria, marlo, myriam, hazel]):
     h = order_hours(order)
     town += h
     print(f"{name}: {h} hours")
@@ -2969,9 +2969,9 @@ print(f"Tools Ingrid refuses to make: {refused(company)}")`, r`book_kinds = ["ax
 book_hours = [3, 2, 3, 4, 2, 1, 3, 1]
 
 bram = ["cleaver", "hook", "hook"]
-wren = ["hoe", "rake", "shovel"]
+daria = ["hoe", "rake", "shovel"]
 marlo = ["hook", "nails", "nails", "nails"]
-sable = ["scales", "hook"]
+myriam = ["scales", "hook"]
 hazel = ["peel", "shovel"]
 
 company = ["pick", "pick", "pump", "pick", "pump", "pick", "pick", "pump", "drill", "pick"]
@@ -2999,7 +2999,7 @@ def days_needed(hours, per_day=6):
     return days
 
 town = 0
-for name, order in zip(["Bram", "Wren", "Marlo", "Sable", "Hazel"], [bram, wren, marlo, sable, hazel]):
+for name, order in zip(["Bram", "Daria", "Marlo", "Myriam", "Hazel"], [bram, daria, marlo, myriam, hazel]):
     h = order_hours(order)
     town += h
     print(f"{name}: {h} hours")
@@ -3009,9 +3009,9 @@ print(f"Tools Ingrid refuses to make: {refused(company)}")`, r`book_kinds = ["ax
 book_hours = [3, 2, 3, 4, 2, 1, 3, 1]
 
 bram = ["cleaver", "hook", "hook"]
-wren = ["hoe", "rake", "shovel"]
+daria = ["hoe", "rake", "shovel"]
 marlo = ["hook", "nails", "nails", "nails"]
-sable = ["scales", "hook"]
+myriam = ["scales", "hook"]
 hazel = ["peel", "shovel"]
 
 company = ["pick", "pick", "pump", "pick", "pump", "pick", "pick", "pump", "drill", "pick"]
@@ -3043,7 +3043,7 @@ def days_needed(hours, per_day=6):
     return days
 
 days = 0
-for name, order in zip(["Bram", "Wren", "Marlo", "Sable", "Hazel"], [bram, wren, marlo, sable, hazel]):
+for name, order in zip(["Bram", "Daria", "Marlo", "Myriam", "Hazel"], [bram, daria, marlo, myriam, hazel]):
     h = order_hours(order)
     days += days_needed(h)
     print(f"{name}: {h} hours")
@@ -3053,9 +3053,9 @@ print(f"Tools Ingrid refuses to make: {refused(company)}")`, r`book_kinds = ["ax
 book_hours = [3, 2, 3, 4, 2, 1, 3, 1]
 
 bram = ["cleaver", "hook", "hook"]
-wren = ["hoe", "rake", "shovel"]
+daria = ["hoe", "rake", "shovel"]
 marlo = ["hook", "nails", "nails", "nails"]
-sable = ["scales", "hook"]
+myriam = ["scales", "hook"]
 hazel = ["peel", "shovel"]
 
 company = ["pick", "pick", "pump", "pick", "pump", "pick", "pick", "pump", "drill", "pick"]
@@ -3093,7 +3093,7 @@ def days_needed(hours, per_day=6):
     return days
 
 town = 0
-for name, order in zip(["Bram", "Wren", "Marlo", "Sable", "Hazel"], [bram, wren, marlo, sable, hazel]):
+for name, order in zip(["Bram", "Daria", "Marlo", "Myriam", "Hazel"], [bram, daria, marlo, myriam, hazel]):
     h = order_hours(order)
     town += h
     print(f"{name}: {h} hours")

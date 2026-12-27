@@ -2,9 +2,9 @@ import type { Building } from "./types.ts";
 
 // Market Square: building 4, taught with lists (SYLLABUS.md). Each challenge
 // adds one stage of market.glb (art/specs/market.md, stage_01 … stage_14), so
-// the building has exactly 14 challenges. Sable the trader arrives when the
-// chapter opens and speaks lines that start with "Sable: ". The finale ends
-// Act I: Lord Vane nails up his writ and the rank becomes Village.
+// the building has exactly 14 challenges. Myriam the trader arrives when the
+// chapter opens and speaks lines that start with "Myriam: ". The finale ends
+// Act I: Lord Chuck nails up his writ and the rank becomes Village.
 const r = String.raw;
 
 // Shared check helpers, put in front of every challenge's checks.
@@ -75,39 +75,43 @@ export const MARKET: Building = {
   id: "market",
   name: "Market Square",
   blurb: "Stalls, striped awnings and news from beyond the valley.",
-  villager: { name: "Sable", model: "merchant", arrives: "start" },
+  villager: { name: "Myriam", model: "merchant", arrives: "start" },
   opening: [
-    "Sable: Hello, hello, HELLO! Is this it? The valley that came back from nowhere? I heard about you at three fairs and a toll bridge, partner.",
-    "Sable: Sable. Trader. Buttons, ribbons, rumours, and a teapot that whistles in two keys at once. Don't ask what it costs. Everything costs something. Except advice. Advice is half price.",
-    "Sable: A tavern, a mill, a dock with a bell that rings every time you get something right. Do you know what you've got here? Neighbours! Neighbours who need things! And nowhere to buy them.",
+    "Myriam: Hello, hello, HELLO! Is this it? The valley that came back from nowhere? I heard about you at three fairs and a toll bridge, partner.",
+    "Myriam: Myriam. Trader. Buttons, ribbons, rumours, and a teapot that whistles in two keys at once. Don't ask what it costs. Everything costs something. Except advice. Advice is half price.",
+    "Myriam: A tavern, a mill, a dock with a bell that rings every time you get something right. Do you know what you've got here? Neighbours! Neighbours who need things! And nowhere to buy them.",
     "A market? Pip has never been to a market. Pip has never been very far from this stone at all, actually. Is it loud? Pip hopes it's loud.",
-    "Sable: Loud, busy, and it runs on lists, partner. Stock lists, price lists, the list of who owes me money. Short list. Everyone's honest round here. It's unnerving.",
+    "Myriam: Loud, busy, and it runs on lists, partner. Stock lists, price lists, the list of who owes me money. Short list. Everyone's honest round here. It's unnerving.",
     "Then the rune stone will keep **lists** too: lots of values under one name, in order, that can grow and shrink and be sorted. Let's build the Market Square!",
   ],
   finale: [
-    "Sable: Lanterns lit, stalls full, bunting up, and look, LOOK, partner: customers! Wren's buying fish. Marlo's buying bread. Bram is haggling with me over the teapot and losing.",
+    "Myriam: Lanterns lit, stalls full, bunting up, and look, LOOK, partner: customers! Daria's buying fish. Marlo's buying bread. Bram is haggling with me over the teapot and losing.",
     "Bram: I'm not losing. I'm letting you win. It's good for morale.",
-    "Wren: Founder, look how many of us there are now. A tavern, a mill, a dock, and a whole square of neighbours!",
+    "Daria: Founder, look how many of us there are now. A tavern, a mill, a dock, and a whole square of neighbours!",
     "Four buildings! Four! Do you know what that makes us? A **Village**! Pip is going to need a much longer welcome speech.",
     "...Who's that? There's a carriage on the east road. A black one. With a crest on the door. Pip doesn't like crests.",
-    "Vane: Good evening. Lord Aldous Vane, Vane Trading Company. Please, don't stop on my account. I shan't be a moment. I've only come to nail something up.",
+    "Chuck: Good evening. Lord Aldous Chuck, Chuck Trading Company. Please, don't stop on my account. I shan't be a moment. I've only come to nail something up.",
+    "Myriam: Lord... *Chuck*?",
+    "Chuck: It is a very old name.",
+    "Bram: Short for anything, Chuck?",
+    "Chuck: It is not short for anything. It is complete. And it is *Lord* Chuck.",
     "Hsss! ...Sorry. That just came out. Pip apologises. Hsss. Sorry.",
-    "Vane: A writ, duly sealed. Per the Company's charter of lands: any valley without a royal charter by midsummer reverts to the Company. This valley has none. Nothing personal. It's all in triplicate, which is the very opposite of personal.",
-    "Sable: Reverts? REVERTS? Partner, I only just unpacked.",
-    "Vane: The stalls are charming, by the way. The signage is non-compliant. Good evening.",
+    "Chuck: A writ, duly sealed. Per the Company's charter of lands: any valley without a royal charter by midsummer reverts to the Company. This valley has none. Nothing personal. It's all in triplicate, which is the very opposite of personal.",
+    "Myriam: Reverts? REVERTS? Partner, I only just unpacked.",
+    "Chuck: The stalls are charming, by the way. The signage is non-compliant. Good evening.",
     "The lanterns are still lit. Everyone's still here. ...A royal charter, by midsummer. Founder, we've built four buildings out of an empty valley. We'll think of something. We always do, don't we?",
   ],
   chatDuring: [
-    "Sable: Rule one of a market: the well goes in the middle. Rule two: the best stall goes behind the well. Rule three: the best stall is mine. Rules are rules, partner.",
-    "Sable: I keep everything in lists. Stock, prices, who smiled at me today. Short list, that one. You're on it.",
-    "Sable: Marlo says the bell rings when you get the runes right. I tried shouting the right answer at it. Nothing. Apparently it has standards.",
-    "Sable: Fennick Gale? Who told you about Fennick Gale? ...Pip. Of course. Never trust a serpent with gossip, partner. They've nowhere to keep it.",
+    "Myriam: Rule one of a market: the well goes in the middle. Rule two: the best stall goes behind the well. Rule three: the best stall is mine. Rules are rules, partner.",
+    "Myriam: I keep everything in lists. Stock, prices, who smiled at me today. Short list, that one. You're on it.",
+    "Myriam: Marlo says the bell rings when you get the runes right. I tried shouting the right answer at it. Nothing. Apparently it has standards.",
+    "Myriam: Fennick Gale? Who told you about Fennick Gale? ...Pip. Of course. Never trust a serpent with gossip, partner. They've nowhere to keep it.",
   ],
   chatAfter: [
-    "Sable: First stall I've ever had that doesn't have wheels. I keep checking. Still no wheels.",
-    "Sable: That writ on the notice post? I've read it six times. Very well written, I'll give him that. Horrible, but well written.",
-    "Sable: Midsummer. A charter. Fine. I've beaten worse deadlines with a cart and one good wheel. Rule one, partner: never let a man with a seal tell you what your valley's worth.",
-    "Sable: Sold out of honey cakes by noon. Bram says it's because I keep eating them. Bram is right, but he didn't have to say it.",
+    "Myriam: First stall I've ever had that doesn't have wheels. I keep checking. Still no wheels.",
+    "Myriam: That writ on the notice post? I've read it six times. Very well written, I'll give him that. Horrible, but well written.",
+    "Myriam: Midsummer. A charter. Fine. I've beaten worse deadlines with a cart and one good wheel. Rule one, partner: never let a man with a seal tell you what your valley's worth.",
+    "Myriam: Sold out of honey cakes by noon. Bram says it's because I keep eating them. Bram is right, but he didn't have to say it.",
   ],
   chronicle: {
     title: "The First Silence",
@@ -122,12 +126,12 @@ export const MARKET: Building = {
     {
       id: "mk01-survey-pegs",
       part: "Survey pegs",
-      title: "Sable's Plan Sheet",
+      title: "Myriam's Plan Sheet",
       topic: "making lists",
       cost: { wood: 3, stone: 0 },
       intro: [
-        "Sable: Five stalls round a well, partner. I drew the whole square on a sheet. Then I lost the sheet. Then Pip found the sheet.",
-        "Pip was sitting on it. It was warm! Anyway: Sable's plan is a **list**, lots of values kept in order under one name.",
+        "Myriam: Five stalls round a well, partner. I drew the whole square on a sheet. Then I lost the sheet. Then Pip found the sheet.",
+        "Pip was sitting on it. It was warm! Anyway: Myriam's plan is a **list**, lots of values kept in order under one name.",
         "Square brackets go round the outside and commas go between the items. Each piece of text keeps its own quotes, and `len()` counts the items.",
       ],
       codex: ["lists"],
@@ -140,11 +144,11 @@ print(len(crates))`,
         why: "On a list, len() counts the items, not the letters. There are two crates.",
       },
       task: [
-        "Keep all five stalls from Sable's plan sheet together in one list, in the order the sheet gives them. Give it a name that says what it holds.",
-        "Print the list itself, so Sable can see exactly what Python is holding.",
+        "Keep all five stalls from Myriam's plan sheet together in one list, in the order the sheet gives them. Give it a name that says what it holds.",
+        "Print the list itself, so Myriam can see exactly what Python is holding.",
         "On another line, print how many stalls the plan has. Let Python do the counting.",
       ],
-      starter: r`# Sable's plan sheet, stall by stall, from the left:
+      starter: r`# Myriam's plan sheet, stall by stall, from the left:
 #   produce, trading, cloth, fish, bread
 `,
       tests: PRE + r`plan = ["produce", "trading", "cloth", "fish", "bread"]
@@ -154,17 +158,17 @@ check(made or not glued, "That's one long string with commas inside it, not a li
 check(made, "Keep the stalls in a list: square brackets round the outside, each stall name in quotes, commas between them.")
 if plan not in made:
     biggest = max(made, key=len)
-    check(sorted(biggest) != plan and sorted(biggest) != sorted(plan), "All five stalls are there, but not in the order of Sable's plan sheet. A list keeps the order you write it in.")
+    check(sorted(biggest) != plan and sorted(biggest) != sorted(plan), "All five stalls are there, but not in the order of Myriam's plan sheet. A list keeps the order you write it in.")
     check(len(biggest) >= 5, "Your list has only " + str(len(biggest)) + " items: " + str(biggest) + ". Is a comma missing? Two strings with nothing between them glue together into one item.")
     check(False, "Your list is " + str(biggest) + ". Check every stall against the plan sheet: the same words, all lowercase, in the same order.")
-check(str(plan) in out, "Print the list itself, brackets and all, so Sable can see exactly what Python is holding.")
+check(str(plan) in out, "Print the list itself, brackets and all, so Myriam can see exactly what Python is holding.")
 check("len(" in src, "Let Python count the stalls instead of counting them yourself. There's a tool from the tavern that counts.")
 rest = [l for l in lines if str(plan) not in l]
 check(any(shows(l, 5) for l in rest), "Print how many stalls there are, on a line of its own.")
 if _re.search(r'"bread"\s*\]', src):
     vns, got = rerun(_re.sub(r'"bread"\s*\]', '"bread", "honey"]', src, count=1))
     more = [l for l in got if "honey" not in l]
-    check(any(shows(l, 6) for l in more), "If Sable adds a sixth stall to the list, your count should say 6, but it doesn't. Print what len() counts, rather than typing the number.")`,
+    check(any(shows(l, 6) for l in more), "If Myriam adds a sixth stall to the list, your count should say 6, but it doesn't. Print what len() counts, rather than typing the number.")`,
       hints: [
         "One name for many values. What goes round the outside of a list, and what goes between the items? Each stall name is text, so what does each one need around it?",
         "`trees = [\"oak\", \"ash\"]` is a list of two strings. `print(trees)` shows it with its brackets, and `len(trees)` counts its items.",
@@ -188,7 +192,7 @@ print(len(stalls))`, r`stalls = ["produce", "trading", "cloth", "fish", "bread"]
 n = len(stalls)
 print(stalls)
 print("Stalls: 5")`],
-      done: "Sable: Pegs in, string tight, five plots and a well in the middle. I can hear the haggling already. Lovely sound. Better than the bell. Don't tell Marlo.",
+      done: "Myriam: Pegs in, string tight, five plots and a well in the middle. I can hear the haggling already. Lovely sound. Better than the bell. Don't tell Marlo.",
     },
     {
       id: "mk02-unloading",
@@ -197,7 +201,7 @@ print("Stalls: 5")`],
       topic: "list indexes",
       cost: { wood: 0, stone: 5 },
       intro: [
-        "Sable: Gravel first, then kerbstones all the way round, then the cobbles. I loaded the cart in order. In AN order.",
+        "Myriam: Gravel first, then kerbstones all the way round, then the cobbles. I loaded the cart in order. In AN order.",
         "Every item in a list has a position, its **index**, and just like the letters in a string, counting starts at 0. Negative indexes count from the back.",
         "Ssso if you ask for a position that isn't there, the rune stone hisses an `IndexError` at you. Pip taught it that.",
       ],
@@ -212,8 +216,8 @@ print(bells[3])`,
       },
       task: [
         "Print what's at the front of the cart: the first thing on the list.",
-        "Print what's at the very back: the last thing. Do it in a way that still finds the back when Sable loads more, or less.",
-        "Print the third thing on the list. (Sable counts like a person: first, second, third.)",
+        "Print what's at the very back: the last thing. Do it in a way that still finds the back when Myriam loads more, or less.",
+        "Print the third thing on the list. (Myriam counts like a person: first, second, third.)",
         "Print the thing just in front of the back one.",
         "One per line, in that order.",
       ],
@@ -271,7 +275,7 @@ print(cart[0])
 print(cart[6])
 print(cart[2])
 print(cart[5])`],
-      done: "Sable: Gravel raked, kerb laid, everything off the cart in the right order. I've never unloaded a cart in the right order. I usually just tip it.",
+      done: "Myriam: Gravel raked, kerb laid, everything off the cart in the right order. I've never unloaded a cart in the right order. I usually just tip it.",
     },
     {
       id: "mk03-cobbles",
@@ -280,7 +284,7 @@ print(cart[5])`],
       topic: "changing list items",
       cost: { wood: 0, stone: 7 },
       intro: [
-        "Sable: Cobbles, partner! Row after row of them. Except this row. This row has holes in it. I didn't do it. Probably the goat.",
+        "Myriam: Cobbles, partner! Row after row of them. Except this row. This row has holes in it. I didn't do it. Probably the goat.",
         "Lists can **change**. Put an index on the left of `=` and that one item is replaced, while the rest of the list stays exactly where it is.",
         "Strings can't do that. Try to swap one letter of a string and the rune stone says `TypeError`. For text, you build a new string instead.",
       ],
@@ -296,7 +300,7 @@ print(jars)`,
       },
       task: [
         "Pip found holes in the third place of the row and in the very last place. Fill each one with a wedge stone, `\"wedge\"`, by changing the row itself. Don't write the row out again.",
-        "Sable painted the entrance sign in a hurry and spelled MARKET wrong. Strings can't be changed in place, so make the mended sign out of the old one and keep it in `sign`.",
+        "Myriam painted the entrance sign in a hurry and spelled MARKET wrong. Strings can't be changed in place, so make the mended sign out of the old one and keep it in `sign`.",
       ],
       starter: r`row = ["cobble", "cobble", "hole", "cobble", "cobble", "cobble", "cobble", "hole"]
 sign = "MARKIT SQUARE"
@@ -382,7 +386,7 @@ row[-1] = "wedge"
 fixed = sign[:4] + "E" + sign[5:]
 print(row)
 print(sign)`],
-      done: "Sable: A whole square of cobbles, not a hole in it, and a sign spelled like I went to school. I didn't. Now nobody needs to know.",
+      done: "Myriam: A whole square of cobbles, not a hole in it, and a sign spelled like I went to school. I didn't. Now nobody needs to know.",
     },
     {
       id: "mk04-well",
@@ -392,7 +396,7 @@ print(sign)`],
       cost: { wood: 1, stone: 6 },
       intro: [
         "Right in the middle of the cobbles: the old well shaft. Pip remembers... Pip has *heard* there was a well here. A long time ago.",
-        "Sable: We rebuild it course by course, bottom to top, and every course goes in my ledger the moment it's laid. Not before. I don't write down things that haven't happened. Mostly.",
+        "Myriam: We rebuild it course by course, bottom to top, and every course goes in my ledger the moment it's laid. Not before. I don't write down things that haven't happened. Mostly.",
         "Start with an empty list `[]` and `.append()` each new thing as it happens. Append always adds to the **end**, and it changes the list itself.",
       ],
       codex: ["list-methods", "lists"],
@@ -405,13 +409,13 @@ print(basket.append("fig"))`,
         why: "append changes the list and gives back None. The fig is in the basket now, but what append handed back to print was None.",
       },
       task: [
-        "Lay the well from the bottom up. Each time a course is laid, add an entry to Sable's ledger naming it: the first is `course 1`, then `course 2`, and so on.",
-        "Lay as many courses as `courses` says (Sable might yet order a deeper well).",
+        "Lay the well from the bottom up. Each time a course is laid, add an entry to Myriam's ledger naming it: the first is `course 1`, then `course 2`, and so on.",
+        "Lay as many courses as `courses` says (Myriam might yet order a deeper well).",
         "When every course is down, the rim goes on top: it goes in the ledger last, as `rim`.",
         "Build the ledger up from the empty list; don't write it out in one go.",
       ],
       starter: r`courses = 3      # rings of stone the well needs
-well = []        # Sable's ledger of the well, bottom to top
+well = []        # Myriam's ledger of the well, bottom to top
 
 # 1. The courses, one at a time, from the bottom
 # 2. The rim
@@ -423,7 +427,7 @@ print(len(well), "pieces")
 check(isinstance(w, list), "well isn't a list any more, it's " + repr(w) + ". append changes the list itself and gives back None, so storing what it gives back throws the ledger away. Call it on a line of its own.")
 check(".append(" in src, "Build the ledger up with append, one piece at a time, as each piece is laid.")
 check(len(w) > 0, "The ledger is still empty. Add each course to well as it's laid.")
-check("course 0" not in w, "Your ledger has a course 0. Sable counts courses like a mason does, from course 1.")
+check("course 0" not in w, "Your ledger has a course 0. Myriam counts courses like a mason does, from course 1.")
 check(w.count("rim") <= 1, "The rim went on " + str(w.count("rim")) + " times. It goes on once, after every course, so it belongs after the loop, not inside it.")
 check(w[-1] == "rim", "The rim should be the last thing in the ledger, after every course.")
 check(w == ["course 1", "course 2", "course 3", "rim"], "Your ledger says " + str(w) + ". It needs one entry per course, named course 1, course 2 and so on, and then the rim.")
@@ -432,7 +436,7 @@ for n in [5, 1, 0]:
     want = ["course " + str(k) for k in range(1, n + 1)] + ["rim"]
     check(vns.get("well") == want, "When courses = " + str(n) + ", the ledger should be " + str(want) + ", but yours is " + str(vns.get("well")) + ". Lay one course per round, as many rounds as courses says.")`,
       hints: [
-        "Picture Sable with the chalk: lay a course, write it down, lay the next, write that down. That repeating part needs a counter that climbs, like the dock's loops, and it stops once every course is laid. The rim happens once, after all that.",
+        "Picture Myriam with the chalk: lay a course, write it down, lay the next, write that down. That repeating part needs a counter that climbs, like the dock's loops, and it stops once every course is laid. The rim happens once, after all that.",
         "`songs = []` then `songs.append(\"hum\")` gives `['hum']`, and every append adds to the end. Inside a loop, `f\"verse {n}\"` builds a label from the counter.",
         "`n = 1`, then `while n <= courses:` with two lines inside: append the label for course `n`, then move the counter on. After the loop, not indented, one last append.",
       ],
@@ -497,7 +501,7 @@ well = ["course 1", "course 2", "course 3"]
 well.append("rim")
 print(well)
 print(len(well), "pieces")`],
-      done: "Sable: Three courses and a rim, and look at the keystone: there's a rune carved on it, facing the square. Pip, why is your tail glowing? ...Pip says it's the sun. It's cloudy, Pip.",
+      done: "Myriam: Three courses and a rim, and look at the keystone: there's a rune carved on it, facing the square. Pip, why is your tail glowing? ...Pip says it's the sun. It's cloudy, Pip.",
     },
     {
       id: "mk05-windlass",
@@ -506,8 +510,8 @@ print(len(well), "pieces")`],
       topic: "insert, remove and pop",
       cost: { wood: 6, stone: 1 },
       intro: [
-        "Sable: A roof on the well, a windlass to wind the bucket up, a crank to turn it. I've written the jobs down in order. Wren has opinions about my order.",
-        "Wren: The windlass goes in *before* the roof, Sable. Otherwise where does it go, through the shingles?",
+        "Myriam: A roof on the well, a windlass to wind the bucket up, a crank to turn it. I've written the jobs down in order. Daria has opinions about my order.",
+        "Daria: The windlass goes in *before* the roof, Myriam. Otherwise where does it go, through the shingles?",
         "Three new tools: `.insert(index, item)` slips an item in at a position, `.remove(item)` takes away the first match, and `.pop()` takes an item out **and hands it back** to you.",
       ],
       codex: ["list-methods"],
@@ -521,8 +525,8 @@ print(boxes)`,
         why: "pop() with nothing in the brackets takes out the last item. (remove(\"tea\") would have taken the first one instead.)",
       },
       task: [
-        "Wren is right: the windlass job goes after the braces and just before the roof. Slip `windlass` into its place.",
-        "Sweeping up twice is silly: Sable will sweep once, at the very end. Take away the first sweep-up and keep the last.",
+        "Daria is right: the windlass job goes after the braces and just before the roof. Slip `windlass` into its place.",
+        "Sweeping up twice is silly: Myriam will sweep once, at the very end. Take away the first sweep-up and keep the last.",
         "Bram already hung a bucket for us (he's thoughtful like that). Take the bucket job off the list.",
         "Then start work: take the first job off the list, and announce on its own line what you're starting. The last print shows the jobs still waiting.",
         "Change the list; don't write it out again.",
@@ -600,7 +604,7 @@ print(f"Now working on: {doing}")
 print(jobs)`, r`jobs = ["posts", "braces", "roof", "sweep up", "shingles", "bucket", "sweep up"]
 jobs = jobs.insert(2, "windlass")
 print(jobs)`],
-      done: "Wren: Windlass, crank, a shingled roof and a bucket that comes up full. In the right order, too. Sable says they'll write that down in the ledger. In very small letters.",
+      done: "Daria: Windlass, crank, a shingled roof and a bucket that comes up full. In the right order, too. Myriam says she'll write that down in the ledger. In very small letters.",
     },
     {
       id: "mk06-stall-frames",
@@ -609,7 +613,7 @@ print(jobs)`],
       topic: "in and not in on lists",
       cost: { wood: 7, stone: 2 },
       intro: [
-        "Five stall frames: posts on stone pads, roof beams, plank counters and shelves. Sable's cart is piled high. Is everything on it? Is anything on it that shouldn't be?",
+        "Five stall frames: posts on stone pads, roof beams, plank counters and shelves. Myriam's cart is piled high. Is everything on it? Is anything on it that shouldn't be?",
         "`in` works on lists too, but on a list it looks for a **whole item**, not a few letters: `\"pad\" in [\"stone pads\"]` is False.",
         "And look before you leap! Removing something that isn't in the list makes the rune stone shout `ValueError`. Ask with `in` first.",
       ],
@@ -625,7 +629,7 @@ print("beam" in cart)`,
       task: [
         "A frame can only stand with posts **and** stone pads. If both are on the cart, print `The frames can go up.` Otherwise print `Not yet. Something's missing.`",
         "Every stall needs shelves. If there are none on the cart, add them (as `shelves`), but never add a second lot.",
-        "Sable sold the sawhorse to a passing tinker on the way here (of course they did). If it's still on the cart, take it off. If it's already gone, leave the cart alone.",
+        "Myriam sold the sawhorse to a passing tinker on the way here (of course she did). If it's still on the cart, take it off. If it's already gone, leave the cart alone.",
         "The starter's last line prints the cart.",
       ],
       starter: r`cart = ["posts", "roof beams", "counter planks", "stone pads", "sawhorse"]
@@ -640,7 +644,7 @@ print(cart)
 c = ns.get("cart")
 check(isinstance(c, list), "cart should still be a list.")
 check("shelves" in c, "There are no shelves on the cart. Add them when they're missing.")
-check("sawhorse" not in c, "The sawhorse is still on the cart. Sable sold it.")
+check("sawhorse" not in c, "The sawhorse is still on the cart. Myriam sold it.")
 expect_lines(["The frames can go up.", "['posts', 'roof beams', 'counter planks', 'stone pads', 'shelves']"])
 expect_when([(C, 'cart = ["stone pads", "roof beams", "sawhorse"]')], ["Not yet. Something's missing.", "['stone pads', 'roof beams', 'shelves']"], "There are no posts on this cart, so the frames can't stand. Ask the cart about the posts and about the stone pads, each as a whole question of its own.")
 expect_when([(C, 'cart = ["posts", "roof beams", "sawhorse"]')], ["Not yet. Something's missing.", "['posts', 'roof beams', 'shelves']"], "No stone pads here, so the frames can't stand: both are needed.")
@@ -702,7 +706,7 @@ if "shelves" not in cart:
 if "sawhorse" in cart:
     cart.remove("sawhorse")
 print(cart)`],
-      done: "Sable: Five frames standing, a shelf in every one, and not a sawhorse in sight. I got two coppers for it. And a pencil. The pencil was the real prize.",
+      done: "Myriam: Five frames standing, a shelf in every one, and not a sawhorse in sight. I got two coppers for it. And a pencil. The pencil was the real prize.",
     },
     {
       id: "mk07-awnings",
@@ -711,8 +715,8 @@ print(cart)`],
       topic: "sort and sorted",
       cost: { wood: 4, stone: 0 },
       intro: [
-        "Sable: Awnings! Stripes! Colour! I keep my cloth bolts in the ledger in the order I bought them, and that order is sacred, partner. Sacred.",
-        "Sable: But the awnings go up A to Z, because a tidy square sells better. And the poles go up tallest first.",
+        "Myriam: Awnings! Stripes! Colour! I keep my cloth bolts in the ledger in the order I bought them, and that order is sacred, partner. Sacred.",
+        "Myriam: But the awnings go up A to Z, because a tidy square sells better. And the poles go up tallest first.",
         "Two ways to sort: `list.sort()` sorts the list itself, and `sorted(list)` makes a sorted **copy** and leaves the original alone. Either one takes `reverse=True` for biggest first.",
         "Careful: `sort()` changes the list and gives back `None`. Ssso don't store what it gives back!",
       ],
@@ -726,34 +730,34 @@ print(nums.sort())`,
         why: "sort() sorts nums where it is and gives back None, and None is what got printed. print(nums) on the next line would show [1, 2, 3].",
       },
       task: [
-        "Print the cloths in A-to-Z order for hanging. Then print Sable's ledger, to show it is still in the order the cloths were bought.",
-        "Sable's coin sign will hang over the third awning in the row. Print which cloth that is.",
+        "Print the cloths in A-to-Z order for hanging. Then print Myriam's ledger, to show it is still in the order the cloths were bought.",
+        "Myriam's coin sign will hang over the third awning in the row. Print which cloth that is.",
         "The poles go up tallest first, and nobody needs their old order: put the `poles` list itself in that order, then print it.",
       ],
-      starter: r`cloths = ["saffron", "rose", "moss", "cream", "sky"]   # Sable's ledger, in the order they were bought
+      starter: r`cloths = ["saffron", "rose", "moss", "cream", "sky"]   # Myriam's ledger, in the order they were bought
 poles = [2.4, 2.65, 2.5, 2.3, 2.55]                    # awning pole lengths, in metres
 
-# 1. The awning order (and Sable's untouched ledger)
-# 2. The awning under Sable's sign
+# 1. The awning order (and Myriam's untouched ledger)
+# 2. The awning under Myriam's sign
 # 3. The poles, tallest first
 `,
       tests: PRE + r`C0 = ["saffron", "rose", "moss", "cream", "sky"]
 P0 = [2.4, 2.65, 2.5, 2.3, 2.55]
-check(ns.get("cloths") == C0, "Sable's ledger has changed: cloths is now " + str(ns.get("cloths")) + ". It must stay in the order the cloths were bought. One of the two ways of sorting leaves the original alone.")
+check(ns.get("cloths") == C0, "Myriam's ledger has changed: cloths is now " + str(ns.get("cloths")) + ". It must stay in the order the cloths were bought. One of the two ways of sorting leaves the original alone.")
 p = ns.get("poles")
 check(isinstance(p, list), "poles isn't a list any more, it's " + repr(p) + ". sort() sorts the list where it is and gives back None, so don't store what it gives back.")
-check(p != sorted(P0), "The poles are sorted shortest first. Sable wants the tallest first.")
+check(p != sorted(P0), "The poles are sorted shortest first. Myriam wants the tallest first.")
 check(p == sorted(P0, reverse=True), "The poles list itself should end up tallest first. Printing a sorted copy isn't enough here: the list has to change.")
 says(lines, [
     (sorted(C0), "the cloths in A-to-Z order", [(sorted(C0, reverse=True), "That's Z to A. The awnings go up A to Z.")]),
-    (C0, "Sable's ledger, still in the order the cloths were bought", [(sorted(C0), "That's sorted. The ledger has to stay in the order the cloths were bought.")]),
+    (C0, "Myriam's ledger, still in the order the cloths were bought", [(sorted(C0), "That's sorted. The ledger has to stay in the order the cloths were bought.")]),
     ("rose", "the cloth of the third awning in the row", [("moss", "That's the third cloth in the ledger. The awnings hang in A-to-Z order, so look at the third one in that order."), ("saffron", "That's the fourth awning. Python counts from 0.")]),
     (sorted(P0, reverse=True), "the poles, tallest first"),
 ])
 vns, got = again(('cloths = ["saffron", "rose", "moss", "cream", "sky"]', 'cloths = ["teal", "amber", "plum", "lilac"]'), ("poles = [2.4, 2.65, 2.5, 2.3, 2.55]", "poles = [3.1, 2.2, 2.9]"))
 says(got, [
     (["amber", "lilac", "plum", "teal"], "the cloths in A-to-Z order"),
-    (["teal", "amber", "plum", "lilac"], "Sable's ledger, unchanged"),
+    (["teal", "amber", "plum", "lilac"], "Myriam's ledger, unchanged"),
     ("plum", "the cloth of the third awning in the row"),
     ([3.1, 2.9, 2.2], "the poles, tallest first"),
 ], "the cloths and poles are different ones")`,
@@ -815,7 +819,7 @@ print(cloths)
 print(sorted(cloths)[3])
 poles.sort(reverse=True)
 print(poles)`],
-      done: "Sable: Cream, moss, rose, saffron and sky, flapping in exactly the right order, and my coin sign over the rose. Of course the rose. Folk will come from three valleys just to look at my awnings. And then buy things. Mostly the buying.",
+      done: "Myriam: Cream, moss, rose, saffron and sky, flapping in exactly the right order, and my coin sign over the rose. Of course the rose. Folk will come from three valleys just to look at my awnings. And then buy things. Mostly the buying.",
     },
     {
       id: "mk08-bread-stall",
@@ -824,8 +828,8 @@ print(poles)`],
       topic: "sum, min, max and averages",
       cost: { wood: 3, stone: 1 },
       intro: [
-        "The village's own goods arrive: apples and cabbages, pumpkins as big as Pip (Pip measured), and Wren's flour sacks stacked like pillows.",
-        "Wren: I've been selling bread from the tavern window all week while you built. I kept count of every day, of course. I want to know if it's worth a second oven.",
+        "The village's own goods arrive: apples and cabbages, pumpkins as big as Pip (Pip measured), and Daria's flour sacks stacked like pillows.",
+        "Daria: I've been selling bread from the tavern window all week while you built. I kept count of every day, of course. I want to know if it's worth a second oven.",
         "Lists come with friends: `sum()`, `min()`, `max()` and `len()` each work on a whole list at once. An average is the total shared out over how many there are.",
       ],
       codex: ["list-maths", "min-max"],
@@ -839,26 +843,26 @@ print(sum(weights) / len(weights))`,
       },
       task: [
         "Print the total loaves sold this week, then the most sold on one day, then the fewest. One per line, in that order.",
-        "Next, how many loaves the worst day fell short of Wren's goal. If even the worst day reached the goal, it fell short by 0, not by a negative number.",
-        "Then the average a day, rounded to 1 decimal place. Work it out so it still comes out right when Wren adds tomorrow's count to the list.",
-        "Last line: if the average reaches Wren's goal (exactly the goal counts), print `Wren: Two ovens it is!`, otherwise `Wren: One oven will do.`",
+        "Next, how many loaves the worst day fell short of Daria's goal. If even the worst day reached the goal, it fell short by 0, not by a negative number.",
+        "Then the average a day, rounded to 1 decimal place. Work it out so it still comes out right when Daria adds tomorrow's count to the list.",
+        "Last line: if the average reaches Daria's goal (exactly the goal counts), print `Daria: Two ovens it is!`, otherwise `Daria: One oven will do.`",
       ],
       starter: r`loaves = [32, 41, 27, 38, 45, 29]   # loaves sold from the tavern window, day by day
-goal = 35                            # Wren hopes to sell this many a day, on average
+goal = 35                            # Daria hopes to sell this many a day, on average
 
 # The total, the best day, the worst day, the average, and the oven.
 `,
       tests: PRE + r`def bread(loaves, goal):
     avg = sum(loaves) / len(loaves)
-    oven = "Wren: Two ovens it is!" if avg >= goal else "Wren: One oven will do."
-    other = "Wren: One oven will do." if avg >= goal else "Wren: Two ovens it is!"
+    oven = "Daria: Two ovens it is!" if avg >= goal else "Daria: One oven will do."
+    other = "Daria: One oven will do." if avg >= goal else "Daria: Two ovens it is!"
     return [
         (sum(loaves), "the total loaves sold"),
         (max(loaves), "the most sold on one day", [(min(loaves), "That's the fewest. Which tool gives the biggest?")]),
         (min(loaves), "the fewest sold on one day", [(max(loaves), "That's the most. Which tool gives the smallest?")]),
         (max(0, goal - min(loaves)), "how far the worst day fell short of the goal", [(goal - min(loaves), "That's below zero: the worst day beat the goal, so it fell short by nothing at all. Which tool picks the bigger of two numbers?"), (min(loaves) - goal, "That's the wrong way round: take the worst day away from the goal.")]),
-        (round(avg, 1), "the average a day, to 1 decimal place", [(avg, "That's the average with every decimal still on. Round it to 1 decimal place."), (round(avg), "That's rounded to a whole number. Wren wants 1 decimal place.")]),
-        (oven, "Wren's oven line", [(other, "That's the wrong oven. Compare the average with the goal, and remember that exactly the goal counts.")]),
+        (round(avg, 1), "the average a day, to 1 decimal place", [(avg, "That's the average with every decimal still on. Round it to 1 decimal place."), (round(avg), "That's rounded to a whole number. Daria wants 1 decimal place.")]),
+        (oven, "Daria's oven line", [(other, "That's the wrong oven. Compare the average with the goal, and remember that exactly the goal counts.")]),
     ]
 L6 = "loaves = [32, 41, 27, 38, 45, 29]"
 says(lines, bread([32, 41, 27, 38, 45, 29], 35))
@@ -884,9 +888,9 @@ print("Worst day:", min(loaves))
 print("Short by:", max(0, goal - min(loaves)))
 print("Average:", round(average, 1))
 if average >= goal:
-    print("Wren: Two ovens it is!")
+    print("Daria: Two ovens it is!")
 else:
-    print("Wren: One oven will do.")`,
+    print("Daria: One oven will do.")`,
       wrong: [r`loaves = [32, 41, 27, 38, 45, 29]
 goal = 35
 average = sum(loaves) / 6
@@ -896,9 +900,9 @@ print("Worst day:", min(loaves))
 print("Short by:", max(0, goal - min(loaves)))
 print("Average:", round(average, 1))
 if average >= goal:
-    print("Wren: Two ovens it is!")
+    print("Daria: Two ovens it is!")
 else:
-    print("Wren: One oven will do.")`, r`loaves = [32, 41, 27, 38, 45, 29]
+    print("Daria: One oven will do.")`, r`loaves = [32, 41, 27, 38, 45, 29]
 goal = 35
 average = sum(loaves) / len(loaves)
 print("Total:", sum(loaves))
@@ -907,9 +911,9 @@ print("Worst day:", min(loaves))
 print("Short by:", max(0, goal - min(loaves)))
 print("Average:", average)
 if average >= goal:
-    print("Wren: Two ovens it is!")
+    print("Daria: Two ovens it is!")
 else:
-    print("Wren: One oven will do.")`, r`loaves = [32, 41, 27, 38, 45, 29]
+    print("Daria: One oven will do.")`, r`loaves = [32, 41, 27, 38, 45, 29]
 goal = 35
 average = sum(loaves) / len(loaves)
 print("Total:", sum(loaves))
@@ -918,9 +922,9 @@ print("Worst day:", min(loaves))
 print("Short by:", max(0, goal - min(loaves)))
 print("Average:", round(average, 1))
 if average > goal:
-    print("Wren: Two ovens it is!")
+    print("Daria: Two ovens it is!")
 else:
-    print("Wren: One oven will do.")`, r`loaves = [32, 41, 27, 38, 45, 29]
+    print("Daria: One oven will do.")`, r`loaves = [32, 41, 27, 38, 45, 29]
 goal = 35
 average = sum(loaves) / len(loaves)
 print("Total:", sum(loaves))
@@ -929,16 +933,16 @@ print("Worst day:", max(loaves))
 print("Short by:", max(0, goal - min(loaves)))
 print("Average:", round(average, 1))
 if average >= goal:
-    print("Wren: Two ovens it is!")
+    print("Daria: Two ovens it is!")
 else:
-    print("Wren: One oven will do.")`, r`loaves = [32, 41, 27, 38, 45, 29]
+    print("Daria: One oven will do.")`, r`loaves = [32, 41, 27, 38, 45, 29]
 goal = 35
 print("Total: 212")
 print("Best day: 45")
 print("Worst day: 27")
 print("Short by: 8")
 print("Average: 35.3")
-print("Wren: Two ovens it is!")`, r`loaves = [32, 41, 27, 38, 45, 29]
+print("Daria: Two ovens it is!")`, r`loaves = [32, 41, 27, 38, 45, 29]
 goal = 35
 average = round(sum(loaves) / len(loaves))
 print("Total:", sum(loaves))
@@ -947,9 +951,9 @@ print("Worst day:", min(loaves))
 print("Short by:", max(0, goal - min(loaves)))
 print("Average:", average)
 if average >= goal:
-    print("Wren: Two ovens it is!")
+    print("Daria: Two ovens it is!")
 else:
-    print("Wren: One oven will do.")`, r`loaves = [32, 41, 27, 38, 45, 29]
+    print("Daria: One oven will do.")`, r`loaves = [32, 41, 27, 38, 45, 29]
 goal = 35
 average = sum(loaves) / len(loaves)
 print("Total:", sum(loaves))
@@ -958,10 +962,10 @@ print("Worst day:", min(loaves))
 print("Short by:", goal - min(loaves))
 print("Average:", round(average, 1))
 if average >= goal:
-    print("Wren: Two ovens it is!")
+    print("Daria: Two ovens it is!")
 else:
-    print("Wren: One oven will do.")`],
-      done: "Wren: Two hundred and twelve loaves! Bram, did you hear that? I need a second oven! ...Bram says he heard, and that he isn't carrying it.",
+    print("Daria: One oven will do.")`],
+      done: "Daria: Two hundred and twelve loaves! Bram, did you hear that? I need a second oven! ...Bram says he heard, and that he isn't carrying it.",
     },
     {
       id: "mk09-fish-stall",
@@ -971,7 +975,7 @@ else:
       cost: { wood: 4, stone: 1 },
       intro: [
         "Marlo: Morning. Brought the catch up from the dock. Freshest at the front of the list, the way my grandmother kept them. The cloth and pottery stall's going up next door.",
-        "Marlo: Best ones go on the ice. Last ones go to Bram for the stew. Sable wants... something. Sable always wants something.",
+        "Marlo: Best ones go on the ice. Last ones go to Bram for the stew. Myriam wants... something. Myriam always wants something.",
         "Slices work on lists just like on strings: `items[1:4]` is a new list of the items from index 1 up to, but not including, 4. And `[:]` copies the whole list.",
         "Careful! `mine = items` doesn't copy anything. It's one list with two names: cross something off one and you've crossed it off both.",
       ],
@@ -987,36 +991,36 @@ print(pots[1:3])`,
       task: [
         "The three freshest fish go on the ice at the front of the stall. Print them as a list.",
         "The last two go to Bram's stew pot, however big the catch is. Print them as a list.",
-        "Sable wants their own copy of the whole catch for the ledger. Make it, cross the first fish off Sable's copy (sold already!) and print Sable's copy.",
+        "Myriam wants her own copy of the whole catch for the ledger. Make it, cross the first fish off Myriam's copy (sold already!) and print Myriam's copy.",
         "Marlo's `catch` must still hold every fish at the end.",
       ],
       starter: r`catch = ["pike", "perch", "trout", "carp", "roach", "bream", "tench"]   # Marlo's catch, freshest first
 
 # 1. The ice
 # 2. The stew pot
-# 3. Sable's copy
+# 3. Myriam's copy
 `,
       tests: PRE + r`F0 = ["pike", "perch", "trout", "carp", "roach", "bream", "tench"]
 c = ns.get("catch")
 twins = [k for k, v in ns.items() if v is c and k != "catch"]
-check(not twins or c == F0, "Marlo's own catch has lost its first fish! Sable's copy and catch are the same list under two names, so crossing a fish off one crosses it off both. Make a real copy.")
-check(c != F0[1:], "Marlo's own catch has lost its first fish! Cross it off Sable's copy, not Marlo's list.")
+check(not twins or c == F0, "Marlo's own catch has lost its first fish! Myriam's copy and catch are the same list under two names, so crossing a fish off one crosses it off both. Make a real copy.")
+check(c != F0[1:], "Marlo's own catch has lost its first fish! Cross it off Myriam's copy, not Marlo's list.")
 check(c == F0, "Marlo's catch should still have every fish in order, but it is " + str(c) + ".")
 copies = [k for k, v in ns.items() if isinstance(v, list) and v == F0[1:] and not k.startswith("_")]
-check(copies, "Make Sable's copy of the whole catch, cross its first fish off, and keep it in its own name.")
+check(copies, "Make Myriam's copy of the whole catch, cross its first fish off, and keep it in its own name.")
 def fish(f):
     return [
         (f[:3], "the three freshest fish, as a list", [(f[:2], "That's only two fish: a slice stops just before its end number."), (f[1:4], "Those start at the second fish. The freshest is at index 0.")]),
         (f[-2:], "the last two fish, as a list", [(f[-1], "That's one fish, not a list of the last two. A slice has a colon inside the brackets.")]),
-        (f[1:], "Sable's copy with the first fish crossed off", [(f, "That's still the whole catch. Cross the first fish off Sable's copy.")]),
+        (f[1:], "Myriam's copy with the first fish crossed off", [(f, "That's still the whole catch. Cross the first fish off Myriam's copy.")]),
     ]
 says(lines, fish(F0))
 vns, got = again(('catch = ["pike", "perch", "trout", "carp", "roach", "bream", "tench"]', 'catch = ["eel", "pike", "perch", "trout", "carp", "roach", "bream", "tench", "rudd"]'))
 says(got, fish(["eel", "pike", "perch", "trout", "carp", "roach", "bream", "tench", "rudd"]), "the catch is nine fish")`,
       hints: [
-        "Count on paper: which index does the freshest fish sit at, and where does a slice stop? For the stew pot, can you count from the back instead? For Sable, ask yourself: is it a copy, or the same list with a new name?",
+        "Count on paper: which index does the freshest fish sit at, and where does a slice stop? For the stew pot, can you count from the back instead? For Myriam, ask yourself: is it a copy, or the same list with a new name?",
         "`hens[:2]` is a new list of the first two hens, and `hens[-3:]` the last three. `mine = hens[:]` is a real copy: append to `mine` and `hens` doesn't change.",
-        "`print(catch[:3])`, then a slice counted from the back for the stew pot. For Sable: make a real copy first and give it its own name, then take the first fish off the copy (not off `catch`), and print the copy.",
+        "`print(catch[:3])`, then a slice counted from the back for the stew pot. For Myriam: make a real copy first and give it its own name, then take the first fish off the copy (not off `catch`), and print the copy.",
       ],
       solution: r`catch = ["pike", "perch", "trout", "carp", "roach", "bream", "tench"]
 print(catch[:3])
@@ -1060,17 +1064,17 @@ print(catch[-2:])
 ledger = catch[:]
 catch.pop(0)
 print(ledger)`],
-      done: "Marlo: Fish on the ice, two for the stew, and Sable's got their own list to scribble on. My grandmother would have liked this stall. She'd have haggled with Sable. And won.",
+      done: "Marlo: Fish on the ice, two for the stew, and Myriam's got her own list to scribble on. My grandmother would have liked this stall. She'd have haggled with Myriam. And won.",
     },
     {
       id: "mk10-sables-stall",
-      part: "Sable's trading stall",
+      part: "Myriam's trading stall",
       title: "Twenty Years for This",
       topic: "count and index",
       cost: { wood: 6, stone: 2 },
       intro: [
-        "Sable: My stall. MINE. The grandest one: a brass balance, a chest of coins, rugs over the rail, and my coin sign swinging over it all. Twenty years I've waited for a stall without wheels.",
-        "Sable: I sold a few things while you built it, purely to test the counter. Here's the tally, one entry per sale, in order.",
+        "Myriam: My stall. MINE. The grandest one: a brass balance, a chest of coins, rugs over the rail, and my coin sign swinging over it all. Twenty years I've waited for a stall without wheels.",
+        "Myriam: I sold a few things while you built it, purely to test the counter. Here's the tally, one entry per sale, in order.",
         "`.count(item)` says how many times something is in a list, and `.index(item)` says where the **first** one is, counting from 0. Asking `index` for something that isn't there is a `ValueError`, so check with `in` first.",
       ],
       codex: ["list-search"],
@@ -1083,18 +1087,18 @@ print(pets.index("cat"))`,
         why: "index gives the position of the first match only, counting from 0. The first cat is at index 0.",
       },
       task: [
-        "How many buttons did Sable sell? (Their favourite. They'll check.)",
-        "Which sale was the first teapot? Sable numbers sales like a shopkeeper: the first sale of the day is sale 1.",
+        "How many buttons did Myriam sell? (Her favourite. She'll check.)",
+        "Which sale was the first teapot? Myriam numbers sales like a shopkeeper: the first sale of the day is sale 1.",
         "Which sale was the rug, numbered the same way?",
-        "Sable stocked one lantern, just to undercut Fennick Gale (don't mention Fennick). If a lantern was sold, print which sale it was. If not, print `No lanterns sold. Fennick wins this round.`",
+        "Myriam stocked one lantern, just to undercut Fennick Gale (don't mention Fennick). If a lantern was sold, print which sale it was. If not, print `No lanterns sold. Fennick wins this round.`",
         "One answer per line, in that order.",
       ],
-      starter: r`sales = ["ribbon", "button", "teapot", "button", "ribbon", "button", "rug", "button", "ribbon", "teapot"]   # Sable's test sales, in order
+      starter: r`sales = ["ribbon", "button", "teapot", "button", "ribbon", "button", "rug", "button", "ribbon", "teapot"]   # Myriam's test sales, in order
 
 # Buttons, the first teapot, the rug, the lantern.
 `,
       tests: PRE + r`S0 = 'sales = ["ribbon", "button", "teapot", "button", "ribbon", "button", "rug", "button", "ribbon", "teapot"]'
-from1 = "That's where it sits counting from 0. Sable numbers sales from 1."
+from1 = "That's where it sits counting from 0. Myriam numbers sales from 1."
 def tally(s):
     t = s.index("teapot")
     g = s.index("rug")
@@ -1115,9 +1119,9 @@ says(got, tally(["teapot", "button", "lantern", "rug", "button", "teapot"]), "a 
 vns, got = again((S0, 'sales = ["rug", "ribbon", "ribbon", "button", "teapot", "ribbon"]'))
 says(got, tally(["rug", "ribbon", "ribbon", "button", "teapot", "ribbon"]), "the sales are different ones")`,
       hints: [
-        "Two kinds of question here: \"how many?\" and \"where?\". For the where-questions, remember Python counts from 0 and Sable counts from 1. And the lantern might not be there at all, so ask before you look.",
+        "Two kinds of question here: \"how many?\" and \"where?\". For the where-questions, remember Python counts from 0 and Myriam counts from 1. And the lantern might not be there at all, so ask before you look.",
         "`birds.count(\"owl\")` counts the owls. `birds.index(\"jay\")` is the position of the first jay, counting from 0, the way Python counts. `if \"wren\" in birds:` keeps `index` from crashing.",
-        "Line 2 is the teapot's `index`, moved from Python's counting to Sable's (what do you add?), and line 3 the same for the rug. Line 4 is an if/else: the if asks whether \"lantern\" is in the list at all, and only then uses index.",
+        "Line 2 is the teapot's `index`, moved from Python's counting to Myriam's (what do you add?), and line 3 the same for the rug. Line 4 is an if/else: the if asks whether \"lantern\" is in the list at all, and only then uses index.",
       ],
       solution: r`sales = ["ribbon", "button", "teapot", "button", "ribbon", "button", "rug", "button", "ribbon", "teapot"]
 print("Buttons sold:", sales.count("button"))
@@ -1164,7 +1168,7 @@ print("Buttons sold:", sales.count("button"))
 print("First teapot: sale 3")
 print("The rug: sale 7")
 print("No lanterns sold. Fennick wins this round.")`],
-      done: "Sable: Four buttons! FOUR! And a teapot as the third sale of the day, very respectable for a teapot. No lanterns. Fennick would laugh. Fennick isn't here. Good. ...Good.",
+      done: "Myriam: Four buttons! FOUR! And a teapot as the third sale of the day, very respectable for a teapot. No lanterns. Fennick would laugh. Fennick isn't here. Good. ...Good.",
     },
     {
       id: "mk11-well-fund",
@@ -1173,8 +1177,8 @@ print("No lanterns sold. Fennick wins this round.")`],
       topic: "walking a list with while",
       cost: { wood: 4, stone: 2 },
       intro: [
-        "By the entrance goes the notice post: market days, a lost goat, and a drawing of Pip that Wren made. Pip has asked for it to be pinned higher, where everyone can see it.",
-        "Sable: And a jar for the well fund: a new rope and a bucket chain. Folk drop coins in every market day, and I chalk the total on the notice so they can watch it grow.",
+        "By the entrance goes the notice post: market days, a lost goat, and a drawing of Pip that Daria made. Pip has asked for it to be pinned higher, where everyone can see it.",
+        "Myriam: And a jar for the well fund: a new rope and a bucket chain. Folk drop coins in every market day, and I chalk the total on the notice so they can watch it grow.",
         "To visit every item in turn, **walk** the list with an index: start at 0, look at the item at that index, move the index on by one, and stop when it reaches `len()`. It's the dock's `while`, pointed at a list.",
       ],
       codex: ["lists-while", "list-index"],
@@ -1342,7 +1346,7 @@ while i < len(gifts):
     print(f"Day {i + 1}: {sum(gifts)} coins in the jar")
     i += 1
 print("The jar reached 20 on day 4.")`],
-      done: "Sable: Twenty coins by the fourth market day! A new rope by summer, and I've chalked it up big enough to read from the tavern. Pip says the drawing of Pip is wonky. The drawing of Pip is perfect.",
+      done: "Myriam: Twenty coins by the fourth market day! A new rope by summer, and I've chalked it up big enough to read from the tavern. Pip says the drawing of Pip is wonky. The drawing of Pip is perfect.",
     },
     {
       id: "mk12-bunting",
@@ -1351,8 +1355,8 @@ print("The jar reached 20 on day 4.")`],
       topic: "choosing items into a new list",
       cost: { wood: 5, stone: 0 },
       intro: [
-        "Sable: Bunting! Four tall poles and five strings of pennants. You can't open a market without bunting, partner. It's the law. It isn't the law. It should be.",
-        "Sable: The crate's a muddle, mind. Some pennants are torn. Torn ones go in the mending basket; everything else goes up.",
+        "Myriam: Bunting! Four tall poles and five strings of pennants. You can't open a market without bunting, partner. It's the law. It isn't the law. It should be.",
+        "Myriam: The crate's a muddle, mind. Some pennants are torn. Torn ones go in the mending basket; everything else goes up.",
         "Pip can't sew. Pip has no hands. Pip will *supervise* the mending. Every pennant goes one place or the other, and the crate itself stays as it is.",
       ],
       codex: ["lists-while", "string-methods"],
@@ -1475,7 +1479,7 @@ print(len(up), "pennants went up")`, r`crate = ["red", "torn gold", "blue", "gre
 print(["red", "blue", "green", "white", "gold", "green"])
 print(["torn gold", "torn red", "torn blue"])
 print(6, "pennants went up")`],
-      done: "Sable: Six pennants a-flutter and three in the mending basket. Pip is supervising the mending very loudly. Pip, the basket can't hear you. ...Pip says the basket can hear.",
+      done: "Myriam: Six pennants a-flutter and three in the mending basket. Pip is supervising the mending very loudly. Pip, the basket can't hear you. ...Pip says the basket can hear.",
     },
     {
       id: "mk13-price-tags",
@@ -1485,8 +1489,8 @@ print(6, "pennants went up")`],
       cost: { wood: 5, stone: 3 },
       intro: [
         "Benches by the well, a handcart of sacks, barrels and crates between the stalls. The square looks lived in. All it needs now is prices.",
-        "Sable: My price list is three lists, partner: goods in one, prices in another, stock in the third, and the same position means the same thing in all of them. Fennick used to write their prices on their hand. Not that I remember.",
-        "Sable: Traders on the east road say a Company carriage has been asking about this valley. Probably nothing. Rumours with the ink still wet. Prices, partner!",
+        "Myriam: My price list is three lists, partner: goods in one, prices in another, stock in the third, and the same position means the same thing in all of them. Fennick used to write their prices on their hand. Not that I remember.",
+        "Myriam: Traders on the east road say a Company carriage has been asking about this valley. Probably nothing. Rumours with the ink still wet. Prices, partner!",
         "Lists **in step**: find where something is in one list, then look at the same position in another. And to walk them together, one index does for all of them.",
       ],
       codex: ["parallel-lists", "list-search", "lists-while"],
@@ -1500,7 +1504,7 @@ print(fruit[cost.index(2)])`,
         why: "cost.index(2) is 1 (the 2 sits at index 1), so this prints fruit[1], the fruit at the same position: plum.",
       },
       task: [
-        "A customer asks for whatever `asked` names. If Sable sells it, print its price (even if it's sold out right now; Sable takes orders). If not, print `Sable: Never heard of it. Try Fennick. Actually, don't.`",
+        "A customer asks for whatever `asked` names. If Myriam sells it, print its price (even if it's sold out right now; Myriam takes orders). If not, print `Myriam: Never heard of it. Try Fennick. Actually, don't.`",
         "What is everything in stock worth? Each good's price times how many are left, all added up. Print the total.",
         "Print the name of the most expensive good.",
         "One answer per line, in that order. It has to work with any price list, not just today's.",
@@ -1519,7 +1523,7 @@ asked = "rug"                      # what the customer at the counter wants
         i = goods.index(asked)
         first = (prices[i], "the price of " + asked, [(i, "That's where " + asked + " sits in goods, not its price. Look at the same position in prices.")])
     else:
-        first = ("Sable: Never heard of it. Try Fennick. Actually, don't.", "Sable's answer when the good isn't sold here")
+        first = ("Myriam: Never heard of it. Try Fennick. Actually, don't.", "Myriam's answer when the good isn't sold here")
     worth = 0
     k = 0
     while k < len(goods):
@@ -1529,7 +1533,7 @@ asked = "rug"                      # what the customer at the counter wants
     return [
         first,
         (worth, "what everything in stock is worth", [(sum(prices) * sum(stock), "That multiplies the two totals together. Each good's price goes with its own stock, at the same position."), (sum(prices), "That's just the prices added up. Multiply each by how many are left.")]),
-        (top, "the name of the most expensive good", [(max(prices), "That's the highest price. Sable wants the name of the good that costs it.")]),
+        (top, "the name of the most expensive good", [(max(prices), "That's the highest price. Myriam wants the name of the good that costs it.")]),
     ]
 G = 'goods = ["apples", "flour", "fish", "rug", "teapot", "ribbon"]'
 P = "prices = [2, 3, 4, 15, 9, 1]"
@@ -1554,7 +1558,7 @@ asked = "rug"
 if asked in goods:
     print(f"{asked}: {prices[goods.index(asked)]} coins each")
 else:
-    print("Sable: Never heard of it. Try Fennick. Actually, don't.")
+    print("Myriam: Never heard of it. Try Fennick. Actually, don't.")
 worth = 0
 i = 0
 while i < len(goods):
@@ -1580,7 +1584,7 @@ asked = "rug"
 if asked in goods:
     print(f"{asked}: {goods.index(asked)} coins each")
 else:
-    print("Sable: Never heard of it. Try Fennick. Actually, don't.")
+    print("Myriam: Never heard of it. Try Fennick. Actually, don't.")
 worth = 0
 i = 0
 while i < len(goods):
@@ -1594,7 +1598,7 @@ asked = "rug"
 if asked in goods:
     print(f"{asked}: {prices[goods.index(asked)]} coins each")
 else:
-    print("Sable: Never heard of it. Try Fennick. Actually, don't.")
+    print("Myriam: Never heard of it. Try Fennick. Actually, don't.")
 print(f"Stock worth: {sum(prices) * sum(stock)} coins")
 print(f"Priciest: {goods[prices.index(max(prices))]}")`, r`goods = ["apples", "flour", "fish", "rug", "teapot", "ribbon"]
 prices = [2, 3, 4, 15, 9, 1]
@@ -1603,7 +1607,7 @@ asked = "rug"
 if asked in goods:
     print(f"{asked}: {prices[goods.index(asked)]} coins each")
 else:
-    print("Sable: Never heard of it. Try Fennick. Actually, don't.")
+    print("Myriam: Never heard of it. Try Fennick. Actually, don't.")
 worth = 0
 i = 0
 while i < len(goods):
@@ -1617,7 +1621,7 @@ asked = "rug"
 if asked in goods:
     print(f"{asked}: {prices[goods.index(asked)]} coins each")
 else:
-    print("Sable: Never heard of it. Try Fennick. Actually, don't.")
+    print("Myriam: Never heard of it. Try Fennick. Actually, don't.")
 worth = 0
 i = 0
 while i < len(goods):
@@ -1631,7 +1635,7 @@ asked = "rug"
 if asked in goods:
     print(f"{asked}: {prices[goods.index(asked)]} coins each")
 else:
-    print("Sable: Never heard of it. Try Fennick. Actually, don't.")
+    print("Myriam: Never heard of it. Try Fennick. Actually, don't.")
 worth = 0
 i = 0
 while i <= len(goods):
@@ -1639,7 +1643,7 @@ while i <= len(goods):
     i += 1
 print(f"Stock worth: {worth} coins")
 print(f"Priciest: {goods[prices.index(max(prices))]}")`],
-      done: "Sable: A hundred and eighty coins of stock, and the rug's the priciest thing in the square, as it should be. It's a very good rug. I'll be sad when it sells. I'll be sadder if it doesn't.",
+      done: "Myriam: A hundred and eighty coins of stock, and the rug's the priciest thing in the square, as it should be. It's a very good rug. I'll be sad when it sells. I'll be sadder if it doesn't.",
     },
     {
       id: "mk14-market-day",
@@ -1648,8 +1652,8 @@ print(f"Priciest: {goods[prices.index(max(prices))]}")`],
       topic: "putting lists together",
       cost: { wood: 6, stone: 3 },
       intro: [
-        "Lanterns on every stall, flowers at the entrance, and tomorrow is opening day! Sable wants a rehearsal first: a whole market day, run by the rune stone, customer by customer.",
-        "Sable: Rule one: serve everyone in the order they come. Rule two: never sell what you haven't got. Rule three: restock whatever's running low, and tell me which, alphabetically, because I like things alphabetical when I'm nervous. I'm not nervous.",
+        "Lanterns on every stall, flowers at the entrance, and tomorrow is opening day! Myriam wants a rehearsal first: a whole market day, run by the rune stone, customer by customer.",
+        "Myriam: Rule one: serve everyone in the order they come. Rule two: never sell what you haven't got. Rule three: restock whatever's running low, and tell me which, alphabetically, because I like things alphabetical when I'm nervous. I'm not nervous.",
         "This uses everything from the square, and you choose which tools fit where. Plan it on paper first, then build it one part at a time.",
       ],
       codex: ["parallel-lists", "lists-while", "list-maths", "sorting"],
@@ -1670,7 +1674,7 @@ print(served)`,
         why: "continue skips the rest of the round for the empty stall, so only the two stalls with stock are counted. Notice the i += 1 before continue: without it, the walk would be stuck on that stall forever.",
       },
       task: [
-        "Serve the customers in the order they arrive; each wants one of something. If Sable doesn't sell it, or it's sold out, the customer goes home empty-handed (count them). Otherwise one comes out of that good's stock, and it counts as one sale of that good.",
+        "Serve the customers in the order they arrive; each wants one of something. If Myriam doesn't sell it, or it's sold out, the customer goes home empty-handed (count them). Otherwise one comes out of that good's stock, and it counts as one sale of that good.",
         "Keep track of how many of each good were sold.",
         "After the last customer, restock every good that has fewer than `low` left by adding `refill` to it, and note which goods you restocked.",
         "Then the report, one line each, in this order: how many were sold altogether; how many customers went home empty-handed; the best-selling good; the restocked goods in A-to-Z order (as a list); the stock after restocking (as a list). Print only those five lines, nothing during the day.",
@@ -1679,7 +1683,7 @@ print(served)`,
 stock = [2, 5, 6, 3, 4]    # how many of each, in the same order as goods
 customers = ["bread", "fish", "apples", "honey", "bread", "pots", "fish", "fish", "fish", "bread", "pots", "pots", "silk", "bread"]
 low = 2                    # a good with fewer than this left gets restocked
-refill = 5                 # how many Sable brings out for each restock
+refill = 5                 # how many Myriam brings out for each restock
 
 # Plan it on paper first: what do you need to keep track of during the day?
 `,
@@ -1704,8 +1708,8 @@ refill = 5                 # how many Sable brings out for each restock
     return [
         (sum(sold), "how many were sold altogether"),
         (away, "how many customers went home empty-handed"),
-        (best, "the best-selling good", [(max(sold), "That's how many the best seller sold. Sable wants its name.")]),
-        (sorted(again_), "the restocked goods, A to Z", [(again_, "Those are in the order you restocked them. Sable wants them A to Z.")]),
+        (best, "the best-selling good", [(max(sold), "That's how many the best seller sold. Myriam wants its name.")]),
+        (sorted(again_), "the restocked goods, A to Z", [(again_, "Those are in the order you restocked them. Myriam wants them A to Z.")]),
         (stock, "the stock after restocking", [(before, "That's the stock before restocking.")]),
     ]
 G = 'goods = ["pots", "bread", "apples", "fish", "ribbon"]'
@@ -1953,7 +1957,7 @@ print("Went home empty-handed: 4")
 print("Best seller: bread")
 print("Restocked: ['bread', 'fish', 'pots']")
 print("Stock now: [5, 6, 5, 5, 4]")`],
-      done: "Sable: Ten sold, four sent home sad, and bread the champion of the day. I'd have bet on the teapot. Never bet on the teapot, partner. That's rule four. I just made it up. Now light the lanterns!",
+      done: "Myriam: Ten sold, four sent home sad, and bread the champion of the day. I'd have bet on the teapot. Never bet on the teapot, partner. That's rule four. I just made it up. Now light the lanterns!",
     },
   ],
 };

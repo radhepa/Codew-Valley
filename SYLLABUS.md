@@ -113,11 +113,11 @@ when unsure.
 
 ## 4 · Market Square · lists
 
-- **Villager:** Sable (`merchant`, they/them), arrives at the start. A
+- **Villager:** Myriam (`merchant`, she/her), arrives at the start. A
   fast-talking trader; old rival Fennick Gale.
 - **Beat:** traders bring news and people. At the opening (finale), Lord
-  Aldous Vane arrives with a writ: no royal charter by midsummer and the
-  valley belongs to the Vane Trading Company. **End of Act I**, and the rank
+  Aldous Chuck arrives with a writ: no royal charter by midsummer and the
+  valley belongs to the Chuck Trading Company. **End of Act I**, and the rank
   becomes **Village** (4 buildings). Leave it on that cliffhanger, gently.
 - **Chronicle IV:** *The First Silence*: the stones dimming, in Ysolde's
   worried hand.
@@ -137,7 +137,7 @@ when unsure.
   11. Walking a list with `while` and an index: a running total.
   12. Walking and choosing: build a new list of the items that pass a test.
   13. Two lists in step (names and prices at the same index).
-  14. Capstone: market day: stock, sales, restock, sort, report. Then Vane.
+  14. Capstone: market day: stock, sales, restock, sort, report. Then Chuck.
   The `while`-walking challenges should make a learner wish for an easier way;
   Hazel's bakery brings `for`.
 - **Known so far:** + lists and their methods, `in`/`not in` on lists,
@@ -183,8 +183,8 @@ when unsure.
 ## 6 · The Forge · functions
 
 - **Villager:** Ingrid (`smith`), arrives at the start. A smith who quit the
-  Vane Company in disgust; her old crew Dagny, Hollis and young Pell.
-- **Beat:** she knows Vane's plan: drain the pond, quarry the hills (his plan
+  Chuck Company in disgust; her old crew Dagny, Hollis and young Pell.
+- **Beat:** she knows Chuck's plan: drain the pond, quarry the hills (his plan
   pinned to the wall, stage 15). Tools for the town.
 - **Chronicle VI:** *The Speakers Leave*: the experts take their knowledge
   to the cities.
@@ -207,7 +207,7 @@ when unsure.
   13. `None` and returning early (a guard at the top).
   14. Tidy-up: a starter full of repeated code; turn it into one function.
   15. Capstone: the town's tool orders, several small functions working
-      together. Vane's plan comes to light.
+      together. Chuck's plan comes to light.
   Checks should call the learner's functions with fresh arguments (this
   building is the best defence against typed-in answers).
 - **Known so far:** + `def`, parameters, `return`, defaults, keyword
@@ -216,7 +216,7 @@ when unsure.
 
 ## 7 · The Scribe's Library · dictionaries
 
-- **Villager:** Odo (`librarian`), arrives at the start. Absent-minded scholar
+- **Villager:** Otto (`librarian`), arrives at the start. Absent-minded scholar
   with ink on everything; his book *A Gentle History of Forgotten Alphabets*,
   31 years in the making.
 - **Beat:** under the library, Ysolde's sealed vault and journal (the
@@ -249,10 +249,10 @@ when unsure.
 
 ## 8 · Apothecary and Herb Garden · text, tuples, sets, errors
 
-- **Villager:** Mirela (`herbalist`), arrives at the start. Talks to plants
+- **Villager:** Luciana (`herbalist`), arrives at the start. Talks to plants
   (and they listen).
 - **Beat:** **the Hush**, a grey fog from the north hill, starts dimming
-  runes. Pip grows faint. Mirela's tonic (stage 14) and your code keep the
+  runes. Pip grows faint. Luciana's tonic (stage 14) and your code keep the
   stone lit.
 - **Chronicle VIII:** *The Hush*: what grows where no one speaks.
 - **Codex pages:** `split-join`, `parsing`, `tuples`, `unpacking`, `sets`,
@@ -271,7 +271,7 @@ when unsure.
   11. More than one `except` (`KeyError`, `ZeroDivisionError`), and `else`.
   12. A loop that keeps the good lines and counts the bad ones.
   13. `raise ValueError("...")` in your own function.
-  14. Capstone: Mirela's tonic from a messy recipe card: parse, validate,
+  14. Capstone: Luciana's tonic from a messy recipe card: parse, validate,
       combine with sets and dictionaries, and survive bad lines.
 - **Known so far:** + `split`, `join`, tuples, unpacking, sets and their
   operators, `try`/`except`/`else`, `raise`.
@@ -281,7 +281,7 @@ when unsure.
 
 - **Villager:** Mayor Thistle (`mayor`), arrives at the start, elected by a
   landslide (there are 8 voters).
-- **Beat:** the charter hearing. Vane against the village; you prepare the
+- **Beat:** the charter hearing. Chuck against the village; you prepare the
   town's records as files and win. The village becomes a **Town**. **End of
   Act II**, with the Hush and Pip's fading as the cliffhanger.
 - **Chronicle IX:** *The Charter of Willowmere*: the old charter, signed by
@@ -310,7 +310,7 @@ when unsure.
 
 ## 10 · The Clock Tower · modules and comprehensions
 
-- **Villager:** Tock (`tinker`), arrives at the start. Fixes things that
+- **Villager:** Emil (`tinker`), arrives at the start. Fixes things that
   aren't broken yet.
 - **Beat:** Act III. The valley's clock stopped at the moment of the Long
   Quiet; restarting it brings back days, nights and seasons.
@@ -346,7 +346,7 @@ when unsure.
 
 - **Villager:** Captain Rook (`captain`), arrives at the start. Retired
   adventurer; the real story of the scar is funnier than the legend. A
-  humbled **Lord Vane** returns to help (story lines only, no model): his
+  humbled **Lord Chuck** returns to help (story lines only, no model): his
   grandfather was one of the speakers who left.
 - **Beat:** the Hush gathers into a storm on the north hill. The guild clears
   the road up the hill.

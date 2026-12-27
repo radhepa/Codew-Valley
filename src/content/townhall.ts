@@ -75,7 +75,7 @@ const SUMMONS = `By order of the King's envoy:
 a charter hearing will be held in the valley
 on Midsummer Eve, at noon.
 The village must bring its records.
-The Vane Trading Company will bring its claim.
+The Chuck Trading Company will bring its claim.
 Bring chairs.
 `;
 
@@ -85,36 +85,36 @@ const MINUTES = `1. Meeting opened by the Mayor. Present: the Mayor and one duck
 2. The duck was elected to the Committee for Ponds.
 3. Motion to build a town hall. Carried, one vote to none, the Duck abstaining.
 4. Bram asked whether the minutes needed to be this long. Minuted.
-5. Wren proposed a weathervane on every roof. Referred to committee.
+5. Daria proposed a weathervane on every roof. Referred to committee.
 6. Pip hummed all the way through item six.
 7. Item six was the duck's report on the pond.
 8. Meeting closed, with a humbug for everyone who stayed.
 `;
 
-const MINUTES_LOG = MINUTES + `9. The walls are up. Lord Vane objected to the walls. Objection noted.
-10. Our notice is pinned to the steps. Lord Vane's is in the bin.
+const MINUTES_LOG = MINUTES + `9. The walls are up. Lord Chuck objected to the walls. Objection noted.
+10. Our notice is pinned to the steps. Lord Chuck's is in the bin.
 `;
 
 const REGISTER_TXT = `Bram
-Wren
+Daria
 Marlo
-Sable
+Myriam
 Hazel
 Ingrid
-Odo
-Mirela
+Otto
+Luciana
 Thistle
 The Founder
 `;
 
 const LEDGER_TXT = `who,what,coins
 Bram,stew for the envoy,12
-Wren,flour,8
-Sable,market fees,22
+Daria,flour,8
+Myriam,market fees,22
 Hazel,bread for the envoy,16
 Bram,a barrel of cider,15
-Odo,fines for overdue books,3
-Sable,more market fees,1
+Otto,fines for overdue books,3
+Myriam,more market fees,1
 `;
 
 const CENSUS = `household,people,chickens,cats
@@ -137,18 +137,18 @@ export const TOWNHALL: Building = {
     "Thistle: Ahem! AHEM. Is this thing on? Citizens of the valley! I am Thistle, and as of last night, I am your mayor.",
     "Thistle: Seven votes out of eight. A landslide! I've had the result carved on a turnip. Temporarily.",
     "Ssso we have a mayor. Pip voted too. Pip's vote was not counted. Pip has no hands, and apparently that matters.",
-    "Thistle: And not a moment too soon. The King's envoy returns on Midsummer Eve to hear the charter case: Lord Vane's claim for the Company, against ours for the village.",
+    "Thistle: And not a moment too soon. The King's envoy returns on Midsummer Eve to hear the charter case: Lord Chuck's claim for the Company, against ours for the village.",
     "Thistle: A real town, says the King's letter, keeps proper records. Registers, minutes, ledgers, on paper, in order, where anyone may read them. I have kept minutes all my life. I've simply never kept them anywhere in particular.",
     "Then the rune stone will keep them! In Python, records live in **files**: text with a name, waiting in a folder. A program can open them, read them, and write new ones.",
-    "Thistle: Paperwork! Against Lord Vane! He'll hate it. Or love it. With him it's hard to tell. Citizen founder, let's build a Town Hall!",
+    "Thistle: Paperwork! Against Lord Chuck! He'll hate it. Or love it. With him it's hard to tell. Citizen founder, let's build a Town Hall!",
   ],
   finale: [
     "Midsummer Eve. The whole valley squeezed into the new hall: forty borrowed chairs, a barrel of Bram's cider, and a duck nobody invited.",
-    "Lord Vane spoke first, for the Company. Forty pages, in triplicate. *No town, no charter; no charter, no valley.* Per regulation.",
+    "Lord Chuck spoke first, for the Company. Forty pages, in triplicate. *No town, no charter; no charter, no valley.* Per regulation.",
     "Thistle: Ahem! The village calls its records. Citizen founder, the dossier, if you please.",
     "The envoy read every page. The register, the minutes (even item six), the ledger, the census, the petition, the dossier... and last of all, Ysolde's old charter from the iron box under the tower.",
-    "Then Lord Vane asked to see the old charter. He read the names of its witnesses twice, very slowly. And he put down his pen.",
-    "The Company's claim was withdrawn, for the record. Vane said the records were in order. He said *impeccably*. He said it as if it surprised him how little he minded.",
+    "Then Lord Chuck asked to see the old charter. He read the names of its witnesses twice, very slowly. And he put down his pen.",
+    "The Company's claim was withdrawn, for the record. Chuck said the records were in order. He said *impeccably*. He said it as if it surprised him how little he minded.",
     "And the envoy pressed the King's seal into the wax. *Thunk.* The most satisfying thunk in three hundred years. We are a **Town**!",
     "Thistle: Citizens! From the balcony, a short speech. Nine pages. Ahem. ...No. Just this: thank you. This is a town because all of you turned up. Motion carried!",
     "The flag went up, the bell rang, and somebody painted the sign on the valley road fresh: TOWN. Pip watched it dry. Pip is not crying. Pip is a serpent.",
@@ -157,14 +157,14 @@ export const TOWNHALL: Building = {
   ],
   chatDuring: [
     "Thistle: I've drafted my hearing speech. It opens with the founding of the valley and closes with the duck. The middle needs work. The middle is mostly duck.",
-    "Thistle: Lord Vane sent me a form asking whether I'd received his previous form. I replied in the minutes. He'll have to attend a meeting to read them.",
+    "Thistle: Lord Chuck sent me a form asking whether I'd received his previous form. I replied in the minutes. He'll have to attend a meeting to read them.",
     "Thistle: A file is just minutes that don't wander off, citizen. If I'd had files at the turnip committee, the turnips would be with us today.",
     "Thistle: Between us, I do worry. An old mayor, a new town. Then I see the records in their neat little rows and think: well. At least the paperwork believes in me.",
   ],
   chatAfter: [
     "Thistle: A Town, citizen! I've had it carved on a new turnip. Permanently, this time. Well. Until it sprouts.",
     "Thistle: The notice board's full already. Most of the notices are from Pip. 'Find Pip a hat.' I've filed it under urgent.",
-    "Thistle: Lord Vane came by for a copy of the minutes. All of them. For the record, he says. I think he likes the duck.",
+    "Thistle: Lord Chuck came by for a copy of the minutes. All of them. For the record, he says. I think he likes the duck.",
     "Thistle: I keep looking at the north hill. Don't tell Pip. A mayor is meant to gaze at the horizon bravely. I'm only managing the gazing.",
   ],
   chronicle: {
@@ -250,7 +250,7 @@ print(text)`, r`print("By order of the King's envoy:")
 print("a charter hearing will be held in the valley")
 print("on Midsummer Eve, at noon.")
 print("The village must bring its records.")
-print("The Vane Trading Company will bring its claim.")
+print("The Chuck Trading Company will bring its claim.")
 print("Bring chairs.")
 print(199)`, r`f = open("summons.txt")
 text = f.read()
@@ -296,7 +296,7 @@ f.close()`,
       starter: r`# The register is waiting in the folder: register.txt
 # Read it one line at a time and print a numbered roll call.
 `,
-      files: { "register.txt": "Bram\nWren\nMarlo\n\nSable\n  Hazel\nIngrid\n\nOdo\nMirela   \nThistle\nThe Founder\n" },
+      files: { "register.txt": "Bram\nDaria\nMarlo\n\nMyriam\n  Hazel\nIngrid\n\nOtto\nLuciana   \nThistle\nThe Founder\n" },
       tests: PRE + r`def roll(text):
     want = []
     for raw in text.splitlines():
@@ -359,7 +359,7 @@ for line in f:
         continue
     number += 1
     print(f"{number}. {name}")
-f.close()`, r`names = ["Bram", "Wren", "Marlo", "Sable", "Hazel", "Ingrid", "Odo", "Mirela", "Thistle"]
+f.close()`, r`names = ["Bram", "Daria", "Marlo", "Myriam", "Hazel", "Ingrid", "Otto", "Luciana", "Thistle"]
 for i, name in enumerate(names, 1):
     print(f"{i}. {name}")`],
       done: "Thistle: A plinth of good grey stone and a roll call with no gaps in it. Every citizen present and numbered. I may have it framed.",
@@ -371,7 +371,7 @@ for i, name in enumerate(names, 1):
       topic: "counting lines and words",
       cost: { wood: 1, stone: 9 },
       intro: [
-        "Thistle: The walls are rising, and Lord Vane has sent his first objection. Ahem. He says my minutes *cannot possibly be real, as nobody attends that many meetings.*",
+        "Thistle: The walls are rising, and Lord Chuck has sent his first objection. Ahem. He says my minutes *cannot possibly be real, as nobody attends that many meetings.*",
         "Thistle: I attended them! Several were just me and a duck. The duck made some very good points.",
         "The envoy's clerk wants three numbers about the minutes: how many entries, how many words, and how many entries mention the duck. Pip would also like to know about the duck.",
       ],
@@ -504,7 +504,7 @@ print(f"Words: {words}")
 print(f"Duck entries: {ducks}")`, r`print("Entries: 8")
 print("Words: 89")
 print("Duck entries: 4")`],
-      done: "Thistle: Real numbers, from real minutes! I'll send them to Lord Vane with a covering note. And a feather, so the duck is represented.",
+      done: "Thistle: Real numbers, from real minutes! I'll send them to Lord Chuck with a covering note. And a feather, so the duck is represented.",
     },
     {
       id: "th04-the-notice",
@@ -513,7 +513,7 @@ print("Duck entries: 4")`],
       topic: "writing a file",
       cost: { wood: 0, stone: 7 },
       intro: [
-        "Lord Vane has pinned a notice to the plan board. It's in the folder as `notice.txt`. It says the valley belongs to the Company, and that trespassers *will be issued a form*.",
+        "Lord Chuck has pinned a notice to the plan board. It's in the folder as `notice.txt`. It says the valley belongs to the Company, and that trespassers *will be issued a form*.",
         "Thistle: Ahem. The steps of a town hall are where a town's notices go. Ours, not his. We shall write our own notice right over the top of it.",
         "Open a file with `\"w\"` (write) and it starts fresh and empty, even if something was in it before. Then `.write()` puts your text in. Careful: `write` never adds a line break for you.",
       ],
@@ -533,7 +533,7 @@ f.close()`,
       },
       task: [
         "Write the town's notice into `notice.txt`, three lines: the title, then the day, then a line saying how many seats there are (the number and the word seats).",
-        "Lord Vane's notice must be gone.",
+        "Lord Chuck's notice must be gone.",
         "When you've finished writing, close the file, then open it again, read it and print it, so you can see what's really pinned up.",
       ],
       starter: r`title = "CHARTER HEARING"
@@ -543,11 +543,11 @@ seats = 40          # chairs Thistle has borrowed so far
 # 1. Write the town's notice into notice.txt
 # 2. Read it back and print it
 `,
-      files: { "notice.txt": "NOTICE: This valley is the property of the Vane Trading Company.\nTrespassers will be issued a form.\n" },
+      files: { "notice.txt": "NOTICE: This valley is the property of the Chuck Trading Company.\nTrespassers will be issued a form.\n" },
       tests: PRE + r`def notice(when, title, day, seats):
     content = written("notice.txt", "Open it for writing and put the notice in.")
     check(content != "", when + ", notice.txt is empty! What you write waits in a basket until the file is closed, and yours never was. Finish with .close().")
-    check("Vane" not in content, when + ", Lord Vane's notice is still pinned up. Open notice.txt for writing with \"w\": that starts it fresh.")
+    check("Chuck" not in content, when + ", Lord Chuck's notice is still pinned up. Open notice.txt for writing with \"w\": that starts it fresh.")
     got = content.splitlines()
     if len(got) == 1:
         check(not (title in got[0] and day in got[0]), when + ", the whole notice is on one line. write() never adds a line break: end each line with \\n yourself.")
@@ -648,7 +648,7 @@ f.write(title + "\n")
 f.write(day + "\n")
 f.write(seats)
 f.close()`],
-      done: "Our notice is up, and Lord Vane's is in the bin. Lord Vane read ours very closely and said it was *adequately formatted*. Pip thinks that's the nicest thing he's ever said.",
+      done: "Our notice is up, and Lord Chuck's is in the bin. Lord Chuck read ours very closely and said it was *adequately formatted*. Pip thinks that's the nicest thing he's ever said.",
     },
     {
       id: "th05-the-oath",
@@ -966,7 +966,7 @@ with open("trees.txt") as f:
         "After the buildings, one last line saying how many there are in all, for example `5 buildings in all`. Get the wording right even if there were only one.",
         "Then read `roll.txt` back and print it.",
       ],
-      starter: r`keepers = {"tavern": "Bram", "mill": "Wren", "dock": "Marlo", "market": "Sable", "bakery": "Hazel", "forge": "Ingrid", "library": "Odo", "apothecary": "Mirela"}
+      starter: r`keepers = {"tavern": "Bram", "mill": "Daria", "dock": "Marlo", "market": "Myriam", "bakery": "Hazel", "forge": "Ingrid", "library": "Otto", "apothecary": "Luciana"}
 
 # Write roll.txt, then read it back and print it.
 `,
@@ -997,8 +997,8 @@ def judge(keepers, got_lines, when):
     check(shows(got_lines, got), when + ", read roll.txt back and print it, every line just as it is in the file.")
 
 check(src.count("open(") >= 2, "Read roll.txt back from the file and print it, so you see what was really written.")
-judge({"tavern": "Bram", "mill": "Wren", "dock": "Marlo", "market": "Sable", "bakery": "Hazel", "forge": "Ingrid", "library": "Odo", "apothecary": "Mirela"}, lines, "Today")
-line = 'keepers = {"tavern": "Bram", "mill": "Wren", "dock": "Marlo", "market": "Sable", "bakery": "Hazel", "forge": "Ingrid", "library": "Odo", "apothecary": "Mirela"}'
+judge({"tavern": "Bram", "mill": "Daria", "dock": "Marlo", "market": "Myriam", "bakery": "Hazel", "forge": "Ingrid", "library": "Otto", "apothecary": "Luciana"}, lines, "Today")
+line = 'keepers = {"tavern": "Bram", "mill": "Daria", "dock": "Marlo", "market": "Myriam", "bakery": "Hazel", "forge": "Ingrid", "library": "Otto", "apothecary": "Luciana"}'
 three = {"town well": "Pip", "notice board": "Thistle", "bell": "Marlo"}
 vns, vlines = variant(swaps=[(line, "keepers = " + repr(three))], why="three other buildings")
 judge(three, vlines, "With three other buildings (some with two-word names)")
@@ -1010,7 +1010,7 @@ judge(one, vlines, "With just one building")`,
         "`for name, food in feeds.items():` walks a dictionary's pairs. Each round writes one line ending in `\\n`. `len()` of the dictionary says how many there are, and an if decides between one building and several.",
         "Inside the loop, one line per building: `f.write(f\"{___}, kept by {keeper}\\n\")`, where the blank is the building's name with its capitals. The total goes after the loop, with an if choosing between building and buildings.",
       ],
-      solution: r`keepers = {"tavern": "Bram", "mill": "Wren", "dock": "Marlo", "market": "Sable", "bakery": "Hazel", "forge": "Ingrid", "library": "Odo", "apothecary": "Mirela"}
+      solution: r`keepers = {"tavern": "Bram", "mill": "Daria", "dock": "Marlo", "market": "Myriam", "bakery": "Hazel", "forge": "Ingrid", "library": "Otto", "apothecary": "Luciana"}
 
 with open("roll.txt", "w") as f:
     for building, keeper in keepers.items():
@@ -1022,7 +1022,7 @@ with open("roll.txt", "w") as f:
 
 with open("roll.txt") as f:
     print(f.read())`,
-      wrong: [r`keepers = {"tavern": "Bram", "mill": "Wren", "dock": "Marlo", "market": "Sable", "bakery": "Hazel", "forge": "Ingrid", "library": "Odo", "apothecary": "Mirela"}
+      wrong: [r`keepers = {"tavern": "Bram", "mill": "Daria", "dock": "Marlo", "market": "Myriam", "bakery": "Hazel", "forge": "Ingrid", "library": "Otto", "apothecary": "Luciana"}
 
 for building, keeper in keepers.items():
     with open("roll.txt", "w") as f:
@@ -1031,7 +1031,7 @@ with open("roll.txt", "a") as f:
     f.write(f"{len(keepers)} buildings in all\n")
 
 with open("roll.txt") as f:
-    print(f.read())`, r`keepers = {"tavern": "Bram", "mill": "Wren", "dock": "Marlo", "market": "Sable", "bakery": "Hazel", "forge": "Ingrid", "library": "Odo", "apothecary": "Mirela"}
+    print(f.read())`, r`keepers = {"tavern": "Bram", "mill": "Daria", "dock": "Marlo", "market": "Myriam", "bakery": "Hazel", "forge": "Ingrid", "library": "Otto", "apothecary": "Luciana"}
 
 with open("roll.txt", "w") as f:
     for building, keeper in keepers.items():
@@ -1039,7 +1039,7 @@ with open("roll.txt", "w") as f:
     f.write(f"{len(keepers)} buildings in all\n")
 
 with open("roll.txt") as f:
-    print(f.read())`, r`keepers = {"tavern": "Bram", "mill": "Wren", "dock": "Marlo", "market": "Sable", "bakery": "Hazel", "forge": "Ingrid", "library": "Odo", "apothecary": "Mirela"}
+    print(f.read())`, r`keepers = {"tavern": "Bram", "mill": "Daria", "dock": "Marlo", "market": "Myriam", "bakery": "Hazel", "forge": "Ingrid", "library": "Otto", "apothecary": "Luciana"}
 
 with open("roll.txt", "w") as f:
     for building, keeper in keepers.items():
@@ -1047,7 +1047,7 @@ with open("roll.txt", "w") as f:
     f.write(f"{len(keepers)} buildings in all")
 
 with open("roll.txt") as f:
-    print(f.read())`, r`keepers = {"tavern": "Bram", "mill": "Wren", "dock": "Marlo", "market": "Sable", "bakery": "Hazel", "forge": "Ingrid", "library": "Odo", "apothecary": "Mirela"}
+    print(f.read())`, r`keepers = {"tavern": "Bram", "mill": "Daria", "dock": "Marlo", "market": "Myriam", "bakery": "Hazel", "forge": "Ingrid", "library": "Otto", "apothecary": "Luciana"}
 
 with open("roll.txt", "w") as f:
     for building, keeper in keepers.items():
@@ -1055,7 +1055,7 @@ with open("roll.txt", "w") as f:
     f.write("8 buildings in all\n")
 
 with open("roll.txt") as f:
-    print(f.read())`, r`keepers = {"tavern": "Bram", "mill": "Wren", "dock": "Marlo", "market": "Sable", "bakery": "Hazel", "forge": "Ingrid", "library": "Odo", "apothecary": "Mirela"}
+    print(f.read())`, r`keepers = {"tavern": "Bram", "mill": "Daria", "dock": "Marlo", "market": "Myriam", "bakery": "Hazel", "forge": "Ingrid", "library": "Otto", "apothecary": "Luciana"}
 
 with open("roll.txt", "w") as f:
     for building, keeper in keepers.items():
@@ -1074,7 +1074,7 @@ with open("roll.txt") as f:
       cost: { wood: 8, stone: 1 },
       intro: [
         "Thistle: Ahem! The balcony, where I'll make my speech. But a speech needs facts, and the facts are in the town chest.",
-        "Thistle: Sable keeps the ledger: every gift to the chest, one per line, with commas between the parts. The first line just names the columns. Very professional. Sable charged me for the ink.",
+        "Thistle: Myriam keeps the ledger: every gift to the chest, one per line, with commas between the parts. The first line just names the columns. Very professional. Myriam charged me for the ink.",
         "Each line is a **record**, and each piece between the commas is a **field**. `split(\",\")` cuts a record into its fields, and every field is a string, even the numbers.",
       ],
       codex: ["records", "parsing", "files-lines", "with"],
@@ -1091,7 +1091,7 @@ print(naps + naps)`,
         "Read `ledger.txt` and work out how many coins are in the chest altogether, and who has given the most, adding up all of each person's gifts (some people gave more than once).",
         "Print two lines: `Chest: <coins> coins`, then `Most generous: <name> (<their coins> coins)`.",
       ],
-      starter: r`# Sable's ledger is in the folder: ledger.txt
+      starter: r`# Myriam's ledger is in the folder: ledger.txt
 # 1. The chest's total
 # 2. Each person's own total, and who gave the most
 `,
@@ -1140,7 +1140,7 @@ def judge(text, got, when):
     same(got, want, when)
 
 judge(files["ledger.txt"], lines, "With today's ledger")
-other = "who,what,coins" + chr(10) + "Marlo,fish for the feast,5" + chr(10) + "Ingrid,mended hinges,30" + chr(10) + "Marlo,more fish,9" + chr(10) + "Marlo,a lot more fish,18" + chr(10) + "Wren,flour,12" + chr(10)
+other = "who,what,coins" + chr(10) + "Marlo,fish for the feast,5" + chr(10) + "Ingrid,mended hinges,30" + chr(10) + "Marlo,more fish,9" + chr(10) + "Marlo,a lot more fish,18" + chr(10) + "Daria,flour,12" + chr(10)
 vns, vlines = variant({"ledger.txt": other}, why="a different ledger in the folder")
 judge(other, vlines, "With a different ledger")`,
       hints: [
@@ -1218,8 +1218,8 @@ print("Most generous: Bram (27 coins)")`],
       topic: "csv.reader",
       cost: { wood: 6, stone: 5 },
       intro: [
-        "Thistle: The roof goes on, and the petition goes round: every citizen signs to say they want the charter. Odo copied it out for the envoy as a proper **CSV** file.",
-        "Thistle: Some of the homes have commas in them. *The Sleepy Serpent, by the pond.* Odo put those in double quotes, which is how it's done, apparently.",
+        "Thistle: The roof goes on, and the petition goes round: every citizen signs to say they want the charter. Otto copied it out for the envoy as a proper **CSV** file.",
+        "Thistle: Some of the homes have commas in them. *The Sleepy Serpent, by the pond.* Otto put those in double quotes, which is how it's done, apparently.",
         "And that's where `split(\",\")` trips over its own tail: it cuts at every comma, even inside the quotes. The `csv` module knows the quoting rules. `import csv`, and `csv.reader` hands you each row as a list of fields.",
       ],
       codex: ["csv-reading", "with"],
@@ -1239,13 +1239,13 @@ print(len(line.split(",")))`,
 `,
       files: { "petition.csv": `name,home,signed
 Bram,"The Sleepy Serpent, by the pond",yes
-Wren,The Whistling Mill,yes
+Daria,The Whistling Mill,yes
 Marlo,"Fisher's Dock, end of the pier",yes
-Sable,Market Square,no
+Myriam,Market Square,no
 Hazel,The Hearth Bakery,yes
 Ingrid,The Forge,yes
-Odo,"The Library, top floor, mind the stairs",no
-Mirela,The Apothecary,yes
+Otto,"The Library, top floor, mind the stairs",no
+Luciana,The Apothecary,yes
 ` },
       tests: PRE + r`def petition(text):
     rows = [row for row in _csv.reader(text.splitlines()) if row][1:]
@@ -1264,10 +1264,10 @@ check("csv.reader" in src or "csv.DictReader" in src, "Read the petition with th
 check("Bram" not in lines, "Bram signed! split cut Bram's home in two at the comma inside the quotes, so the signed field came from the wrong place. csv.reader keeps a quoted field whole.")
 judge(files["petition.csv"], lines, "With today's petition")
 nl = chr(10)
-other = "name,home,signed" + nl + '"Thistle, Mayor","The Town Hall, upstairs",yes' + nl + "Pip,The Rune Stone,no" + nl + 'Odo,"The Library, top floor",yes' + nl
+other = "name,home,signed" + nl + '"Thistle, Mayor","The Town Hall, upstairs",yes' + nl + "Pip,The Rune Stone,no" + nl + 'Otto,"The Library, top floor",yes' + nl
 vns, vlines = variant({"petition.csv": other}, why="a different petition in the folder")
 judge(other, vlines, "With a different petition (one name has a comma in it too)")
-done = "name,home,signed" + nl + "Wren,The Whistling Mill,yes" + nl + "Sable,Market Square,yes" + nl
+done = "name,home,signed" + nl + "Daria,The Whistling Mill,yes" + nl + "Myriam,Market Square,yes" + nl
 vns, vlines = variant({"petition.csv": done}, why="a petition everyone has signed")
 judge(done, vlines, "With a petition everyone has signed")`,
       hints: [
@@ -1328,7 +1328,7 @@ for name, home, signed in rows[1:]:
     if signed != "yes":
         print(name)
 print("6 of 8 have signed.")`],
-      done: "Thistle: The roof's on! Sable signed on the spot (they said they were waiting for the price to go up). Odo signed three times, in three alphabets, to be safe.",
+      done: "Thistle: The roof's on! Myriam signed on the spot (she said she was waiting for the price to go up). Otto signed three times, in three alphabets, to be safe.",
     },
     {
       id: "th10-the-census",
@@ -1338,7 +1338,7 @@ print("6 of 8 have signed.")`],
       cost: { wood: 4, stone: 6 },
       intro: [
         "Thistle: Two dormers and a chimney, and the census! The King counts heads before he grants a charter. Hazel went door to door with a slate and a pie for every household.",
-        "Thistle: The trouble is, the envoy's clerk sends forms back with the columns in whatever order they fell out of the satchel. *Per regulation*, says Lord Vane. He sounded delighted.",
+        "Thistle: The trouble is, the envoy's clerk sends forms back with the columns in whatever order they fell out of the satchel. *Per regulation*, says Lord Chuck. He sounded delighted.",
         "Then read the columns by **name**, not by position. `csv.DictReader` turns each row into a dictionary keyed by the header line, so it never matters which column comes first.",
       ],
       codex: ["csv-dicts", "csv-reading"],
@@ -1486,14 +1486,14 @@ with open("out.csv") as f:
       starter: r`# Thistle's notebook is in the folder: trades.txt
 `,
       files: { "trades.txt": `Bram: cook, innkeeper
-Wren: miller
+Daria: miller
 Marlo: fisher
-Sable: trader
+Myriam: trader
 Hazel: baker
 Ingrid: smith, farrier, mender of hinges
-Odo: scribe, librarian
+Otto: scribe, librarian
 
-Mirela: herbalist
+Luciana: herbalist
 Thistle: mayor
 ` },
       tests: PRE + r`def trades(text):
@@ -1609,7 +1609,7 @@ print("Citizens written: 9")`],
       topic: "FileNotFoundError",
       cost: { wood: 7, stone: 4 },
       intro: [
-        "Lord Vane has sent a list. *Per regulation 14, subsection b, a town must bring the following records to a hearing.* He has underlined the ones we haven't got.",
+        "Lord Chuck has sent a list. *Per regulation 14, subsection b, a town must bring the following records to a hearing.* He has underlined the ones we haven't got.",
         "Thistle: Ahem. How does he know which ones we haven't got?",
         "He doesn't. He underlined all of them. He says it saves time. Opening a file that isn't there raises a **FileNotFoundError**, and you know how to catch an error with `try` and `except`. Let's go down his list without falling over at the first gap.",
       ],
@@ -1629,13 +1629,13 @@ except FileNotFoundError:
         why: "The try is around the whole loop. b.txt isn't there, so Python jumps straight to except, and the loop never comes back for a.txt.",
       },
       task: [
-        "Go down Vane's list. For each record that's in the folder, print its name and how many lines it has, like `stores.txt: 12 lines`. For each one that isn't, print its name and `missing`, like `stores.txt: missing`.",
+        "Go down Chuck's list. For each record that's in the folder, print its name and how many lines it has, like `stores.txt: 12 lines`. For each one that isn't, print its name and `missing`, like `stores.txt: missing`.",
         "Finish with `<found> of <on the list> records found`, and print nothing else.",
         "A missing record mustn't stop the rest of the list.",
       ],
       starter: r`needed = ["register.txt", "minutes.txt", "ledger.txt", "deeds.txt", "census.csv", "seal.txt"]
 
-# Check every record on Lord Vane's list.
+# Check every record on Lord Chuck's list.
 `,
       files: { "register.txt": REGISTER_TXT, "minutes.txt": MINUTES_LOG, "ledger.txt": LEDGER_TXT, "census.csv": CENSUS },
       tests: PRE + r`needed = ["register.txt", "minutes.txt", "ledger.txt", "deeds.txt", "census.csv", "seal.txt"]
@@ -1744,7 +1744,7 @@ print(f"{found} of {len(needed)} records found")`],
       topic: "read, change, write back",
       cost: { wood: 3, stone: 2 },
       intro: [
-        "Lord Vane has examined the register. He calls it *charming*: names in lowercase, names with spaces hanging off them, and one name written twice. Per regulation, he is obliged to object. In triplicate.",
+        "Lord Chuck has examined the register. He calls it *charming*: names in lowercase, names with spaces hanging off them, and one name written twice. Per regulation, he is obliged to object. In triplicate.",
         "Thistle: He's right, blast him. I wrote your name twice, citizen. The first one wobbled. My hands aren't what they were.",
         "Then we tidy the register and put it back where it was. Read every row first, fix them, and only then open the file again to write. Open it with `\"w\"` too early and the register is gone before you've read a word!",
       ],
@@ -1776,15 +1776,15 @@ with open("pie.txt") as f:
 `,
       files: { "register.csv": `name,home,since
 bram,"The Sleepy Serpent, by the pond",spring
-Wren  ,The Whistling Mill,spring
+Daria  ,The Whistling Mill,spring
   marlo,Fisher's Dock,summer
-Sable,Market Square,summer
+Myriam,Market Square,summer
 the founder,The Rune Stone,spring
 hazel,The Hearth Bakery,autumn
 The Founder,The Rune Stone,spring
 Ingrid,The Forge,autumn
-odo,"The Library, top floor",autumn
-mirela,The Apothecary,autumn
+otto,"The Library, top floor",autumn
+luciana,The Apothecary,autumn
 Thistle ,The Town Hall,summer
 ` },
       tests: PRE + r`def tidy(text):
@@ -1933,7 +1933,7 @@ with open("register.csv", "w", newline="") as f:
     csv.writer(f).writerows(tidy)
 
 print(f"Repeats removed: {repeats}")`],
-      done: "Lord Vane read the register twice. *Every name tidy, none twice. I... have no objection.* He wrote that down, very slowly, as if he'd never had to spell it before.",
+      done: "Lord Chuck read the register twice. *Every name tidy, none twice. I... have no objection.* He wrote that down, very slowly, as if he'd never had to spell it before.",
     },
     {
       id: "th14-the-dossier",
@@ -1972,36 +1972,36 @@ else:
         "charter_rules.txt": "citizens 10\nbuildings 8\ncoins 80\nsignatures 6\n",
         "register.csv": `name,home,since
 Bram,"The Sleepy Serpent, by the pond",spring
-Wren,The Whistling Mill,spring
+Daria,The Whistling Mill,spring
 Marlo,Fisher's Dock,summer
-Sable,Market Square,summer
+Myriam,Market Square,summer
 The Founder,The Rune Stone,spring
 Hazel,The Hearth Bakery,autumn
 Ingrid,The Forge,autumn
-Odo,"The Library, top floor",autumn
-Mirela,The Apothecary,autumn
+Otto,"The Library, top floor",autumn
+Luciana,The Apothecary,autumn
 Thistle,The Town Hall,summer
 `,
         "buildings.txt": "The Sleepy Serpent\nThe Whistling Mill\nFisher's Dock\nMarket Square\nThe Hearth Bakery\nThe Forge\nThe Library\nThe Apothecary\nThe Town Hall\n",
         "ledger.csv": `who,what,coins
 Bram,stew for the envoy,12
-Wren,flour,8
-Sable,"market fees, spring",10
+Daria,flour,8
+Myriam,"market fees, spring",10
 Hazel,bread for the envoy,24
 Bram,a barrel of cider,15
-Odo,fines for overdue books,3
-Sable,"market fees, summer",11
+Otto,fines for overdue books,3
+Myriam,"market fees, summer",11
 Ingrid,"hinges, nails and a gate",9
 `,
         "petition.csv": `name,home,signed
 Bram,"The Sleepy Serpent, by the pond",yes
-Wren,The Whistling Mill,yes
+Daria,The Whistling Mill,yes
 Marlo,"Fisher's Dock, end of the pier",yes
-Sable,Market Square,yes
+Myriam,Market Square,yes
 Hazel,The Hearth Bakery,yes
 Ingrid,The Forge,yes
-Odo,"The Library, top floor, mind the stairs",yes
-Mirela,The Apothecary,yes
+Otto,"The Library, top floor, mind the stairs",yes
+Luciana,The Apothecary,yes
 `,
       },
       tests: PRE + r`RECORD = {"citizens": "register.csv", "buildings": "buildings.txt", "coins": "ledger.csv", "signatures": "petition.csv"}

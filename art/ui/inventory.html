@@ -1,0 +1,76 @@
+<!doctype html><meta charset=utf-8><title>Codew Valley · Inventory sprites</title>
+<!-- Open this file through Vite. Click the atlas to save a new one after editing a prop. -->
+<canvas id="atlas" width="384" height="384" style="image-rendering:pixelated;width:768px"></canvas>
+<script type="module">
+import * as T from "three";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+
+const loader = new GLTFLoader(), renderer = new T.WebGLRenderer({alpha:true, antialias:false});
+const size=48;
+renderer.setSize(size,size);
+const scene=new T.Scene();
+const camera=new T.OrthographicCamera(-1,1,1,-1,.001,120);
+const key=new T.DirectionalLight(0xffefcf,2.55);
+key.position.set(-4,5,4);
+scene.add(key, new T.HemisphereLight(0xfffaee,0xe9d6c1,1.7));
+const canvas=document.querySelector("canvas"), ctx=canvas.getContext("2d");
+const pieces=[];
+function draw(name,src) {
+ const x=pieces.length%8*size,y=Math.floor(pieces.length/8)*size;
+ ctx.save();ctx.translate(x,y);
+ for (const [a,b] of [[1,0],[-1,0],[0,-1],[0,1],[0,2]])ctx.drawImage(src,a,b);
+ ctx.globalCompositeOperation="source-atop";ctx.fillStyle="#311d19";ctx.fillRect(0,0,size,size);
+ ctx.globalCompositeOperation="source-over";ctx.filter="saturate(145%) contrast(112%)";ctx.drawImage(src,0,0);
+ ctx.restore();pieces.push(name);
+}
+
+async function render(model, angle, collect) {
+ const file=await loader.loadAsync("/models/"+model+".glb");
+ const parts=collect?file.scene.children.slice():[file.scene];
+ for(const prop of parts) {
+   const id=collect?prop.name.replace("crop_",""):model;
+   if (model==="review_kit"&&!prop.name.startsWith("crop_"))continue;
+   if(model==="fishing_rod")prop.rotation.z=-.78;
+   scene.add(prop);
+   const box=new T.Box3().setFromObject(prop,true);
+   const mid=box.getCenter(new T.Vector3());
+   camera.position.copy(mid).addScaledVector(new T.Vector3(...angle).normalize(),16);
+   camera.lookAt(mid);camera.updateMatrixWorld();
+   const limits=new T.Box3();
+   prop.traverse(m=>{
+     if(!m.isMesh)return;
+     const pts=m.geometry.attributes.position;
+     for(let i=0;i<pts.count;i++)limits.expandByPoint(new T.Vector3().fromBufferAttribute(pts,i).applyMatrix4(m.matrixWorld).applyMatrix4(camera.matrixWorldInverse));
+   });
+   const width=limits.getSize(new T.Vector3()), center=limits.getCenter(new T.Vector3());
+   const r=Math.max(width.x,width.y)*.56;
+   Object.assign(camera,{left:center.x-r,right:center.x+r,top:center.y+r,bottom:center.y-r});
+   camera.updateProjectionMatrix();renderer.render(scene,camera);
+   draw(id,renderer.domElement);
+   scene.remove(prop);
+ }
+}
+await render("cook_dishes",[.18,.98,1],true);
+await render("fishing_catch",[-.24,.28,1],true);
+await render("review_kit",[.29,.45,1],true);
+for(const model of ["log_pile","rock_large","fishing_rod","rune_stone","grass_tuft","lantern_post"])await render(model,[.3,.34,1],false);
+const tile=document.createElement("canvas");tile.width=tile.height=size;
+const b=tile.getContext("2d");
+function fill(col,path){b.fillStyle=col;b.fill(new Path2D(path))}
+for(const [name,layers] of Object.entries({
+  egg:[["#b3754e","M23 3Q34 2 39 27Q40 44 24 44Q7 44 8 27Q12 3 23 3"],["#e5a86c","M23 3Q31 3 34 26Q34 36 22 37Q7 36 10 23Q15 3 23 3"],["#ffe5af","M23 7Q31 7 22 16L17 20Q12 18 18 10Z"]],
+  flour:[["#997153","M5 40L13 15L9 7L21 3L34 6L31 15L42 39L35 44L11 44Z"],["#dfc390","M6 39L15 14L12 7L22 4L29 7L27 14L35 37L29 41H11Z"],["#fff1c1","M7 39L17 16L18 36Z"],["#964827","M12 12H31V16H12ZM22 20L27 26L22 33L17 27Z"]],
+  honey:[["#86422b","M4 22L13 14V7L34 7V14L43 23V35L37 43L11 43L4 35Z"],["#d68524","M5 23L15 15H30L37 23V35L32 41H13L5 35Z"],["#fbe397","M9 5L23 3L38 5L42 17L35 14L30 18L24 14L15 17L5 14ZM8 24H13V34H8Z"],["#ad3030","M10 10H37V13H10Z"],["#fed462","M24 22L31 28L27 35H19L16 28Z"]],
+  butter:[["#427343","M2 25L23 11L46 23L23 40L4 36Z"],["#c78b26","M5 23L20 11L41 14V25L26 35L5 32Z"],["#ffe168","M5 23L26 24V35L5 32Z"],["#ffefab","M5 23L20 11L41 14L26 24Z"]],
+  seeds:[["#805137","M6 5H42V43H6Z"],["#e6c484","M7 8H40V40H7Z"],["#faf1c6","M11 13H36V35H11Z"],["#b55327","M6 10H42V14H6ZM6 33H42V37H6Z"],["#724a29","M16 28Q10 22 20 20L21 26ZM27 26L31 21Q37 26 31 30ZM21 18L23 23Q30 20 25 16Z"]]
+})){
+ b.clearRect(0,0,size,size);
+ for(const [col,path] of layers)fill(col,path);
+ draw(name,tile);
+}
+window.result=[canvas.toDataURL(),pieces];
+canvas.onclick=()=>{
+ const a=document.createElement("a");
+ for(const [file,url] of [["inventory.png",result[0]],["inventory.json","data:application/json,"+encodeURIComponent(JSON.stringify(pieces,null,2))]]){a.href=url;a.download=file;a.click()}
+};
+</script>

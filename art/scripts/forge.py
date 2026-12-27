@@ -772,7 +772,7 @@ def stage_14(p, rnd, extra):
 
 def stage_15(p, rnd, extra):
     """Finishing touches: lanterns on the piers (`glow`), a swinging sign with an anvil (`sign`),
-    a lucky horseshoe, the old Vane Company crate now full of kindling, Vane's map pinned up
+    a lucky horseshoe, the old Chuck Company crate now full of kindling, Chuck's map pinned up
     with a knife, and pots of flowers."""
     for x in (-2.65, 2.65):
         za, s = 2.3, 1.15
@@ -810,7 +810,7 @@ def stage_15(p, rnd, extra):
     horseshoe(p, (0, -2.19, 3.42), (1, 0, 0), (0, 0, 1), r=0.12, t=0.024, up=True)
     for x in (-0.11, 0.11):
         p.box((0.03, 0.03, 0.03), (x, -2.2, 3.39), "iron_light")
-    # the Vane Company crate, crest crossed out in chalk, full of kindling
+    # the Chuck Company crate, crest crossed out in chalk, full of kindling
     cm = M((-3.6, -2.6, 0), (0, 0, 12))
     cw, cd, ch = 0.56, 0.48, 0.44
     p.add(bm_box(cw, cd, 0.04), "wood_mid", cm @ M((0, 0, 0.02)))
@@ -826,7 +826,7 @@ def stage_15(p, rnd, extra):
         q = cm @ Vector((rnd.uniform(-0.18, 0.18), rnd.uniform(-0.14, 0.14), 0.2))
         rod(p, q, q + Vector((rnd.uniform(-0.12, 0.12), rnd.uniform(-0.12, 0.12), 0.45)), 0.022, rnd.choice(["wood_light", "wood"]), 4)
     p.add(bm_box(cw, 0.04, cd), "wood_light", M((-3.98, -2.42, 0.25), (0, -18, 100)))
-    # Vane's plan pinned to the right wall inside: drain the pond, quarry the hills
+    # Chuck's plan pinned to the right wall inside: drain the pond, quarry the hills
     xw = X1 - WALL_T - 0.006
     my, mz = 1.15, 1.85
     p.box((0.012, 0.56, 0.4), (xw, my, mz), "paper", rot=(3, 0, 0))

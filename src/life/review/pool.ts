@@ -9,7 +9,7 @@ import { makeRng } from "./rng.ts";
 import { pickTemplate, remember, reviewSave, syncLearned, type Answer } from "./memory.ts";
 
 // The question pool: the one door other systems use (README.md). Fishing and cooking can draw
-// a question here for a minigame; Wren's daily question goes through the same door.
+// a question here for a minigame; Daria's daily question goes through the same door.
 
 export type { Question, Answer };
 
@@ -71,11 +71,11 @@ function lessonPages(q: Question) {
 export interface OpenOptions {
   /** Workbench id (keeps the draft and hints for this question); default from template and seed. */
   id?: string;
-  /** Eyebrow in the workbench header, e.g. "Wren's question". */
+  /** Eyebrow in the workbench header, e.g. "Daria's question". */
   eyebrow?: string;
   /** The button once it's solved. */
   action?: string;
-  /** Story-tab lines ("Wren: …", or Pip's). */
+  /** Story-tab lines ("Daria: …", or Pip's). */
   intro?: string[];
 }
 

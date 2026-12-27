@@ -185,7 +185,7 @@ export const DOCK: Template[] = [
         title: "The Draining Pond",
         topic: "while loops: halving",
         task: [
-          "The mill pond is draining. Each night it loses half its water, and Wren counts in whole buckets, dropping any half bucket.",
+          "The mill pond is draining. Each night it loses half its water, and Daria counts in whole buckets, dropping any half bucket.",
           "It starts with `water` buckets. Print two lines: how many nights pass until fewer than `dry` buckets are left, then how many buckets are left by then.",
         ],
         data: { water: r.int(100, 900), dry: r.int(5, 40) },
@@ -256,7 +256,7 @@ export const DOCK: Template[] = [
         title: "Seeds and Paths",
         topic: "continue",
         task: [
-          "Wren sows `rows` rows, numbered from 1. Every row whose number divides evenly by `path` is a footpath: it gets no seeds at all.",
+          "Daria sows `rows` rows, numbered from 1. Every row whose number divides evenly by `path` is a footpath: it gets no seeds at all.",
           "Each other row gets `odd_seeds` seeds if its number is odd, or `even_seeds` if it's even.",
           "Print how many seeds she sows altogether. Skip the footpaths in the loop, rather than working around them.",
         ],
@@ -330,7 +330,7 @@ export const DOCK: Template[] = [
         title: "Beds That Fit",
         topic: "while True and break",
         task: [
-          "Wren is marking out a new strip of field. It must be at least `least` paces long.",
+          "Daria is marking out a new strip of field. It must be at least `least` paces long.",
           "She wants a length that splits evenly into beds of `a` paces, and also evenly into beds of `b` paces.",
           "Print the shortest length that does both.",
         ],
@@ -414,7 +414,7 @@ export const DOCK: Template[] = [
         topic: "random with a seed",
         task: [
           "Marlo casts until a fish bites, but he gives up after `limit` casts.",
-          "Before the first cast, seed Python's random rolls with `seed`, so Wren can check your rolls against hers.",
+          "Before the first cast, seed Python's random rolls with `seed`, so Daria can check your rolls against hers.",
           "Each cast is exactly one roll of a whole number from 1 to `sides`. A roll of 1 is a bite.",
           "Print two lines: how many casts he made, then True if a fish bit and False if none did.",
         ],
@@ -438,7 +438,7 @@ export const DOCK: Template[] = [
           "`import random` then `random.seed(7)` makes the rolls repeat every run; `random.randint(1, 4)` rolls a whole number from 1 to 4. `while tries < 5 and not found:` stops on whichever comes first.",
           "Seed once at the top. Then `while casts < limit and ___:` with `casts += 1` and one roll inside; a roll of 1 sets `bite = True`.",
         ],
-        needs: [WHILE, ["random\\.seed\\(\\s*seed\\s*\\)", "Seed the rolls with the starter's seed, so Wren rolls the same as you."]],
+        needs: [WHILE, ["random\\.seed\\(\\s*seed\\s*\\)", "Seed the rolls with the starter's seed, so Daria rolls the same as you."]],
         advice: "Two lines: the casts, then True or False.",
         codex: ["random", "while"],
       };

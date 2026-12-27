@@ -22,7 +22,7 @@ import { runeSolved } from "../save.ts";
 import "./cooking.css";
 
 // Cooking (LIFE.md): Bram's hearth beside the Sleepy Serpent opens when the tavern is finished
-// (pot and pan), Hazel's oven when the bakery is (bread, tarts, pies), and Wren's millstone turns
+// (pot and pan), Hazel's oven when the bakery is (bread, tarts, pies), and Daria's millstone turns
 // wheat into flour once the mill stands. Recipes are learned from villagers (their first lesson,
 // a building finished, a friendship grown) or by trying a mix of your own. Ingredients come from
 // the villagers themselves (pantry.ts). Dishes are the best gifts.
@@ -154,7 +154,7 @@ async function hazelIntro() {
       "So you're the one my brother won't stop talking about. He talks about you. Not me. That's fine.",
       "This oven comes up to heat in forty minutes. It deserves better than standing about. I'll show you my everyday loaf.",
       "Two scoops of flour, knead till it springs back, bake till it sings. Take these to start: flour, an egg, a pat of butter.",
-      "Wren mills wheat into flour, if you bring it to her. And don't slam my oven door.",
+      "Daria mills wheat into flour, if you bring it to her. And don't slam my oven door.",
     ),
   );
   learn("bread_loaf", "baker");
@@ -322,7 +322,7 @@ function teachWatch() {
   }
 }
 
-// ---- Wren's millstone ----------------------------------------------------------------
+// ---- Daria's millstone ----------------------------------------------------------------
 
 async function useMill() {
   if (busy) return;
@@ -443,7 +443,7 @@ export const COOKING: LifeSystem = {
         pos: mill.door,
         radius: 0.6,
         height: 2.2,
-        label: () => (!c.app.finished("mill") || busy ? null : bag.count("wheat") ? `Mill wheat into flour (${bag.count("wheat")})` : "Wren's millstone"),
+        label: () => (!c.app.finished("mill") || busy ? null : bag.count("wheat") ? `Mill wheat into flour (${bag.count("wheat")})` : "Daria's millstone"),
         use: () => void useMill(),
       });
 

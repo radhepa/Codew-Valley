@@ -1,7 +1,7 @@
-# Wren's daily practice (`src/life/review`)
+# Daria's daily practice (`src/life/review`)
 
 Spaced practice that keeps the course's Python fresh, during the course and long after it.
-Once the mill stands, Wren (the miller, now also the farmer) has one fresh question waiting
+Once the mill stands, Daria (the miller, now also the farmer) has one fresh question waiting
 each valley day; solving it fills a basket of crops. Extra practice after the daily one has
 no reward. The Sharpness page shows every learned building's Python as a plant that wilts
 when it hasn't been practised.
@@ -16,9 +16,9 @@ when it hasn't been practised.
 | `templates/*.ts` | the question templates, one file per building (mixed ones live with their latest building) |
 | `memory.ts` | per-topic memory (Leitner boxes) in `lifeSave("review")` |
 | `pool.ts` | **the pool API** for other systems (below) |
-| `index.ts` | the village side: Wren's slate by the field, the daily flow, the basket, the HUD button |
+| `index.ts` | the village side: Daria's slate by the field, the daily flow, the basket, the HUD button |
 | `sharpness.ts` | the Sharpness page |
-| `lines.ts` | Wren's words for all of this |
+| `lines.ts` | Daria's words for all of this |
 
 ## The pool API (for fishing, cooking, anything else)
 
@@ -43,7 +43,7 @@ if (q) openQuestion(ctx.app, q, (result) => {               // the workbench, in
 
 ### Who uses it
 
-- Wren's daily question (`index.ts`): a basket of crops.
+- Daria's daily question (`index.ts`): a basket of crops.
 - The rune ripple (`../fishing/ripple.ts`): once a day while fishing, a ripple glimmers (Q);
   solving it makes the next fish you land a rare, big one. Leans on `dock`.
 - The kitchen card (`../cooking/card.ts`): once a day at Bram's hearth or Hazel's oven, a
@@ -70,7 +70,7 @@ The rules (all of `CHALLENGES.md` applies):
   exact line or the operator. Describe the output's shape in words ("just the name", "one line
   per crop: its name, a colon and a space, then the count"). Data names are given (they are
   in the starter); the learner chooses every other name. Functions and classes are named,
-  since Wren calls them.
+  since Daria calls them.
 - **Randomise** the numbers, names, words and, where it fits, the twist (heaviest, then
   second heaviest, then lightest over a limit), each twist with its own task and hints.
 - **Variants** re-run the program with other values (`data`), other starting files

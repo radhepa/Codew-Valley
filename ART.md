@@ -6,13 +6,17 @@ so models can land one at a time in any order.
 
 ## Look
 
-Cozy, Stardew-Valley-like warmth in **low-poly 3D**: chunky rounded
-proportions, slightly exaggerated (big roofs, fat trunks, stubby characters),
-soft bevels, no realism. Flat colours from the palette (material base colour
-or vertex colour); no image textures needed. Lighting is done in game: export
-plain materials (Principled BSDF base colour + roughness only).
+Use a late-1990s 3D adventure look across the village. Give silhouettes a few
+strong angles, break up flat surfaces with small painted textures and keep
+details legible from the elevated gameplay camera. Vertex colours provide
+the local pigments and contact shading. The renderer samples individual
+texels up close and blends between mip levels at a distance.
 
-Palette (hex):
+Use the [world pipeline](art/README.md) to export packed textures and staged
+geometry. Retain the names of interactive parts, the `glow` material prefix
+and the `Valley_glass` window material. The game controls illumination.
+
+### Palette anchors
 
 | Use | Colours |
 |---|---|
@@ -92,10 +96,10 @@ the front too, hub about 7 m up, sail tips reaching about 4.5 m from the hub
 
 Preview renders `mill_stage_01.png` … `mill_stage_14.png`.
 
-### `miller.glb`: Wren, the second villager
+### `miller.glb`: Daria, the second villager
 
 Same chibi build and part names as the player (`body`, `head`, `arm_l`,
-`arm_r`, `leg_l`, `leg_r`, pivots at the joints). Wren is wiry and cheerful:
+`arm_r`, `leg_l`, `leg_r`, pivots at the joints). Daria is wiry and cheerful:
 a wide straw hat, freckles, rolled sleeves, a flour-dusted apron over a
 mustard tunic, a red neck scarf. Should read clearly different from Bram and
 the player at gameplay distance (silhouette: the hat).
@@ -106,32 +110,23 @@ the player at gameplay distance (silhouette: the hat).
 `rock_small.glb`, `bush.glb`, `flowers.glb` (small cluster), `grass_tuft.glb`,
 `fence.glb` (one 2 m section), `log_pile.glb`, `stone_pile.glb`,
 `rune_stone.glb` (waist-high standing stone with glowing carved runes; the
-rune parts use a material named `glow`), `signpost.glb`, `lantern_post.glb`.
+rune parts use `glow_rune`), `signpost.glb`, `lantern_post.glb`.
 
 Trees: the stump/trunk base sits at the origin; foliage meshes named
 `leaves*` (the game sways them). Trees about 4–6 m tall.
 
 ### Characters
 
-No skeleton needed: the game animates parts in code. Each character is
-separate meshes **named exactly** below, each with its origin at its joint
-(pivot), parented to `body`.
-
-- `player.glb`: chibi villager founder, about 1.4 m, big head, simple tunic,
-  boots, a little satchel. Parts: `body`, `head`, `arm_l`, `arm_r`, `leg_l`,
-  `leg_r` (arm pivots at shoulders, leg pivots at hips, head pivot at neck).
-- `innkeeper.glb`: Bram, the first villager. Round, apron, moustache, same
-  part names as the player.
-- `pip.glb`: Pip the serpent mentor, cute and friendly (big eyes, tiny
-  scholar's cap or scarf), about 0.6 m tall when coiled upright. Parts:
-  `pip_head` and body segments `seg_01` … `seg_08` from neck to tail tip,
-  each origin at its own centre.
+Use the [cast sheet](art/specs/characters.md) for the per-character designs,
+mesh names, size, armature and texture contract. The cast has a late-1990s
+console look with angular silhouettes, painted 128 × 128 atlases, nearest
+sampling and baked ambient occlusion. The game drives a skinned `ValleyRig`
+skeleton per instance. Keep `eye_dark` on the two animated eye patches.
 
 ## Deliverables besides the .glb files
 
 - `art/scripts/*.py`: the Blender Python that builds each model (re-runnable).
 - `art/blend/*.blend`: source files.
-- `art/previews/*.png`: a render of each model, and for the tavern one render
-  per stage (`tavern_stage_01.png` … `tavern_stage_12.png`).
+- `art/previews/*.png` contains model renders and one view per construction stage.
 - Any pre-made CC0 asset used must be listed in `art/LICENSES.md` with its
   source URL and licence.

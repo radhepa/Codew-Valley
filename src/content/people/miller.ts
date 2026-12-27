@@ -1,8 +1,8 @@
 import type { Person } from "../types.ts";
 
-export const WREN: Person = {
+export const DARIA: Person = {
   id: "miller",
-  name: "Wren",
+  name: "Daria",
   title: "Miller of the Whistling Mill",
   home: "mill",
   traits: ["stubborn", "early riser", "reads the wind like a book", "can't sit still"],
@@ -109,11 +109,12 @@ export const WREN: Person = {
   milestones: [
     "I saved you the first loaf from this week's flour. Well, the first loaf Bram didn't eat.",
     "I showed you my grandmother's weather notes, didn't I? Nobody else has seen those.",
-    "Here's a secret: the debt collector who took our mill has a name. Vane. I'll tell you more one day.",
+    "Here's a secret: the debt collector who took our mill has a name. Chuck. I'll tell you more one day.",
     "I named the third sail after you. The others are named after the four winds. Yours is the one that never stops.",
     "You're my family now. The kind you choose. I'm terrible at saying soft things, so that's all you get.",
   ],
   sayings: [
+    { say: "I practised shouting at Lord Chuck. 'How DARE you, Chuck!' It doesn't work. You can't stay furious at a Chuck. It's very unfair.", after: "market", max: 7 },
     // 0–1 hearts: brisk, busy, weather first
     { say: "Hello! Busy, busy. Walk with me, talk with me. I'm counting sacks. You can count sacks too, if you're good.", max: 1 },
     { say: "I don't do 'later'. Later is where good ideas go to get damp.", max: 2 },
@@ -157,8 +158,8 @@ export const WREN: Person = {
     { say: "The slate's got a memory, you know. Anything you haven't practised in a while starts wilting on your Sharpness page. Like wheat with no rain. Water it.", after: "mill", min: 2 },
     { say: "Marlo's said maybe ten words to me since he came. Nine were about herons. The tenth was 'flour'. I'll take it.", after: "dock", min: 2, max: 6 },
     { say: "I tried fishing once. Cast, waited, got bored, and milled a sack while the float sat there. Caught nothing. Milled a lovely sack.", after: "dock", min: 2 },
-    { say: "Sable sold me a weathervane shaped like a hen. It points the wrong way. Sable says it's 'contrarian'. It's on the shed. It suits the shed.", after: "market", min: 2 },
-    { say: "Lord Vane walked past the mill and crossed the road to keep away from the sails. Who's scared of sails? Sails are the friendliest thing in the world.", after: "market", min: 2, max: 6 },
+    { say: "Myriam sold me a weathervane shaped like a hen. It points the wrong way. Myriam says it's 'contrarian'. It's on the shed. It suits the shed.", after: "market", min: 2 },
+    { say: "Lord Chuck walked past the mill and crossed the road to keep away from the sails. Who's scared of sails? Sails are the friendliest thing in the world.", after: "market", min: 2, max: 6 },
     { say: "Two hundred and twelve loaves out of the tavern window! I said I needed a second oven. Bram said he wasn't carrying one. Then a whole baker turned up instead.", after: "bakery", min: 2 },
     { say: "Hazel says I'm 'thorough' like it's a warning. Hazel measures rafters with a tape and a frown. We get on wonderfully.", after: "bakery", min: 2 },
     { say: "Hazel asked for thirty-four buckets of plaster and I mixed thirty-five. The spare's for luck. She's still cross. The walls are perfect.", after: "bakery", min: 2, max: 6 },
@@ -181,19 +182,19 @@ export const WREN: Person = {
     { say: "First pumpkin off the field edge! Enormous, lopsided, and I've named it Bram. Don't tell Bram. Tell Hazel. She'll enjoy it.", after: "bakery", min: 5 },
     { say: "I wonder what this valley sounded like before the Long Quiet. I think it sounded like this. Sails, bells, people shouting about bread.", after: "library", min: 3 },
     { say: "The speakers kept the Old Tongue to themselves, and it died with them. Grandmother kept her bread recipe in her head, and it nearly died with her. I wrote it down the next day.", after: "library", min: 5 },
-    { say: "I ran for the yarrow for Mirela's tonic. Fastest I've ever run. Faster than the time a goose chased me, and that goose was fast.", after: "apothecary", min: 2 },
+    { say: "I ran for the yarrow for Luciana's tonic. Fastest I've ever run. Faster than the time a goose chased me, and that goose was fast.", after: "apothecary", min: 2 },
     { say: "The Hush came down as far as the mill path once. The sails slowed like they were wading. So I sang at them, loudly. They picked up. Don't laugh.", after: "apothecary", before: "observatory", min: 3 },
     { say: "We're a Town! I'm a Town miller! Same as a village miller, with a seal. I'm having the flour sacks stamped. Thistle says that's not how seals work.", after: "townhall" },
     { say: "Thistle asked me to vote for him again. There isn't another election. He's practising. I said yes. He wrote it down.", after: "townhall", min: 2 },
-    { say: "Vane said our records were 'impeccable' at the hearing. I didn't clap. My hands clapped. I've had words with them.", after: "townhall", min: 3, max: 7 },
-    { say: "Vane tipped his hat to me this morning. I tipped mine back. Then I remembered I don't wear a hat. It was confusing for us both.", after: "townhall", min: 5, max: 8 },
-    { say: "The sky went pink and Tock said it was evening. A proper evening! I'd forgotten they come with a whole sunset attached.", after: "clocktower" },
+    { say: "Chuck said our records were 'impeccable' at the hearing. I didn't clap. My hands clapped. I've had words with them.", after: "townhall", min: 3, max: 7 },
+    { say: "Chuck tipped his hat to me this morning. I tipped mine back. Then I remembered I don't wear a hat. It was confusing for us both.", after: "townhall", min: 5, max: 8 },
+    { say: "The sky went pink and Emil said it was evening. A proper evening! I'd forgotten they come with a whole sunset attached.", after: "clocktower" },
     { say: "Seasons again! Proper ones! A proper harvest, a proper winter, and a proper excuse to wear Grandmother's scarf.", after: "clocktower", min: 2 },
     { say: "Rook says I drill like I mill: no stopping till it's done. I asked if that was a complaint. Rook said 'observation'. I'm taking it as a medal.", after: "guildhall", min: 2 },
     { say: "I said I could carry the guild tent alone. Rook said nobody could. I carried it to the yard and back, out of spite. Rook gave me a badge. A spite badge.", after: "guildhall", min: 3 },
     { say: "PIP'S OFF THE ROCK! I shouted it so loud Marlo dropped his rod. Worth it. Absolutely worth it.", after: "observatory" },
     { say: "Pip wants to come up the mill one day and see the whole valley at once. I've swept the gallery twice already. I'm not excited. I'm thorough.", after: "observatory", min: 3 },
-    { say: "Grandmother used to wake me with 'wind's up, wren's up!' Every morning. I still hear it, some mornings. Today was one.", when: "morning", min: 5 },
+    { say: "Grandmother used to wake me with 'wind's up, Daria's up!' Every morning. I still hear it, some mornings. Today was one.", when: "morning", min: 5 },
     { say: "Evenings I sit on the step and tell the sails how they did. They did well. They always do well. I'm a very generous judge.", when: "evening", after: "mill", min: 5 },
     { say: "Some nights I read Grandmother's weather notes by candle. Just dates and winds. Somehow it's like hearing her talk.", when: "night", min: 5 },
     { say: "Rain on the cap and a cabbage roll in hand. If I'm ever cross on a rainy day, it isn't the rain. It's that I've run out of cabbage rolls.", when: "rain", min: 5 },
@@ -206,8 +207,8 @@ export const WREN: Person = {
     { say: "Mum writes from the coast to ask if I'm resting. I write back 'yes'. It's the only fib I tell. Don't tell her.", min: 5 },
     { say: "I turned your Python into a milling song. 'If the wind is up, the sails go round, elif it rains...' Bram says it's terrible. Bram's hummed it all day.", min: 5 },
     { say: "Ingrid and I race to be up first. I win. She says she's been up longer, she just doesn't make noise about it. That's cheating.", after: "forge", min: 5 },
-    { say: "Mirela says my wheat talks to her. Says it wants more sun. So do I, wheat. So do I.", after: "apothecary", min: 5 },
-    { say: "I asked Odo to look up 'wren' in one of his old alphabets. It means 'small loud bird'. I've decided to be offended and proud at the same time.", after: "library", min: 5 },
+    { say: "Luciana says my wheat talks to her. Says it wants more sun. So do I, wheat. So do I.", after: "apothecary", min: 5 },
+    { say: "I asked Otto to look up 'Daria' in one of his old books. It means 'she who holds on tight'. Bram says that's a polite word for stubborn. I've decided to be offended and proud at the same time.", after: "library", min: 5 },
 
     // 8–10 hearts: chosen family
     { say: "You're the only one I let tell me to rest. I only listen half the time. That's half more than anybody else gets.", min: 8 },

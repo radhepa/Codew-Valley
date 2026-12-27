@@ -21,7 +21,7 @@ export const MARKET: Template[] = [
         return {
           title: "The Heaviest Sack",
           topic: "lists: max and index",
-          task: ["Each neighbour brought Wren one sack of grain. The two lists line up: the first name goes with the first weight.", "Print the name of whoever brought the heaviest sack, and nothing else.", "If two sacks tie for heaviest, the one who came first wins."],
+          task: ["Each neighbour brought Daria one sack of grain. The two lists line up: the first name goes with the first weight.", "Print the name of whoever brought the heaviest sack, and nothing else.", "If two sacks tie for heaviest, the one who came first wins."],
           data: { names: who, kilos: kg },
           plan: ["Find the heaviest weight", "Find where it sits in its list", "The name at the same place"],
           body: "top = max(kilos)\nspot = kilos.index(top)\nprint(names[spot])",
@@ -43,7 +43,7 @@ export const MARKET: Template[] = [
         return {
           title: "Second in Line",
           topic: "lists: sorting",
-          task: ["Wren lines today's sacks up from heaviest to lightest.", "Print the weight of the sack that ends up second in that line, as a plain number."],
+          task: ["Daria lines today's sacks up from heaviest to lightest.", "Print the weight of the sack that ends up second in that line, as a plain number."],
           data: { kilos: kg },
           plan: ["Put the weights in order", "Pick out the second heaviest"],
           body: "line = sorted(kilos, reverse=True)\nprint(line[1])",
@@ -63,7 +63,7 @@ export const MARKET: Template[] = [
       return {
         title: "Heaviest Against Lightest",
         topic: "lists: min and max",
-        task: ["Wren wants to know how uneven today's sacks are.", "Print how many kilos heavier the heaviest sack is than the lightest, as a plain number."],
+        task: ["Daria wants to know how uneven today's sacks are.", "Print how many kilos heavier the heaviest sack is than the lightest, as a plain number."],
         data: { kilos: kg },
         plan: ["The heaviest", "The lightest", "The difference"],
         body: "print(max(kilos) - min(kilos))",
@@ -87,7 +87,7 @@ export const MARKET: Template[] = [
       const row = r.sample(CROPS, r.int(4, 6));
       const fresh = r.pick(CROPS.filter((c) => !row.includes(c)));
       const twist = r.pick(["swap", "sold", "cart"] as const);
-      const stall = "Sable's stall is a row of crates, one crop each, listed from the near end to the far end.";
+      const stall = "Myriam's stall is a row of crates, one crop each, listed from the near end to the far end.";
       if (twist === "swap")
         return {
           title: "A Soft Crate",
@@ -149,7 +149,7 @@ export const MARKET: Template[] = [
       return {
         title: "Onto the Cart",
         topic: "lists: pop",
-        task: [stall, "The crate at the far end goes onto Wren's cart: take it off the row, so it isn't on the stall any more.", "Print the crop that went on the cart, and on the next line the row that's left."],
+        task: [stall, "The crate at the far end goes onto Daria's cart: take it off the row, so it isn't on the stall any more.", "Print the crop that went on the cart, and on the next line the row that's left."],
         data: { row },
         plan: ["Take the far crate off, keeping hold of it", "Show the crop on the cart", "Show the row"],
         body: L("cart = row.pop()", "print(cart)", "print(row)"),
@@ -177,7 +177,7 @@ export const MARKET: Template[] = [
           title: "The Picking Fair",
           topic: "lists: averages",
           task: [
-            "At the picking fair everyone hands in one basket, and Wren writes down how many kilos of berries were in it.",
+            "At the picking fair everyone hands in one basket, and Daria writes down how many kilos of berries were in it.",
             "Print the average basket, rounded to one place after the point.",
             "On a day with no baskets at all, print 0 instead.",
           ],
@@ -210,7 +210,7 @@ export const MARKET: Template[] = [
           title: "The Judges' Average",
           topic: "lists: sorting and slicing",
           task: [
-            "At the picking fair everyone hands in one basket of berries, and Wren writes down its kilos.",
+            "At the picking fair everyone hands in one basket of berries, and Daria writes down its kilos.",
             "The judges set aside the single heaviest basket and the single lightest one, then take the average of the rest.",
             "Print that average, rounded to one place after the point.",
           ],
@@ -241,7 +241,7 @@ export const MARKET: Template[] = [
       return {
         title: "This Week's Baskets",
         topic: "lists: slicing",
-        task: ["Wren writes down every basket of berries brought to the stall, newest at the end of the list.", "Only the newest `days` baskets count this week. Print their average, rounded to one place after the point."],
+        task: ["Daria writes down every basket of berries brought to the stall, newest at the end of the list.", "Only the newest `days` baskets count this week. Print their average, rounded to one place after the point."],
         data: { baskets, days },
         plan: ["Cut out the newest baskets", "Their average, rounded"],
         body: L("newest = baskets[-days:]", "print(round(sum(newest) / len(newest), 1))"),
@@ -277,7 +277,7 @@ export const MARKET: Template[] = [
       const prices = r.ints(n, 2, 12);
       const wanted = r.pick(crops);
       const twist = r.pick(["ask", "raise", "cheapest"] as const);
-      const board = "Sable's price board is two lists that line up: the first price is for the first crop, and so on.";
+      const board = "Myriam's price board is two lists that line up: the first price is for the first crop, and so on.";
       if (twist === "ask")
         return {
           title: "Asking the Price",
@@ -309,7 +309,7 @@ export const MARKET: Template[] = [
         return {
           title: "Selling Fast",
           topic: "lists in step",
-          task: [board, "`wanted` is selling fast, so Sable puts its price up by `extra` coins.", "Print the list of prices afterwards."],
+          task: [board, "`wanted` is selling fast, so Myriam puts its price up by `extra` coins.", "Print the list of prices afterwards."],
           data: { crops, prices, wanted, extra },
           plan: ["Where the crop sits", "Put the price at that place up", "Show the prices"],
           body: L("spot = crops.index(wanted)", "prices[spot] += extra", "print(prices)"),
@@ -376,7 +376,7 @@ export const MARKET: Template[] = [
           title: "Adding Up the Basket",
           topic: "walking a list with while",
           task: [
-            "Sable's price board is two lists that line up: the first price is for the first crop, and so on.",
+            "Myriam's price board is two lists that line up: the first price is for the first crop, and so on.",
             "A shopper hands over `basket`, one crop per thing they're buying (the same crop can come twice).",
             "Walk through the basket one item at a time, find each item's price on the board, and add up the bill. Print the bill as one number.",
           ],

@@ -1,4 +1,4 @@
-# `apothecary.glb`: Apothecary and herb garden (building 8, Mirela)
+# `apothecary.glb`: Apothecary and herb garden (building 8, Luciana)
 
 A crooked little timber-and-stone cottage with a mossy slate roof, a glass lean-to
 greenhouse on its +X gable, and a herb garden on the -X side (three raised beds, a stone
@@ -41,7 +41,7 @@ previews are `art/previews/apothecary.png` and `apothecary_stage_01.png` … `_1
 | `stage_11` | Greenhouse glazing (`greenhouse_glass`), glazing bars, a glass door; inside a potting bench with six seedling pots, seed trays, a potted lemon tree and a watering can |
 | `stage_12` | The herb garden: dug plot, three raised timber beds, a stone herb spiral on a soil mound, a wattle fence, stepping stones to the door, garden and greenhouse, a watering can |
 | `stage_13` | Herbs growing: 17 clumps `herb_01` … `herb_17` (lavender, sage, rosemary, chamomile, marigold, mint, foxglove), 12 in the beds and 5 up the spiral |
-| `stage_14` | Lived-in: drying herb bundles on two poles under the front eave, a lantern by the door, a potion display table with glowing bottles and **Mirela's tonic** (the big flask with a paper tag), small bottles on the left window sill, a bench with a herb basket and a mortar and pestle, a cauldron under the gable window, a hanging mortar-and-pestle sign at the garden gate |
+| `stage_14` | Lived-in: drying herb bundles on two poles under the front eave, a lantern by the door, a potion display table with glowing bottles and **Luciana's tonic** (the big flask with a paper tag), small bottles on the left window sill, a bench with a herb basket and a mortar and pestle, a cauldron under the gable window, a hanging mortar-and-pestle sign at the garden gate |
 
 Each stage node holds a mesh `stage_NN_mesh`. Stages 11 and 13 also hold the separate
 objects below.

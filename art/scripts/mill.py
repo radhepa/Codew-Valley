@@ -549,7 +549,7 @@ def stage_12(p, rnd, extra):
                 w.add(bm_cyl(0.058, 0.0, rnd.uniform(0.18, 0.26), 3), rnd.choice(["wheat_light", "wheat", "wheat", "wheat_light"]),
                       M((hx, hy, hz), (rnd.uniform(-20, 20), (hx - x) * 60 + rnd.uniform(-12, 12), rnd.uniform(0, 120))))
             extra.append((w, (x, (ya + yb) / 2, 0.1)))
-    # the old millstone Wren's hoe found, set by the door with its runes facing out
+    # the old millstone Daria's hoe found, set by the door with its runes facing out
     ms = M((-1.32, -2.74, 0.43), (-8, 0, 12))
     p.add(bm_cyl(0.42, 0.42, 0.2, 16, bevel=0.03), "stone_light", ms @ M((0, 0.1, 0), (90, 0, 0)))
     p.add(bm_cyl(0.085, 0.085, 0.22, 8), "stone_dark", ms @ M((0, 0.11, 0), (90, 0, 0)))

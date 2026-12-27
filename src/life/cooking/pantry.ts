@@ -11,7 +11,7 @@ import { knows } from "./state.ts";
 
 // Where the ingredients come from: the villagers share them. Once a valley day, the first chat
 // with someone who has settled in (their building is finished) ends with a little something
-// from their own life: Bram's cellar, Wren's field, Marlo's catch, Hazel's hens and churn...
+// from their own life: Bram's cellar, Daria's field, Marlo's catch, Hazel's hens and churn...
 // More, and rarer, as friendship grows. Now and then they ask for a dish in return, and they
 // take it gladly the next time you visit with it in your bag (friendship, and a thank-you).
 // The chat flow calls villageChat() (src/ui/app.ts converse); everything else lives here.

@@ -807,7 +807,7 @@ export function innkeeper(): THREE.Group {
   return character("innkeeper", { tunic: "#B5523B", pants: "#5A3620", hair: "#5A3620", round: true, apron: true, moustache: true });
 }
 
-/** Wren the miller: straw hat, red scarf, flour-dusted apron. */
+/** Daria the miller: straw hat, red scarf, flour-dusted apron. */
 export function miller(): THREE.Group {
   const g = character("miller", { tunic: "#C9A13B", pants: "#6B5240", hair: "#B5603A", apron: true });
   const head = g.getObjectByName("head")!;

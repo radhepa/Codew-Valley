@@ -2,6 +2,8 @@ import type { Cost } from "./content/types.ts";
 
 export const GAME_TITLE = "Codew Valley";
 const SAVE_KEY = "pyvillage.save.v1";
+/** `?showcase`: a finished village with every character out. It never reads or writes the real save. */
+export const SHOWCASE = typeof location !== "undefined" && new URLSearchParams(location.search).has("showcase");
 
 export interface SaveData {
   wood: number;
@@ -47,6 +49,7 @@ export interface Bond {
 const fresh = (): SaveData => ({ wood: 0, stone: 0, done: [], drafts: {}, hints: {}, quiz: {}, introSeen: false, opened: [], friends: {}, items: {}, life: {} });
 
 function load(): SaveData {
+  if (SHOWCASE) return fresh();
   try {
     const raw = localStorage.getItem(SAVE_KEY);
     if (raw) return { ...fresh(), ...JSON.parse(raw) };
@@ -80,6 +83,7 @@ class Store {
   }
 
   save() {
+    if (SHOWCASE) return;
     try {
       localStorage.setItem(SAVE_KEY, JSON.stringify(this.data));
     } catch {

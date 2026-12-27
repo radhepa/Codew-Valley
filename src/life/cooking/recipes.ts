@@ -110,7 +110,7 @@ export const RECIPES: Recipe[] = [
     vessel: "pan",
     needs: ["cabbage", "potato"],
     teach: { who: "miller", hearts: 2, note: "Grandmother's cabbage rolls! A cabbage leaf, potato rolled up inside, fried till the edges crackle. She made them every harvest. Now you will too." },
-    hint: "A harvest dish from Wren's grandmother. Wren shares it with friends.",
+    hint: "A harvest dish from Daria's grandmother. Daria shares it with friends.",
     tint: "#8db061",
   },
   {
@@ -158,7 +158,7 @@ export const RECIPES: Recipe[] = [
     vessel: "oven",
     needs: ["flour", "honey", "egg"],
     teach: { who: "merchant", hearts: 3, note: "Partner, I traded a whole song for this one on the Lantern Road. Flour, an egg, a jar of honey. Bake it tall. Drip the honey down the sides. Charge nothing, it's a gift. Ugh. Fine." },
-    hint: "A Lantern Road recipe. Sable traded a song for it.",
+    hint: "A Lantern Road recipe. Myriam traded a song for it.",
     tint: "#d6a537",
   },
   {

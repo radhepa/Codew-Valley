@@ -96,15 +96,15 @@ accessory names. Make the previews `<model>.png`.
 | model | Who | Look |
 |---|---|---|
 | `fisher` | Marlo, quiet old fisher | White beard, bucket hat, oilskin coat, tall boots, fishing rod |
-| `merchant` | Sable, fast-talking trader | Feathered cap, patchwork coat full of pockets, coin purse, sharp grin |
+| `merchant` | Myriam, fast-talking trader | Feathered cap, patchwork coat full of pockets, coin purse, sharp grin |
 | `baker` | Hazel, Bram's younger sister | Bram's reddish-brown colouring, hair in a bun under a baker's cap, apron, rolling pin |
 | `smith` | Ingrid, blacksmith | Broad and strong, blond braids, leather apron, thick gloves, hammer |
-| `librarian` | Odo, absent-minded scholar | Thin, round spectacles, long ink-stained robe, a stack of books |
-| `herbalist` | Mirela, herbalist | Long dark hair with a flower crown, green shawl, herb basket |
+| `librarian` | Otto, absent-minded scholar | Thin, round spectacles, long ink-stained robe, a stack of books |
+| `herbalist` | Luciana, herbalist | Long dark hair with a flower crown, green shawl, herb basket |
 | `mayor` | Mayor Thistle, elderly | Round, plum coat, chain of office, soft chaperon hat, walking cane |
-| `tinker` | Tock, tinkerer | Short, goggles pushed up on the forehead, tool belt, backpack of gears |
+| `tinker` | Emil, tinkerer | Short, goggles pushed up on the forehead, tool belt, backpack of gears |
 | `captain` | Captain Rook, retired adventurer | Grey ponytail, scar over one eye, short cape, one pauldron, sheathed sword |
-| `lord_vane` | Lord Aldous Vane, rival from the trading company | Tall and thin, burgundy and black fine coat, ruffled collar, feathered hat, monocle, ledger |
+| `lord_vane` | Lord Aldous Chuck, rival from the trading company | Tall and thin, burgundy and black fine coat, ruffled collar, feathered hat, monocle, ledger |
 
 ## When you finish
 

@@ -45,7 +45,7 @@ export function soundButton(btn: HTMLButtonElement, ui: HTMLElement) {
   });
 }
 
-function buildPanel(): HTMLElement {
+export function buildPanel(): HTMLElement {
   const p = el(`<div class="plate sound-panel" role="dialog" aria-label="Sound">
     <div class="eyebrow"><span>Sound</span></div>
     <div class="sliders"></div>

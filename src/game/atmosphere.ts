@@ -2,12 +2,13 @@ import * as THREE from "three";
 import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
 import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
+import { FXAAPass } from "three/examples/jsm/postprocessing/FXAAPass.js";
 import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 
-// The look: soft, hazy, painterly countryside (think Legends: Arceus) rather
-// than bright cartoon. Sky with drifting clouds, haze tinted to the horizon,
-// layered hill silhouettes, and wind-swept grass and flower patches.
+import { ridgelines, tile } from "./landscape.ts";
+import { lanternMap, lanternSpan, lanternStrength } from "./lanterns.ts";
 
+// The sky, terrain and trees use the same day cycle and wind phase.
 export const ATMOS = {
   zenith: new THREE.Color("#3F80C4"),
   horizon: new THREE.Color("#D3E2EE"),
@@ -85,9 +86,9 @@ export function createSky(scene: THREE.Scene) {
       void main() {
         vec3 d = normalize(vDir);
         float h = clamp(d.y, -0.2, 1.0);
-        vec3 col = mix(horizon, zenith, pow(smoothstep(-0.02, 0.85, h), 0.65));
+        vec3 col = mix(horizon, zenith, pow(smoothstep(-0.03, 0.72, h), 0.47));
         float sd = max(dot(d, normalize(sunDir)), 0.0);
-        col += sunColor * (pow(sd, 6.0) * 0.22 + pow(sd, 64.0) * 0.35) * (1.0 - overcast * 0.85);
+        col += sunColor * (pow(sd, 6.0) * 0.16 + pow(sd, 64.0) * 0.42 + smoothstep(.997,.9975,sd) * .95) * (1.0 - overcast * 0.85);
         // a few stars at night, hidden by cloud
         if (stars > 0.0 && d.y > 0.05) {
           vec2 sp = floor(d.xz / (d.y + 0.3) * 160.0);
@@ -104,9 +105,10 @@ export function createSky(scene: THREE.Scene) {
         // clouds on a virtual plane above the valley; rain fills the sky with low grey cloud
         if (d.y > 0.0) {
           vec2 uv = d.xz / (d.y + 0.12) * 1.3 + vec2(time * 0.006, time * 0.002) + cloudShift;
+          uv = floor(uv * 86.) / 86.;
           float n = fbm(uv);
-          float c = smoothstep(0.52 - overcast * 0.42, 0.78 - overcast * 0.3, n) * smoothstep(0.0, 0.22 - overcast * 0.15, d.y);
-          float lit = 0.85 + 0.15 * fbm(uv * 2.0 + 3.0);
+          float c = smoothstep(0.49 - overcast * 0.42, 0.65 - overcast * 0.3, n) * smoothstep(0.0, 0.22 - overcast * 0.15, d.y);
+          float lit = 0.66 + 0.34 * smoothstep(.47, .66, n) + 0.04 * fbm(uv * 2.0 + 3.0);
           vec3 cloud = mix(vec3(0.93, 0.93, 0.95), vec3(1.0, 0.97, 0.92), sd * (1.0 - overcast)) * lit;
           // rain clouds: grey, darker underneath where they are thick
           cloud = mix(cloud, vec3(0.55, 0.58, 0.62) * (0.75 + 0.35 * lit) * (1.15 - smoothstep(0.4, 0.9, n) * 0.4), overcast);
@@ -114,7 +116,7 @@ export function createSky(scene: THREE.Scene) {
         }
         col += vec3(0.75, 0.8, 1.0) * flash * 0.9;
         // haze band at the horizon
-        col = mix(col, horizon, smoothstep(0.12, 0.0, abs(h)) * 0.5);
+        col = mix(col, horizon, (1. - smoothstep(0.0, 0.12, abs(h))) * 0.5);
         gl_FragColor = vec4(col, 1.0);
         #include <colorspace_fragment>
       }`,
@@ -133,37 +135,14 @@ export function createSky(scene: THREE.Scene) {
   };
 }
 
-/** Layers of rolling hills and far mountains that fade into the haze. */
 export function createHills(scene: THREE.Scene) {
-  const rnd = seeded(77);
-  const layers = [
-    { r: [62, 95], n: 22, h: [4, 9], w: [18, 34], color: "#86A06C" },
-    { r: [110, 150], n: 18, h: [8, 15], w: [30, 55], color: "#9DB2A4" },
-    { r: [180, 240], n: 14, h: [16, 30], w: [50, 90], color: "#B4C4D0" },
-  ];
-  for (const L of layers) {
-    const mat = new THREE.MeshLambertMaterial({ color: L.color, flatShading: false });
-    for (let i = 0; i < L.n; i++) {
-      const a = (i / L.n) * Math.PI * 2 + rnd() * 0.3;
-      const r = L.r[0] + rnd() * (L.r[1] - L.r[0]);
-      const w = L.w[0] + rnd() * (L.w[1] - L.w[0]);
-      const h = L.h[0] + rnd() * (L.h[1] - L.h[0]);
-      const geo = new THREE.SphereGeometry(1, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2);
-      const hill = new THREE.Mesh(geo, mat);
-      hill.position.set(Math.cos(a) * r, -1, Math.sin(a) * r);
-      hill.scale.set(w, h, w * (0.6 + rnd() * 0.5));
-      hill.rotation.y = rnd() * Math.PI;
-      hill.receiveShadow = false;
-      scene.add(hill);
-    }
-  }
+  ridgelines(scene, seeded(77));
 }
 
 /** Shared wind: bends instanced geometry by its height, with gusts rolling across the field. */
 function windMaterial(base: THREE.MeshLambertMaterial, strength: number, grass = false) {
   const windStrength = { value: strength };
   base.onBeforeCompile = (shader) => {
-    if (grass) grassShader(shader);
     shader.uniforms.windTime = WEATHER_U.windTime;
     shader.uniforms.wind = WEATHER_U.wind;
     shader.uniforms.windDir = WEATHER_U.windDir;
@@ -194,6 +173,7 @@ ${NOISE_GLSL}`)
         mvPosition = modelViewMatrix * mvPosition;
         gl_Position = projectionMatrix * mvPosition;`,
       );
+    if (grass) grassShader(shader);
     weatherShader(shader);
   };
   base.customProgramCacheKey = () => (grass ? "grass+wind+weather" : "wind+weather");
@@ -214,6 +194,12 @@ varying float vSheen;`)
   shader.fragmentShader = shader.fragmentShader
     .replace("#include <common>", `#include <common>
 varying float vSheen;`)
+    // Roots share the lawn's value and only the tips stand out, so a tuft reads as
+    // a highlight on the turf instead of a dark stain.
+    .replace("#include <map_fragment>", `
+  vec4 blade = texture2D(map, vMapUv);
+  diffuseColor.a *= blade.a;
+  diffuseColor.rgb *= mix(.5, 1.18, sqrt(blade.r));`)
     .replace("#include <color_fragment>", `#include <color_fragment>
   diffuseColor.rgb *= (1.0 + vSheen * 0.9) * (gl_FrontFacing ? 1.0 : 0.84);`)
     .replace("#include <normal_fragment_begin>", `#include <normal_fragment_begin>
@@ -224,6 +210,8 @@ varying float vSheen;`)
 const WEATHER_FRAG = /* glsl */ `
 uniform vec4 cloud;
 uniform vec4 rainbow;
+uniform sampler2D lanternMap;
+uniform float lanternStrength;
 float wxHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float wxNoise(vec2 p) {
   vec2 i = floor(p), f = fract(p);
@@ -240,6 +228,8 @@ float cloudShade(vec3 wp) {
 function weatherShader(shader: THREE.WebGLProgramParametersWithUniforms) {
   shader.uniforms.cloud = WEATHER_U.cloud;
   shader.uniforms.rainbow = WEATHER_U.rainbow;
+  shader.uniforms.lanternMap = lanternMap;
+  shader.uniforms.lanternStrength = lanternStrength;
   shader.fragmentShader = shader.fragmentShader
     .replace("#include <common>", `#include <common>
 ${WEATHER_FRAG}`)
@@ -249,7 +239,13 @@ ${WEATHER_FRAG}`)
       vec3 wxWorld = transpose(mat3(viewMatrix)) * (-vViewPosition) + cameraPosition;
       float wxShade = cloudShade(wxWorld);
       reflectedLight.directDiffuse *= wxShade;
-      reflectedLight.directSpecular *= wxShade;`,
+      reflectedLight.directSpecular *= wxShade;
+      if (lanternStrength > .001 && wxWorld.y < 4.) {
+        float lamp = texture2D(lanternMap, wxWorld.xz / ${lanternSpan.toFixed(1)} + .5).r;
+        float falloff = 1. - smoothstep(1.5, 4., wxWorld.y);
+        reflectedLight.indirectDiffuse += lamp * lanternStrength * falloff *
+          (diffuseColor.rgb + .037) * vec3(1.17, .48, .12);
+      }`,
     )
     .replace(
       "#include <fog_fragment>",
@@ -299,28 +295,15 @@ const smooth = (a: number, b: number, x: number) => {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
   return t * t * (3 - 2 * t);
 };
-const TIP = { lush: new THREE.Color("#A6C460"), gold: new THREE.Color("#C2C068"), deep: new THREE.Color("#7DA54E"), mint: new THREE.Color("#98C27A") };
-/** How much darker a blade is at the root than at its tip (linear, per channel). */
-export const GRASS_ROOT = new THREE.Color("#4A6A30");
-const ROOT_K = new THREE.Vector3(GRASS_ROOT.r / TIP.lush.r, GRASS_ROOT.g / TIP.lush.g, GRASS_ROOT.b / TIP.lush.b);
-
-/**
- * The meadow's sunlit tip colour at (x, z): broad lush, golden, deep and minty patches with
- * smaller mottling, so the field reads painted rather than flat. The ground shares it.
- */
-export function meadowTip(x: number, z: number, out: THREE.Color) {
-  const a = fbm2(x * 0.045, z * 0.045);
-  const b = fbm2(x * 0.11 + 31, z * 0.11 - 7);
+const TIP = { lush: new THREE.Color("#84c84c"), gold: new THREE.Color("#c3d85c"), deep: new THREE.Color("#589f57"), mint: new THREE.Color("#70bd7b") };
+function meadowTip(x: number, z: number, out: THREE.Color) {
+  const a = fbm2(x * .065, z * .065);
+  const b = fbm2(x * .13 + 31, z * .13 - 7);
   out.copy(TIP.lush);
-  out.lerp(TIP.gold, smooth(0.52, 0.74, a) * 0.6);
-  out.lerp(TIP.deep, smooth(0.42, 0.24, a) * 0.85);
-  out.lerp(TIP.mint, smooth(0.6, 0.78, b) * 0.45);
-  return out.multiplyScalar(0.93 + fbm2(x * 0.35, z * 0.35) * 0.14);
-}
-/** The colour at the roots of the meadow at (x, z): what the ground under the grass shows. */
-export function meadowRoot(x: number, z: number, out: THREE.Color) {
-  meadowTip(x, z, out);
-  return out.setRGB(out.r * ROOT_K.x, out.g * ROOT_K.y, out.b * ROOT_K.z);
+  out.lerp(TIP.gold, smooth(.52, .74, a) * .68);
+  out.lerp(TIP.deep, smooth(.46, .27, a) * .97);
+  out.lerp(TIP.mint, smooth(.6, .78, b) * .51);
+  return out;
 }
 
 export interface MeadowOptions {
@@ -328,44 +311,32 @@ export interface MeadowOptions {
   height(x: number, z: number): number;
   /** False where grass shouldn't grow (paths, buildings, water, rocks). */
   clear(x: number, z: number, pad?: number): boolean;
+  /** Painted brightness of the turf, so grass under the trees sits in their shade. */
+  shade(x: number, z: number): number;
 }
 
-/** Wind-swept tall grass and soft pink flower patches, all instanced. */
+/** Crossed cutouts give grass a ragged outline at a fraction of the blade count. */
 export function createMeadow(scene: THREE.Scene, o: MeadowOptions) {
   const rnd = seeded(4242);
-
-  // grass blade: a tapered, slightly curved strip, dark at the root and sunlit at the tip
-  const blade = new THREE.PlaneGeometry(0.17, 0.8, 1, 4);
-  const pos = blade.getAttribute("position");
-  const colors: number[] = [];
-  // a brightness ramp from the dark root to the tip; each blade's colour (meadowTip) tints it
-  const root = new THREE.Color().setRGB(ROOT_K.x, ROOT_K.y, ROOT_K.z);
-  const tip = new THREE.Color(1, 1, 1);
-  const c = new THREE.Color();
-  for (let i = 0; i < pos.count; i++) {
-    const y = pos.getY(i) + 0.4;
-    const t = Math.min(1, Math.max(0, y / 0.8)); // rounding can dip below 0, and pow(-x) is NaN
-    pos.setX(i, pos.getX(i) * (1 - t * 0.85));
-    pos.setY(i, y);
-    pos.setZ(i, t * t * 0.12);
-    c.copy(root).lerp(tip, Math.pow(t, 0.85));
-    colors.push(c.r, c.g, c.b);
-  }
-  blade.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
-  // every blade lit like the ground beneath it: soft, no dark backsides
-  const normals = blade.getAttribute("normal");
-  for (let i = 0; i < normals.count; i++) normals.setXYZ(i, 0, 1, 0);
-
-  const grassMat = windMaterial(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), 0.28, true);
-  // about the same density whatever the valley size (42k blades fit a radius of 30)
-  const COUNT = Math.round(42000 * ((o.radius + 6) / 36) ** 2);
+  const blade = new THREE.BufferGeometry();
+  blade.setAttribute("position", new THREE.Float32BufferAttribute([
+    -.31,-.035,0, .31,-.035,0, .46,.63,.22, -.46,.63,.19,
+    0,-.035,-.31, 0,-.035,.31, -.19,.59,.46, -.23,.59,-.46,
+  ],3));
+  blade.setAttribute("uv",new THREE.Float32BufferAttribute([0,0,1,0,1,1,0,1, 0,0,1,0,1,1,0,1],2));
+  blade.setAttribute("normal",new THREE.Float32BufferAttribute(Array.from({length:24},(_,i)=>Number(i%3===1)),3));
+  blade.setIndex([0,1,2,0,2,3,4,5,6,4,6,7]);
+  const grassMat = windMaterial(new THREE.MeshLambertMaterial({
+    map: tile("meadow"), alphaTest: .43, side: THREE.DoubleSide,
+  }), .35, true);
+  const COUNT = Math.round(10800 * ((o.radius + 6) / 52) ** 2);
   const grass = new THREE.InstancedMesh(blade, grassMat, COUNT);
   const m = new THREE.Matrix4();
   const q = new THREE.Quaternion();
   const e = new THREE.Euler();
   const tint = new THREE.Color();
   let n = 0;
-  for (let tries = 0; n < COUNT && tries < COUNT * 4; tries++) {
+  for (let tries = 0; n < COUNT && tries < COUNT * 5; tries++) {
     // clumps: denser in noisy patches, sparse elsewhere
     const x = (rnd() - 0.5) * 2 * (o.radius + 6);
     const z = (rnd() - 0.5) * 2 * (o.radius + 6);
@@ -374,14 +345,16 @@ export function createMeadow(scene: THREE.Scene, o: MeadowOptions) {
     // short, thinning grass toward paths, plots and the valley rim instead of a hard edge
     const edge = (o.clear(x, z, 0) ? 0.55 : 0) + (o.clear(x, z, 0.9) ? 0.45 : 0);
     const rim = 1 - smooth(o.radius + 2, o.radius + 6, r) * 0.7;
-    const density = 0.5 + 0.5 * Math.sin(x * 0.23 + Math.sin(z * 0.19) * 2.2) * Math.cos(z * 0.17 - x * 0.05);
-    if (rnd() > (0.5 + density * 0.5) * (0.45 + edge * 0.55)) continue;
-    e.set((rnd() - 0.5) * 0.35, rnd() * Math.PI * 2, (rnd() - 0.5) * 0.35);
+    // distinct drifts of long grass with open, mown-looking lawn between them
+    const density = smooth(.43, .6, fbm2(x * .21 + 9, z * .21 - 4));
+    if (rnd() > (0.15 + density * 0.85) * (0.45 + edge * 0.55)) continue;
+    e.set((rnd() - 0.5) * 0.07, rnd() * Math.PI * 2, (rnd() - 0.5) * 0.07);
     q.setFromEuler(e);
-    const s = (0.55 + rnd() * 0.75 * (0.6 + density * 0.6)) * (0.4 + edge * 0.6) * rim;
-    m.compose(new THREE.Vector3(x, o.height(x, z) - 0.02, z), q, new THREE.Vector3(0.9 + rnd() * 0.3, s, 1));
+    const s = (0.39 + rnd() * 0.73 * (0.52 + density * 0.66)) * (0.32 + edge * 0.68) * rim;
+    const width = (.52 + rnd() * .5) * (.68 + .32*edge);
+    m.compose(new THREE.Vector3(x, o.height(x, z) - 0.02, z), q, new THREE.Vector3(width, s, width));
     grass.setMatrixAt(n, m);
-    grass.setColorAt(n, meadowTip(x, z, tint).multiplyScalar(0.84 + rnd() * 0.24));
+    grass.setColorAt(n, meadowTip(x, z, tint).multiplyScalar((.8 + rnd() * .23) * o.shade(x, z)));
     n++;
   }
   grass.count = n;
@@ -389,17 +362,26 @@ export function createMeadow(scene: THREE.Scene, o: MeadowOptions) {
   grass.frustumCulled = false;
   scene.add(grass);
 
-  // flower patches: soft pinks with a few whites and pale yellows
-  const head = new THREE.IcosahedronGeometry(0.075, 0);
-  head.translate(0, 0.42, 0);
-  const stem = new THREE.CylinderGeometry(0.008, 0.01, 0.42, 3);
-  stem.translate(0, 0.21, 0);
-  const headMat = windMaterial(new THREE.MeshLambertMaterial({ color: "#FFFFFF" }), 0.12);
-  const stemMat = windMaterial(new THREE.MeshLambertMaterial({ color: "#5F7D45" }), 0.12);
-  const FLOWERS = Math.round(3200 * (o.radius / 30) ** 2);
+  // Daisy heads face slightly outwards. The same wind displaces the flower and stem.
+  const head = new THREE.PlaneGeometry(.24,.24);
+  head.rotateX(-.93);
+  head.translate(0, .44, 0);
+  // The two folded leaves break up the straight stems and anchor the flower.
+  const stem = new THREE.BufferGeometry();
+  stem.setAttribute("position", new THREE.Float32BufferAttribute([
+    -.016,0,0, .016,0,0, .011,.44,0, -.011,.44,0,
+    0,0,-.016, 0,0,.016, 0,.44,.011, 0,.44,-.011,
+    0,.12,0, -.11,.17,-.066, -.24,.26,0, -.125,.22,.054,
+    0,.2,0, .1,.3,-.037, .206,.34,.08, .12,.26,.103,
+  ], 3));
+  stem.setIndex([0,1,2,0,2,3,4,5,6,4,6,7,8,9,10,8,10,11,12,13,14,12,14,15]);
+  stem.computeVertexNormals();
+  const headMat = windMaterial(new THREE.MeshLambertMaterial({map:tile("petal"), side:THREE.DoubleSide,alphaTest:.48}),.16);
+  const stemMat = windMaterial(new THREE.MeshLambertMaterial({color:"#599039", side:THREE.DoubleSide}), .16);
+  const FLOWERS = Math.round(1900 * (o.radius / 46) ** 2);
   const heads = new THREE.InstancedMesh(head, headMat, FLOWERS);
   const stems = new THREE.InstancedMesh(stem, stemMat, FLOWERS);
-  const palette = ["#E9A6BF", "#F2BDD0", "#D98AAB", "#F7DDE6", "#F4F1EA", "#EED98F"];
+  const palette = ["#ff6093", "#fffad9", "#ffcb3a", "#ff975c", "#9685ff", "#f2dcff"];
   let f = 0;
   for (let p = 0; p < Math.round(40 * (o.radius / 30) ** 2) && f < FLOWERS; p++) {
     const a = rnd() * Math.PI * 2;
@@ -407,15 +389,15 @@ export function createMeadow(scene: THREE.Scene, o: MeadowOptions) {
     const cx = Math.cos(a) * pr;
     const cz = Math.sin(a) * pr;
     const size = 1.5 + rnd() * 3;
-    const main = Math.floor(rnd() * 3);
-    const count = 40 + Math.floor(rnd() * 70);
+    const main = Math.floor(rnd() * palette.length);
+    const count = 15 + Math.floor(rnd() * 34);
     for (let i = 0; i < count && f < FLOWERS; i++) {
       const ang = rnd() * Math.PI * 2;
       const d = Math.sqrt(rnd()) * size;
       const x = cx + Math.cos(ang) * d;
       const z = cz + Math.sin(ang) * d * 0.7;
       if (Math.hypot(x, z) > o.radius + 2 || !o.clear(x, z, -0.8)) continue;
-      const s = 0.7 + rnd() * 0.6;
+      const s = .76 + rnd() * .59;
       m.compose(new THREE.Vector3(x, o.height(x, z) - 0.02, z), q.setFromEuler(e.set((rnd() - 0.5) * 0.3, rnd() * 6, (rnd() - 0.5) * 0.3)), new THREE.Vector3(s, s, s));
       heads.setMatrixAt(f, m);
       stems.setMatrixAt(f, m);
@@ -438,12 +420,24 @@ export function createMeadow(scene: THREE.Scene, o: MeadowOptions) {
 export function createComposer(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera) {
   const composer = new EffectComposer(renderer);
   composer.addPass(new RenderPass(scene, camera));
-  const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.32, 0.55, 0.95);
+  const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), .105, .19, 1.12);
   composer.addPass(bloom);
-  composer.addPass(new OutputPass());
+  // AgX protects the bright sky and lamps. Bring back the paint's midtone
+  // colour before sRGB conversion, leaving deep night shadows legible.
+  const output = new OutputPass();
+  output.material.fragmentShader = output.material.fragmentShader.replace(
+    "#ifdef SRGB_TRANSFER",
+    `vec3 paint = gl_FragColor.rgb;
+     float luma = dot(paint, vec3(.2126,.7152,.0722));
+     paint = max(mix(vec3(luma), paint, 1.11), 0.);
+     gl_FragColor.rgb = mix(paint, min(pow(paint, vec3(1.1)) * 1.1, 1.), smoothstep(.01, .09, luma));
+     #ifdef SRGB_TRANSFER`);
+  composer.addPass(output);
+  // Smooth isolated, high-contrast edges without filtering the painted texels.
+  composer.addPass(new FXAAPass());
   return composer;
 }
 
-function seeded(seed: number) {
+export function seeded(seed: number) {
   return () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
 }

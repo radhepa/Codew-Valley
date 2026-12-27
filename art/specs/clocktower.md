@@ -1,7 +1,7 @@
-### `clocktower.glb`: "The Clock Tower" (building 10, Tock)
+### `clocktower.glb`: "The Clock Tower" (building 10, Emil)
 
 A slim square stone tower with a big clock face on the front, a steep slate spire with a
-serpent weather vane, a bell in an open belfry, and Tock's lean-to tinker's workshop on the
+serpent weather vane, a bell in an open belfry, and Emil's lean-to tinker's workshop on the
 **-X side**. Same rules as the mill: top-level `stage_01` … `stage_14`, each holding only its
 new pieces, each stage charming as the last visible one.
 
@@ -19,7 +19,7 @@ y -1.9 … 1.9, open at the front, with its roof running from 4.0 m at the tower
 
 | Node | Adds |
 |---|---|
-| `stage_01` | Cleared dirt patch, survey stakes + string for the tower square and the workshop, the plan sheet (a tower sketch) with Tock's pocket watch on it, a mallet, spare stakes |
+| `stage_01` | Cleared dirt patch, survey stakes + string for the tower square and the workshop, the plan sheet (a tower sketch) with Emil's pocket watch on it, a mallet, spare stakes |
 | `stage_02` | Square stone plinth of big rounded blocks, flagstone floor, two front steps, a few dressed stones waiting |
 | `stage_03` | Lower shaft: stone courses to 4.2 m with the door hole, a plank floor on top, a ladder up the +X side, a mortar tub |
 | `stage_04` | Light stone string course at 4.2 m, the upper shaft to 7.8 m, a plank floor on top |
@@ -31,8 +31,8 @@ y -1.9 … 1.9, open at the front, with its roof running from 4.0 m at the tower
 | `stage_10` | The bronze bell (`bell`) in its timber frame, the compass cross and the serpent weather vane (`vane`) |
 | `stage_11` | Workshop frame on the -X side: stone piers, plank floor and step, posts, tie beams, braces, a wall plate on corbels, five rafters, a lumber stack |
 | `stage_12` | Shingled lean-to roof, plank walls (back, side with a shuttered window and flower box, the front gable), an iron stove with a glowing door and a stovepipe (`smoke`) |
-| `stage_13` | Tock's gears: two meshing gears on the gable (`gear_01`, `gear_02`), a drive rod up the tower to the clock, the workbench with a vise, a half-built clock and an oil lamp (`glow`), a pegboard of tools, a big spare gear leaning outside, a crate of cogs |
-| `stage_14` | Two lanterns by the door (`glow`), Tock's hanging gear sign, barrels, a bench, flower pots |
+| `stage_13` | Emil's gears: two meshing gears on the gable (`gear_01`, `gear_02`), a drive rod up the tower to the clock, the workbench with a vise, a half-built clock and an oil lamp (`glow`), a pegboard of tools, a big spare gear leaning outside, a crate of cogs |
+| `stage_14` | Two lanterns by the door (`glow`), Emil's hanging gear sign, barrels, a bench, flower pots |
 
 **Triangles:** 24,396 total. Per stage: 01 1,052 · 02 1,608 · 03 2,288 · 04 1,860 · 05 650 ·
 06 632 · 07 3,460 · 08 3,008 · 09 1,188 · 10 778 · 11 644 · 12 1,924 · 13 3,280 · 14 2,024.

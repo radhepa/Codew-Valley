@@ -6,9 +6,9 @@ import type { Rng } from "./rng.ts";
 //
 // How the checks work: the learner's program runs on today's values, then again with other
 // values swapped into the starter's data lines (or other starting files, or extra code that
-// calls the learner's functions). Each run is compared with Wren's own answer run the same
+// calls the learner's functions). Each run is compared with Daria's own answer run the same
 // way, so typed-in answers and hard-coded numbers fail, and a failing run says exactly which
-// values it was tried with. Wren's answer lives only in the checks, never on screen.
+// values it was tried with. Daria's answer lives only in the checks, never on screen.
 
 /** A Python value written into the starter. */
 export type Py = number | string | boolean | null | Py[] | PyTuple | PyFloat | { [k: string]: Py };
@@ -24,7 +24,7 @@ export class PyFloat {
     this.x = x;
   }
 }
-/** A tuple, for data like ("Wren", 3). */
+/** A tuple, for data like ("Daria", 3). */
 export const tup = (...items: Py[]) => new PyTuple(items);
 /** A float that prints with its point even when whole (3.0). */
 export const flt = (x: number) => new PyFloat(x);
@@ -41,7 +41,7 @@ export function py(v: Py): string {
   return `{${Object.entries(v).map(([k, x]) => `${JSON.stringify(k)}: ${py(x)}`).join(", ")}}`;
 }
 
-/** One more way Wren tries the program. */
+/** One more way Daria tries the program. */
 export interface Variant {
   /** Other values for some of the starter's data lines. */
   data?: Record<string, Py | undefined>;
@@ -71,7 +71,7 @@ export interface Spec {
   plan?: string[];
   /** The starter's code after the data, instead of plan comments. */
   starter?: string;
-  /** Wren's answer, after the data lines. */
+  /** Daria's answer, after the data lines. */
   body: string;
   /** Python run after the program on today's values too (to call functions, print a written file). */
   drive?: string;
@@ -87,7 +87,7 @@ export interface Spec {
   advice?: string;
   /** Capitals in the output matter (the task asks for them); see content/types.ts checksFor. */
   strictCase?: boolean;
-  /** Wren's lines on the Story tab (defaults are in the pool). */
+  /** Daria's lines on the Story tab (defaults are in the pool). */
   intro?: string[];
   /** Codex pages for the Lesson tab (defaults to the topics' first pages). */
   codex?: string[];
@@ -134,13 +134,13 @@ export interface Template {
 }
 
 const PRE = String.raw`import re as _rv_re
-_RV_MARK = "~~ Wren tries ~~"
+_RV_MARK = "~~ Daria tries ~~"
 
 def _rv_swap(code, swaps):
     for old, new in swaps:
         # a whole line, so "n = 5" never matches inside "seen = 5"
         pat = _rv_re.compile("^" + _rv_re.escape(old) + "[ \t]*$", _rv_re.M)
-        check(pat.search(code), "Keep the line  " + old + "  just as it was in the starter. Wren swaps other values in there to try your program.")
+        check(pat.search(code), "Keep the line  " + old + "  just as it was in the starter. Daria swaps other values in there to try your program.")
         code = pat.sub(lambda m: new, code, count=1)
     return code
 
@@ -152,7 +152,7 @@ def _rv_run(code):
         return None, type(e).__name__ + ": " + str(e)
 
 def _rv_ref(code):
-    # Wren's answer gives the same lines every time, so keep them between checks
+    # Daria's answer gives the same lines every time, so keep them between checks
     import sys as _rv_sys
     cache = _rv_sys.__dict__.setdefault("_rv_cache", {})
     # the same answer on other starting files gives other lines
@@ -176,7 +176,7 @@ def _rv_try(swaps, pre, drive, when, note):
         ref = ref + tail
     want, err = _rv_ref(ref)
     if err:
-        raise RuntimeError("Wren's own answer broke: " + err)
+        raise RuntimeError("Daria's own answer broke: " + err)
     got, err = _rv_run(mine)
     extra = (chr(10) + note) if note else ""
     if not when.endswith(chr(10)):
@@ -187,15 +187,15 @@ def _rv_try(swaps, pre, drive, when, note):
         want = want[want.index(_RV_MARK) + 1:]
         check(_RV_MARK in got, when + "your program never gets to the end." + extra)
         got = got[got.index(_RV_MARK) + 1:]
-    check(got == want, when + "Wren expects:" + _rv_show(want) + chr(10) + "but your program printed:" + _rv_show(got) + extra)
+    check(got == want, when + "Daria expects:" + _rv_show(want) + chr(10) + "but your program printed:" + _rv_show(got) + extra)
 
 def _rv_today(advice):
     want, err = _rv_ref(_RV_SOL)
     if err:
-        raise RuntimeError("Wren's own answer broke: " + err)
+        raise RuntimeError("Daria's own answer broke: " + err)
     check(len(lines) > 0, "Your program doesn't print anything yet.")
     n = len(want)
-    check(len(lines) == n, "Wren is after " + str(n) + (" line" if n == 1 else " lines") + " of output, and your program printed " + str(len(lines)) + ". " + advice)
+    check(len(lines) == n, "Daria is after " + str(n) + (" line" if n == 1 else " lines") + " of output, and your program printed " + str(len(lines)) + ". " + advice)
     check(lines == want, "Not quite. With today's values your program printed:" + _rv_show(lines) + chr(10) + advice)
 
 `;
@@ -217,7 +217,7 @@ export function build(s: Spec): Made {
   // name, after today's output otherwise (so a plain wrong answer hears about its output)
   const needs = (s.needs ?? []).map(([re, msg]) => `check(_rv_re.search(${JSON.stringify(re)}, src), ${JSON.stringify(msg)})`);
   const advice = s.advice ?? "Read the task again, one step at a time.";
-  if (s.drive) t.push(...needs, `_rv_try([], "", ${JSON.stringify(s.drive)}, ${JSON.stringify(`When Wren runs\n  ${show(s.drive.trim())}\n`)}, ${JSON.stringify(advice)})`);
+  if (s.drive) t.push(...needs, `_rv_try([], "", ${JSON.stringify(s.drive)}, ${JSON.stringify(`When Daria runs\n  ${show(s.drive.trim())}\n`)}, ${JSON.stringify(advice)})`);
   else t.push(`_rv_today(${JSON.stringify(advice)})`, ...needs);
   for (const v of s.variants) {
     const swaps: [string, string][] = [];
@@ -236,9 +236,9 @@ export function build(s: Spec): Made {
       said.push(`${name} holding\n  ${show(text.trimEnd())}\n`);
     }
     const drive = v.drive ?? s.drive ?? "";
-    // a message that ends in a newline (code or a file shown) goes on "Wren expects:" directly
+    // a message that ends in a newline (code or a file shown) goes on "Daria expects:" directly
     let when = said.length ? `With ${said.join(" and ")}` : "With other values";
-    if (v.drive) when = (said.length ? when.trimEnd() + ", w" : "W") + `hen Wren runs\n  ${show(v.drive.trim())}\n`;
+    if (v.drive) when = (said.length ? when.trimEnd() + ", w" : "W") + `hen Daria runs\n  ${show(v.drive.trim())}\n`;
     t.push(`_rv_try(${JSON.stringify(swaps)}, ${JSON.stringify(pre)}, ${JSON.stringify(drive)}, ${JSON.stringify(when)}, ${JSON.stringify(v.note ?? "")})`);
   }
   return {

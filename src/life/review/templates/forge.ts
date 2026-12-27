@@ -5,7 +5,7 @@ import { CROPS } from "../rng.ts";
 // The Forge: functions (parameters, return, defaults, keywords, early returns).
 
 const L = (...lines: string[]) => lines.join("\n");
-const named = (fn: string): [string, string] => ["def\\s+" + fn + "\\s*\\(", `Wren asks for a function named ${fn}.`];
+const named = (fn: string): [string, string] => ["def\\s+" + fn + "\\s*\\(", `Daria asks for a function named ${fn}.`];
 
 export const FORGE: Template[] = [
   {
@@ -19,8 +19,8 @@ export const FORGE: Template[] = [
         title: "Tying Sheaves",
         topic: "functions: return",
         task: [
-          `Wren ties loose stalks into sheaves of ${size}. A sheaf with fewer stalks than that isn't tied yet.`,
-          `Write a function \`${fn}\` that is given a number of stalks and hands back how many whole sheaves Wren can tie.`,
+          `Daria ties loose stalks into sheaves of ${size}. A sheaf with fewer stalks than that isn't tied yet.`,
+          `Write a function \`${fn}\` that is given a number of stalks and hands back how many whole sheaves Daria can tie.`,
           "Hand the answer back; don't print it inside the function.",
         ],
         plan: ["Your function goes here"],
@@ -33,7 +33,7 @@ export const FORGE: Template[] = [
           "`//` divides and drops the leftover: `17 // 5` is 3. A function hands a value back with `return`.",
           `\`def ${fn}(stalks):\` and inside it \`return stalks ___ ${size}\`.`,
         ],
-        needs: [["def\\s+" + fn + "\\s*\\(", `Wren asks for a function named ${fn}.`]],
+        needs: [["def\\s+" + fn + "\\s*\\(", `Daria asks for a function named ${fn}.`]],
         advice: "Hand the number back with return.",
       };
     },
@@ -87,13 +87,13 @@ export const FORGE: Template[] = [
         task: [
           "Every sack in the mill gets a chalk label: the crop's name in capitals, a space, then the kilos with kg straight after the number (no space).",
           "Write a function `sack_label(crop, kilos)` that hands back the label for a sack of `kilos` kilos of `crop`.",
-          "Hand the label back; don't print it inside the function. Wren chalks it up herself.",
+          "Hand the label back; don't print it inside the function. Daria chalks it up herself.",
         ],
         plan: ["Your function goes here"],
         body: L("def sack_label(crop, kilos):", '    return crop.upper() + " " + str(kilos) + "kg"'),
         drive: `print(sack_label("${c1}", ${k1}))\nprint(sack_label("${c2}", ${k2}))`,
         variants: [
-          { drive: 'label = sack_label("mint", 3)\nprint(label + "!")', note: "Wren adds to the label you hand back, so it has to come back as text." },
+          { drive: 'label = sack_label("mint", 3)\nprint(label + "!")', note: "Daria adds to the label you hand back, so it has to come back as text." },
           { drive: 'print(len(sack_label("garlic", 20)))\nprint(sack_label("fig", 100))' },
         ],
         wrong: [
@@ -126,7 +126,7 @@ export const FORGE: Template[] = [
           title: "Pumpkins for the Fair",
           topic: "choosing what to return",
           task: [
-            "Wren sorts pumpkins for the fair by their weight in kilos.",
+            "Daria sorts pumpkins for the fair by their weight in kilos.",
             `Write a function \`grade(kilos)\` that hands back one word: \`small\` for a pumpkin under ${low} kilos, \`prize\` for one over ${high} kilos, and \`fine\` for anything from ${low} to ${high}, both included.`,
           ],
           plan: ["Your function goes here"],
@@ -159,7 +159,7 @@ export const FORGE: Template[] = [
         task: [
           "Hazel's loaves go into the oven on trays. A tray that's only partly full still counts as a tray.",
           "Write a function `trays(loaves, per_tray)` that hands back how many trays she needs for `loaves` loaves when each tray holds `per_tray`.",
-          `If Wren leaves out per_tray, a tray holds ${per}.`,
+          `If Daria leaves out per_tray, a tray holds ${per}.`,
         ],
         plan: ["Your function goes here"],
         body: L(`def trays(loaves, per_tray=${per}):`, "    need = loaves // per_tray", "    if loaves % per_tray > 0:", "        need += 1", "    return need"),

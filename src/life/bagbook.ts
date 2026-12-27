@@ -1,3 +1,4 @@
+import { itemSprite } from "../ui/sprites.ts";
 import type { Person } from "../content/types.ts";
 import { icon } from "../ui/icons.ts";
 import { esc, el } from "../ui/md.ts";
@@ -18,9 +19,9 @@ const KIND_LABEL: Record<ItemKind, string> = {
   tool: "Tools",
 };
 
-/** An item's line icon. */
+/** Render the item model, retaining the vector for future items without a sprite. */
 export function itemIcon(d: ItemDef, cls = ""): string {
-  return `<svg class="ico item-ico ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${d.color ? ` style="color:${d.color}"` : ""}>${d.icon}</svg>`;
+  return itemSprite(d.id, cls) || `<svg class="ico item-ico ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${d.color ? ` style="color:${d.color}"` : ""}>${d.icon}</svg>`;
 }
 
 function grid(items: { item: ItemDef; count: number }[], onPick: (d: ItemDef) => void, mark?: (d: ItemDef) => string): HTMLElement {
@@ -34,7 +35,7 @@ function grid(items: { item: ItemDef; count: number }[], onPick: (d: ItemDef) =>
       row = el(`<div class="bag-grid"></div>`);
       wrap.append(row);
     }
-    const b = el<HTMLButtonElement>(`<button class="bag-slot" title="${esc(d.name)}">${itemIcon(d)}<span class="n">${count}</span>${mark ? mark(d) : ""}</button>`);
+    const b = el<HTMLButtonElement>(`<button class="bag-slot" title="${esc(d.name)}" aria-label="${esc(d.name)}, ${count} carried">${itemIcon(d)}<span class="n">${count}</span>${mark ? mark(d) : ""}</button>`);
     b.addEventListener("click", () => {
       wrap.querySelectorAll(".bag-slot.on").forEach((x) => x.classList.remove("on"));
       b.classList.add("on");
@@ -47,19 +48,19 @@ function grid(items: { item: ItemDef; count: number }[], onPick: (d: ItemDef) =>
 
 /** The bag: everything carried, grouped by kind, with a description of the chosen item. */
 export function bagSheet(close: () => void): HTMLElement {
+  const items = bag.contents();
   const root = el(`<div class="sheet modal bag" role="dialog" aria-label="Bag">
     <div class="modal-head">
       <span class="mark">${icon("bag")}</span>
-      <div class="titles"><div class="eyebrow">What you carry</div><h2>Bag</h2></div>
+      <div class="titles"><div class="eyebrow">Inventory · ${items.length} ${items.length === 1 ? "stack" : "stacks"}</div><h2>Bag</h2></div>
       <button class="close" aria-label="Close">${icon("close")}</button>
     </div>
     <div class="bag-body"></div>
   </div>`);
   root.querySelector(".close")!.addEventListener("click", close);
   const body = root.querySelector<HTMLElement>(".bag-body")!;
-  const items = bag.contents();
   if (!items.length) {
-    body.append(el(`<p class="bag-empty">Your bag is empty. Crops, fish and cooking will fill it as the village grows.</p>`));
+    body.append(el(`<div class="bag-empty"><i class="px x3 px-bag"></i><h3>Your bag is empty</h3><p>Fish, ingredients and cooked dishes will appear here as the village grows.</p></div>`));
     return root;
   }
   const info = el(`<aside class="bag-info"></aside>`);

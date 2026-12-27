@@ -1,6 +1,6 @@
 import type { Rng } from "./rng.ts";
 
-// Wren's basket: crops from her field (ids in ../farming/items.ts), rolled with the day's
+// Daria's basket: crops from her field (ids in ../farming/items.ts), rolled with the day's
 // question. Harder and mixed questions fill a bigger basket and are likelier to hold the rare
 // crops; every hint opened takes one crop back out (never below two).
 

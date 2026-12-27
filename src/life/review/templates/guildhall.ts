@@ -45,7 +45,7 @@ export const GUILDHALL: Template[] = [
             `Inside \`is_heavy(self)\`: \`return self.___ >= ${limit}\``,
           ],
           needs: [
-            ["class\\s+Sack\\b", "Wren asks for a class named Sack."],
+            ["class\\s+Sack\\b", "Daria asks for a class named Sack."],
             ["def\\s+is_heavy\\s*\\(\\s*self", "Give Sack a method is_heavy, with self in its brackets."],
           ],
           advice: "Keep the crop and kilos under those exact names.",
@@ -82,7 +82,7 @@ export const GUILDHALL: Template[] = [
           "Inside `each(self, people)`: `return self.count ___ people`",
         ],
         needs: [
-          [`class\\s+${cls}\\b`, `Wren asks for a class named ${cls}.`],
+          [`class\\s+${cls}\\b`, `Daria asks for a class named ${cls}.`],
           ["def\\s+each\\s*\\(\\s*self", `Give ${cls} a method each, with self in its brackets.`],
         ],
         advice: "Hand the number back with return.",
@@ -103,10 +103,10 @@ export const GUILDHALL: Template[] = [
         const z = r.int(10, 90);
         const body = `class Jar:\n    def __init__(self, herb, grams=0):\n        self.herb = herb\n        self.grams = grams\n\n    def add(self, g):\n        self.grams += g\n\n    def use(self, g):\n        self.grams = max(0, self.grams - g)\n\n    def __str__(self):\n        return f"{self.herb}: {self.grams} g"`;
         return {
-          title: "Mirela's Herb Jars",
+          title: "Luciana's Herb Jars",
           topic: "classes: defaults, changes and __str__",
           task: [
-            "Write a class `Jar` for Mirela's herb shelf. `Jar(herb, grams)` keeps the herb's name and how many grams are in it. When no grams are given, the jar starts empty.",
+            "Write a class `Jar` for Luciana's herb shelf. `Jar(herb, grams)` keeps the herb's name and how many grams are in it. When no grams are given, the jar starts empty.",
             "`add(g)` puts g more grams in. `use(g)` takes g grams out, but a jar can't hold less than nothing: if there isn't enough, it ends up empty.",
             "Printing a jar shows the herb, a colon and a space, the grams, a space, then the letter g.",
           ],
@@ -114,7 +114,7 @@ export const GUILDHALL: Template[] = [
           body,
           drive: `a = Jar("${h1}")\na.add(${add})\na.use(${use})\nprint(a)\nb = Jar("${h2}", ${z})\nb.add(7)\nprint(b)`,
           variants: [
-            { drive: `a = Jar("${h2}", 10)\na.use(25)\nprint(a)\na.add(4)\nprint(a)`, note: "Mirela uses more than the jar holds." },
+            { drive: `a = Jar("${h2}", 10)\na.use(25)\nprint(a)\na.add(4)\nprint(a)`, note: "Luciana uses more than the jar holds." },
             { drive: `a = Jar("${h1}", 30)\na.use(30)\nprint(a)\nprint(Jar("${h2}"))`, note: "Every last gram used; and a brand-new jar." },
           ],
           wrong: [
@@ -129,7 +129,7 @@ export const GUILDHALL: Template[] = [
             "In `use`: `self.grams = max(___, self.grams - g)`",
           ],
           needs: [
-            ["class\\s+Jar\\b", "Wren asks for a class named Jar."],
+            ["class\\s+Jar\\b", "Daria asks for a class named Jar."],
             ["def\\s+__str__\\s*\\(", "Printing a jar should show its text: that's what __str__ is for."],
           ],
           advice: "Check the printed jar: herb, colon, space, grams, space, g.",
@@ -168,7 +168,7 @@ export const GUILDHALL: Template[] = [
           "In `plant`: `self.rows ___ n`",
         ],
         needs: [
-          ["class\\s+Plot\\b", "Wren asks for a class named Plot."],
+          ["class\\s+Plot\\b", "Daria asks for a class named Plot."],
           ["def\\s+__str__\\s*\\(", "Printing a plot should show its text: that's what __str__ is for."],
         ],
         advice: "Check the printed plot word by word.",
@@ -195,9 +195,9 @@ export const GUILDHALL: Template[] = [
           ],
           plan: ["Your class goes here"],
           body,
-          drive: `a = Fisher("Odo")\nb = Fisher("Pip")\na.land(${x})\nb.land(${y})\na.land(${z})\nprint(a.catch, b.catch, Fisher.landed)`,
+          drive: `a = Fisher("Otto")\nb = Fisher("Pip")\na.land(${x})\nb.land(${y})\na.land(${z})\nprint(a.catch, b.catch, Fisher.landed)`,
           variants: [
-            { drive: `c = Fisher("Sable")\nprint(c.catch, Fisher.landed)`, note: "Nobody has landed a fish yet." },
+            { drive: `c = Fisher("Myriam")\nprint(c.catch, Fisher.landed)`, note: "Nobody has landed a fish yet." },
             { drive: `a = Fisher("Rook")\na.land(4)\nb = Fisher("Hazel")\nb.land(1)\nprint(a.name, a.catch, b.name, b.catch, Fisher.landed)`, note: "A new fisher arrives after fish were already landed." },
           ],
           wrong: [
@@ -210,7 +210,7 @@ export const GUILDHALL: Template[] = [
             "`class Hen:` with `eggs_laid = 0` right under it gives the class one shared value, changed with `Hen.eggs_laid += 2`. `self.eggs = 0` in `__init__` gives each hen her own.",
             "In `land`: `self.catch += n`, then `___.landed += n`",
           ],
-          needs: [["class\\s+Fisher\\b", "Wren asks for a class named Fisher."]],
+          needs: [["class\\s+Fisher\\b", "Daria asks for a class named Fisher."]],
           advice: "Each fisher's own catch, and the class's shared landed.",
           codex: ["class-attributes", "methods"],
         };
@@ -218,12 +218,12 @@ export const GUILDHALL: Template[] = [
       const limit = r.int(18, 30);
       const [a, b, c] = [r.int(5, limit - 1), r.int(limit + 1, 45), r.int(5, 45)];
       const body = `class Sack:\n    limit = ${limit}\n\n    def __init__(self, owner, kilos):\n        self.owner = owner\n        self.kilos = kilos\n\n    def fits(self):\n        return self.kilos <= Sack.limit\n\n\ndef count_fitting(sacks):\n    count = 0\n    for s in sacks:\n        if s.fits():\n            count += 1\n    return count`;
-      const make = `sacks = [Sack("Bram", ${a}), Sack("Odo", ${b}), Sack("Pip", ${limit}), Sack("Ingrid", ${c})]`;
+      const make = `sacks = [Sack("Bram", ${a}), Sack("Otto", ${b}), Sack("Pip", ${limit}), Sack("Ingrid", ${c})]`;
       return {
         title: "What the Cart Can Take",
         topic: "class attributes and objects in a list",
         task: [
-          `The mill cart takes sacks of at most ${limit} kilos. Write a class \`Sack\` that keeps that limit as \`limit\` on the class itself, shared by every sack, so Wren can change it for all of them at once.`,
+          `The mill cart takes sacks of at most ${limit} kilos. Write a class \`Sack\` that keeps that limit as \`limit\` on the class itself, shared by every sack, so Daria can change it for all of them at once.`,
           "`Sack(owner, kilos)` keeps both. `fits()` answers True when this sack is within the cart's limit.",
           "Then write a function `count_fitting(sacks)` that hands back how many sacks in the list fit.",
         ],
@@ -231,7 +231,7 @@ export const GUILDHALL: Template[] = [
         body,
         drive: `${make}\nprint(sacks[0].fits(), sacks[1].fits())\nprint(count_fitting(sacks))`,
         variants: [
-          { drive: `${make}\nSack.limit = 10\nprint(count_fitting(sacks))\nSack.limit = 50\nprint(count_fitting(sacks))`, note: "Wren changes the cart's limit for every sack at once." },
+          { drive: `${make}\nSack.limit = 10\nprint(count_fitting(sacks))\nSack.limit = 50\nprint(count_fitting(sacks))`, note: "Daria changes the cart's limit for every sack at once." },
           { drive: `print(count_fitting([]))\nprint(Sack("Rook", ${limit}).fits())`, note: "No sacks at all; then one exactly on the limit." },
         ],
         wrong: [
@@ -245,8 +245,8 @@ export const GUILDHALL: Template[] = [
           "In `fits`: `return self.kilos ___ Sack.limit`",
         ],
         needs: [
-          ["class\\s+Sack\\b", "Wren asks for a class named Sack."],
-          ["def\\s+count_fitting\\s*\\(", "Wren asks for a function named count_fitting."],
+          ["class\\s+Sack\\b", "Daria asks for a class named Sack."],
+          ["def\\s+count_fitting\\s*\\(", "Daria asks for a function named count_fitting."],
         ],
         advice: "Read the limit from the class, so changing it changes every sack.",
         codex: ["class-attributes", "object-lists"],
@@ -296,7 +296,7 @@ export const GUILDHALL: Template[] = [
           needs: [
             ["class\\s+Smith\\s*\\(\\s*Helper\\s*\\)", "Make Smith a kind of Helper: class Smith(Helper)."],
             ["super\\(\\)\\.__init__", "Let Helper's own setup keep the name and hours, with super()."],
-            ["def\\s+payroll\\s*\\(", "Wren asks for a function named payroll."],
+            ["def\\s+payroll\\s*\\(", "Daria asks for a function named payroll."],
           ],
           advice: "Check each pay, then the total.",
           codex: ["inheritance", "super", "overriding"],
@@ -337,7 +337,7 @@ export const GUILDHALL: Template[] = [
         needs: [
           ["class\\s+FishingBoat\\s*\\(\\s*Boat\\s*\\)", "Make FishingBoat a kind of Boat: class FishingBoat(Boat)."],
           ["super\\(\\)\\.__init__", "Let Boat's own setup keep the name and seats, with super()."],
-          ["def\\s+nets_out\\s*\\(", "Wren asks for a function named nets_out."],
+          ["def\\s+nets_out\\s*\\(", "Daria asks for a function named nets_out."],
         ],
         advice: "Check each boat's room, then the nets.",
         codex: ["inheritance", "overriding", "isinstance"],
@@ -393,7 +393,7 @@ export const GUILDHALL: Template[] = [
           twist === "heaviest" ? "In `heaviest`: if the list is empty, `return 0`; otherwise `return ___(self.items)`." : "In `spread`: if the list is empty, `return 0`; otherwise `return max(self.items) - ___(self.items)`.",
         ],
         needs: [
-          [`class\\s+${cls}\\b`, `Wren asks for a class named ${cls}.`],
+          [`class\\s+${cls}\\b`, `Daria asks for a class named ${cls}.`],
           [`def\\s+${method}\\s*\\(\\s*self`, `Give ${cls} a method ${method}, with self in its brackets.`],
         ],
         advice: "Check an empty one, and two at once.",
@@ -437,7 +437,7 @@ export const GUILDHALL: Template[] = [
           "In `take`: `if self.stock.get(item, 0) ___ n:` take them and answer True; otherwise answer False.",
         ],
         needs: [
-          [`class\\s+${cls}\\b`, `Wren asks for a class named ${cls}.`],
+          [`class\\s+${cls}\\b`, `Daria asks for a class named ${cls}.`],
           ["\\{\\s*\\}|dict\\(", "Keep the stock in a dictionary: that's today's practice."],
         ],
         advice: "Check the counts after every store and take.",

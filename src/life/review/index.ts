@@ -18,11 +18,11 @@ import { WREN_LINES, pickLine } from "./lines.ts";
 import { reviewIcon, sharpnessSheet } from "./sharpness.ts";
 import "./review.css";
 
-// Wren's daily practice (README.md): once the mill stands, a slate by Wren's field holds one
+// Daria's daily practice (README.md): once the mill stands, a slate by Daria's field holds one
 // fresh Python question each valley day. Solving it fills a basket of crops; extra practice
 // afterwards has no reward. The Sharpness page (K) shows what's fresh and what's wilting.
 
-// The slate stands on the open ground in front of the mill, between Wren and her field, facing the path.
+// The slate stands on the open ground in front of the mill, between Daria and her field, facing the path.
 const MILL = siteInfo("mill");
 const WREN_AT = MILL?.villager ?? new THREE.Vector3(-6.4, 0, -15);
 const SLATE_AT = WREN_AT.clone().add(new THREE.Vector3(-2.3, 0, 1.1));
@@ -271,7 +271,7 @@ export const REVIEW: LifeSystem = {
       height: 1.5,
       label: () => {
         if (!unlocked(app)) return null;
-        return reviewSave().daily?.day === clock.day && reviewSave().daily?.done ? "Practise at Wren's slate" : "Wren's question";
+        return reviewSave().daily?.day === clock.day && reviewSave().daily?.done ? "Practise at Daria's slate" : "Daria's question";
       },
       use: () => (reviewSave().daily?.day === clock.day && reviewSave().daily?.done ? offerExtra() : greet()),
     });
@@ -285,7 +285,7 @@ export const REVIEW: LifeSystem = {
     clock.onDawn(() => {
       sync();
       if (!unlocked(app)) return;
-      app.toast("Wren has chalked a new question on the slate by the mill.");
+      app.toast("Daria has chalked a new question on the slate by the mill.");
       chalkDust(10);
     });
     // the mill can be finished at any moment; a light poll keeps the HUD and the slate honest
@@ -359,7 +359,7 @@ export const REVIEW: LifeSystem = {
       const s = reviewSave();
       const first = !store.data.drafts[`review-day-${d.day}`];
       const line = first ? pickLine(WREN_LINES.greet, d.day + s.salt).replace("{sky}", skyNote()) : pickLine(WREN_LINES.again, d.day);
-      void app.say([{ who: "Wren", text: line }], [
+      void app.say([{ who: "Daria", text: line }], [
         { label: "Read the slate", cls: "gold", action: () => openDaily(q, d) },
         { label: "Later", cls: "quiet", action: () => {} },
       ]);
@@ -379,9 +379,9 @@ export const REVIEW: LifeSystem = {
         giveBasket(q, d, r.hints);
       }, {
         id: `review-day-${d.day}`,
-        eyebrow: "Wren's question",
+        eyebrow: "Daria's question",
         action: `${reviewIcon("basket")} Take the basket`,
-        intro: [`Wren: ${pickLine(WREN_LINES.greet, d.day + reviewSave().salt).replace("{sky}", skyNote())}`],
+        intro: [`Daria: ${pickLine(WREN_LINES.greet, d.day + reviewSave().salt).replace("{sky}", skyNote())}`],
       });
     }
 
@@ -414,7 +414,7 @@ export const REVIEW: LifeSystem = {
         if (crops.length < d.basket.length) lines.push(pickLine(WREN_LINES.lighter, d.day));
         if (q.mixed || q.difficulty === 3) lines.push(pickLine(WREN_LINES.hard, d.day));
         lines.push(pickLine(WREN_LINES.tomorrow, d.day));
-        void app.say(lines.map((text) => ({ who: "Wren", text })));
+        void app.say(lines.map((text) => ({ who: "Daria", text })));
       }, Math.max(end + 0.8, 3.4) * 1000);
     }
 
@@ -422,7 +422,7 @@ export const REVIEW: LifeSystem = {
     function basketCard(crops: string[], hints: number, lost: number, q: Question) {
       app.ui.querySelector(".basket-card")?.remove();
       const card = el(`<div class="plate basket-card" role="status">
-        <div class="basket-head">${reviewIcon("basket", "basket-ico")}<div><div class="eyebrow">Wren's basket</div><b>${esc(q.made.title)}</b></div></div>
+        <div class="basket-head">${reviewIcon("basket", "basket-ico")}<div><div class="eyebrow">Daria's basket</div><b>${esc(q.made.title)}</b></div></div>
         <div class="basket-row"></div>
         ${lost ? `<div class="basket-note">${hints} ${hints === 1 ? "hint" : "hints"}, so ${lost} ${lost === 1 ? "crop" : "crops"} stayed in the field.</div>` : ""}
       </div>`);
@@ -447,7 +447,7 @@ export const REVIEW: LifeSystem = {
 
     function offerExtra() {
       world.face(WREN_AT);
-      void app.say([{ who: "Wren", text: pickLine(WREN_LINES.extra, clock.day + reviewSave().extra.n) }], [
+      void app.say([{ who: "Daria", text: pickLine(WREN_LINES.extra, clock.day + reviewSave().extra.n) }], [
         { label: "Another one", cls: "gold", action: () => extra() },
         { label: "Not now", cls: "quiet", action: () => {} },
       ]);
@@ -464,7 +464,7 @@ export const REVIEW: LifeSystem = {
         if (!r.solved) return;
         pluck(587.33, 0, 0.18);
         pluck(880, 0.1, 0.16);
-        app.toast(`**Wren:** ${pickLine(WREN_LINES.extraDone, clock.day + s.extra.n)}`);
+        app.toast(`**Daria:** ${pickLine(WREN_LINES.extraDone, clock.day + s.extra.n)}`);
       }, { id: `review-x-${clock.day}-${s.extra.n}`, eyebrow: "Practice", action: "Well done" });
     }
 
@@ -498,7 +498,7 @@ export const REVIEW: LifeSystem = {
 };
 
 /**
- * For the villager chat (src/ui/app.ts): Wren offers today's question, or practice once it's
+ * For the villager chat (src/ui/app.ts): Daria offers today's question, or practice once it's
  * done. Null for anyone else, or before the mill stands.
  */
 export function wrenOffer(personId: string): { label: string; cls: string; action: () => void } | null {

@@ -83,7 +83,7 @@ finished, unless it says otherwise.
    crew sang all night. Choice: sing along, or ask about them.
 3. **6 · Letters to Nowhere.** Bram has written a letter a year to the crew and
    never sent one. *Personal rune:* sort the letters by year with a loop and
-   count them. You decide together to send the newest with Sable's traders.
+   count them. You decide together to send the newest with Myriam's traders.
 4. **8 · A Reply.** (Needs the market.) A trader brings a reply from old
    Tamsin. The crew settled two valleys over. Bram cries into the stew.
 5. **10 · The Long Table.** The crew visits. Bram sets one long table across
@@ -92,18 +92,18 @@ finished, unless it says otherwise.
 *Pair event, Bram & Hazel* (both at 6 hearts, bakery finished): a burnt loaf,
 a slammed door, an apology at the oven. It plays from either villager's 8.
 
-### Wren: the family mill
+### Daria: the family mill
 
-1. **2 · Weather Notes.** Wren shows you her grandmother's weather journal.
-2. **4 · The Blue Key.** A storm night. Wren admits she still carries the key
+1. **2 · Weather Notes.** Daria shows you her grandmother's weather journal.
+2. **4 · The Blue Key.** A storm night. Daria admits she still carries the key
    to the old mill's blue door.
-3. **6 · The Debt.** (Needs the market.) Wren learns the Vane Company still
+3. **6 · The Debt.** (Needs the market.) Daria learns the Chuck Company still
    owns her family's mill. *Personal rune:* add up the old debt from the
    ledger lines with a loop, and find the error that made it far too big.
 4. **8 · Both.** (Needs the town hall.) A choice to buy back the old mill
-   or let it go. Either way Wren says the line she learned from you:
+   or let it go. Either way Daria says the line she learned from you:
    "Why not both?"
-5. **10 · The Blue Door.** Wren paints the Whistling Mill's door blue and
+5. **10 · The Blue Door.** Daria paints the Whistling Mill's door blue and
    hangs the old key above it. The third sail is named after you.
 
 ### Marlo: grandmother's stories (dock)
@@ -118,14 +118,14 @@ a slammed door, an apology at the oven. It plays from either villager's 8.
 5. **10 · The Lullaby.** Marlo sings it at the bell, the first time in sixty
    years.
 
-### Sable: the rival trader (market; Sable is they/them)
+### Myriam: the rival trader (market; Myriam is she/her)
 
-1. **2 · The Pitch.** Sable tries to sell you your own rune stone, then laughs.
-2. **4 · Fennick Gale.** Sable's old rival from the Lantern Road fairs sets
-   up across the valley road, and Sable's bravado cracks.
+1. **2 · The Pitch.** Myriam tries to sell you your own rune stone, then laughs.
+2. **4 · Fennick Gale.** Myriam's old rival from the Lantern Road fairs sets
+   up across the valley road, and Myriam's bravado cracks.
 3. **6 · Fair Prices.** *Personal rune:* use a dict to compare two price lists
    and find which goods Fennick really undercuts.
-4. **8 · A Truce.** Sable and Fennick's old partnership, and why it broke.
+4. **8 · A Truce.** Myriam and Fennick's old partnership, and why it broke.
 5. **10 · Partners.** A new shared stall with a sign you design.
 
 ### Hazel: Bram (bakery)
@@ -150,17 +150,17 @@ a slammed door, an apology at the oven. It plays from either villager's 8.
 5. **10 · Five Marks.** Ingrid forges you a tool with all four marks, plus
    a fifth: yours.
 
-### Odo: the unfinished book (library)
+### Otto: the unfinished book (library)
 
-1. **2 · Ink Everywhere.** Odo has lost his own manuscript inside the library.
+1. **2 · Ink Everywhere.** Otto has lost his own manuscript inside the library.
 2. **4 · Chapter Nine.** He can't finish it because he doesn't know the ending.
 3. **6 · The Index.** *Personal rune:* build an index (a dict of word → pages)
    for his chapter list.
-4. **8 · The Reader.** Odo reads you a chapter. It's about you.
+4. **8 · The Reader.** Otto reads you a chapter. It's about you.
 5. **10 · The Last Page.** He asks you to write the final line of *A Gentle
    History of Forgotten Alphabets*, 31 years in the making.
 
-### Mirela: her garden (apothecary)
+### Luciana: her garden (apothecary)
 
 1. **2 · Plant Talk.** You catch her apologising to a weed.
 2. **4 · The Grey Leaf.** One bed won't grow, and the Hush is near.
@@ -179,14 +179,14 @@ a slammed door, an apology at the oven. It plays from either villager's 8.
 5. **10 · Landslide.** Re-elected 8–1 (Pip voted for Pip). He makes you Deputy
    of Paperwork.
 
-### Tock: an apprentice (clock tower)
+### Emil: an apprentice (clock tower)
 
-1. **2 · Not Broken Yet.** Tock "fixes" your axe. It's better.
-2. **4 · Spare Gears.** Tock admits there's nobody to leave the workshop to.
+1. **2 · Not Broken Yet.** Emil "fixes" your axe. It's better.
+2. **4 · Spare Gears.** Emil admits there's nobody to leave the workshop to.
 3. **6 · The Escapement.** *Personal rune:* simulate the clock's ticks with a
    loop and find where it drifts.
 4. **8 · A Volunteer.** A village child keeps sneaking in. Choice: encourage
-   Tock to take them on.
+   Emil to take them on.
 5. **10 · Two Names.** The clock's maker's plate gets a second name, and a
    third: yours.
 
@@ -201,18 +201,18 @@ a slammed door, an apology at the oven. It plays from either villager's 8.
 5. **10 · The Last Entry.** Rook finishes the map, signs it with your name
    beside Rook's own, and hangs up the old sword for good.
 
-### Lord Vane: his grandfather (arrives with the market; events open after Act II)
+### Lord Chuck: his grandfather (arrives with the market; events open after Act II)
 
-1. **2 · Paperwork.** Vane, alone at the market, files forms for fun. He's
+1. **2 · Paperwork.** Chuck, alone at the market, files forms for fun. He's
    lonely.
 2. **4 · The Portrait.** A small painting of his grandfather, a Willowmere
    speaker who left.
-3. **6 · The Mill Ledger.** (Pairs with Wren's 6.) Vane finds the Company's
-   mistake in Wren's family debt and is ashamed. *Personal rune:* write the
+3. **6 · The Mill Ledger.** (Pairs with Daria's 6.) Chuck finds the Company's
+   mistake in Daria's family debt and is ashamed. *Personal rune:* write the
    corrected ledger.
-4. **8 · An Apology.** Vane apologises to Wren. Choice: stand beside him, or
+4. **8 · An Apology.** Chuck apologises to Daria. Choice: stand beside him, or
    let them talk alone.
-5. **10 · Speaking It.** Vane asks you to teach him his first line of Python.
+5. **10 · Speaking It.** Chuck asks you to teach him his first line of Python.
    He prints his grandfather's name.
 
 ## What needs building first

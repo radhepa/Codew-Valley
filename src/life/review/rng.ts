@@ -1,4 +1,4 @@
-// Seeded randomness for Wren's questions. Plain data and maths only (the Node content
+// Seeded randomness for Daria's questions. Plain data and maths only (the Node content
 // tests import the templates), so the same seed always builds the same question.
 
 export interface Rng {
@@ -58,7 +58,7 @@ export function seedOf(...parts: (number | string)[]) {
 
 // ---- word pools the templates draw from --------------------------------------------------
 
-export const PEOPLE = ["Wren", "Bram", "Marlo", "Sable", "Hazel", "Ingrid", "Odo", "Mirela", "Thistle", "Tock", "Rook", "Pip"];
+export const PEOPLE = ["Daria", "Bram", "Marlo", "Myriam", "Hazel", "Ingrid", "Otto", "Luciana", "Thistle", "Emil", "Rook", "Pip"];
 export const CROPS = ["wheat", "carrot", "potato", "garlic", "cabbage", "pumpkin", "strawberry", "chamomile", "mint"];
 export const FISH = ["trout", "perch", "carp", "pike", "bream", "roach", "eel"];
 export const FIELDS = ["north field", "river strip", "hill plot", "orchard row", "mill patch", "east meadow"];

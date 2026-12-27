@@ -476,7 +476,10 @@ export function createDrift(scene: THREE.Scene) {
       mat3 r = spin(ax, time * (2.0 + seed.w * 3.0) + ph);
       // only some fly when it's calm; they shrink away near the ground and the top of the box
       float hy = (p.y - lo.y) / box.y;
-      float s = (0.19 + seed.z * 0.1) * smoothstep(seed.x, seed.x + 0.1, amount * 1.1) * smoothstep(0.0, 0.08, hy) * smoothstep(1.0, 0.85, hy);
+      float s = (0.14 + seed.z * 0.08) * smoothstep(seed.x, seed.x + 0.1, amount * 1.1);
+      s *= smoothstep(0.0, 0.08, hy) * (1.0 - smoothstep(0.85, 1.0, hy));
+      // Keep windblown petals small through a sweeping construction shot.
+      s *= smoothstep(2.5, 10.0, distance(p, cameraPosition));
       vec3 local = vec3(position.x, position.y - 0.5, 0.0) * vec3(s, s * 1.5, s);
       vec4 mvPosition = viewMatrix * vec4(p + r * local, 1.0);
       gl_Position = projectionMatrix * mvPosition;
@@ -497,6 +500,7 @@ export function createDrift(scene: THREE.Scene) {
       float w = 1.0 - vUv.y * vUv.y;
       if (abs(vUv.x) > w * 0.9 || vA < 0.5) discard;
       vec3 c = vTint * (ambCol + sunCol * (0.35 + 0.65 * abs(dot(normalize(vN), sunDir))));
+      c *= vUv.x > .06 * w ? 1.13 : .83;
       gl_FragColor = vec4(c, 1.0);
       #include <fog_fragment>
     }`,
