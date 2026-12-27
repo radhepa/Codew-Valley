@@ -145,3 +145,9 @@
   .cp-steps { display: none; }
   .cp-stop { margin-left: auto; }
 }
+/* a phone on its side: one row of runes, and the words before the picture */
+@media (max-height: 500px) and (min-width: 721px) {
+  .cook-runes { flex-wrap: nowrap; overflow-x: auto; padding-block: 5px; }
+  .cook-runes > * { flex: none; }
+  .cook-body .cook-info .big { display: none; }
+}

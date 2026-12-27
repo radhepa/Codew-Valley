@@ -975,12 +975,14 @@ export class World {
       const [a, b] = [...fingers.values()];
       return a.distanceTo(b);
     };
-    canvas.addEventListener("pointerdown", (e) => {
+    window.addEventListener("pointerdown", (e) => {
+      // the sign over the founder's head sits in the middle of the view, right where a pinch starts
+      if (e.target !== canvas && !(e.target as Element).closest?.(".prompt")) return;
       if (e.pointerType !== "touch") return act(e);
       fingers.set(e.pointerId, new THREE.Vector2(e.clientX, e.clientY));
       pinched ||= fingers.size > 1;
     });
-    canvas.addEventListener("pointermove", (e) => {
+    window.addEventListener("pointermove", (e) => {
       const finger = fingers.get(e.pointerId);
       if (!finger) return;
       const before = fingers.size === 2 ? spread() : 0;
@@ -989,11 +991,11 @@ export class World {
     });
     const lift = (e: PointerEvent) => {
       if (!fingers.delete(e.pointerId)) return;
-      if (e.type === "pointerup" && !pinched) act(e);
+      if (e.type === "pointerup" && !pinched && e.target === canvas) act(e);
       if (!fingers.size) pinched = false;
     };
-    canvas.addEventListener("pointerup", lift);
-    canvas.addEventListener("pointercancel", lift);
+    window.addEventListener("pointerup", lift);
+    window.addEventListener("pointercancel", lift);
     canvas.addEventListener("contextmenu", (e) => e.preventDefault());
   }
 

@@ -2,7 +2,7 @@
 #scene { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 #ui { touch-action: pan-x pan-y; }
 html:not(.touch) .on-touch, .touch .on-keys, .touch :is(.btn, .prompt, .cp-press, .trial-exit) kbd { display: none !important; }
-.touch #ui > .prompt { pointer-events: auto; }
+.touch #ui > .prompt { pointer-events: auto; touch-action: none; }
 .prompt * { pointer-events: none; }
 
 /* the cooking and fishing notes sit where small screens put toasts, and the quest sign is hidden then */
