@@ -217,6 +217,7 @@ def build(name,source):
         paint(name,[finishing_work(name,last)])
         sc['street_finished']=1
     objects=list(bpy.data.collections['MODEL'].all_objects)
+    if name in ('axe','pickaxe'):objects[0].location=(0,0,0)   # saved standing on the grass, but held at the origin
     for o in bpy.context.scene.objects:
         o.select_set(False)
         if o.name not in bpy.data.collections['MODEL'].all_objects:
