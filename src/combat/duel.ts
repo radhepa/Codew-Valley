@@ -32,7 +32,7 @@ const reverseCuts = {
 export type Action = "slash" | "guard" | "step";
 type State = "ready" | "guard" | "parry" | "step" | "hurt" | "recoil" | Cut;
 interface Point { x: number; z: number }
-type Signal = Cut | "hit" | "finish" | "wound" | "parry" | "block" | "step" | "spark" | "charged" | "armor" | "shoot" | "slam";
+type Signal = Cut | "hit" | "finish" | "wound" | "guard" | "parry" | "block" | "step" | "spark" | "charged" | "armor" | "shoot" | "slam" | "bite" | "pounce" | "lance";
 export interface Cue extends Point { kind: Signal }
 export interface Shot extends Point { yaw: number; reflected: boolean }
 export const turn = (a: number) => atan2(sin(a), cos(a));
@@ -408,6 +408,7 @@ export class Duel {
       this.guardDuringCut = false;
       this.yaw = angle;
       this.set("guard", .19);
+      this.cue("guard");
       this.parrying = this.parryCooldown <= 0;
       this.parryCooldown = .47;
     } else {
@@ -627,6 +628,7 @@ export class Duel {
           }
           this.cue("shoot", f);
         } else if (f.move === "slam") this.cue("slam", f);
+        else if (f.move === "bite" || f.move === "pounce" || f.move === "lance") this.cue(f.move, f);
       }
     } else if (f.phase === "attack") {
       move(f, f.yaw, a.travel * STEP / a.active);

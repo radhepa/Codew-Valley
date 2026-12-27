@@ -2,7 +2,7 @@ import * as T from "three";
 import { addWeather } from "../game/atmosphere.ts";
 import type { Animator } from "../game/anim.ts";
 import type { World } from "../game/world.ts";
-import { audioCtx, bus, chime, play } from "../game/audio.ts";
+import { audioCtx, effectGroup } from "../game/audio.ts";
 import { grove, isGrove } from "./grove.ts";
 import { hollow } from "./hollow.ts";
 import { Carving } from "./sculpt.ts";
@@ -33,6 +33,7 @@ function dispose(root: T.Object3D) {
 
 /** A short filtered air cut routed through the same mute and effects bus as the village. */
 let air: AudioBuffer | undefined;
+const { play, chime, outlet, stop } = effectGroup();
 function swish(heavy: boolean) {
   const c = audioCtx();
   if (!c) return;
@@ -51,7 +52,7 @@ function swish(heavy: boolean) {
   gain.gain.setValueAtTime(0, t);
   gain.gain.linearRampToValueAtTime(.42, t + .065);
   gain.gain.exponentialRampToValueAtTime(.001, t + dur);
-  src.connect(band).connect(gain).connect(bus("sfx"));
+  src.connect(band).connect(gain).connect(outlet()!);
   src.start(t, 0, dur);
 }
 
@@ -251,6 +252,10 @@ export class DuelView {
     const p = v(c.x, 0, c.z).add(CENTRE);
     const flash = (color: number) => this.bursts[this.burstIndex++ % this.bursts.length].flash(c.x, c.z, color);
     switch (c.kind) {
+      case "guard": play("leather", { rate: 1.46, vol: .32 }); break;
+      case "bite": play("wood", { rate: 1.65, vol: .28, lowpass: 2400 }); break;
+      case "pounce": play("cloth", { rate: .92, vol: .48 }); break;
+      case "lance": play("leather", { rate: .72, vol: .55 }); break;
       case "cut": case "return": case "spin": case "counter": swish(c.kind === "spin"); break;
       case "finish": case "hit":
         this.bursts[this.burstIndex++ % this.bursts.length].flash(c.x, c.z, 0xff9b24, .94, c.kind);
@@ -340,6 +345,7 @@ export class DuelView {
   }
 
   close() {
+    stop();
     this.world.playerObject.visible = true;
     dispose(this.group);
   }
