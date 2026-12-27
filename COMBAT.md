@@ -37,7 +37,15 @@ at 1500 pixels wide.
 
 ## How the cut works
 
-The sword sits along the palm. The leading boot steps out during windup, the
+See the [matched sword comparison](art/reviews/sword-trials/sword-carry.mp4),
+[quarter-speed swing study](art/reviews/sword-trials/swing-study.mp4)
+and [transitions between moves](art/reviews/sword-trials/transitions.mp4).
+The guard keeps the sword arm bent. The forearm turns the blade, the hand
+leads the stroke and the point follows through as the elbow slows.
+Each cut starts from the side where the sword rests. A settled block leads
+into a backhand. A quick second cut after a miss sweeps back across the
+body for ordinary damage. Only a timed return earns the damage bonus.
+The leading boot steps out during windup, the
 hips turn ahead of the shoulders and the trailing boot gathers after contact.
 Holding a movement key brakes the approach during windup and brings steering
 back during recovery. Hold guard through the sweep or step after it to defend

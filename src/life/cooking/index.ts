@@ -398,7 +398,7 @@ export const COOKING: LifeSystem = {
         showHearth(true);
         if (!seen("open")) {
           markSeen("open");
-          window.setTimeout(() => ctx.app.toast("A cooking fire is lit beside the **Sleepy Serpent**. Bram has something to show you."), 4200);
+          window.setTimeout(() => ctx.app.toast("A cooking fire is lit beside the **Sleepy Serpent**. Bram has something to show you, and your **Recipes** (**R**) hang with your tools."), 4200);
         }
       }
       wasOpen = now;

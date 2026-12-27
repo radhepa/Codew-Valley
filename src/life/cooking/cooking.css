@@ -1,884 +1,142 @@
-/* Cooking: the recipe book and station sheets (paper), the cooking panel, reveal card,
-   recipe cards and the villagers' basket (ink plates). Tokens from src/style.css. */
+/* Cooking: the recipe book and station sheets, the cooking panel, the reveal and
+   recipe cards and the villagers' basket. Pieces and tokens from src/style.css. */
 
 /* ---- the book ---- */
-.cook-book {
-  --w: 860px;
-}
-.cook-tabs {
-  display: flex;
-  gap: 6px;
-  padding: 12px 26px 0;
-  border-bottom: 2px solid var(--rule);
-}
-.cook-tab {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  padding: 7px 13px 9px;
-  border: 2px solid transparent;
-  border-bottom: 0;
-  border-radius: 0;
-  background: none;
-  font: inherit;
-  font-weight: 700;
-  color: var(--ink-3);
-  cursor: pointer;
-  margin-bottom: -2px;
-}
-.cook-tab .ico {
-  width: 18px;
-  height: 18px;
-}
-.cook-tab .cnt {
-  font-size: 0.72rem;
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-  color: var(--ink-3);
-  background: var(--paper-3);
-  border-radius: 0;
-  padding: 1px 6px;
-  box-shadow: inset 0 -2px 0 rgba(94, 46, 20, 0.16);
-}
-.cook-tab.on {
-  color: var(--ink);
-  background: var(--paper);
-  border-color: var(--rule);
-  /* a wooden strip along the top of the open tab */
-  box-shadow: inset 0 3px 0 var(--wood);
-}
-.cook-tab.on .cnt {
-  color: var(--sel-ink);
-  background: var(--sel);
-  box-shadow: none;
-}
-.cook-body {
-  display: grid;
-  grid-template-columns: 1fr 280px;
-  gap: 22px;
-  padding: 18px 26px 24px;
-  overflow: auto;
-  min-height: 330px;
-}
-.cook-cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
-  gap: 10px;
-  align-content: start;
-}
-.rc {
+.cook-book { --w: 940px; }
+.cook-tab .ico { width: 19px; height: 19px; }
+.cook-tab .cnt { font: 800 .92rem/1 var(--read); color: inherit; opacity: .85; }
+.cook-body { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) 296px; min-height: min(420px, var(--vh) - 190px); overflow: hidden; margin-top: 10px; border-top: 2px solid #b58a5066; }
+.cook-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 6px; align-content: start; padding: 14px 20px; overflow: auto; }
+.rc, .fj-card, .sharp-plot {
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 3px;
-  /* a small parchment card in a pixel frame (3x nine-slice); the frame is the padding */
-  padding: 0;
-  border: 15px solid transparent;
-  border-image: var(--px-card) 15 fill stretch;
-  border-radius: 0;
+  padding: 11px 10px 16px;
   background: none;
-  image-rendering: pixelated;
-  filter: drop-shadow(0 3px 0 rgba(40, 20, 8, 0.28));
-  font: inherit;
-  color: var(--ink);
-  cursor: pointer;
-  text-align: center;
-  transition: transform 0.08s steps(2);
-}
-.rc:hover {
-  transform: translateY(-3px);
-  filter: drop-shadow(0 6px 0 rgba(40, 20, 8, 0.24));
-}
-.rc.on {
-  border-image-source: url("../../ui/px/f_card_on_3x.png");
-}
-/* a dish on its plate: round, flat colours, a hard rim and ledge */
-.rc .plate-dot {
-  display: grid;
-  place-items: center;
-  width: 58px;
-  height: 58px;
-  border-radius: 50%;
-  background: #fbf7ee;
-  box-shadow: inset 0 0 0 5px #f1e7d2, inset 0 0 0 7px #e2d3b6, 0 0 0 2px #b98d5a, 0 3px 0 2px rgba(94, 46, 20, 0.22);
-  margin-bottom: 4px;
-}
-.rc .plate-dot .item-ico {
-  width: 36px;
-  height: 36px;
-}
-.rc .nm {
-  font-family: var(--display);
-  font-weight: 600;
-  font-size: 0.95rem;
-  line-height: 1.15;
-}
-.rc .sub {
-  font-size: 0.72rem;
-  color: var(--ink-3);
-}
-.rc.ready .sub {
-  color: var(--rune-deep);
-  font-weight: 700;
-}
-/* not found yet: the frame without its fill, over a hard-stop hatch */
-.rc.unknown {
-  border-image: var(--px-card) 15 stretch;
-  background: repeating-linear-gradient(-45deg, var(--paper-2) 0 8px, var(--paper-3) 8px 10px) padding-box;
-}
-.rc.unknown.on {
-  border-image-source: url("../../ui/px/f_card_on_3x.png");
-}
-.rc.unknown .nm {
-  color: var(--ink-3);
-  letter-spacing: 0.15em;
-}
-.rc.unknown .plate-dot {
-  background: #ece3d1;
-  box-shadow: inset 0 0 0 5px #e6dcc7, inset 0 0 0 7px #d6c6a6, 0 0 0 2px #b98d5a, 0 3px 0 2px rgba(94, 46, 20, 0.16);
-}
-.item-ico.shadow {
-  color: #5a4f43 !important;
-  fill: #5a4f43;
-  fill-opacity: 0.85;
-  opacity: 0.5;
-}
-.rc.try {
-  border: 3px dashed var(--rule);
-  border-image: none;
-  padding: 12px;
-  background: none;
-  filter: none;
-  justify-content: center;
-  min-height: 132px;
-}
-.rc.try:hover {
-  border-color: var(--ink-3);
-  filter: none;
-}
-.rc.try .ico.big {
-  width: 34px;
-  height: 34px;
-  color: var(--gold-deep);
-  margin: 12px 0 6px;
-}
-/* NEW: a square teal chip pinned on the frame's corner */
-.rc .new {
-  position: absolute;
-  top: -9px;
-  left: -9px;
-  font-size: 0.62rem;
-  font-weight: 800;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: #effaf6;
-  background: var(--rune-deep);
-  border-radius: 0;
-  padding: 1px 5px;
-  box-shadow: 0 0 0 2px #1d4a40, 0 3px 0 2px rgba(40, 20, 8, 0.3);
-}
-.rc .asked {
-  position: absolute;
-  top: -9px;
-  right: -9px;
-}
-.rc .asked .ico {
-  width: 15px;
-  height: 15px;
-}
-.cook-info {
-  border-left: 1px solid var(--rule);
-  padding-left: 20px;
-}
-.cook-info .big .item-ico {
-  width: 64px;
-  height: 64px;
-  margin-bottom: 4px;
-}
-.cook-info p {
-  line-height: 1.55;
-  color: var(--ink-2);
-}
-.cook-info .hint {
-  font-style: italic;
-}
-.cook-info .eyebrow {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-}
-.ico.tiny {
-  width: 15px;
-  height: 15px;
-}
-.cook-info .small {
-  font-size: 0.84rem;
-  color: var(--ink-3);
-}
-.cook-info .asked-line {
-  display: flex;
-  gap: 6px;
-  align-items: center;
-  color: #a2433a;
-}
-.cook-info .asked-line .ico {
-  width: 15px;
-  height: 15px;
-}
-.needs {
-  list-style: none;
-  padding: 0;
-  margin: 10px 0 6px;
-  display: grid;
-  gap: 5px;
-}
-.needs li {
-  display: grid;
-  grid-template-columns: 24px 1fr auto;
-  align-items: center;
-  gap: 8px;
-  padding: 5px 9px;
-  border-radius: 0;
-  background: var(--paper-2);
-  box-shadow: inset 0 -2px 0 rgba(94, 46, 20, 0.14);
-  font-size: 0.9rem;
-}
-.needs li .ico {
-  width: 22px;
-  height: 22px;
-}
-.needs li b {
-  font-variant-numeric: tabular-nums;
-  font-size: 0.8rem;
-  color: var(--rune-deep);
-}
-.needs li.short b {
-  color: var(--ember);
-}
-.needs li.pantry {
-  background: none;
-  box-shadow: none;
-  padding: 3px 7px;
-  border: 2px dashed var(--rule);
-  color: var(--ink-3);
-  font-size: 0.82rem;
-}
-.needs li.pantry b {
-  color: var(--ink-3);
-  font-weight: 600;
-}
-.cook-go {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  align-items: center;
-  margin-top: 14px;
-}
-.cook-go .btn.gold {
-  flex: 1;
-  justify-content: center;
-}
-.batch {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-}
-.seg {
-  display: inline-flex;
-  border: 2px solid var(--rule);
-  border-radius: 0;
-  overflow: hidden;
-  margin: 2px 0 12px;
-}
-.seg-b {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 14px;
   border: 0;
-  background: none;
-  font: inherit;
-  font-weight: 700;
-  color: var(--ink-3);
-  cursor: pointer;
-}
-.seg-b .ico {
-  width: 17px;
-  height: 17px;
-}
-.seg-b.on {
-  background: var(--sel);
-  color: var(--sel-ink);
-}
-.mix {
-  display: flex;
-  gap: 8px;
-  margin-bottom: 12px;
-}
-.mix-slot {
-  width: 58px;
-  height: 58px;
-  border-radius: 0;
-  border: 3px dashed var(--rule);
-  background: var(--paper-2);
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-}
-.mix-slot.full {
-  border-style: solid;
-  border-color: var(--gold-deep);
-  background: #fbf6ea;
-  box-shadow: 0 3px 0 rgba(94, 46, 20, 0.25);
-  animation: mixIn 0.2s steps(3);
-}
-.mix-slot .item-ico {
-  width: 32px;
-  height: 32px;
-}
-@keyframes mixIn {
-  from {
-    transform: scale(0.6);
-  }
-}
-.pick {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(46px, 1fr));
-  gap: 6px;
-  max-height: 190px;
-  overflow: auto;
-}
-.pick .bag-slot .item-ico {
-  width: 26px;
-  height: 26px;
-}
-.pick .bag-slot:disabled {
-  opacity: 0.4;
-  cursor: default;
-  transform: none;
-}
-
-/* ---- the cooking panel (an ink plate at the bottom) ---- */
-.cook-panel {
-  position: absolute;
-  left: 50%;
-  bottom: 88px;
-  transform: translateX(-50%);
-  width: min(560px, calc(100vw - 32px));
-  padding: 14px 18px 14px;
-  border-radius: 0;
-  color: var(--cream);
-  animation: cpIn 0.3s steps(4);
-  z-index: 5;
-}
-.cook-panel.out {
-  animation: cpOut 0.3s steps(3) forwards;
-}
-@keyframes cpIn {
-  from {
-    transform: translate(-50%, 24px);
-    opacity: 0;
-  }
-}
-@keyframes cpOut {
-  to {
-    transform: translate(-50%, 24px);
-    opacity: 0;
-  }
-}
-.cp-head {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.cp-dish {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: #fbf7ee;
-  box-shadow: inset 0 0 0 4px #ece0c6, 0 0 0 2px #b98d5a, 0 3px 0 2px rgba(94, 46, 20, 0.2);
-}
-.cp-dish .item-ico {
-  width: 28px;
-  height: 28px;
-}
-.cp-dish.mystery .item-ico {
-  color: var(--cream-3) !important;
-  fill: var(--cream-3);
-}
-.cp-head .eyebrow {
-  color: var(--gold);
-}
-.cp-name {
-  font-family: var(--display);
-  font-size: 1.2rem;
-  font-weight: 600;
-}
-.cp-steps {
-  margin: 0 0 0 auto;
-  padding: 0;
-  list-style: none;
-  display: flex;
-  gap: 4px;
-  font-size: 0.72rem;
-  font-weight: 800;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-/* the steps: square chips; the current one is a flat wooden plaque */
-.cp-steps li {
-  padding: 2px 7px;
-  border-radius: 0;
-  color: var(--cream-3);
-  border: 2px solid var(--rule);
-}
-.cp-steps li.on {
-  color: var(--sel-ink);
-  background: var(--sel);
-  border-color: var(--wood-dark);
-  box-shadow: 0 2px 0 rgba(40, 20, 8, 0.3);
-}
-.cp-steps li.done {
-  color: var(--rune);
-  border-color: var(--rune);
-}
-.cp-say {
-  margin: 10px 2px 8px;
-  min-height: 1.4em;
-  color: var(--cream-2);
-}
-.cp-say.in {
-  animation: sayIn 0.24s steps(3);
-}
-@keyframes sayIn {
-  from {
-    opacity: 0;
-    transform: translateY(4px);
-  }
-}
-.cp-gauge {
-  position: relative;
-  height: 18px;
-  margin: 4px 2px 26px;
-  border-radius: 0;
-  /* the heat, cold to scorched, in hard pixel bands */
-  background: linear-gradient(
-    90deg,
-    #3c4a5a 0 17%,
-    #50524f 17% 34%,
-    #6b5a3e 34% 52%,
-    #8a5b37 52% 70%,
-    #a35c33 70% 87%,
-    #7a2f22 87%
-  );
-  box-shadow: 0 0 0 3px var(--wood-dark), inset 0 3px 0 rgba(0, 0, 0, 0.3);
-}
-.cp-gauge .band {
-  position: absolute;
-  top: -3px;
-  bottom: -3px;
-  border-radius: 0;
-  border: 3px solid #e8c374;
-  background: rgba(232, 195, 116, 0.22);
-}
-.cp-gauge.sweet .band {
-  border-color: #fff0b8;
-  background: rgba(255, 226, 140, 0.4);
-  box-shadow: 0 0 0 2px #b8862c;
-}
-.cp-gauge .fill {
-  position: absolute;
-  left: 0;
-  bottom: -8px;
-  height: 3px;
-  border-radius: 0;
-  background: var(--rune);
-  width: 0;
-}
-/* the needle: a square cream peg with an ink outline and a hard ledge */
-.cp-gauge .mark {
-  position: absolute;
-  top: 50%;
-  width: 12px;
-  height: 26px;
-  margin: -13px 0 0 -6px;
-  border-radius: 0;
-  background: #fff4d8;
-  box-shadow: 0 0 0 3px var(--ink), 0 4px 0 3px rgba(0, 0, 0, 0.35);
-  transition: left 0.05s linear;
-}
-.cp-gauge .ends {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 29px;
-  display: flex;
-  justify-content: space-between;
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--cream-3);
-}
-.cp-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.cp-chips {
-  display: flex;
-  gap: 6px;
-  flex: 1;
-}
-.cp-chips .chip {
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 0;
-  background: var(--paper-2);
-  border: 2px solid var(--rule);
-  transition: transform 0.12s steps(2), opacity 0.12s steps(2);
-}
-.cp-chips .chip .item-ico {
-  width: 22px;
-  height: 22px;
-}
-.cp-chips .chip.on {
-  border-color: var(--wood);
-  transform: translateY(-3px);
-  background: #fbf6ea;
-  box-shadow: 0 3px 0 rgba(94, 46, 20, 0.3);
-}
-.cp-chips .chip.done {
-  opacity: 0.35;
-  transform: translateY(2px);
-}
-/* the big press: a gold pixel plaque like .btn.gold */
-.cp-press {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 52px;
-  padding: 0 6px;
-  border-radius: 0;
-  border: 15px solid transparent;
-  border-image: var(--px-gold) 15 fill stretch;
-  image-rendering: pixelated;
-  background: none;
+  border-image: var(--card);
   color: var(--ink);
-  font: inherit;
-  font-weight: 800;
-  font-size: 1rem;
-  cursor: pointer;
-  filter: drop-shadow(0 4px 0 rgba(40, 20, 8, 0.4));
-  touch-action: none;
-  user-select: none;
-}
-.cp-press[hidden] {
-  display: none;
-}
-.cp-press:active {
-  transform: translateY(3px);
-  filter: drop-shadow(0 1px 0 rgba(40, 20, 8, 0.4));
-}
-.cp-press kbd {
-  font: inherit;
-  font-size: 0.7rem;
-  font-weight: 800;
-  padding: 2px 6px;
-  border-radius: 0;
-  color: #fff1d6;
-  background: var(--ink);
-  box-shadow: 0 2px 0 rgba(40, 20, 8, 0.35);
-}
-.cp-press.pop {
-  animation: cpPress 0.16s steps(2);
-}
-.cp-press.nudge {
-  animation: cpNudge 1s steps(2) infinite;
-}
-@keyframes cpPress {
-  50% {
-    transform: translateY(3px);
-  }
-}
-@keyframes cpNudge {
-  50% {
-    transform: translateY(-3px);
-    filter: drop-shadow(0 7px 0 rgba(40, 20, 8, 0.35)) brightness(1.08);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .cp-press.nudge,
-  .cp-press.pop {
-    animation: none;
-  }
-}
-
-/* ---- the reveal card ---- */
-.cook-card {
-  position: absolute;
-  left: 50%;
-  top: 16%;
-  transform: translateX(-50%);
-  padding: 14px 30px 14px;
-  border-radius: 0;
   text-align: center;
-  color: var(--cream);
-  animation: ccIn 0.32s steps(4);
+  transition: transform .14s, filter .14s;
 }
-.cook-card .eyebrow {
-  color: var(--gold);
-}
-.cook-card.perfect .eyebrow {
-  display: inline-block;
-  padding: 1px 6px;
-  color: var(--ink);
-  background: #f3c75e;
-  box-shadow: 0 0 0 2px #a26c24, 0 3px 0 2px rgba(40, 20, 8, 0.25);
-}
-.cc-name {
-  font-family: var(--display);
-  font-size: 1.7rem;
-  font-weight: 600;
-  margin: 2px 0;
-}
-.cc-sub {
-  color: var(--cream-2);
-  font-size: 0.9rem;
-}
-.cook-card.out {
-  animation: ccOut 0.3s steps(3) forwards;
-}
-@keyframes ccIn {
-  from {
-    transform: translate(-50%, -10px) scale(0.8);
-    opacity: 0;
-  }
-}
-@keyframes ccOut {
-  to {
-    transform: translate(-50%, -12px);
-    opacity: 0;
-  }
-}
+:is(.rc, .fj-card, .sharp-plot:not(.unplanted)):hover { transform: translateY(-3px); filter: brightness(1.04) drop-shadow(0 5px 4px #2a0f1440); }
+:is(.rc, .fj-card).on { border-image: var(--card-pick); }
+:is(.rc, .fj-card).unknown:not(.on) { filter: sepia(.25) brightness(.9) opacity(.72); }
+.rc .sprite { width: 78px; height: 78px; transition: transform .16s cubic-bezier(.2, .9, .25, 1); }
+.rc:is(:hover, .on) .sprite { transform: scale(1.1); }
+.rc .nm, .fj-name, .sharp-plot .name { font: 800 1.08rem/1.1 var(--display); margin-top: 3px; }
+.rc .sub, .fj-sub { font-size: .94rem; color: var(--ink-3); }
+.rc.ready .sub { color: var(--rune-deep); font-weight: 800; }
+.rc.try { justify-content: center; color: var(--ink-2); }
+.rc.try .ico.big { width: 44px; height: 44px; color: var(--brass); margin-bottom: 4px; }
+.rc .new { position: absolute; top: -2px; left: -3px; padding: 1px 8px 2px; border-radius: 5px; background: var(--red); color: #fff3d6; font: 800 .92rem/1.3 var(--display); }
+.rc .asked { position: absolute; top: 5px; right: 9px; }
+.cook-info, .fj-info { overflow: auto; padding: 18px 20px 20px; background: #8a4d2424; box-shadow: inset 8px 0 10px -8px #6d2a1c80; }
+:is(.cook-info, .fj-info) p { margin: 9px 0; line-height: 1.42; color: var(--ink-2); }
+.cook-info .eyebrow { display: flex; align-items: center; gap: 6px; }
+.ico.tiny { width: 17px; height: 17px; }
+.needs { list-style: none; padding: 0; margin: 10px 0 6px; }
+.needs li { display: grid; grid-template-columns: 32px 1fr auto; align-items: center; gap: 9px; padding: 3px 2px; border-bottom: 1px solid #b58a5080; }
+.needs li .ico { width: 32px; height: 32px; }
+.needs li b { color: var(--rune-deep); }
+.needs li.short b { color: var(--ember); }
+.needs li.pantry { color: var(--ink-3); border: 0; }
+.needs li.pantry .ico { width: 24px; height: 24px; justify-self: center; }
+.needs li.pantry b { color: inherit; font-weight: 500; }
+.cook-go { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; }
+.cook-go .btn.gold { flex: 1; }
+.batch { display: flex; align-items: center; gap: 6px; font-weight: 800; }
+.seg { display: inline-flex; margin: 2px 0 10px; }
+.seg-b { display: flex; align-items: center; gap: 6px; min-height: 40px; padding: 2px 15px 6px; background: none; border: 0; border-image: url("../../ui/kit/btn_pale.webp") 28 fill / 14px round; font: 800 1.02rem/1 var(--display); color: var(--ink-2); }
+.seg-b.on { border-image-source: url("../../ui/kit/btn_green.webp"); color: #fff3d6; }
+.mix { display: flex; gap: 4px; margin-bottom: 10px; }
+.mix-slot { width: 68px; height: 68px; display: grid; place-items: center; padding: 0; border: 0; background: var(--slot); }
+.mix-slot.full { background: var(--slot-on); animation: popIn .22s; }
+.mix-slot .item-ico { width: 46px; height: 46px; }
+@keyframes popIn { from { transform: scale(.6); } }
+.pick { display: grid; grid-template-columns: repeat(auto-fill, minmax(54px, 1fr)); gap: 3px; max-height: 200px; overflow: auto; }
+.pick .bag-slot:disabled { opacity: .4; cursor: default; }
+.cook-runes { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 10px 20px 12px; border-top: 2px solid #b58a5066; }
+.cook-runes .lbl { display: flex; align-items: center; gap: 6px; font: 800 1.05rem/1 var(--display); margin-right: 4px; }
+.cook-runes .lbl .ico { color: var(--rune-deep); }
+.rune-chip { display: flex; align-items: center; gap: 9px; min-height: 52px; padding: 4px 17px 8px; background: none; border: 0; border-image: url("../../ui/kit/btn_green.webp") 28 fill / 14px round; color: #fff3d6; text-align: left; transition: transform .12s; }
+.rune-chip .ico { width: 21px; height: 21px; }
+.rune-chip span { display: flex; flex-direction: column; line-height: 1.15; }
+.rune-chip b { font: 800 1.04rem/1.1 var(--display); }
+.rune-chip small { font-size: .92rem; }
+.rune-chip.kitchen-card { border-image-source: url("../../ui/kit/btn_gold.webp"); color: var(--ink); }
+.rune-chip.solved { border-image-source: url("../../ui/kit/btn_pale.webp"); color: var(--ink-2); }
+.rune-chip:not(:disabled):hover { transform: translateY(-2px); }
 
-/* ---- a recipe learned: a card that slides in at the left ---- */
-.cook-learn {
-  position: absolute;
-  left: 18px;
-  top: 50%;
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  max-width: 330px;
-  /* the frame comes from .plate (a 1px border here used to squash it) */
-  padding: 12px 16px 12px 12px;
-  border-radius: 0;
-  color: var(--cream);
-  text-align: left;
-  font: inherit;
-  cursor: pointer;
-  animation: clIn 0.32s steps(4);
-}
-.cook-learn.out {
-  animation: clOut 0.36s steps(3) forwards;
-}
-.cl-dish {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 54px;
-  height: 54px;
-  border-radius: 50%;
-  background: #fbf7ee;
-  box-shadow: inset 0 0 0 5px #f1e7d2, inset 0 0 0 7px #e2d3b6, 0 0 0 2px #b98d5a, 0 3px 0 2px rgba(94, 46, 20, 0.22);
-}
-.cl-dish .item-ico {
-  width: 34px;
-  height: 34px;
-}
-.cl-text {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.cl-text .eyebrow {
-  color: var(--gold);
-}
-.cl-name {
-  font-family: var(--display);
-  font-size: 1.15rem;
-  font-weight: 600;
-}
-.cl-note {
-  font-size: 0.84rem;
-  color: var(--cream-2);
-  font-style: italic;
-  line-height: 1.4;
-}
-@keyframes clIn {
-  from {
-    transform: translateX(-30px);
-    opacity: 0;
-  }
-}
-@keyframes clOut {
-  to {
-    transform: translateX(-30px);
-    opacity: 0;
-  }
-}
+/* ---- the cooking panel ---- */
+.cook-panel { position: absolute; left: 50%; bottom: 34px; transform: translateX(-50%); width: min(620px, calc(var(--vw) - 32px)); padding: 10px 16px 12px; animation: riseIn .3s cubic-bezier(.2, .9, .25, 1); z-index: 5; }
+.cook-panel.out { animation: riseOut .3s forwards; }
+@keyframes riseIn { from { transform: translate(-50%, 24px); opacity: 0; } }
+@keyframes riseOut { to { transform: translate(-50%, 24px); opacity: 0; } }
+.cp-head { display: flex; align-items: center; gap: 12px; }
+.cp-dish .item-ico { width: 62px; height: 62px; margin: -8px 0; }
+.cp-name { font: 800 1.42rem/1.1 var(--display); }
+.cp-steps { margin: 0 0 0 auto; padding: 0; list-style: none; display: flex; gap: 2px; font: 800 1rem/1 var(--display); }
+.cp-steps li { padding: 9px 13px 13px; color: var(--ink-3); }
+.cp-steps li.on { border-image: url("../../ui/kit/btn_green.webp") 28 fill / 12px round; color: #fff3d6; }
+.cp-steps li.done { color: var(--rune-deep); text-decoration: underline 2px; text-underline-offset: 4px; }
+.cp-say { margin: 9px 2px; min-height: 1.4em; font-size: 1.1rem; color: var(--ink-2); }
+.cp-say.in { animation: sayIn .24s; }
+@keyframes sayIn { from { opacity: 0; transform: translateY(4px); } }
+/* cold iron to scorched, in bands */
+.cp-gauge { position: relative; height: 22px; margin: 8px 6px 32px; border-radius: 4px; background: linear-gradient(90deg, #57707c 0 17%, #8b8f7b 17% 34%, #c79a4c 34% 52%, #de8430 52% 70%, #c9502a 70% 87%, #7c1722 87%); box-shadow: 0 0 0 3px #36131a, 0 0 0 6px #a94f28, 0 0 0 7.5px #36131a, inset 0 4px 4px #36131a66; }
+.cp-gauge .band { position: absolute; top: -3px; bottom: -3px; border-radius: 4px; border: 3px solid #fff3d6; background: #fff3d659; }
+.cp-gauge.sweet .band { background: #ffe9a0b3; box-shadow: 0 0 14px #ffd257; }
+.cp-gauge .fill { position: absolute; left: 0; bottom: -14px; height: 5px; border-radius: 2px; background: #14866a; width: 0; }
+.cp-gauge .mark { position: absolute; top: 50%; width: 14px; height: 38px; margin: -19px 0 0 -7px; border-radius: 4px; background: linear-gradient(#ffe08a, #dda038 60%, #94581a); border: 2px solid #36131a; transition: left .05s linear; }
+.cp-gauge .ends { position: absolute; left: 0; right: 0; top: 34px; display: flex; justify-content: space-between; color: var(--ink-3); }
+.cp-row { display: flex; align-items: center; gap: 12px; }
+.cp-chips { display: flex; gap: 3px; flex: 1; }
+.cp-chips .chip { display: grid; place-items: center; width: 50px; height: 50px; background: var(--slot); transition: transform .14s, opacity .14s; }
+.cp-chips .chip .item-ico { width: 34px; height: 34px; }
+.cp-chips .chip.on { background: var(--slot-on); transform: translateY(-4px); }
+.cp-chips .chip.done { opacity: .4; }
+.cp-press { display: flex; align-items: center; gap: 10px; min-height: 58px; padding: 4px 22px 9px; background: none; border: 0; border-image: url("../../ui/kit/btn_gold.webp") 28 fill / 14px round; color: var(--ink); font: 800 1.32rem/1 var(--display); filter: drop-shadow(0 4px 3px #2a0f1459); touch-action: none; user-select: none; }
+.cp-press[hidden] { display: none; }
+.cp-press kbd { font-size: .92rem; }
+.cp-press:active, .cp-press.pop { transform: translateY(3px); }
+.cp-press.nudge { animation: cpNudge 1s infinite; }
+@keyframes cpNudge { 50% { transform: translateY(-3px); filter: drop-shadow(0 7px 5px #2a0f1459) brightness(1.08); } }
 
-/* ---- a villager's basket ---- */
-.cook-basket {
-  position: absolute;
-  left: 50%;
-  top: 70px;
-  transform: translateX(-50%);
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 8px 16px;
-  border-radius: 0;
-  color: var(--cream);
-  animation: cbIn 0.3s steps(4);
-}
-.cook-basket .lbl {
-  font-size: 0.72rem;
-  font-weight: 800;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--gold);
-}
-.cook-basket .it {
-  display: flex;
-  align-items: center;
-  gap: 3px;
-}
-.cook-basket .it .ico {
-  width: 24px;
-  height: 24px;
-}
-.cook-basket .it b {
-  font-variant-numeric: tabular-nums;
-}
-.cook-basket.out {
-  animation: cbOut 0.36s steps(3) forwards;
-}
-@keyframes cbIn {
-  from {
-    transform: translate(-50%, -14px) scale(0.9);
-    opacity: 0;
-  }
-}
-@keyframes cbOut {
-  to {
-    transform: translate(-50%, -14px);
-    opacity: 0;
-  }
-}
-
-@media (max-width: 700px) {
-  .cook-body {
-    grid-template-columns: 1fr;
-  }
-  .cook-info {
-    border-left: 0;
-    border-top: 1px solid var(--rule);
-    padding: 14px 0 0;
-  }
-  .cp-steps {
-    display: none;
-  }
-}
-
-/* ---- kitchen runes along the bottom of the book ---- */
-.cook-runes {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 26px 16px;
-  border-top: 1px solid var(--rule);
-}
-.cook-runes .lbl {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 0.7rem;
-  font-weight: 800;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--ink-3);
-  margin-right: 4px;
-}
-.cook-runes .lbl .ico {
-  width: 16px;
-  height: 16px;
-}
-.rune-chip {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 5px 11px 5px 7px;
-  border: 2px solid var(--rune-deep);
-  border-radius: 0;
-  background: #e9dcae;
-  box-shadow: 0 3px 0 rgba(29, 74, 64, 0.35);
-  font: inherit;
-  color: var(--ink);
-  cursor: pointer;
-  text-align: left;
-  transition: transform 0.08s steps(2);
-}
-.rune-chip .ico {
-  width: 20px;
-  height: 20px;
-  color: var(--rune-deep);
-}
-.rune-chip span {
-  display: flex;
-  flex-direction: column;
-}
-.rune-chip small {
-  color: var(--ink-3);
-  font-size: 0.74rem;
-}
-.rune-chip.solved {
-  border-color: var(--rule);
-  background: none;
-  box-shadow: 0 3px 0 rgba(94, 46, 20, 0.18);
-}
-/* today's kitchen card (card.ts): gold, first along the bottom */
-.rune-chip.kitchen-card {
-  border-color: var(--gold-deep);
-  background: #f6d98a;
-  box-shadow: 0 3px 0 rgba(122, 78, 18, 0.4);
-}
-.rune-chip.kitchen-card .ico {
-  color: #8a5a12;
-}
-.rune-chip.kitchen-card.solved {
-  border-color: var(--rule);
-  background: none;
-  cursor: default;
-  transform: none;
-}
-.cook-runes .kitchen-card + .lbl {
-  margin-left: 10px;
-}
-.rune-chip:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 5px 0 rgba(29, 74, 64, 0.3);
-}
-.rune-chip:active {
-  transform: translateY(2px);
-  box-shadow: 0 1px 0 rgba(29, 74, 64, 0.35);
+/* ---- the reveal, a learned recipe, a villager's basket ---- */
+.cook-card { position: absolute; left: 50%; top: 14%; transform: translateX(-50%); padding: 14px 34px 16px; text-align: center; animation: dropIn .34s cubic-bezier(.2, .9, .25, 1); }
+.cook-card .eyebrow { font: 800 1.16rem/1.2 var(--display); color: var(--rune-deep); }
+.cook-card.perfect .eyebrow { color: var(--red); }
+.cc-name { font: 800 2rem/1.1 var(--display); }
+.cc-sub { color: var(--ink-2); }
+.cook-card.out, .cook-basket.out { animation: dropOut .32s forwards; }
+@keyframes dropIn { from { transform: translate(-50%, -22px); opacity: 0; } }
+@keyframes dropOut { to { transform: translate(-50%, -14px); opacity: 0; } }
+.cook-learn { position: absolute; left: 20px; top: 48%; display: flex; gap: 12px; align-items: center; max-width: 350px; padding: 6px 12px 8px 6px; text-align: left; animation: slideIn .34s cubic-bezier(.2, .9, .25, 1); }
+.cook-learn:hover { filter: brightness(1.04); }
+.cook-learn.out { animation: slideOut .36s forwards; }
+.cl-dish .item-ico { width: 80px; height: 80px; }
+.cl-text { display: flex; flex-direction: column; gap: 1px; }
+.cl-text .eyebrow { color: var(--ink-3); }
+.cl-name { font: 800 1.32rem/1.1 var(--display); order: -1; }
+.cl-note { font-style: italic; line-height: 1.3; color: var(--ink-2); }
+@keyframes slideIn { from { transform: translateX(-30px); opacity: 0; } }
+@keyframes slideOut { to { transform: translateX(-30px); opacity: 0; } }
+.cook-basket { position: absolute; left: 50%; top: 84px; transform: translateX(-50%); display: flex; align-items: center; gap: 14px; padding: 3px 12px; animation: dropIn .3s cubic-bezier(.2, .9, .25, 1); }
+.cook-basket .lbl { font: 800 1.1rem/1 var(--display); }
+.cook-basket .it { display: flex; align-items: center; gap: 3px; font-size: 1.1rem; }
+.cook-basket .it .ico { width: 40px; height: 40px; }
+@media (max-width: 720px) {
+  .cook-body, .fj-body { grid-template-columns: minmax(0, 1fr) !important; grid-template-rows: minmax(150px, 1fr) auto; }
+  .cook-cards, .fj-grid { padding: 10px; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
+  .cook-info, .fj-info { max-height: 33dvh; padding: 12px; box-shadow: inset 0 8px 10px -8px #6d2a1c80; }
+  .cook-info .big, .fj-plate { float: left; width: 96px; height: 84px; margin: 0 12px 6px 0; }
+  .cook-info .big .sprite { width: 66px; height: 66px; }
+  .cook-info .needs, .fj-facts { clear: both; }
+  .cook-tabs { padding-inline: 10px; }
+  .cook-tab .ico { display: none; }
+  .cook-runes { max-height: 20dvh; overflow: auto; padding: 8px 10px; }
+  .cook-panel { bottom: 12px; max-height: calc(100dvh - 24px); overflow: auto; }
+  .cp-steps { display: none; }
 }

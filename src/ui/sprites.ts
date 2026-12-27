@@ -1,6 +1,6 @@
 import pieces from "./inventory.json";
 
-/** 48 px tiles rendered from the original GLBs by art/ui/inventory.html. */
+/** 128 px tiles rendered from the original GLBs by art/ui/inventory.html. */
 export function itemSprite(id: string, cls = ""): string {
   const seeds = id.endsWith("_seeds");
   const i = pieces.indexOf(seeds ? "seeds" : id === "grans_rod" ? "fishing_rod" : id);

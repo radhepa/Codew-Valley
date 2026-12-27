@@ -1,306 +1,50 @@
-/* Wren's daily practice: the Sharpness page and the basket card (field-journal style, tokens from style.css). */
-
-/* ---- the Sharpness page ---- */
-.sharp {
-  --w: 880px;
-}
-.sharp-body {
-  padding: 16px 26px 22px;
-  overflow: auto;
-}
-.sharp-note {
-  margin: 0 0 14px;
-  font-family: var(--display);
-  font-style: italic;
-  font-variation-settings: "opsz" 24;
-  color: var(--ink-2);
-  font-size: 1rem;
-  line-height: 1.45;
-}
-.sharp-note b {
-  font-style: normal;
-  font-family: var(--font);
-  font-weight: 700;
-  color: var(--rune-deep);
-}
-.sharp-bed {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-  gap: 10px;
-  /* a ruled seed-bed under the pots */
-  padding: 10px;
-  border-radius: 0;
-  /* hard-stop ruled lines (a deliberate pattern, not a soft gradient) */
-  background: repeating-linear-gradient(0deg, transparent 0 26px, rgba(138, 124, 106, 0.14) 26px 28px), var(--paper-2);
-  border: 2px solid var(--rule);
-  box-shadow: inset 0 3px 0 rgba(94, 46, 20, 0.1);
-}
-/* a pot's plot: a small parchment card in a pixel frame (3x nine-slice); the frame is the padding */
-.sharp-plot {
-  position: relative;
-  display: grid;
-  justify-items: center;
-  align-content: start;
-  gap: 2px;
-  padding: 0 0 2px;
-  border: 15px solid transparent;
-  border-image: var(--px-card) 15 fill stretch;
-  border-radius: 0;
-  background: none;
-  image-rendering: pixelated;
-  filter: drop-shadow(0 3px 0 rgba(40, 20, 8, 0.26));
-  color: var(--ink);
-  font: inherit;
-  text-align: center;
-  cursor: pointer;
-  transition: transform 0.08s steps(2);
-  animation: plotIn 0.24s steps(3) both;
-  animation-delay: calc(var(--i, 0) * 35ms);
-}
-.sharp-plot:hover {
-  transform: translateY(-3px);
-  filter: drop-shadow(0 6px 0 rgba(40, 20, 8, 0.22));
-}
-.sharp-plot:hover .plant {
-  transform: rotate(-3deg);
-}
-@keyframes plotIn {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-}
-.sharp-plot .plant {
-  width: 92px;
-  height: 103px;
-  transition: transform 0.2s steps(2);
-  transform-origin: 50% 90%;
-}
-.sharp-plot .name {
-  font-family: var(--display);
-  font-variation-settings: "opsz" 30;
-  font-weight: 600;
-  font-size: 0.98rem;
-  line-height: 1.15;
-}
-.sharp-plot .plant-name {
-  font-size: 0.72rem;
-  color: var(--ink-3);
-  line-height: 1.3;
-}
-.sharp-plot .plant-name span {
-  font-family: var(--mono);
-  font-size: 0.66rem;
-}
-.sharp-plot .state {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: 4px;
-  font-size: 0.76rem;
-  font-weight: 750;
-}
-.sharp-plot .state .dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 0;
-  background: var(--moss);
-}
-.sharp-plot.fine .state .dot {
-  background: #9aa553;
-}
-.sharp-plot.due .state {
-  color: var(--gold-deep);
-}
-.sharp-plot.due .state .dot {
-  background: var(--gold);
-}
-.sharp-plot.wilt .state {
-  color: var(--ember);
-}
-.sharp-plot.wilt .state .dot {
-  background: #b08a55;
-}
-.sharp-plot .roots {
-  display: flex;
-  gap: 3px;
-  margin-top: 3px;
-}
-.sharp-plot .roots i {
-  width: 9px;
-  height: 5px;
-  border-radius: 0;
-  border: 1px solid var(--ink-3);
-  opacity: 0.55;
-}
-.sharp-plot .roots i.on {
-  background: var(--moss);
-  border-color: var(--moss);
-  opacity: 0.9;
-}
-.sharp-plot .when {
-  font-size: 0.68rem;
-  color: var(--ink-3);
-}
-.sharp-plot.unplanted {
-  cursor: default;
-  padding: 12px 12px 14px;
-  border: 3px dashed var(--rule);
-  border-image: none;
-  background: transparent;
-  filter: none;
-  color: var(--ink-3);
-}
-.sharp-plot.unplanted:hover {
-  transform: none;
-  filter: none;
-  border-color: var(--rule);
-}
-.sharp-plot.unplanted .state {
-  font-weight: 600;
-}
-.sharp-foot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px 14px;
-  margin-top: 16px;
-}
-.sharp-foot .label {
-  margin: 0;
-}
-.sharp-foot .btn {
-  margin-left: auto;
-}
-.sharp-foot .small {
-  margin: 0;
-  color: var(--ink-2);
-  font-size: 0.86rem;
-}
-.sharp-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-.sharp-chip {
-  padding: 3px 9px;
-  border-radius: 0;
-  border: 2px solid var(--gold);
-  background: rgba(214, 177, 106, 0.16);
-  color: var(--gold-deep);
-  font-size: 0.8rem;
-  font-weight: 700;
-}
+/* Daria's daily practice: the Sharpness page and the basket card.
+   Plots share the card rule in cooking.css; pieces and tokens from style.css. */
+.sharp { --w: 940px; }
+.sharp-body { padding: 16px 24px 18px; overflow: auto; min-height: 0; }
+.sharp-note { margin: 0 0 12px; font-size: 1.1rem; color: var(--ink-2); }
+.sharp-note b { color: var(--rune-deep); }
+.sharp-bed { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 6px; }
+.sharp-plot .plant { width: 92px; height: 103px; transition: transform .2s; transform-origin: 50% 90%; }
+.sharp-plot:not(.unplanted):hover .plant { transform: rotate(-3deg); }
+.sharp-plot .plant-name, .sharp-plot .when { font-size: .93rem; line-height: 1.25; color: var(--ink-3); }
+.sharp-plot .state { display: inline-flex; align-items: center; gap: 6px; margin-top: 4px; font-weight: 800; }
+.sharp-plot .state .dot { width: 11px; height: 11px; border-radius: 50%; background: #14866a; }
+.sharp-plot.fine .state .dot { background: #8fa52e; }
+.sharp-plot.due .state { color: var(--gold-deep); }
+.sharp-plot.due .state .dot { background: #f2ae34; }
+.sharp-plot.wilt .state { color: var(--ember); }
+.sharp-plot.wilt .state .dot { background: #b42a30; }
+.sharp-plot .roots { display: flex; gap: 3px; margin: 4px 0 2px; }
+.sharp-plot .roots i { width: 14px; height: 8px; border-radius: 2px; background: #c49a5c; box-shadow: inset 0 1px 1px #6d2a1c80; }
+.sharp-plot .roots i.on { background: #14866a; box-shadow: inset 0 2px #45b892; }
+.sharp-bed:empty { display: none; }
+/* the first few plants lie on their side, so a new garden doesn't look empty */
+.sharp-bed.few { grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 436px)); }
+.few .sharp-plot { display: grid; grid-template-columns: 104px 1fr; column-gap: 12px; align-content: center; justify-items: start; min-height: 140px; padding: 8px 18px 12px 12px; text-align: left; }
+.few .plant { grid-row: 1 / span 5; }
+.few .name { font-size: 1.24rem; }
+.sharp-bed.seeds { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 0 26px; margin-top: 18px; }
+.sharp-bed.seeds::before { content: "Not planted yet"; grid-column: 1 / -1; padding-bottom: 4px; font: 800 1.2rem/1.2 var(--display); border-bottom: 2px solid var(--plate-line); }
+.sharp-plot.unplanted { flex-direction: row; gap: 10px; padding: 6px 4px; text-align: left; border-image: none; border-bottom: 1px solid #b58a5066; color: var(--ink-2); }
+.sharp-plot.unplanted .plant { width: 42px; height: 36px; flex: none; }
+.sharp-plot.unplanted .name { margin: 0; }
+.sharp-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 12px; }
+.sharp-foot .label, .sharp-foot .small { margin: 0; }
+.sharp-foot .btn { margin-left: auto; }
+.sharp-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 
 /* ---- the basket card ---- */
-.basket-card {
-  position: fixed;
-  left: 50%;
-  top: 84px; /* under the toasts, clear of the dialogue box */
-  transform: translateX(-50%);
-  min-width: 260px;
-  max-width: calc(100vw - 36px);
-  padding: 14px 18px 14px;
-  cursor: pointer;
-  animation: basketIn 0.32s steps(4);
-  transition: opacity 0.36s steps(3), transform 0.36s steps(3);
-  z-index: 30;
-}
-.basket-card.away {
-  opacity: 0;
-  transform: translate(-50%, -14px);
-}
-@keyframes basketIn {
-  from {
-    opacity: 0;
-    transform: translate(-50%, -20px) scale(0.92);
-  }
-}
-.basket-head {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.basket-head .eyebrow {
-  color: var(--gold);
-}
-.basket-head b {
-  font-family: var(--display);
-  font-weight: 560;
-  font-size: 1.06rem;
-}
-.basket-ico {
-  width: 34px;
-  height: 34px;
-  color: var(--gold);
-  animation: basketHop 0.8s steps(8) 0.2s;
-  transform-origin: 50% 90%;
-}
-@keyframes basketHop {
-  20% {
-    transform: scale(1.12, 0.86);
-  }
-  45% {
-    transform: scale(0.94, 1.1) translateY(-3px);
-  }
-  70% {
-    transform: scale(1.03, 0.97);
-  }
-}
-.basket-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 12px;
-}
-.basket-slot {
-  position: relative;
-  width: 48px;
-  height: 48px;
-  display: grid;
-  place-items: center;
-  border-radius: 0;
-  background: var(--paper-2);
-  border: 2px solid var(--rule);
-  box-shadow: 0 3px 0 rgba(94, 46, 20, 0.2);
-  animation: cropPop 0.3s steps(3) both;
-}
-.basket-slot .item-ico {
-  width: 30px;
-  height: 30px;
-}
-.basket-slot .n {
-  position: absolute;
-  right: 4px;
-  bottom: 2px;
-  font-size: 0.72rem;
-  font-weight: 800;
-  color: var(--cream-2);
-}
-.basket-slot.rare {
-  border-color: var(--gold-deep);
-  background: #fbefc9;
-  box-shadow: 0 0 0 2px #e8b84a, 0 3px 0 2px rgba(94, 46, 20, 0.2);
-}
-@keyframes cropPop {
-  from {
-    opacity: 0;
-    transform: translateY(14px) scale(0.4);
-  }
-}
-.basket-note {
-  margin-top: 10px;
-  font-size: 0.8rem;
-  color: var(--cream-2);
-}
-@media (max-width: 640px) {
-  .sharp-body {
-    padding: 12px 14px 16px;
-  }
-  .sharp-bed {
-    grid-template-columns: repeat(2, 1fr);
-  }
-  .basket-card {
-    top: 70px;
-  }
-}
+.basket-card { position: fixed; left: 50%; top: 84px; transform: translateX(-50%); min-width: 290px; max-width: calc(var(--vw) - 36px); padding: 8px 14px 10px; cursor: pointer; animation: dropIn .34s cubic-bezier(.2, .9, .25, 1); transition: opacity .36s, transform .36s; z-index: 30; }
+.basket-card.away { opacity: 0; transform: translate(-50%, -14px); }
+.basket-head { display: flex; align-items: center; gap: 12px; }
+.basket-head > div { display: flex; flex-direction: column-reverse; }
+.basket-head b { font: 800 1.3rem/1.1 var(--display); }
+.basket-ico { width: 40px; height: 40px; color: var(--wood); }
+.basket-row { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 9px; }
+.basket-slot { position: relative; width: 62px; height: 62px; display: grid; place-items: center; background: var(--slot); animation: cropPop .3s cubic-bezier(.2, .9, .25, 1) both; }
+.basket-slot .item-ico { width: 44px; height: 44px; }
+.basket-slot.rare { background: var(--slot-on); }
+@keyframes cropPop { from { opacity: 0; transform: translateY(14px) scale(.4); } }
+.basket-note { margin-top: 8px; color: var(--ink-2); }
+@media (max-width: 640px) { .sharp-body { padding: 12px; } .sharp-bed:not(.few) { grid-template-columns: repeat(2, 1fr); } }

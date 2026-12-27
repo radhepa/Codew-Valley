@@ -1,3 +1,4 @@
+import { itemSprite } from "../../ui/sprites.ts";
 import { icon } from "../../ui/icons.ts";
 import { esc, el } from "../../ui/md.ts";
 import { clock } from "../clock.ts";
@@ -109,7 +110,7 @@ export function plantSvg(id: BuildingId, stale: number, seed: number) {
 
 /** A seed marker for Python not learned yet. */
 function seedSvg() {
-  return `<svg class="plant seed" viewBox="0 0 100 112" aria-hidden="true"><path d="M50 98 v-20" stroke="#8a7c6a" stroke-dasharray="2 3" stroke-width="1.2"/><path d="M42 78 h16 v-10 h-16 z" fill="none" stroke="#8a7c6a" stroke-width="1" stroke-dasharray="2 2"/><ellipse cx="50" cy="102" rx="16" ry="3.5" fill="#8a7c6a" opacity=".18"/></svg>`;
+  return `<svg class="plant seed" viewBox="25 0 50 42" aria-hidden="true"><path d="M36 26 h28 l-3 14 h-22 z" fill="#c98a5c" stroke="#4a3f33"/><path d="M34 22 h32 v5 h-32 z" fill="#d79a6b" stroke="#4a3f33"/><path d="M38 22 q12 -6 24 0 z" fill="#6d4630" stroke="#4a3f33"/><path d="M50 19 v-10" stroke="#8a5a30" stroke-width="2"/><path d="M43 3 h14 v8 h-14 z" fill="#fff3d6" stroke="#8a5a30"/></svg>`;
 }
 
 function mood(stale: number) {
@@ -141,8 +142,8 @@ export function sharpnessSheet(h: SharpnessHooks): HTMLElement {
   const day = clock.day;
   const root = el(`<div class="sheet modal sharp" role="dialog" aria-label="Sharpness">
     <div class="modal-head">
-      <span class="mark">${reviewIcon("sprout")}</span>
-      <div class="titles"><div class="eyebrow">Daria's field notes</div><h2>Sharpness</h2></div>
+      <span class="mark">${itemSprite("wheat")}</span>
+      <div class="titles"><h2>Sharpness</h2><div class="eyebrow">Daria's field notes</div></div>
       <button class="close" aria-label="Close">${icon("close")}</button>
     </div>
     <div class="sharp-body"></div>
@@ -160,10 +161,11 @@ export function sharpnessSheet(h: SharpnessHooks): HTMLElement {
   const due = rows.filter((r) => r.m && known.includes(r.id)).sort((a, b) => b.stale - a.stale || a.m!.box - b.m!.box).filter((r) => r.stale >= 0.8 || r.m!.box <= 1).slice(0, 3);
 
   const bed = el(`<div class="sharp-bed"></div>`);
+  const seeds = el(`<div class="sharp-bed seeds"></div>`);
   rows.forEach(({ id, m, stale }, i) => {
     const p = PLANTS[id];
     if (!m || !known.includes(id)) {
-      bed.append(el(`<div class="sharp-plot unplanted" title="Learned at the ${esc(id)}">${seedSvg()}<div class="name">${esc(TOPIC_NAME[id])}</div><div class="state">Not planted yet</div></div>`));
+      seeds.append(el(`<div class="sharp-plot unplanted" title="Learned at the ${esc(id)}">${seedSvg()}<div class="name">${esc(TOPIC_NAME[id])}</div></div>`));
       return;
     }
     const md = mood(stale);
@@ -180,7 +182,7 @@ export function sharpnessSheet(h: SharpnessHooks): HTMLElement {
     plot.addEventListener("click", () => h.practise([id]));
     bed.append(plot);
   });
-  body.append(bed);
+  bed.classList.toggle("few", bed.children.length <= 3);
 
   const foot = el(`<div class="sharp-foot"></div>`);
   if (known.length) {
@@ -190,10 +192,10 @@ export function sharpnessSheet(h: SharpnessHooks): HTMLElement {
       for (const r of due) chips.append(el(`<span class="sharp-chip">${esc(TOPIC_NAME[r.id])}</span>`));
       foot.append(chips);
     } else foot.append(el(`<p class="small">Everything's green. The best time to practise is still now, mind.</p>`));
-    const go = el<HTMLButtonElement>(`<button class="btn">${reviewIcon("slate")} Practise ${due.length ? "what's wilting" : "something"}</button>`);
+    const go = el<HTMLButtonElement>(`<button class="btn rune">${reviewIcon("slate")} Practise ${due.length ? "these" : "something"}</button>`);
     go.addEventListener("click", () => h.practise(due.map((r) => r.id)));
     foot.append(go);
   } else foot.append(el(`<p class="small">Finish the mill and Daria will start planting what you've learned.</p>`));
-  body.append(foot);
+  body.append(bed, foot, seeds);
   return root;
 }

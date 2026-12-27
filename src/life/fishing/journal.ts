@@ -1,3 +1,4 @@
+import { itemSprite } from "../../ui/sprites.ts";
 import { icon } from "../../ui/icons.ts";
 import { esc, el } from "../../ui/md.ts";
 import { item } from "../items.ts";
@@ -27,8 +28,8 @@ export function journalSheet(close: () => void, spotNow: FishSpot | null, openDi
   const found = FISH.filter((f) => caught[f.id]).length;
   const root = el(`<div class="sheet modal fish-journal" role="dialog" aria-label="Fish journal">
     <div class="modal-head">
-      <span class="mark">${FISH_ICON}</span>
-      <div class="titles"><div class="eyebrow">Fish journal · ${found} of ${FISH.length} found</div><h2>The Pond</h2></div>
+      <span class="mark">${itemSprite("golden_koi")}</span>
+      <div class="titles"><h2>The Pond</h2><div class="eyebrow">Fish journal · ${found} of ${FISH.length} found</div></div>
       <button class="close" aria-label="Close">${icon("close")}</button>
     </div>
     <div class="fj-body"><div class="fj-grid"></div><aside class="fj-info"></aside></div>

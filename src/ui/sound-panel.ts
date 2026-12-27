@@ -4,6 +4,7 @@ import { settings, setSetting, onSettings, sfx, type Bus } from "../game/audio.t
 import { music, CREDITS } from "../game/music.ts";
 import { esc, el } from "./md.ts";
 import { icon } from "./icons.ts";
+import { itemSprite } from "./sprites.ts";
 
 const SLIDERS: [Bus, string][] = [
   ["music", "Music"],
@@ -13,11 +14,10 @@ const SLIDERS: [Bus, string][] = [
 
 /** Wire the HUD sound button: click opens the panel, M mutes. */
 export function soundButton(btn: HTMLButtonElement, ui: HTMLElement) {
-  const drawIcon = () => (btn.innerHTML = `<i class="px px-${settings.muted ? "mute" : "sound"}"></i>`);
+  const drawIcon = () => (btn.innerHTML = itemSprite(settings.muted ? "ui_bell_off" : "ui_bell"));
   drawIcon();
   onSettings(drawIcon);
-  btn.title = "Sound (M to mute)";
-  btn.setAttribute("aria-label", "Sound settings");
+  btn.setAttribute("aria-label", "Sound settings, M mutes");
   btn.setAttribute("aria-expanded", "false");
 
   let panel: HTMLElement | null = null;
@@ -34,6 +34,7 @@ export function soundButton(btn: HTMLButtonElement, ui: HTMLElement) {
     if (e.key === "Escape" && panel) {
       e.stopImmediatePropagation();
       close();
+      btn.focus();
     }
   }, true);
 
@@ -137,7 +138,7 @@ export function installUiSounds(ui: HTMLElement) {
   ui.addEventListener(
     "click",
     (e) => {
-      const b = (e.target as HTMLElement).closest<HTMLElement>("button, a.link");
+      const b = (e.target as HTMLElement).closest<HTMLElement>("button");
       if (!b || (b as HTMLButtonElement).disabled) return;
       // these play their own sounds (or the panel watcher does)
       if (b.closest(".title-screen") || b.matches(".opt, .close, .codex-btn")) return;

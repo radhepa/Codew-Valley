@@ -551,7 +551,7 @@ export class FishingTrip {
         this.line.set(tip, this.float.position, 0.08);
         this.bendRod(0.22 + 0.06 * Math.sin(t * 30));
         const sp = w.screenPos(this.float.position.clone().add(V(0, 0.55, 0)));
-        this.bang.style.transform = `translate(${sp.x}px, ${sp.y}px)`;
+        this.bang.style.transform = `translate(calc(${sp.x}px / var(--ui)), calc(${sp.y}px / var(--ui)))`;
         // a generous window; the very first bites wait even longer
         const win = Object.keys(fishSave().caught).length === 0 ? 2.4 : 1.6;
         if (t > win) this.missedBite();

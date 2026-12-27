@@ -2,6 +2,7 @@ import { store } from "../../state.ts";
 import { hearts } from "../../friends.ts";
 import { clock } from "../clock.ts";
 import { tasteOf } from "../gifts.ts";
+import { itemIcon } from "../bagbook.ts";
 import { bag, item } from "../items.ts";
 import { lifeSave } from "../save.ts";
 import type { LifeApp } from "../context.ts";
@@ -307,7 +308,7 @@ function showBasket(a: LifeApp, got: [string, number][]) {
     got
       .map(([id, n]) => {
         const d = item(id);
-        return d ? `<span class="it" title="${d.name}"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="color:${d.color ?? "currentColor"}">${d.icon}</svg><b>${n}</b></span>` : "";
+        return d ? `<span class="it" title="${d.name}">${itemIcon(d)}<b>${n}</b></span>` : "";
       })
       .join("");
   a.ui.append(el);

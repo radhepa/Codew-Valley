@@ -44,7 +44,7 @@ def check_skin(name):
             # the two other channels without requiring identical brightness.
             r, g, b, _ = paint[i].color
             ao = r / base[0]
-            matches = (.51 < ao < 1.02 and abs(g-base[1]*ao**1.2) < .012
+            matches = (.51 < ao < (1.5 if name == "merchant" else 1.02) and abs(g-base[1]*ao**1.2) < .012
                        and abs(b-base[2]*ao) < .012)
             if ink:
                 assert matches, (name, "face pigment", i)

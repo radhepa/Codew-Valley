@@ -51,8 +51,8 @@ export function bagSheet(close: () => void): HTMLElement {
   const items = bag.contents();
   const root = el(`<div class="sheet modal bag" role="dialog" aria-label="Bag">
     <div class="modal-head">
-      <span class="mark">${icon("bag")}</span>
-      <div class="titles"><div class="eyebrow">Inventory · ${items.length} ${items.length === 1 ? "stack" : "stacks"}</div><h2>Bag</h2></div>
+      <span class="mark">${itemSprite("ui_bag")}</span>
+      <div class="titles"><h2>Bag</h2><div class="eyebrow">Inventory · ${items.length} ${items.length === 1 ? "stack" : "stacks"}</div></div>
       <button class="close" aria-label="Close">${icon("close")}</button>
     </div>
     <div class="bag-body"></div>
@@ -60,7 +60,7 @@ export function bagSheet(close: () => void): HTMLElement {
   root.querySelector(".close")!.addEventListener("click", close);
   const body = root.querySelector<HTMLElement>(".bag-body")!;
   if (!items.length) {
-    body.append(el(`<div class="bag-empty"><i class="px x3 px-bag"></i><h3>Your bag is empty</h3><p>Fish, ingredients and cooked dishes will appear here as the village grows.</p></div>`));
+    body.append(el(`<div class="bag-empty">${itemSprite("ui_bag")}<h3>Your bag is empty</h3><p>Fish, ingredients and cooked dishes will appear here as the village grows.</p></div>`));
     return root;
   }
   const info = el(`<aside class="bag-info"></aside>`);
@@ -77,8 +77,8 @@ export function bagSheet(close: () => void): HTMLElement {
 export function giftPicker(p: Person, known: Set<string>, onGive: (itemId: string) => void, close: () => void): HTMLElement {
   const root = el(`<div class="sheet modal bag gift-picker" role="dialog" aria-label="Choose a gift">
     <div class="modal-head">
-      <span class="mark">${icon("gift")}</span>
-      <div class="titles"><div class="eyebrow">One gift a day</div><h2>A gift for ${esc(p.name)}</h2></div>
+      <span class="mark">${itemSprite("ui_heart")}</span>
+      <div class="titles"><h2>A gift for ${esc(p.name)}</h2><div class="eyebrow">One gift a day</div></div>
       <button class="close" aria-label="Close">${icon("close")}</button>
     </div>
     <div class="bag-body"></div>
@@ -90,7 +90,7 @@ export function giftPicker(p: Person, known: Set<string>, onGive: (itemId: strin
   const mark = (d: ItemDef) => (known.has(d.id) && tasteOf(p.id, d.id) === "loved" ? `<span class="loved" title="${esc(p.name)} loves this">${icon("heart", "full")}</span>` : "");
   const show = (d: ItemDef) => {
     info.innerHTML = `<div class="big">${itemIcon(d)}</div><h3 class="lesson-title">${esc(d.name)}</h3><p>${esc(d.desc)}</p>`;
-    const give = el<HTMLButtonElement>(`<button class="btn gold">${icon("gift")} Give the ${esc(d.name.toLowerCase())}</button>`);
+    const give = el<HTMLButtonElement>(`<button class="btn gold">${icon("gift")} Give to ${esc(p.name)}</button>`);
     give.addEventListener("click", () => onGive(d.id));
     info.append(give);
   };

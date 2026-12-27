@@ -99,10 +99,13 @@ export class Animator {
   grab = 0;
   spin = 0;
   hipTurn = 0;
+  rearPlant = 0;
   private joints: Partial<Record<PartName, Joint>> = {};
   private hipY: number;
   private time = Math.random() * 100;
   private phase = 0;
+  /** Signed stride for carried objects that move in time with the legs. */
+  get stride() { return Math.sin(this.phase + .42) * clamp01(this.moveW.x); }
   private moveW = new Spring(17);
   private runW = new Spring(9);
   private loop: LoopName = "idle";
@@ -399,10 +402,17 @@ export class Animator {
     // The valley's normal travel speed is a jog for these short legs.
     const gait = this.rig ? clamp01((speed - 1) / 6.2) : Number((running || this.forceMove === "run") && moving);
     if (moving && this.moveW.x === 0) this.runW.x = gait * 0.5;
-    const moveW = clamp01(this.moveW.to(Number(moving), dt));
+    // Tools and guarded footwork keep the timing their clips were authored to.
+    const travel = !!this.rig && !this.action?.clip.footwork && !this.action?.clip.tool;
+    const moveW = clamp01(this.moveW.to(Number(moving), dt, travel ? (moving ? 26 : 15) : 17));
     if (!moving && moveW < 0.004) this.moveW.x = this.moveW.v = 0;
-    const run = clamp01(this.runW.to(moving ? gait : this.runW.x, dt));
-    const cadence = lerp(1.52, 2.12, run) * s.cadence;
+    const run = clamp01(this.runW.to(moving ? gait : this.runW.x, dt, travel ? 23 : 9));
+    const flight = travel ? THREE.MathUtils.smoothstep(run, .12, .62) : run;
+    const sprint = THREE.MathUtils.smoothstep(run, .66, 1);
+    // A short leg still has to clear its planted foot before the knee locks.
+    const walkRate = Math.max(1.21 * s.cadence, 1.2 * .557 / this.hipY);
+    const cadence = travel ? lerp(walkRate, (1.75 + .27 * sprint) * s.cadence, flight)
+      : lerp(1.52, 2.12, run) * s.cadence;
     // Coming to a halt the legs wind down instead of marching on the spot.
     if (this.moveW.x > 0) this.phase = (this.phase + dt * Math.PI * 2 * cadence * (moving ? 1 : moveW)) % (Math.PI * 2);
     else this.phase = 0;
@@ -415,13 +425,14 @@ export class Animator {
     else this.idlePose(O, dt);
     if (moveW > 0) {
       const M = this.tmpP.clear();
-      this.walkPose(M, this.phase, 1 - run);
-      this.runPose(M, this.phase, run);
+      this.walkPose(M, this.phase, 1 - flight);
+      if (travel) this.runningPose(M, this.phase, flight, sprint);
+      else this.clipRunPose(M, this.phase, run);
       O.mix(M, moveW);
     }
 
     // action layer
-    this.grab = this.spin = this.hipTurn = 0;
+    this.grab = this.spin = this.hipTurn = this.rearPlant = 0;
     if (this.action) {
       this.action.t += dt;
       if ((moving && this.action.clip.cancelOnMove) || this.action.t >= this.action.clip.dur) this.stop();
@@ -462,7 +473,9 @@ export class Animator {
     const goal = this.lookGoal ?? this.glanceGoal;
     const look = this.look.to(goal, dt, this.lookGoal === null ? 5 : 8);
     const free = this.headFree.to(a?.clip.parts.includes("head") ? 0.25 : 1, dt);
-    O.add("head", Math.abs(look) * -0.05 * free, look * 0.85 * free).add("body", 0, look * 0.12 * free);
+    // Carry the gaze weight through a greeting that starts or ends mid-stride.
+    const attention = travel ? free * (1 - .78 * moveW * flight) : free;
+    O.add("head", Math.abs(look) * -0.05 * attention, look * 0.85 * attention).add("body", 0, look * 0.12 * attention);
 
     this.updateTool(dt);
     if (this.rig) {
@@ -470,10 +483,17 @@ export class Animator {
       m.phase = this.phase;
       m.moving = moveW;
       m.run = run;
+      m.travel = travel && moveW > 0;
+      m.idle = !a && this.loop === "idle" && !this.speech;
+      m.flight = flight;
+      m.sprint = sprint;
+      m.bounce = s.bounce;
+      m.stride = s.stride;
       m.cadence = cadence;
       m.speed = speed;
       m.spin = this.spin;
       m.hipTurn = this.hipTurn;
+      m.rearPlant = this.rearPlant;
       m.shift = this.moves.shift;
       m.breath = this.moves.breath;
       const parts = a?.clip.parts;
@@ -508,7 +528,7 @@ export class Animator {
         } else if (this.smallT > .2 && this.smallT < 1.1) {
           mood = this.small === 3 ? "worried" : this.small === 4 ? "sleepy" : "thinking";
         } else if (this.lookGoal !== null && this.loop === "idle" && !moving) {
-          mood = this.time < this.listening ? "happy" : this.id === "merchant" || this.id === "tinker" ? "smug" : "happy";
+          mood = this.time < this.listening ? "happy" : this.id === "tinker" ? "smug" : "happy";
         } else if (moving && this.id === "player" && run > .65) mood = "stern";
         // The gaze gets a head start, then relaxes as the head catches up.
         this.face.update(dt, mood, O.v.head[1] + (goal - look) * free, O.v.head[0], vowel, closed, smile);
@@ -651,7 +671,7 @@ export class Animator {
     P.add("head", (s.stoop - 0.05 + 0.03 * Math.cos(2 * ph - 0.9)) * w, -twist * 0.6 * w, -sway * 0.4 * w);
   }
 
-  private runPose(P: Pose, ph: number, w: number) {
+  private clipRunPose(P: Pose, ph: number, w: number) {
     const s = this.build;
     const k = this.size;
     const sn = Math.sin(ph);
@@ -665,6 +685,23 @@ export class Animator {
     P.add("arm_l", (as - .10) * w * s.gain.arm_l, 0, (s.armOut + .24) * w);
     P.add("arm_r", (-as - .10) * w * s.gain.arm_r, 0, -(s.armOut + .24) * w);
     P.add("head", (s.stoop - .27 - .02 * Math.cos(2 * ph - 1.05)) * w, -twist * .78 * w, 0);
+  }
+
+  /** One support to the next. The pelvis leads the shoulders. The elbows
+   * start back before the hands, which finish the arc through toe-off. */
+  private runningPose(P: Pose, ph: number, w: number, sprint: number) {
+    const s = this.build;
+    const turn = (.235 + .055 * sprint) * Math.sin(ph + .08);
+    const rock = .071 * s.waddle * Math.cos(ph - .24);
+    const pitch = .24 + .15 * sprint + .064 * Math.cos(2 * ph - .53);
+    P.add("body", pitch * w, turn * w, rock * w);
+    P.add("head", (s.stoop - pitch * .79 + .036 * Math.sin(2 * ph - .8)) * w, -turn * .8 * w, -rock * .54 * w);
+    // Lead the arm spring by part of a beat. Open out behind the waist,
+    // then narrow the arc as the elbow folds on the way forward.
+    const swing = Math.sin(ph + .51) * (.85 + .15 * sprint) * s.armSwing;
+    const out = s.armOut + .16 + .055 * sprint;
+    P.add("arm_l", (swing - .22) * w * s.gain.arm_l, 0, (out + .09 * swing) * w);
+    P.add("arm_r", (-swing - .22) * w * s.gain.arm_r, 0, (-out + .09 * swing) * w);
   }
 
   private talkPose(P: Pose, dt: number) {

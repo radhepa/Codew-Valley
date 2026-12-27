@@ -5,15 +5,16 @@ import { python } from "@codemirror/lang-python";
 import { HighlightStyle, syntaxHighlighting, indentUnit, bracketMatching } from "@codemirror/language";
 import { tags as t } from "@lezer/highlight";
 
-// Blue slate and gold caret, shared with the lesson panes.
+// The rune stone's dark face, with a brass caret and mint names.
 const theme = EditorView.theme(
   {
     "&": { backgroundColor: "var(--code-bg)", color: "var(--code-ink)" },
-    ".cm-content": { fontFamily: "var(--mono)", padding: "12px 0", caretColor: "#ffd378" },
-    ".cm-gutters": { backgroundColor: "var(--code-bg)", color: "#83a7ad", border: "none", paddingLeft: "6px" },
+    ".cm-content": { fontFamily: "var(--mono)", padding: "12px 0", caretColor: "#ffd257" },
+    // opaque: long lines scroll away under the numbers
+    ".cm-gutters": { backgroundColor: "#0d2831", color: "#8fb3b5", border: "none", paddingLeft: "6px" },
     ".cm-activeLine": { backgroundColor: "rgba(255,255,255,0.04)" },
     ".cm-activeLineGutter": { backgroundColor: "transparent", color: "#c8bfac" },
-    "&.cm-focused .cm-cursor": { borderLeftColor: "#ffd378", borderLeftWidth: "2px" },
+    "&.cm-focused .cm-cursor": { borderLeftColor: "#ffd257", borderLeftWidth: "2px" },
     "&.cm-focused .cm-selectionBackground, .cm-selectionBackground, ::selection": { backgroundColor: "rgba(214, 177, 106, 0.22) !important" },
     ".cm-matchingBracket": { backgroundColor: "rgba(95, 199, 173, 0.22)", outline: "none" },
     ".cm-scroller": { lineHeight: "1.6" },
@@ -60,6 +61,8 @@ export interface CodeEditor {
 }
 
 export function createEditor(parent: HTMLElement, doc: string, onChange: (code: string) => void, onRun: () => void): CodeEditor {
+  // the stone's edge casts a shadow while a line runs on beneath it
+  const edge = ({ scrollDOM: s }: EditorView) => parent.classList.toggle("more", s.scrollWidth - s.clientWidth - s.scrollLeft > 2);
   const view = new EditorView({
     parent,
     state: EditorState.create({
@@ -76,11 +79,15 @@ export function createEditor(parent: HTMLElement, doc: string, onChange: (code: 
         syntaxHighlighting(highlight),
         errorField,
         keymap.of([{ key: "Mod-Enter", run: () => (onRun(), true) }, indentWithTab, ...defaultKeymap, ...historyKeymap]),
-        EditorView.updateListener.of((u) => u.docChanged && onChange(u.state.doc.toString())),
+        EditorView.updateListener.of((u) => {
+          if (u.docChanged) onChange(u.state.doc.toString());
+          if (u.docChanged || u.geometryChanged) edge(u.view);
+        }),
         EditorView.contentAttributes.of({ "aria-label": "Python code editor", spellcheck: "false", autocorrect: "off", autocapitalize: "off" }),
       ],
     }),
   });
+  view.scrollDOM.addEventListener("scroll", () => edge(view), { passive: true });
   return {
     view,
     get: () => view.state.doc.toString(),

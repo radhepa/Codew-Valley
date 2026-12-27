@@ -41,9 +41,17 @@
   "rune_stone",
   "grass_tuft",
   "lantern_post",
+  "signpost",
   "egg",
   "flour",
   "honey",
   "butter",
-  "seeds"
+  "seeds",
+  "ui_sword",
+  "ui_bag",
+  "ui_book",
+  "ui_heart",
+  "ui_heart_empty",
+  "ui_bell",
+  "ui_bell_off"
 ]

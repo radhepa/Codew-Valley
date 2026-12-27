@@ -1,521 +1,82 @@
-/* Fishing: the trip note, the bite mark, the reel, the catch card and the fish journal (field-journal style, tokens from style.css). */
+/* Fishing: the trip note, the bite mark, the reel, the catch card and the fish journal.
+   Cards and side panels share their rules with cooking.css; pieces and tokens from style.css. */
 
 /* ---- the note while fishing ---- */
-.fish-hud {
-  position: fixed;
-  left: 50%;
-  bottom: 22px;
-  transform: translateX(-50%);
-  padding: 10px 18px 11px;
-  text-align: center;
-  max-width: min(640px, calc(100vw - 36px));
-  animation: fishUp 0.24s steps(3);
-}
-.fish-hud[hidden],
-.fish-reel[hidden],
-.fish-bang[hidden] {
-  display: none;
-}
-/* the note and the reel sit at the bottom centre, where the (big, pixel) corner buttons
-   would cover them: the buttons step aside while fishing, as they do for dialogue */
-#ui:has(.fish-hud:not([hidden])) .hud-buttons,
-#ui:has(.fish-reel:not([hidden])) .hud-buttons {
-  visibility: hidden;
-}
-.fish-status {
-  font-family: var(--display);
-  font-size: 1.08rem;
-  font-variation-settings: "opsz" 30;
-}
-.fish-status:empty {
-  display: none;
-}
-.fish-keys {
-  margin-top: 3px;
-  font-size: 0.8rem;
-  color: var(--cream-2);
-}
-.fish-keys:empty {
-  display: none;
-}
-/* today's rune ripple (ripple.ts): a teal button under the note while it waits */
-.fish-ripple {
-  margin-top: 8px;
-}
-.fish-ripple[hidden] {
-  display: none;
-}
-.fish-forecast:not(:empty) {
-  margin-top: 8px;
-  padding-top: 7px;
-  border-top: 1px solid var(--plate-line);
-  font-size: 0.82rem;
-  color: var(--cream);
-}
-.fish-forecast .label {
-  font-size: 0.66rem;
-  font-weight: 800;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--rune);
-  margin-right: 6px;
-}
-@keyframes fishUp {
-  from {
-    transform: translate(-50%, 10px);
-    opacity: 0;
-  }
-}
+.fish-hud { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); padding: 7px 18px 9px; text-align: center; max-width: min(680px, calc(var(--vw) - 36px)); animation: riseIn .26s cubic-bezier(.2, .9, .25, 1); }
+.fish-hud[hidden], .fish-reel[hidden], .fish-bang[hidden], .fish-ripple[hidden] { display: none; }
+.fish-status { font: 800 1.36rem/1.2 var(--display); }
+.fish-keys { margin-top: 3px; color: var(--ink-2); }
+.fish-status:empty, .fish-keys:empty { display: none; }
+.fish-ripple { margin-top: 8px; }
+.fish-forecast:not(:empty) { margin-top: 7px; padding-top: 6px; border-top: 2px solid var(--plate-line); }
+.fish-forecast .label { margin-right: 6px; font-size: 1rem; }
 
-/* ---- the bite: an inked ! over the float ---- */
-.fish-bang {
-  position: fixed;
-  left: 0;
-  top: 0;
-  width: 46px;
-  height: 46px;
-  margin: -46px 0 0 -23px;
-  display: grid;
-  place-items: center;
-  border-radius: 0;
-  background: var(--paper);
-  color: var(--ember);
-  border: 3px solid var(--ink);
-  font-family: var(--display);
-  font-weight: 800;
-  font-size: 1.7rem;
-  box-shadow: inset 0 -3px 0 var(--paper-3), 0 5px 0 rgba(40, 20, 8, 0.4);
-  pointer-events: none;
-}
-.fish-bang.pop {
-  animation: bangPop 0.3s steps(3) both, bangWobble 0.5s steps(2) 0.3s infinite alternate;
-}
-@keyframes bangPop {
-  from {
-    scale: 0.2;
-    opacity: 0;
-  }
-}
-@keyframes bangWobble {
-  to {
-    rotate: 8deg;
-    scale: 1.08;
-  }
-}
+/* ---- the bite ---- */
+.fish-bang { position: fixed; left: 0; top: 0; width: 52px; height: 52px; margin: -52px 0 0 -26px; padding-bottom: 5px; display: grid; place-items: center; border: 0; border-image: url("../../ui/kit/btn_red.webp") 28 fill / 14px stretch; color: #fff3d6; font: 800 2.1rem/1 var(--display); filter: drop-shadow(0 5px 3px #1d0a0c80); pointer-events: none; }
+.fish-bang.pop { animation: bangPop .24s both, bangWobble .24s .24s infinite alternate; }
+@keyframes bangPop { from { scale: .2; opacity: 0; } }
+@keyframes bangWobble { from { rotate: -6deg; } to { rotate: 8deg; scale: 1.1; } }
 
 /* ---- the reel ---- */
-.fish-reel {
-  position: fixed;
-  left: 50%;
-  bottom: 22px;
-  transform: translateX(-50%);
-  width: min(420px, calc(100vw - 36px));
-  padding: 12px 18px 12px;
-  animation: fishUp 0.24s steps(3);
-}
-.fish-reel-top {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-}
-.fish-reel-title {
-  font-family: var(--display);
-  font-size: 1.05rem;
-}
-.fish-reel-mode {
-  font-size: 0.8rem;
-  font-weight: 700;
-  color: var(--rune);
-  transition: color 0.15s;
-}
-.fish-reel.warn .fish-reel-mode {
-  color: var(--gold);
-}
-.fish-reel.pull .fish-reel-mode {
-  color: var(--ember);
-}
-.fish-track {
-  position: relative;
-  height: 34px;
-  margin: 10px 4px 8px;
-}
-/* the water: a flat pixel strip in a dark wooden rim, a hard shade along its top */
-.fish-track-water {
-  position: absolute;
-  inset: 11px 0;
-  border-radius: 0;
-  background: #7fbcb4;
-  box-shadow: 0 0 0 3px var(--wood-dark), inset 0 3px 0 #5d9a9c, inset 0 -3px 0 #a3d3c6;
-}
-.fish-you {
-  position: absolute;
-  left: -4px;
-  top: 7px;
-  width: 20px;
-  height: 20px;
-  border-radius: 0;
-  background: var(--cream);
-  box-shadow: 0 0 0 3px var(--bronze-light), 0 3px 0 3px rgba(40, 20, 8, 0.3);
-}
+.fish-reel { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); width: min(460px, calc(var(--vw) - 36px)); padding: 8px 16px 10px; animation: riseIn .26s cubic-bezier(.2, .9, .25, 1); }
+.fish-reel-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.fish-reel-title { font: 800 1.36rem/1.2 var(--display); }
+.fish-reel-mode { font-weight: 800; color: var(--rune-deep); }
+.fish-reel.warn .fish-reel-mode { color: var(--gold-deep); }
+.fish-reel.pull .fish-reel-mode { color: var(--ember); }
+.fish-track { position: relative; height: 42px; margin: 8px 8px 10px; }
+/* the pond, in a cedar trough */
+.fish-track-water { position: absolute; inset: 9px 0; border-radius: 4px; background: repeating-linear-gradient(100deg, #ffffff17 0 5px, transparent 5px 26px), linear-gradient(#1f7d84, #45b0a4); box-shadow: 0 0 0 2px #36131a, 0 0 0 6px #a94f28, 0 0 0 7.5px #36131a, inset 0 4px 5px #0a3c4099; }
+.fish-you { position: absolute; left: -7px; top: 6px; width: 22px; height: 30px; border-radius: 5px; background: linear-gradient(#ffe08a, #dda038 60%, #94581a); border: 2px solid #36131a; }
 .fish-marker {
   position: absolute;
-  top: 2px;
-  width: 44px;
-  height: 30px;
-  margin-left: -22px;
-  transition: left 0.12s linear;
-  background: no-repeat center / contain
-    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 30'><path d='M4 15c6-8 19-10 27-4l9-6v20l-9-6c-8 6-21 4-27-4z' fill='%231e2129' stroke='%23f1e9d6' stroke-width='2' stroke-linejoin='round'/><circle cx='11' cy='13.5' r='1.8' fill='%23f1e9d6'/></svg>");
+  top: 5px;
+  width: 50px;
+  height: 32px;
+  margin-left: -25px;
+  transition: left .12s linear;
+  background: no-repeat center / contain url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 30'><path d='M4 15c6-8 19-10 27-4l9-6v20l-9-6c-8 6-21 4-27-4z' fill='%23f2ae34' stroke='%2336131a' stroke-width='2.4' stroke-linejoin='round'/><path d='M14 11c3-3 9-3 13 0' stroke='%23fff0b0' stroke-width='2' fill='none'/><circle cx='11' cy='13.5' r='1.9' fill='%2336131a'/></svg>");
 }
-.fish-reel.pull .fish-marker {
-  animation: fishThrash 0.18s steps(2) infinite alternate;
-}
-.fish-reel.warn .fish-marker {
-  animation: fishThrash 0.3s steps(2) infinite alternate;
-}
-@keyframes fishThrash {
-  from {
-    transform: translateY(-2px) rotate(-9deg);
-  }
-  to {
-    transform: translateY(2px) rotate(9deg);
-  }
-}
-/* the line's tension: a sunk square track; the bar turns teal, gold, then ember in hard bands */
-.fish-tension {
-  height: 8px;
-  border-radius: 0;
-  background: rgba(94, 46, 20, 0.2);
-  box-shadow: inset 0 2px 0 rgba(40, 20, 8, 0.18);
-  overflow: hidden;
-}
-.fish-tension span {
-  display: block;
-  height: 100%;
-  width: 0;
-  border-radius: 0;
-  background: linear-gradient(90deg, var(--rune) 0 32%, var(--gold) 32% 66%, var(--ember) 66%);
-  background-size: 420px 100%;
-  transition: width 0.08s linear;
-}
-.fish-reel.strain .fish-tension span {
-  animation: strain 0.2s steps(2) infinite alternate;
-}
-@keyframes strain {
-  to {
-    filter: brightness(1.35);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .fish-bang.pop,
-  .fish-reel.pull .fish-marker,
-  .fish-reel.warn .fish-marker {
-    animation: none;
-  }
-}
-.fish-reel-hint {
-  margin-top: 8px;
-  font-size: 0.76rem;
-  color: var(--cream-2);
-  text-align: center;
-}
+.fish-reel.pull .fish-marker { animation: fishThrash .18s infinite alternate; }
+.fish-reel.warn .fish-marker { animation: fishThrash .3s infinite alternate; }
+@keyframes fishThrash { from { transform: translateY(-2px) rotate(-9deg); } to { transform: translateY(2px) rotate(9deg); } }
+/* the line's tension turns green, brass, then red */
+.fish-tension { height: 12px; border-radius: 4px; background: #c49a5c; box-shadow: 0 0 0 2px #36131a, inset 0 3px 3px #6d2a1c99; overflow: hidden; }
+.fish-tension span { display: block; height: 100%; width: 0; background: linear-gradient(#fff4, transparent 50%), linear-gradient(90deg, #14866a 0 32%, #f2ae34 32% 66%, #b42a30 66%); background-size: 420px 100%; transition: width .08s linear; }
+.fish-reel.strain .fish-tension span { animation: strain .2s infinite alternate; }
+@keyframes strain { to { filter: brightness(1.35); } }
+.fish-reel-hint { margin-top: 10px; color: var(--ink-2); text-align: center; }
 
 /* ---- the catch card ---- */
-.fish-card {
-  position: fixed;
-  left: 50%;
-  top: 74px;
-  transform: translateX(-50%);
-  width: min(560px, calc(100vw - 36px));
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 14px 20px 14px 12px;
-  animation: cardIn 0.32s steps(4) both;
-  pointer-events: none;
-}
-.fish-card.out {
-  animation: cardOut 0.3s steps(3) both;
-}
-.fish-card img {
-  width: 168px;
-  height: 109px;
-  object-fit: contain;
-  flex: none;
-  filter: drop-shadow(0 4px 0 rgba(60, 40, 20, 0.2));
-}
-.fish-card h3 {
-  margin: 2px 0 6px;
-  font-family: var(--display);
-  font-size: 1.55rem;
-  font-variation-settings: "opsz" 60;
-  line-height: 1.1;
-}
-.fish-card p {
-  margin: 8px 0 0;
-  font-size: 0.88rem;
-  line-height: 1.45;
-  color: var(--ink-2);
-}
-.fish-card em {
-  color: var(--ink);
-}
-/* a rare catch: a hard gold pixel outline that follows the frame, then the usual drop */
-.fish-card.rare {
-  filter: drop-shadow(3px 0 0 #e8b84a) drop-shadow(-3px 0 0 #e8b84a) drop-shadow(0 3px 0 #e8b84a) drop-shadow(0 -3px 0 #e8b84a)
-    drop-shadow(0 10px 0 rgba(30, 15, 5, 0.45));
-}
-.fish-card-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-.fish-card .tag {
-  font-size: 0.72rem;
-  font-weight: 750;
-  padding: 1px 7px;
-  border-radius: 0;
-  border: 2px solid var(--rule);
-  color: var(--ink-2);
-}
-.fish-card .tag.new {
-  background: var(--rune-deep);
-  border-color: var(--rune-deep);
-  color: #effaf6;
-}
-.fish-card .tag.best {
-  background: var(--gold);
-  border-color: var(--gold-deep);
-  color: var(--ink);
-}
-@keyframes cardIn {
-  from {
-    transform: translate(-50%, -18px) scale(0.92);
-    opacity: 0;
-  }
-}
-@keyframes cardOut {
-  to {
-    transform: translate(-50%, -12px);
-    opacity: 0;
-  }
-}
+.fish-card { position: fixed; left: 50%; top: 40px; transform: translateX(-50%); width: min(600px, calc(var(--vw) - 36px)); display: flex; align-items: center; gap: 18px; padding: 12px 20px 14px 10px; animation: dropIn .34s cubic-bezier(.2, .9, .25, 1) both; pointer-events: none; }
+.fish-card.out { animation: dropOut .3s both; }
+.fish-card img { width: 184px; height: 120px; object-fit: contain; flex: none; filter: drop-shadow(0 6px 3px #6d2a1c59); }
+.fish-card h3 { margin: 0 0 7px; font-size: 2rem; }
+.fish-card p { margin: 8px 0 0; color: var(--ink-2); }
+.fish-card.rare { box-shadow: 0 0 0 4px #ffd257, 0 0 44px #ffd257b3; }
+.fish-card-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.fish-card .tag.new { background: var(--door); color: #fff3d6; }
+.fish-card .tag.best { background: #f2ae34; color: var(--ink); }
 
 /* ---- the fish journal ---- */
-.fish-journal {
-  --w: 920px;
-}
-.fj-body {
-  display: grid;
-  grid-template-columns: 1fr 300px;
-  gap: 22px;
-  padding: 18px 26px 10px;
-  overflow: auto;
-}
-.fj-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-  gap: 10px;
-  align-content: start;
-}
-.fj-card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  /* a small parchment card in a pixel frame (3x nine-slice); the frame is the padding */
-  padding: 0;
-  border: 15px solid transparent;
-  border-image: var(--px-card) 15 fill stretch;
-  border-radius: 0;
-  background: none;
-  image-rendering: pixelated;
-  filter: drop-shadow(0 3px 0 rgba(40, 20, 8, 0.28));
-  color: var(--ink);
-  cursor: pointer;
-  font: inherit;
-  transition: transform 0.08s steps(2);
-}
-.fj-card:hover {
-  transform: translateY(-3px);
-  filter: drop-shadow(0 6px 0 rgba(40, 20, 8, 0.24));
-}
-.fj-card.on {
-  border-image-source: url("../../ui/px/f_card_on_3x.png");
-}
-.fj-pic {
-  width: 100%;
-  height: 76px;
-  display: grid;
-  place-items: center;
-}
-.fj-pic img,
-.fj-plate img {
-  max-width: 100%;
-  max-height: 76px;
-  object-fit: contain;
-}
-.fj-plate img {
-  max-height: 150px;
-}
-/* not caught yet: an inked silhouette */
-.fj-card.unknown img,
-.fj-plate.unknown img {
-  filter: brightness(0) opacity(0.62);
-}
-/* the frame without its fill, over a darker page */
-.fj-card.unknown {
-  border-image: var(--px-card) 15 stretch;
-  background: var(--paper-3) padding-box;
-}
-.fj-card.unknown.on {
-  border-image-source: url("../../ui/px/f_card_on_3x.png");
-}
-.fj-name {
-  font-family: var(--display);
-  font-size: 0.98rem;
-  font-weight: 600;
-  margin-top: 4px;
-}
-.fj-card.unknown .fj-name {
-  letter-spacing: 0.2em;
-  color: var(--ink-3);
-}
-.fj-sub {
-  font-size: 0.74rem;
-  color: var(--ink-3);
-  font-variant-numeric: tabular-nums;
-}
-.fj-dot {
-  position: absolute;
-  top: -6px;
-  right: -6px;
-  width: 9px;
-  height: 9px;
-  border-radius: 0;
-  background: var(--rune);
-  box-shadow: 0 0 0 2px #1d4a40;
-}
-.fj-info {
-  border-left: 1px solid var(--rule);
-  padding-left: 20px;
-}
-.fj-plate {
-  height: 150px;
-  display: grid;
-  place-items: center;
-  border-radius: 0;
-  background: rgba(95, 140, 150, 0.12);
-  box-shadow: inset 0 0 0 2px rgba(95, 140, 150, 0.22), inset 0 -6px 0 rgba(95, 140, 150, 0.1);
-}
-.fj-plate.unknown {
-  background: rgba(42, 36, 29, 0.06);
-  box-shadow: inset 0 0 0 2px rgba(42, 36, 29, 0.12);
-}
-.fj-info p {
-  line-height: 1.55;
-  color: var(--ink-2);
-}
-.fj-info .label {
-  font-size: 0.66rem;
-  font-weight: 800;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--ink-3);
-  margin: 10px 0 5px;
-  display: block;
-}
-.fj-hint {
-  font-family: var(--display);
-  font-style: italic;
-  font-size: 1.02rem;
-}
-.fj-info .small {
-  font-size: 0.78rem;
-  color: var(--ink-3);
-  margin-top: -6px;
-}
-.fj-rare {
-  font-family: var(--font);
-  font-size: 0.66rem;
-  font-weight: 800;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  vertical-align: middle;
-  padding: 2px 6px;
-  border-radius: 0;
-  background: var(--gold);
-  color: var(--ink);
-  box-shadow: 0 0 0 2px var(--gold-deep);
-}
-.fj-facts {
-  display: flex;
-  gap: 18px;
-}
-.fj-facts .label {
-  margin-bottom: 2px;
-}
-.fj-facts b {
-  font-variant-numeric: tabular-nums;
-}
-.fj-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-.fj-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 0.8rem;
-  padding: 2px 8px 2px 5px;
-  border-radius: 0;
-  border: 2px solid var(--rule);
-  background: var(--paper-2);
-}
-.fj-chip .ico {
-  width: 16px;
-  height: 16px;
-}
-.fj-now {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-weight: 700;
-  color: var(--rune-deep) !important;
-}
-.fj-now .ico,
-.fj-foot .ico {
-  width: 16px;
-  height: 16px;
-}
-.fj-foot {
-  margin: 0;
-  padding: 10px 26px 16px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-  font-size: 0.86rem;
-  color: var(--ink-3);
-  border-top: 1px solid var(--rule);
-}
-.fj-foot .btn {
-  padding: 6px 12px;
-  font-size: 0.84rem;
-}
-@media (max-width: 720px) {
-  .fj-body {
-    grid-template-columns: 1fr;
-  }
-  .fj-info {
-    border-left: 0;
-    border-top: 1px solid var(--rule);
-    padding: 14px 0 0;
-  }
-  .fish-card img {
-    width: 110px;
-    height: 72px;
-  }
-}
+.fish-journal { --w: 980px; }
+.fj-body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 312px; overflow: hidden; }
+.fj-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; align-content: start; padding: 16px 20px; overflow: auto; }
+.fj-pic { width: 100%; height: 74px; display: grid; place-items: center; }
+.fj-pic img, .fj-plate img { max-width: 100%; max-height: 74px; object-fit: contain; filter: drop-shadow(0 3px 2px #6d2a1c59); }
+.fj-plate { height: 128px; display: grid; place-items: center; margin-bottom: 10px; }
+.fj-plate img { max-height: 116px; }
+/* not caught yet: a silhouette */
+:is(.fj-card, .fj-plate).unknown img { filter: brightness(0) sepia(1) opacity(.55); }
+.fj-dot { position: absolute; top: 9px; right: 12px; width: 12px; height: 12px; border-radius: 50%; background: #14866a; border: 2px solid #36131a; }
+.fj-info .label { display: block; margin: 9px 0 3px; font-size: 1rem; }
+.fj-hint { font-size: 1.08rem; font-style: italic; }
+.fj-info .small { color: var(--ink-3); }
+.fj-rare { padding: 1px 8px 2px; border-radius: 5px; background: #f2ae34; font: 800 .94rem/1.3 var(--read); vertical-align: middle; }
+.fj-facts { display: flex; gap: 20px; }
+.fj-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.fj-chip { display: inline-flex; align-items: center; gap: 5px; padding: 1px 9px 2px 7px; border-radius: 5px; background: #0c6a5426; color: var(--rune-deep); font-weight: 800; }
+.fj-now { display: flex; align-items: center; gap: 6px; font-weight: 800; color: var(--rune-deep) !important; }
+.fj-foot { flex: none; margin: 0; padding: 8px 20px 10px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; color: var(--ink-2); border-top: 2px solid #b58a5066; }
+@media (max-width: 720px) { .fish-card img { width: 110px; height: 72px; } }
+@media (prefers-reduced-motion: reduce) { .fish-bang.pop, .fish-marker { animation: none !important; } }

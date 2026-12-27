@@ -717,6 +717,15 @@ def even_skin(m, skin, chin):
         if ink != skin:
             return s
         s = 1 - (1 - s) * .25
+        if m.k == "merchant":
+            # Her open neckline puts the lit chest beside the shaded jaw, so her cheeks, jaw, neck and hands are lifted to meet it.
+            if m.name == "head":
+                low = max(0, min(1, 1 - (q.z - chin) / 160))
+                side = max(0, min(1, (abs(q.x) - 60) / 100)) * min(1, low * 2)
+                return s * min(1.48, 1 + .38 * low + .10 * low ** 4 + .3 * side)
+            if m.name == "body":
+                return s * (.84 + .42 * max(0, min(1, 1 - (chin - q.z) / 25)))
+            return s * .96
         if m.name == "head":
             return s
         near = max(0, min(1, 1 - (chin - q.z) / 45)) if m.name == "body" else 0

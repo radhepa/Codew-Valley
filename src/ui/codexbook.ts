@@ -3,13 +3,14 @@ import type { PythonRunner } from "../python/runner.ts";
 import { renderBlocks } from "./blocks.ts";
 import { esc, md, el } from "./md.ts";
 import { icon } from "./icons.ts";
+import { itemSprite } from "./sprites.ts";
 
 /** The Codex book: every page, searchable, with runnable examples. */
 export function codexBook(runner: PythonRunner, startPage: string | undefined, close: () => void): HTMLElement {
   const root = el(`<div class="sheet modal codex" role="dialog" aria-label="The Codex">
     <div class="modal-head">
-      <span class="mark">${icon("book")}</span>
-      <div class="titles"><div class="eyebrow">Ysolde's notes on the Old Tongue</div><h2>The Codex</h2></div>
+      <span class="mark">${itemSprite("ui_book")}</span>
+      <div class="titles"><h2>The Codex</h2><div class="eyebrow">Ysolde's notes on the Old Tongue</div></div>
       <button class="close" aria-label="Close">${icon("close")}</button>
     </div>
     <div class="codex-body">
@@ -33,16 +34,19 @@ export function codexBook(runner: PythonRunner, startPage: string | undefined, c
     CODEX.forEach((p, i) => {
       if (q && !text(p.id).includes(q)) return;
       const b = el<HTMLButtonElement>(`<button class="${p.id === current ? "on" : ""}"><span class="no">${i + 1}</span><span>${esc(p.title)}</span><small>${esc(p.summary)}</small></button>`);
-      b.addEventListener("click", () => show(p.id));
+      b.addEventListener("click", () => {
+        show(p.id);
+        list.querySelector<HTMLElement>(".on")!.focus();
+      });
       list.append(b);
     });
-    if (!list.children.length) list.append(el(`<p style="font-size:.9rem;color:var(--ink-3);padding:0 6px">No pages mention “${esc(q)}”.</p>`));
+    if (!list.children.length) list.append(el(`<p class="none">No pages mention “${esc(q)}”.</p>`));
   }
   function show(id: string) {
     current = id;
     const p = codexById.get(id)!;
     main.innerHTML = "";
-    const page = el(`<article class="page"><div class="eyebrow">Page ${CODEX.indexOf(p) + 1} of ${CODEX.length}</div><h2>${esc(p.title)}</h2><p class="summary">${md(p.summary)}</p></article>`);
+    const page = el(`<article class="page"><h2>${esc(p.title)}</h2><div class="eyebrow">Page ${CODEX.indexOf(p) + 1} of ${CODEX.length}</div><p class="summary">${md(p.summary)}</p></article>`);
     page.append(renderBlocks(p.blocks, runner));
     main.append(page);
     main.scrollTop = 0;

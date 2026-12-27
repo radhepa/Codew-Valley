@@ -22,7 +22,7 @@ Asha is an orchard character model with no village spawn.
 | `innkeeper` | Bram | 5,744 | 0.87 × 0.49 × 1.55 | Bald crown, full beard and moustache, broad shoulders, red apron and bar towel |
 | `miller` | Daria | 7,594 | 0.59 × 0.53 × 1.66 | Tall red cap with a golden feather, long blond braid, red neckerchief and a pleated blue dress |
 | `fisher` | Marlo | 7,760 | 1.04 × 1.01 × 1.61 | Wide straw hat, indigo cowl, rod and tackle box |
-| `merchant` | Myriam | 6,610 | 0.55 × 0.51 × 1.67 | Corded head wrap and veil, turquoise jewel, plum bodice and rose brocade |
+| `merchant` | Myriam | 6,682 | 0.55 × 0.51 × 1.67 | Corded head wrap and veil, turquoise jewel, plum bodice and rose brocade |
 | `baker` | Hazel | 5,500 | 0.78 × 0.50 × 1.59 | Flour-coloured cap, cream apron and rolling pin |
 | `smith` | Ingrid | 7,850 | 0.81 × 0.64 × 1.67 | Cropped copper spikes, gold hoops, laced leather and a steel hammer |
 | `librarian` | Otto | 5,576 | 0.65 × 0.48 × 1.47 | Round spectacles, bald crown with white tufts, green robe with a gold braid |
@@ -95,6 +95,21 @@ The six human mesh names stay available for selection and inspection. Rotate the
   solver lifts the boot before moving it and locks it again on landing.
   For a hop, the solver measures the front of each boot from sole vertices
   under 4 mm in bind space and pivots about the toe until the boot lifts off.
+- Keep ordinary travel on one stride clock. At keyboard speed the jog already
+  has flight. Shift adds reach, lean and cadence. A walk rises over a planted
+  foot, while a run compresses on it. Tune the `stroll` and `bound` curves in
+  `rig.ts` from mid-support, with the two boots half a cycle apart. Plant the
+  sole in world space through heel and toe roll. On a tight turn the hips
+  drop and the step shortens while the head leads.
+- Solve the knee in the direction of the pelvis during travel. A grounded
+  boot keeps its own heading. Carry the front hem on the actual thigh in
+  pelvis space and clear a crossing heel with both sides of the rear hem.
+  Let cloth spread over the supporting knee in a plain idle. Keep the
+  authored drape for gestures, tools and guarded footwork. Inspect front,
+  side and rear views through a launch, full stride, pivot and stop.
+- Match each build's stride, cadence, bounce and free arm swing. Check both
+  sleeves against the costume and props through launch, turns and stopping.
+  Keep tool timing and guarded footwork on their own original curves.
 - `act()` in `pose.ts` builds every villager and founder gesture. The gaze leads, the
   chest follows and the arms come last, so joints never hit a key together. `settle`
   marks when the arms start back to the person's own stance. Breath and sway stay on

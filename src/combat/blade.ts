@@ -11,9 +11,9 @@ const mint = 0x6ffff3, gold = 0xffbc3b;
  * the trailing hip to the lead boot, then gather the rear foot. */
 export function stance(read: () => Duel): Clip {
   return {
-    dur: Infinity, parts: ["body", "head", "arm_r", "arm_l", "hand_r", "leg_r", "leg_l"], footwork: true, mood: "stern",
+    dur: Infinity, parts: ["body", "head", "arm_r", "arm_l", "hand_r", "hand_l", "leg_r", "leg_l"], footwork: true, mood: "stern",
     fadeIn: .11, fadeOut: .19,
-    pose(t, p, animator) {
+    pose(_t, p, animator) {
       const d = read(), spin = d.state === "spin";
       const { angle, reach: out, guard } = d.swordPose;
       const hurt = d.state === "hurt" ? Math.sin(Math.PI * d.progress) : 0;
@@ -22,9 +22,13 @@ export function stance(read: () => Duel): Clip {
       const bound = Math.sin(Math.PI * step);
       const dx = Math.sin(d.stepAngle), dz = Math.cos(d.stepAngle);
       const { pivot, brace, deflect } = d;
-      const lean = Math.sin(t * 4);
+      const relaxed = (1 - out) * (1 - bound) * (1 - pivot) * (1 - brace) * (1 - deflect);
+      const breath = Math.sin(2.68 * d.time) * relaxed;
+      const stride = (animator.stride ?? 0) * relaxed;
+      const run = d.carryPace * relaxed;
       animator.spin = d.spinAngle;
       const { lead, rear, advance, weight } = d.footwork;
+      animator.rearPlant = advance && !step ? 1 - smooth(rear) : 0;
       // The cut starts with the pelvis. The shoulders catch up while the
       // sword is still accelerating, then the off hand checks the rotation.
       const sweep = d.cut ? d.sweep : advance ? 1 : 0;
@@ -38,7 +42,8 @@ export function stance(read: () => Duel): Clip {
       const brake = spin ? bell((d.progress - .42) / .58) : 0;
       const wind = pivot * d.coil;
       animator.hipTurn = .245 * turn + .26 * drive - .18 * brake - .12 * wind - .12 * deflect;
-      const twist = .08 + .49 * angle * out - .18 * guard + .18 * turn
+      const twist = .08 + .47 * angle * out - .18 * guard + .18 * turn
+        - .065 * stride + .026 * breath
         - .38 * wind + .22 * brake - .21 * deflect + .17 * brace - .26 * dx * bound;
 
       // Subtract the advance already applied by Duel. Both soles stay put
@@ -96,19 +101,28 @@ export function stance(read: () => Duel): Clip {
         + .075 * wind + .1 * brake - .145 * brace + .075 * deflect, twist,
         -.018 - .072 * transfer - .38 * dx * bound + .091 * round - .083 * deflect,
         .022 - .065 * transfer - .038 * pivot + .073 * brake + dx * shift + .057 * brace,
-        -.078 - seat - .033 * weight - .027 * guard - .054 * brace - .031 * deflect + .005 * lean,
+        -.078 - seat - .033 * weight - .027 * guard - .054 * brace - .031 * deflect + .006 * breath,
         .044 * transfer + dz * shift - .066 * brace + .042 * deflect);
       p.add("head", -.08 - .16 * bound - .065 * brake + .08 * brace,
         -.79 * twist + .39 * drive - .24 * brake, -.035 + .16 * dx * bound);
-      p.add("arm_l", -.82 + .84 * out - .36 * guard + .31 * transfer
-        - .41 * wind + .46 * brake + .42 * bound + .24 * deflect,
-        -.28 - .21 * turn + .31 * round, .35 + .32 * out + .15 * Math.abs(turn)
-        - .29 * round + .39 * brake + .28 * bound + .29 * deflect);
+      // Keep the spare hand near the lower ribs, clear of the crossguard.
+      // It opens against the blade's acceleration and catches the landing.
+      const open = out * smooth(angle);
+      p.v.hand_l.set([
+        270 + 68 * out + 54 * turn + 72 * bound + 52 * brake - 48 * guard + 52 * open,
+        685 + 48 * guard + 23 * breath - 64 * out + 87 * wind + 65 * push,
+        203 - 127 * out + 35 * guard - 72 * stride - 85 * run + 95 * wind - 54 * bound - 75 * open,
+        .08 + .35 * out + .23 * bound, -.12, .34, -.16, 1,
+      ]);
+      // Lead the point with the fist. Keep the elbow outside and above
+      // the descending hand, then fold it as the blade comes back up.
+      const hand = angle + direction * .12 * Math.sin(Math.PI * sweep);
+      const clearance = 50 * out * (1 - out);
       p.v.hand_r.set([
-        mix(-334 + guard * 147, -118 + 213 * Math.sin(angle), out) - 58 * wind - 56 * deflect,
-        mix(769 + 11 * lean + 84 * guard, 849 - 47 * Math.sin(angle), out) + 59 * wind - 48 * brace + 64 * deflect,
-        mix(301 + 134 * guard, 315 + 139 * Math.cos(angle), out) - 79 * brace - 126 * bound - 60 * wind,
-        .46 - .21 * guard + .18 * round, .05, -.24, -.12, 1,
+        mix(-279 + 91 * guard - 24 * run + 9 * breath, -147 + 179 * Math.sin(hand), out) - 58 * wind - 25 * deflect,
+        mix(753 + 14 * breath + 123 * guard - 35 * run + 17 * stride, 845 - 65 * Math.sin(hand), out) + 59 * wind - 48 * brace + 23 * deflect,
+        mix(269 + 105 * guard + (54 - 36 * guard) * stride - 92 * run, 321 + 83 * Math.cos(hand), out) + clearance - 67 * brace - 43 * bound - 60 * wind,
+        mix(.26 - .36 * guard, 2.7, out) + .18 * round + .61 * deflect, .05, -.24, -.12, 1,
       ]);
     },
   };
@@ -220,29 +234,63 @@ export class Blade {
     const angle = player.rotation.y + pose.angle + d.spinAngle;
     const axis = new T.Vector3(Math.sin(angle), 0, Math.cos(angle));
     const side = new T.Vector3(axis.z, 0, -axis.x);
-    const wrist = this.grip?.parent;
-    if (this.grip) this.grip.getWorldPosition(root.position).sub(player.position);
-    else root.position.set(-.35, .73, .22).applyQuaternion(player.quaternion);
-
-    // In the exported Founder rig local +Y runs through the curled fingers.
-    // Solve the wrist in the forearm's frame, then use the resulting palm
-    // as the socket. A second pass accounts for the short wrist-to-palm lever.
-    const forward = new T.Vector3();
-    for (let pass = 0; pass < 2; pass++) {
-      const across = T.MathUtils.clamp(-root.position.dot(side) * pose.reach / length, -.64, .64);
-      const rise = Math.sin(pose.lift);
-      forward.copy(axis).multiplyScalar(Math.sqrt(Math.max(0, 1 - across * across - rise * rise)))
-        .addScaledVector(side, across);
-      forward.y = rise;
-      if (this.grip && wrist?.parent) {
-        const local = wrist.parent.getWorldQuaternion(new T.Quaternion()).invert();
-        const palm = new T.Vector3(0, 1, 0).applyQuaternion(this.grip.getWorldQuaternion(new T.Quaternion()));
-        const delta = new T.Quaternion().setFromUnitVectors(palm.applyQuaternion(local), forward.clone().applyQuaternion(local));
-        wrist.quaternion.premultiply(delta);
-        this.grip.getWorldPosition(root.position).sub(player.position);
+    const socket = this.grip;
+    const wrist = socket?.parent, fore = wrist?.parent;
+    const rise = Math.sin(pose.lift);
+    const forward = axis.clone().multiplyScalar(Math.cos(pose.lift));
+    forward.y = rise;
+    const across = side.clone();
+    if (socket && wrist && fore) {
+      // The grip's +Y runs through the curled fingers. Project the forearm
+      // onto the plane of the crossguard to keep the knuckles in line.
+      const shaft = new T.Vector3(0, 1, 0).applyQuaternion(socket.quaternion);
+      const arm = wrist.position.clone().normalize();
+      const local = fore.getWorldQuaternion(new T.Quaternion());
+      const forearm = arm.clone().applyQuaternion(local);
+      const origin = wrist.getWorldPosition(new T.Vector3()).sub(player.position);
+      const along = socket.position.dot(shaft);
+      const radius = socket.position.clone().projectOnPlane(shaft).length();
+      const up = new T.Vector3();
+      // The quillons run across the curled fist. During a cut turn the
+      // whole hand so the thin edge leads. Leave some play at the extremes
+      // of the arc instead of forcing the wrist to twist through a half turn.
+      const gripBank = 1.4;
+      const align = smooth((pose.reach - .38) / .62) * (1 - rise * rise) * (c ? smooth(d.sweep / .21) : 1);
+      let bank = 0;
+      // Start from a straight wrist. The previous solve already includes
+      // the edge bank and must never feed that rotation into the next one.
+      root.position.copy(origin).addScaledVector(forearm, socket.position.length());
+      // Aiming the tip moves the palm by a few cm. Iterate the short lever
+      // in arena space, then pose the skeleton just once.
+      for (let pass = 0; pass < 3; pass++) {
+        const limit = Math.min(.64, Math.abs(Math.cos(pose.lift)));
+        const offset = T.MathUtils.clamp(-root.position.dot(side) * pose.reach / length, -limit, limit);
+        forward.copy(axis).multiplyScalar(Math.sqrt(Math.max(0, 1 - offset * offset - rise * rise)))
+          .addScaledVector(side, offset);
+        forward.y = rise;
+        across.copy(forearm).projectOnPlane(forward).normalize();
+        up.crossVectors(forward, side).normalize();
+        const roll = Math.atan2(across.dot(up), across.dot(side));
+        bank = .83 * Math.sin(roll - gripBank + .16) * align;
+        across.applyAxisAngle(forward, bank);
+        root.position.copy(origin).addScaledVector(across, radius).addScaledVector(forward, along);
       }
+      // Rotate around the forearm's long axis first, leaving only the
+      // remaining bend at the wrist. Neither the elbow nor the cuff shifts.
+      const aim = forward.clone().applyQuaternion(local.invert());
+      const neutral = new T.Quaternion().setFromUnitVectors(socket.position.clone().normalize(), arm);
+      const from = shaft.applyQuaternion(neutral);
+      const a = from.clone().projectOnPlane(arm), b = aim.clone().projectOnPlane(arm);
+      const roll = Math.atan2(arm.dot(new T.Vector3().crossVectors(a, b)), a.dot(b));
+      const twist = new T.Quaternion().setFromAxisAngle(arm, roll);
+      fore.quaternion.multiply(twist);
+      wrist.quaternion.setFromUnitVectors(from, aim.applyQuaternion(twist.invert())).multiply(neutral);
+      wrist.quaternion.premultiply(twist.setFromAxisAngle(aim, bank));
+      across.applyAxisAngle(forward, -gripBank);
+      socket.getWorldPosition(root.position).sub(player.position);
+    } else {
+      root.position.set(-.35, .73, .22).applyQuaternion(player.quaternion);
     }
-    const across = new T.Vector3(forward.z, 0, -forward.x).normalize();
     root.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(across, forward.clone().cross(across), forward));
     steel.emissive.set(ready || c && c.damage > 1 ? gold : mint);
     steel.emissiveIntensity = ready ? 2 : .29 + pose.reach * .74;

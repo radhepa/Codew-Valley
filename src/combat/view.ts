@@ -313,8 +313,16 @@ export class DuelView {
     this.viewYaw += turn(d.yaw - this.viewYaw) * (1 - Math.exp(-playerTime * (committed ? 58 : 26)));
     player.rotation.y = this.viewYaw;
     const pace = Math.hypot(d.velocity.x, d.velocity.z);
-    if (playerTime > 0) anim.update(playerTime, pace);
-    this.blade.draw(d, player);
+    // Spot a threat before turning the feet. Let the gaze settle when
+    // the opponent passes behind the shoulders.
+    const glance = turn(d.watchYaw - this.viewYaw);
+    anim.lookAt(Math.sin(glance) * (1 - smooth((Math.abs(glance) - 1.64) / 1.05)));
+    // The blade poses the wrist and forearm. Leave the whole chain still
+    // on pause, during hit-stop and between fixed steps on fast displays.
+    if (playerTime > 0) {
+      anim.update(playerTime, pace);
+      this.blade.draw(d, player);
+    }
     this.actors.forEach(a => a.draw(camera, t, motionTime, preview, ending));
     this.bolts.forEach((b, i) => {
       const s = d.shots[i];

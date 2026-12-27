@@ -16,7 +16,7 @@ const faces: Record<string, Features> = {
   innkeeper:      { rest: "happy",    lip: 91,  brow: 1354, count: 144 },
   miller:         { rest: "happy",    lip: 106, brow: 1306, count: 144 },
   fisher:         { rest: "sleepy",   lip: 100, brow: 1309, count: 144 },
-  merchant:       { rest: "smug",     lip: 101, brow: 1348, count: 144 },
+  merchant:       { rest: "neutral",  lip: 101, brow: 1367, count: 144 },
   baker:          { rest: "happy",    lip: 97,  brow: 1284, count: 144 },
   smith:          { rest: "thinking", lip: 104, brow: 1344, count: 176 },
   librarian:      { rest: "thinking", lip: 111, brow: 1284, count: 216 },
@@ -284,6 +284,8 @@ export class Face {
     a.tilt = m[2] * side;
     a.open = m[3];
     a.round = Number(mood === "surprised" || mood === "confused");
+    // Myriam rests on a soft, even smile.
+    if (mood === "neutral" && this.id === "merchant") a.curve = 4.6;
     // A conspiratorial smile from Myriam and Chuck, a quieter one from Rook.
     if (mood === "wink" || mood === "proud") {
       if (this.id === "lord_vane" || this.id === "merchant") a.arch += 7 * side;
@@ -440,10 +442,12 @@ export class Face {
     }
     ctx.strokeStyle = ctx.fillStyle = this.ink;
     ctx.lineWidth = 4.8;
+    if (this.id === "merchant") this.fullLips(cx, width, opening);
     if (!opening) {
       this.trace(.38);
+      if (this.id === "merchant") ctx.lineWidth = 2.6;
       ctx.stroke();
-      if (this.lip !== this.ink && centre < 118) {
+      if (this.lip !== this.ink && centre < 118 && this.id !== "merchant") {
         this.trace(.38, 6, false, 9);
         ctx.strokeStyle = this.lip;
         ctx.lineWidth = 3.4;
@@ -471,6 +475,31 @@ export class Face {
       }
     }
     ctx.restore();
+  }
+
+  /** A bow over the top edge and a fuller curve under the bottom one, both closing at the corners. */
+  private fullLips(cx: number, width: number, opening: number) {
+    const ctx = this.skin, line = this.contour;
+    for (const lower of [false, true]) {
+      ctx.beginPath();
+      for (let j = 0; j < 50; j++) {
+        const i = j < 25 ? j : 49 - j;
+        const u = i / 12 - 1, body = 1 - u * u;
+        const edge = line[i * 3 + 1] + line[i * 3 + 2] * ((lower ? 1 : 0) - .38);
+        const out = j < 25 ? 0 : lower ? 4.3 * body ** .8 : -3.3 * body ** .7 + 1.2 * Math.exp(-u * u * 30);
+        ctx.lineTo(2 * (cx + u * (width + .8)), 2 * Math.min(125, edge + out));
+      }
+      ctx.closePath();
+      ctx.fillStyle = lower ? "#dca4cc" : "#c48cbe";
+      ctx.fill();
+    }
+    if (!opening) {
+      ctx.fillStyle = "#ffffff38";
+      ctx.beginPath();
+      ctx.ellipse(2 * cx, 2 * (line[37] + 3.1), width * .5, 1.7, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.fillStyle = this.ink;
   }
 
   /** Follow the top edge outward, then the bottom edge back to the start. */

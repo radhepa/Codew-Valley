@@ -38,8 +38,8 @@ export interface LifeApp {
   partsBuilt(buildingId: string): number;
   /** Open the workbench on a village rune; onSolved runs once its checks pass and the player confirms. */
   openRune(rune: LifeRune, onSolved: () => void): void;
-  /** Add a round HUD button next to Friends/Codex. key is a single letter shortcut. */
-  hudButton(o: { icon: string; title: string; key?: string; onClick: () => void }): HTMLButtonElement;
+  /** Add a HUD tag next to Friends/Codex. key is a single letter shortcut; short names it on touch screens (default: the title's first word). */
+  hudButton(o: { icon: string; title: string; short?: string; key?: string; onClick: () => void }): HTMLButtonElement;
   /** Add (or take) friendship points; shows the heart toast when a heart is gained. */
   befriend(personId: string, points: number): void;
 }

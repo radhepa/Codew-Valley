@@ -10,6 +10,11 @@ const shuffleLength = .51;
 const { sin, cos, min, max, acos, atan2, hypot } = Math;
 const { lerp, clamp, smoothstep } = THREE.MathUtils;
 
+// Blend constraints over a narrow band, matching the slope on either side.
+function softMax(a: number, b: number, width: number) {
+  return max(a, b) + max(0, width - Math.abs(a - b)) ** 2 / (4 * width);
+}
+
 // Evenly spaced control points around one stride, starting with that foot
 // supporting the body. Distances are in metres on the founder, pitch in radians.
 // The heel comes up before the knee passes. The boot starts sweeping back
@@ -23,6 +28,23 @@ const sprint = {
   forward: [-.01, -.231, -.337, -.324, -.294, -.253, -.199, -.144, -.088, -.021, .063, .152, .207, .237, .283, .202],
   rise: [-.002, .009, .123, .136, .168, .202, .23, .227, .198, .164, .13, .109, .094, .072, .09, .003],
   pitch: [0, .069, .73, .98, 1.1, 1.03, .96, .88, .66, .39, .17, .026, -.1, -.14, -.108, -.034],
+};
+
+// The walking heel hangs in front until the weight comes over it.
+// Leave a flat stretch either side of mid-support for the planted sole.
+const stroll = {
+  forward: [0, -.064, -.126, -.188, -.25, -.30, -.242, -.126, -.009, .112, .209, .262, .25, .188, .125, .063],
+  rise: [0, 0, .002, .016, .066, .111, .132, .116, .087, .071, .065, .061, .043, .011, 0, 0],
+  pitch: [0, 0, .017, .121, .385, .612, .671, .52, .32, .14, -.075, -.18, -.16, -.058, 0, 0],
+};
+
+// Free travel. Each curve starts at mid-support, at the point where the
+// ground is moving fastest under the hips. The trailing heel folds up
+// before the knee comes through. The jog and sprint share this timing.
+const bound = {
+  forward: [-.012, -.183, -.317, -.349, -.335, -.284, -.213, -.124, -.027, .084, .192, .256, .294, .312, .298, .177],
+  rise: [-.006, .022, .143, .207, .257, .285, .276, .224, .177, .155, .151, .149, .131, .111, .082, .002],
+  pitch: [0, .137, .79, 1.18, 1.34, 1.31, 1.18, .96, .63, .33, .13, -.035, -.165, -.23, -.16, -.025],
 };
 
 // Periodic cubic B-spline. Position, velocity and acceleration all match at
@@ -171,6 +193,14 @@ export class Motion {
   phase = 0;
   moving = 0;
   run = 0;
+  /** Free locomotion separates the change of gait from the extra reach of a sprint. */
+  travel = false;
+  /** Only a plain resting stance can borrow the side drape of free travel. */
+  idle = false;
+  flight = 0;
+  sprint = 0;
+  bounce = 1;
+  stride = 1;
   cadence = 1;
   speed = 0;
   /** How the character moved over the ground this frame (m, in its own axes) and turned (rad). */
@@ -184,6 +214,8 @@ export class Motion {
   spin = 0;
   /** Additional pelvis yaw independent of the chest's final orientation. */
   hipTurn = 0;
+  /** Keep the trailing boot on its landing spot until the recovery step. */
+  rearPlant = 0;
   /** Size of the shifts of weight, and breaths per second. */
   shift = 1;
   // Foot placement changes discretely when the weight is on the far hip.
@@ -259,6 +291,7 @@ export class HumanRig {
   // turn, the head leading it, and what trails behind (head, coat)
   private pace = 0;
   private surge = new Spring(13, .55);
+  private pivot = new Spring(28, .85);
   private bank = new Spring(12, .6);
   private lead = new Spring(16, .8);
   private nod = new Spring(13, .45);
@@ -292,8 +325,12 @@ export class HumanRig {
     const yawRate = dt > 0 ? clamp(m.turn / dt, -14, 14) : 0;
     this.pace += (speed - this.pace) * (1 - Math.exp(-dt * 4.2));
     const surge = this.surge.to(clamp((speed - this.pace) * .06, -.36, .36), dt);
-    const bank = this.bank.to(clamp(-speed * yawRate * .012, -.26, .26), dt);
-    const lead = this.lead.to(clamp(yawRate * .05, -.4, .4), dt);
+    // A fast reversal passes through zero speed. Stay loaded while
+    // changing support, with the gaze arriving ahead of the hips.
+    const movingTurn = m.travel && moving > 0;
+    const pivot = this.pivot.to(movingTurn ? smoothstep(Math.abs(yawRate), 4, 12) : 0, dt);
+    const bank = this.bank.to(clamp(-speed * yawRate * .012, -.26, .26), dt, movingTurn ? 19 : 12);
+    const lead = this.lead.to(clamp(yawRate * .05, -.4, .4), dt, movingTurn ? 32 : 16);
     this.root.rotate(0, m.spin);
     const twist = b[1];
     const lean = b[0] + surge, tilt = b[2] + bank;
@@ -304,14 +341,19 @@ export class HumanRig {
     // Weight is outside the keyed pose. Ease it separately so opening
     // and closing dialogue never snaps the pelvis back to centre.
     const rest = (this.support.to(m.weight, dt) + .22 * Math.tanh(2.4 * sin(time * .52)) * m.shift) * still;
-    const sway = -lerp(.023, .012, run) * side * moving + .044 * rest;
+    const running = m.travel ? moving * m.flight : 0;
+    const sway = -lerp(.023, .012, run) * side * moving + .044 * rest - .014 * running * cos(phase - .3);
     // The pelvis leads, the chest counter-rotates and the gaze settles last.
-    const yaw = -lerp(.085, .134, run) * stride * moving + twist * .18 + .063 * rest + m.hipTurn;
+    const yaw = -lerp(.085, .134, run) * stride * moving + twist * .18 + .063 * rest + m.hipTurn
+      - .093 * running * sin(phase + .38) - (movingTurn ? .48 * lead * moving : 0);
     const roll = -.045 * side * moving + tilt * .21 + .05 * rest;
     // Walking vaults over the stance foot. Running compresses into support
     // and reaches its high point during the subsequent flight.
-    const bob = lerp(-.035 + .016 * cos(phase * 2 + .2), -.036 - .03 * cos(phase * 2 - .27), run);
+    const vault = -.035 + .016 * cos(phase * 2 + .2);
+    const flight = -.041 - (.041 + .007 * m.sprint) * m.bounce * cos(phase * 2 - .16);
+    const bob = m.travel ? lerp(vault, flight, m.flight) : lerp(vault, -.036 - .03 * cos(phase * 2 - .27), run);
     let lift = b[4] + size * (lerp(-.014 + .0025 * breath, bob, moving) - .13 * Math.abs(surge) - .08 * Math.abs(bank));
+    if (m.travel) lift -= .024 * size * moving * pivot;
     let hipX = b[3] + size * (sway - .2 * bank);
     const hipZ = b[5] + size * .24 * surge;
 
@@ -344,10 +386,13 @@ export class HumanRig {
     lift += this.drop.to(max(short, -.3 * this.hipY), dt);
 
     // The whole trunk tips from the hip joints, not just the back.
-    this.undoHips.setFromEuler(e.set(lean * .3, yaw, roll));
+    // Let the pelvis rock back under a running trunk. Return the angle
+    // at the spine so the eyes and shoulders still drive forward.
+    const pitch = .096 * running;
+    this.undoHips.setFromEuler(e.set(lean * .3 - pitch, yaw, roll));
     this.hips.turn(this.undoHips);
     this.hips.offset(hipX, lift, hipZ);
-    this.spine.rotate(lean * .37, (twist - yaw) * .44 - lead * .12, (tilt - roll) * .54);
+    this.spine.rotate(lean * .37 + pitch, (twist - yaw) * .44 - lead * .12, (tilt - roll) * .54);
     this.chest.rotate(lean * .33 + .012 * breath, (twist - yaw) * .56 - lead * .1, (tilt - roll) * .46 - .03 * rest);
     this.chest.offset(0, .011 * size * breath * still, .007 * size * breath * still);
     // The head trails the body when it dips or rears, and looks into a turn first.
@@ -366,7 +411,7 @@ export class HumanRig {
     this.swish.to(clamp(-yawRate * .007, -.05, .05), dt);
     for (const l of this.legs) {
       this.bendArm(l, p, dt, m, size, breath, surge);
-      this.bendLeg(l, size, hipX, lift, hipZ, still);
+      this.bendLeg(l, size, hipX, lift, hipZ, still, yaw, m);
     }
   }
 
@@ -377,16 +422,29 @@ export class HumanRig {
     const span = this.hipY - l.foot.rest.y;
     const legPhase = m.phase + (l.sign === 1 ? Math.PI : 0);
     const cycle = legPhase * walk.forward.length / tau;
-    const weight = moving * this.strideLength;
+    const weight = moving * this.strideLength * (m.travel ? 1 - .39 * this.pivot.x : 1);
     const long = l.hem.rest.y < this.hipY * .755;
-    let rise = lerp(strideCurve(walk.rise, cycle), strideCurve(sprint.rise, cycle), run);
-    const low = rise < .014 && cos(legPhase) > 0;
-    // A long skirt limits the height of the leading knee in late swing.
-    if (long) rise *= 1 - .25 * run * max(0, cos(legPhase - 4.1)) ** 4;
+    let rise: number, low: boolean, forward: number;
+    if (m.travel) {
+      const reach = .94 + .13 * m.sprint;
+      forward = lerp(strideCurve(stroll.forward, cycle), reach * m.stride * strideCurve(bound.forward, cycle), m.flight);
+      // Keep a long skirt over the leading knee during recovery.
+      const tuck = long ? 1 - .3 * max(0, cos(legPhase - 3.8)) ** 2 : 1;
+      rise = lerp(strideCurve(stroll.rise, cycle), strideCurve(bound.rise, cycle) * reach * tuck, m.flight);
+      l.pitch = weight * lerp(strideCurve(stroll.pitch, cycle), strideCurve(bound.pitch, cycle), m.flight);
+      // Judge support from the sole. The ankle rises ahead of toe-off.
+      low = cos(legPhase) > -.29 && rise - .124 * max(0, l.pitch) < lerp(.031, .018, m.flight);
+    } else {
+      forward = lerp(strideCurve(walk.forward, cycle), strideCurve(sprint.forward, cycle), run);
+      rise = lerp(strideCurve(walk.rise, cycle), strideCurve(sprint.rise, cycle), run);
+      low = rise < .014 && cos(legPhase) > 0;
+      if (long) rise *= 1 - .25 * run * max(0, cos(legPhase - 4.1)) ** 4;
+      l.pitch = weight * lerp(strideCurve(walk.pitch, cycle), strideCurve(sprint.pitch, cycle), run);
+    }
     l.rise = weight * size * rise;
-    l.pitch = weight * lerp(strideCurve(walk.pitch, cycle), strideCurve(sprint.pitch, cycle), run);
-    // A keyed step already accounts for the actor's advance. Ground tracking
-    // would count it twice, then take a corrective step in the middle of a cut.
+    // Carry the spot on the ground along: the character moved and turned, the ground did not.
+    const c = cos(m.turn), s = sin(m.turn);
+    const x = l.x * c - l.z * s - m.dx, z = l.x * s + l.z * c - m.dz, yaw = l.yaw - m.turn;
     if (m.footwork) {
       const gait = moving * (1 - leg[2]);
       const forward = gait * Math.abs(this.travelZ);
@@ -399,8 +457,13 @@ export class HumanRig {
       const sidePhase = this.shufflePhase + (l.sign === 1 ? Math.PI : 0);
       const phase = (sidePhase % tau) / tau;
       const lateral = shuffleLength * (smoothstep(phase, .165, .835) - phase);
-      l.x = l.thigh.rest.x + leg[3] * (1 - .58 * forward - .34 * gait * across)
-        + lateral * size * gait * this.travelX;
+      // Finish a shuffle in two beats. Land the moving boot before
+      // lifting the support foot to reclaim the full width of the guard.
+      const landing = m.speed <= .1 && across > .6 && moving > 0;
+      const airborne = cos(sidePhase) < 0;
+      const settle = landing ? smoothstep(moving, airborne ? .46 : 0, airborne ? 1 : .46) : moving;
+      const adjustment = lateral * size * this.travelX - .34 * leg[3] * across;
+      l.x = l.thigh.rest.x + leg[3] * (1 - .58 * forward) + adjustment * settle * (1 - leg[2]);
       l.z = leg[5] * (1 - forward) + stride * this.travelZ;
       l.yaw = leg[1] * (1 - .65 * forward) + .22 * gait * this.travelX;
       // Rotate on the ball of the planted foot. Carry the ankle around
@@ -415,48 +478,72 @@ export class HumanRig {
       }
       // Sideways and retreating guards shuffle low. The opposite leg
       // supports the weight throughout, without the airborne part of a jog.
-      const clearance = .074 * weight * size * max(0, -lerp(cos(legPhase), cos(sidePhase), across)) ** 2;
+      let clearance = .074 * weight * size * max(0, -lerp(cos(legPhase), cos(sidePhase), across)) ** 2;
+      if (landing) {
+        const lift = min(.045 * size, Math.abs(adjustment) * .45);
+        clearance = max(clearance * settle, lift * 4 * settle * (1 - settle));
+      }
       l.rise = lerp(l.rise, clearance, shuffle) * (1 - leg[2]) + leg[4];
       l.pitch = l.pitch * (1 - leg[2]) * this.travelZ * (1 - .77 * shuffle) + leg[0];
       l.roll = 0;
       l.step = -1;
       l.held = l.rise < .004;
       l.spent = false;
-      this.track(l, l.x, l.z, l.yaw, dt);
+      // A fading stride can pull the rear boot across the floor during
+      // wind-up. Keep its ground contact if the stance is within reach,
+      // then release the offset as the boot steps forward.
+      const plant = l.side === "l" ? m.rearPlant : 0;
+      if (plant === 1 && l.rise < .018 * size && x > 0 && Math.abs(yaw - leg[1]) < .7
+        && hypot(x - l.thigh.rest.x - leg[3], z - leg[5]) < .24 * size) {
+        l.offX.drag(x - l.x, dt);
+        l.offZ.drag(z - l.z, dt);
+        l.offYaw.drag(yaw - l.yaw, dt);
+      } else if (!plant || plant === 1) {
+        this.track(l, l.x, l.z, l.yaw, dt);
+      }
+      l.x += plant * l.offX.x;
+      l.z += plant * l.offZ.x;
+      l.yaw += plant * l.offYaw.x;
       return;
     }
     // where the stride and the pose would like the foot
     const easeOut = (1 - moving) * size;
     const wantX = l.thigh.rest.x * (1 - .3 * run * moving) + span * sin(leg[2]) + l.sign * Math.abs(m.stance) * .024 * easeOut;
-    const wantZ = weight * size * lerp(strideCurve(walk.forward, cycle), strideCurve(sprint.forward, cycle), run) - span * sin(leg[0]) + (m.stance * l.sign > 0 ? m.stance * l.sign * .085 * easeOut : 0);
+    const wantZ = weight * size * forward - span * sin(leg[0]) + (m.stance * l.sign > 0 ? m.stance * l.sign * .085 * easeOut : 0);
     // Up on the toes first, turning about the ball of the foot, then off the ground.
     const air = max(0, hop - .012 * size);
     l.rise += leg[4];
     l.pitch += leg[4] * 3 / size;
     l.roll = 0;
-    if (air > 0) {
+    const rolling = m.travel && !leg[4];
+    if (air > 0 || (rolling && l.pitch > 0)) {
       const ball = l.toe.rest.z - l.foot.rest.z, high = l.foot.rest.y - l.toe.rest.y;
-      const tip = .55 * (1 - Math.exp(-air / (.5 * ball)));
+      const tip = air > 0 ? .55 * (1 - Math.exp(-air / (.5 * ball))) : l.pitch;
       // The toes counter-rotate 62% of the ankle pitch. During takeoff
       // and landing keep the outer edge of the boot on its ground mark.
       const ahead = max(0, l.front - l.toe.rest.z), toePitch = tip * .38;
       const lift = ball * sin(tip) - high * (1 - cos(tip))
         + ahead * sin(toePitch) - l.toe.rest.y * (1 - cos(toePitch));
-      l.rise += max(air, lift);
       l.roll = ball * (1 - cos(tip)) + high * sin(tip)
         + ahead * (1 - cos(toePitch)) + l.toe.rest.y * sin(toePitch);
-      l.pitch += tip;
+      if (air > 0) {
+        l.rise += max(air, lift);
+        l.pitch += tip;
+      } else {
+        l.roll *= 1 - smoothstep((l.rise - lift) / size, .008, .063);
+        l.rise = max(l.rise, lift);
+      }
+    } else if (rolling) {
+      l.roll = l.foot.rest.y * sin(l.pitch);
     }
 
-    // carry the spot on the ground along: the character moved and turned, the ground did not
-    const c = cos(m.turn), s = sin(m.turn);
-    const x = l.x * c - l.z * s - m.dx, z = l.x * s + l.z * c - m.dz, yaw = l.yaw - m.turn;
     const grounded = air < .05 * size && leg[4] < .004;
-    const contact = grounded && (moving < .35 || low);
+    const standing = m.travel ? moving < .35 && m.speed < .1 : moving < .35;
+    const contact = grounded && (standing || low);
     if (!contact) l.spent = l.held = false;
     if (l.step >= 0) {
       // A step in place: lift, swing over, set down.
-      if (moving > .35 || !grounded) l.step = -1;
+      if (!standing || !grounded) l.step = -1;
       else {
         const fx = l.fromX * c - l.fromZ * s - m.dx, fz = l.fromX * s + l.fromZ * c - m.dz;
         l.fromX = fx;
@@ -491,11 +578,14 @@ export class HumanRig {
       l.yaw = yaw;
       this.track(l, wantX, wantZ, leg[1], dt);
       const off = hypot(l.offX.x, l.offZ.x);
-      if (moving >= .35) {
-        // the leg ran out: let the foot go early rather than drag it
-        if (off > .3 * size || Math.abs(l.offYaw.x) > .9) {
+      if (!standing) {
+        // Release before the knee locks, even when the character has
+        // accelerated faster than the clock of the outgoing step.
+        const extended = m.travel && (z + l.roll < -.24 * size || Math.abs(x - wantX) > .063 * size || Math.abs(yaw) > .34);
+        if (extended || off > .3 * size || Math.abs(l.offYaw.x) > .9) {
           l.held = false;
           l.spent = true;
+          if (m.travel && extended) l.offX.v = 0;
         }
         return;
       }
@@ -509,8 +599,9 @@ export class HumanRig {
       }
       return;
     }
-    l.x = wantX + l.offX.to(0, dt);
-    l.z = wantZ + l.offZ.to(0, dt);
+    const release = m.travel ? 24 + 13 * m.flight : 19;
+    l.x = wantX + l.offX.to(0, dt, release);
+    l.z = wantZ + l.offZ.to(0, dt, release);
     l.yaw = leg[1] + l.offYaw.to(0, dt);
     if (contact && !l.spent) l.held = true;
   }
@@ -551,11 +642,13 @@ export class HumanRig {
     const raised = clamp((-ax + Math.abs(az) - .48) * .64, 0, 1);
     const pump = -sign * sin(phase + .42);
     const overhead = smoothstep(-ax, 1.7, 2.6);
-    const flex = .19 + .03 * breath + raised * .76 + moving * (.18 + .12 * run + .16 * pump);
+    const free = m.travel && !carry && !cane && !tool && !aimed ? moving * m.flight : 0;
+    const flex = .19 + .03 * breath + raised * .76 + moving * (.18 + .12 * run + .16 * pump)
+      + free * (.39 + .17 * m.sprint + .13 * pump - .32 * raised);
     // Small delays distinguish shoulder, forearm and wrist even on sharp key changes.
     const bend = l.flex.to(cane ? .045 : carry ? min(flex, .46) : tool ? flex * .33 : lerp(flex, .23, overhead), dt);
     const flop = clamp(-l.ax.v * .02, -.35, .35);
-    const wrist = l.wrist.to(level ? .56 * bend - clamp(a[0] + b[0], -.76, .65) :
+    const wrist = l.wrist.to(level ? .56 * bend - clamp(a[0] + b[0], -.76, cane && m.travel ? .42 : .65) :
       carry ? .48 * bend : tool ? .12 * bend : raised * .24 + flop, dt);
     const shrug = sign * (.16 * raised + .023 * moving * pump) + sign * .039 * breath * (1 - moving);
     l.collar.rotate(0, .03 * pump * moving, shrug);
@@ -566,10 +659,18 @@ export class HumanRig {
     const separation = this.id === "baker"
       ? max(margin * (1 - raised), .18 * smoothstep(ax, .15, .64), .33 * smoothstep(-b[4], .01, .065))
       : margin * (1 - raised);
-    const spread = sign * (level ? clamp(sign * az, cane ? .13 : tackle ? .19 : .15, .29) :
+    // The braid hangs down over the upper arms. Keep the back swing
+    // out beside it, and take the baker's hand around the apron on release.
+    const braid = this.id === "herbalist" && m.travel ? moving : 0;
+    const apron = (this.id === "baker" || this.id === "miller") && side === "l" && m.travel ? moving * (1 - moving) : 0;
+    const room = this.id === "smith" ? (side === "r" ? .39 : .32) : braid ? .36 : rod ? .29 : tackle ? .26 : book ? .36 : 0;
+    const spread = sign * max(m.travel ? moving * room : 0,
+      level ? clamp(sign * az, cane ? .13 : tackle ? .19 : .15, .29) :
       max(separation, .84 * overhead, min(rod ? .42 : 1.78, sign * az)));
     const drive = carry || tool || cane ? 0 : moving * run;
-    l.upper.rotate(ax + bend * (.43 - .07 * drive), ay * (1 - .89 * overhead), spread - shrug * .7);
+    const back = smoothstep(ax, -.45, .26) * braid;
+    l.upper.rotate(ax + bend * (.43 - .07 * drive) - back * (.58 + .26 * smoothstep(ax, .3, .77)), ay * (1 - .89 * overhead),
+      spread - shrug * .7 + sign * (.21 * back + 1.42 * apron));
     l.fore.rotate(-bend, 0, -sign * drive * (.14 + .1 * pump));
     // Turn the rod out past the brim when the elbow rises.
     l.hand.rotate(wrist, 0, level ? -spread * .94 : rod ? .23 : sign * raised * .11);
@@ -683,45 +784,98 @@ export class HumanRig {
     l.hand.blend(qc.setFromEuler(e.set(pitch, twist * .5, roll)), weight);
   }
 
-  private bendLeg(l: Limb, size: number, hipX: number, lift: number, hipZ: number, still: number) {
+  private bendLeg(l: Limb, size: number, hipX: number, lift: number, hipZ: number, still: number, yaw: number, m: Motion) {
+    const { travel, idle } = m;
     const span = this.hipY - l.foot.rest.y;
     const long = l.hem.rest.y < this.hipY * .755;
-    // from the hip joint to the ankle, seen from the side the foot points to
+    // A planted boot keeps its heading during a pivot. Aim the kneecap
+    // with the pelvis, then take up the difference at the ankle.
     va.copy(l.thigh.rest).sub(this.hips.rest).applyQuaternion(this.undoHips);
     const x = l.x - hipX - this.hips.rest.x - va.x, z = l.z + l.roll - hipZ - this.hips.rest.z - va.z;
-    const c = cos(l.yaw), s = sin(l.yaw);
-    const out = x * c - z * s, forward = x * s + z * c;
-    const deep = max(.07, va.y + this.hips.rest.y + lift - l.foot.rest.y - l.rise);
+    const free = travel ? 1 - still : 0;
+    const steer = smoothstep(free, 0, .24);
+    const sideStep = x * cos(yaw) - z * sin(yaw);
+    const inward = clamp((sideStep - clamp(sideStep, -.054 * size, .054 * size)) / size * 1.6, -.2, .2);
+    const pole = lerp(l.yaw, yaw - inward, steer);
+    const c = cos(pole), s = sin(pole);
+    const side = x * c - z * s;
+    const width = .036 * size;
+    const out = lerp(side, width * Math.tanh(side / width), free * smoothstep(l.rise / size, .03, .11));
+    const forward = x * s + z * c;
+    let deep = max(.07, va.y + this.hips.rest.y + lift - l.foot.rest.y - l.rise);
+    if (travel) {
+      // Start opening the shin as the boot passes below the hip.
+      // Approximate the arc about a raised knee by a parabola so the
+      // heel can enter it smoothly. Never shorten the forward reach.
+      const limit = 1.119; // about 64 degrees from vertical
+      const r = .5 * span;
+      const foot = forward - r * sin(limit);
+      const low = r * (1 + cos(limit)) - .42 * foot * foot / r;
+      const tip = max(0, l.pitch) * .132 * size;
+      const room = max(0, l.rise - tip - .024 * size);
+      // A long robe needs room for the folded boot on the backswing.
+      const depth = lerp(.222, .143, smoothstep(l.hem.rest.y / this.hipY, .635, .755));
+      const heel = (depth + .06 * smoothstep(l.pitch, .2, .8)) * size;
+      const lower = softMax(low, heel, .064);
+      const correction = softMax(0, lower - deep, .046);
+      deep += max(heel - deep, min(room, correction)) * free;
+    }
     const tilt = atan2(out, deep), fall = hypot(out, deep);
     // Soften the last few percent of extension. The slope of acos tends to
     // infinity at a locked knee, which used to pop the leg within one frame.
     const reachRatio = hypot(fall, forward) / span;
-    const half = acos(reachRatio < .97 ? reachRatio : .97 + .028 * (1 - Math.exp((.97 - reachRatio) / .028)));
+    const soft = travel ? .97 - .052 * (1 - still) : .97;
+    const half = acos(reachRatio < soft ? reachRatio : soft + (.998 - soft) * (1 - Math.exp((soft - reachRatio) / (.998 - soft))));
     const reach = atan2(-forward, fall);
-    qa.setFromEuler(e.set(reach - half, l.yaw, 0));
+
     // the hip joint lets the leg out sideways before it swings
     qb.setFromAxisAngle(va.set(0, 0, 1), tilt);
-    qa.setFromAxisAngle(vb.set(0, 1, 0), l.yaw).multiply(qb).multiply(qc.setFromAxisAngle(vc.set(1, 0, 0), reach - half));
+    qa.setFromAxisAngle(vb.set(0, 1, 0), pole).multiply(qb).multiply(qc.setFromAxisAngle(vc.set(1, 0, 0), reach - half));
     l.thigh.turn(qa.premultiply(qc.copy(this.undoHips).invert()));
+    va.set(0, -.5 * span, 0).applyQuaternion(qa);
+    const knee = atan2(va.z, -va.y);
     // The softened knee loses a few mm near extension. Distribute that
     // residual along both segments so a planted sole really stays put.
-    const correction = still * .5 * span * (1 - reachRatio / cos(half));
+    const plant = travel ? max(still, 1 - smoothstep(l.rise / size, .01, .064))
+      : max(still, l.side === "l" ? m.rearPlant : 0);
+    const residual = 1 - reachRatio / cos(half);
+    const correction = plant * .5 * span * (travel ? max(-.06, residual) : residual);
     l.shin.offset(0, correction, 0);
     l.foot.offset(0, correction, 0);
     l.shin.rotate(2 * half);
     // the sole stays flat on the ground whatever the leg does
-    qa.setFromAxisAngle(vc, -reach - half).multiply(qb.invert()).multiply(qc.setFromAxisAngle(vc, l.pitch));
+    qa.setFromAxisAngle(vc, -reach - half).multiply(qb.invert());
+    if (travel) qa.multiply(qc.setFromAxisAngle(vb, l.yaw - pole));
+    qa.multiply(qc.setFromAxisAngle(vc, l.pitch));
     l.foot.turn(qa);
     l.toe.rotate(-l.pitch * .62);
-    // A tunic slides forward over the knee. A robe also lifts at its edge.
+    // Use the actual thigh in pelvis space, including lean and bank.
+    // Let the leading panel ride up and spread where the knee pushes.
+    // Keep the original drape for authored gestures and footwork.
     const push = span * .5 * max(0, sin(half - reach) - (long ? .22 : .44));
-    l.hem.offset(0, push * (long ? .76 : .49), push * (long ? 1.76 : 1.68));
+    const front = smoothstep(knee, .06, 1.345);
+    const drop = this.hipY * 1.14 - l.hem.rest.y;
+    const liftEdge = min(.106 * size, drop * .31) * front;
+    l.hem.rotate(.07 * front * free);
+    const flare = idle || travel ? max(0, va.x * l.sign - .038 * size) * 1.55 * l.sign : 0;
+    l.hem.offset(flare, lerp(push * (long ? .76 : .49), liftEdge, free),
+      lerp(push * (long ? 1.76 : 1.68), min(.222 * size + .53 * max(0, drop - .28 * size), .91 * drop) * front, free));
     // The back of a skirt swings from the waist with the thigh, so the cloth keeps its length.
     // A heel kicked up as high as the edge pushes it out further.
-    const drop = this.hipY * 1.14 - l.hem.rest.y;
     const heel = clamp((.07 * size - l.z + l.trail.rest.z) / drop, 0, .8) * smoothstep(l.rise / l.hem.rest.y, .25, .65);
     const swing = min(1.05, max(0, reach - half, Math.asin(heel)) + this.coat.x * size * 1.5 / drop);
-    l.trail.offset(this.swish.x * size, drop * (1 - cos(swing)), -drop * sin(swing));
+    const boot = clamp((.095 * size - l.z + l.trail.rest.z) / drop, 0, .8)
+      * smoothstep(l.rise / l.hem.rest.y, .04, .4);
+    const back = lerp(swing, min(.96, max(-knee, Math.asin(boot)) + this.coat.x * size / drop), free);
+    // When a boot crosses the centre line, both halves of the rear
+    // panel have to clear the heel.
+    const across = smoothstep(-side * l.sign / size, .04, .13);
+    const other = this.legs[l.sign > 0 ? 0 : 1];
+    const crossing = smoothstep((other.thigh.rest.x + hipX - other.x) * other.sign / size, .042, .105)
+      * smoothstep(-other.z / size, .142, .27);
+    const tail = free * max(0, drop - .2 * size) * (.13 * smoothstep(boot, .1, .68)
+      + .55 * across * smoothstep(-knee, .08, .62) + .4 * crossing);
+    l.trail.offset(this.swish.x * size + flare, drop * (1 - cos(back)) * (1 - .26 * free), -drop * sin(back) - tail);
   }
 }
 

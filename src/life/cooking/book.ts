@@ -1,3 +1,4 @@
+import { itemSprite } from "../../ui/sprites.ts";
 import { icon } from "../../ui/icons.ts";
 import { el, esc, md } from "../../ui/md.ts";
 import { itemIcon } from "../bagbook.ts";
@@ -51,8 +52,8 @@ export function recipeBook(o: BookOpts): HTMLElement {
   const known = cookSave().known.length;
   const root = el(`<div class="sheet modal cook-book" role="dialog" aria-label="${st ? esc(st.name) : "Recipe book"}">
     <div class="modal-head">
-      <span class="mark">${ico(st && st.vessels[0] === "oven" ? OVEN_ICON : POT_ICON)}</span>
-      <div class="titles"><div class="eyebrow">${st ? esc(st.eyebrow) : `${known} of ${RECIPES.length} recipes learned`}</div><h2>${st ? esc(st.name) : "Recipe Book"}</h2></div>
+      <span class="mark">${itemSprite(st && st.vessels[0] === "oven" ? "bread_loaf" : "bram_stew")}</span>
+      <div class="titles"><h2>${st ? esc(st.name) : "Recipe Book"}</h2><div class="eyebrow">${st ? esc(st.eyebrow) : `${known} of ${RECIPES.length} recipes learned`}</div></div>
       <button class="close" aria-label="Close">${icon("close")}</button>
     </div>
     <div class="cook-tabs" role="tablist"></div>
@@ -89,11 +90,12 @@ export function recipeBook(o: BookOpts): HTMLElement {
     for (const v of vessels) {
       const n = RECIPES.filter((r) => r.vessel === v);
       const k = n.filter((r) => knows(r.id)).length;
-      const b = el<HTMLButtonElement>(`<button class="cook-tab${v === vessel ? " on" : ""}" role="tab">${ico(VESSEL[v].icon)}<span>${VESSEL[v].name}</span><span class="cnt">${k}/${n.length}</span></button>`);
+      const b = el<HTMLButtonElement>(`<button class="cook-tab${v === vessel ? " on" : ""}" role="tab" aria-selected="${v === vessel}">${ico(VESSEL[v].icon)}<span>${VESSEL[v].name}</span><span class="cnt">${k}/${n.length}</span></button>`);
       b.addEventListener("click", () => {
         vessel = v;
         drawTabs();
         drawCards();
+        tabs.querySelector<HTMLElement>(".on")!.focus();
       });
       tabs.append(b);
     }

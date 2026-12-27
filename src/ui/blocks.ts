@@ -17,7 +17,7 @@ export function renderBlocks(blocks: CodexBlock[], runner: PythonRunner): HTMLEl
       const btn = el<HTMLButtonElement>(`<button class="try" title="Run this example with real Python">${TRY}</button>`);
       pre.append(btn);
       root.append(pre);
-      const label = el(`<div class="out-label">${b.err ? "Result" : "Output"}</div>`);
+      const label = el(`<div class="out-label">${b.err ? "Example result" : "Example output"}</div>`);
       const out = el(`<pre class="out${b.err ? " err-out" : ""}">${esc(b.err ? `${b.err} (an error)` : (b.out ?? ""))}</pre>`);
       if (b.out !== undefined || b.err) root.append(label, out);
       btn.addEventListener("click", async () => {

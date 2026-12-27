@@ -7,6 +7,8 @@ import { lifeSave } from "../life/save.ts";
 import { store } from "../state.ts";
 import { el } from "../ui/md.ts";
 import { CENTRE, yard } from "./yard.ts";
+import { icon } from "../ui/icons.ts";
+import { itemSprite } from "../ui/sprites.ts";
 import { TRIALS } from "./roster.ts";
 import { CHARGE, Duel, HEARTS, STEP_COOLDOWN, type Action } from "./duel.ts";
 import { stance } from "./blade.ts";
@@ -15,14 +17,7 @@ import "./trials.css";
 
 reserveArea({ x: CENTRE.x, z: CENTRE.z, hw: 6.45, hd: 6.6 });
 
-const sword = `<svg class="trial-sword" aria-hidden="true" viewBox="0 0 20 20" shape-rendering="crispEdges">
-  <g transform="rotate(45 10 10)">
-    <path fill="#182035" d="M9 -1h2v2h2v12h2v3h-3v5H8v-5H5v-3h2V1h2z"/>
-    <path fill="#efffff" d="M9 0h2v2h1v11H8V2h1z"/>
-    <path fill="#77c4da" d="M10 2h2v11h-2z"/>
-    <path fill="#ffc44d" d="M5 12h2v1h6v-1h2v3H5zM9 15h2v5H9z"/>
-    <path fill="#1a9994" d="M9 13h2v2H9z"/>
-  </g></svg>`;
+const sword = itemSprite("ui_sword", "trial-sword");
 
 const record = () => lifeSave("sword", () => ({ marks: [] as number[] }));
 const controls = `<div class="blade-keys"><span><kbd>WASD</kbd> Move</span>
@@ -84,7 +79,7 @@ export const SWORD: LifeSystem = {
         const mark = marks[trial] || 0;
         if (mode === "select") {
           root.innerHTML = `
-            <header class="plate"><div class="eyebrow">Guild grounds</div><h2>Sword trials</h2>
+            <header class="plate"><h2>Sword trials</h2><div class="eyebrow">Guild grounds</div>
               <div class="marks" aria-label="${marks.filter(Boolean).length} of ${TRIALS.length} trials cleared">
                 ${TRIALS.map((v, i) => `<button class="${i === trial ? "selected " : ""}m${marks[i] || 0}" data-index="${i}" title="${number(i)} · ${v.name}" aria-label="${v.name}"></button>`).join("")}
               </div>
@@ -93,25 +88,25 @@ export const SWORD: LifeSystem = {
             <section class="plate matchup">
               <div class="foes">${foes.map(f => f.name).join(" &nbsp; · &nbsp; ")}</div>
               <div class="bout-switch">
-                <button class="btn rune" data-cmd="prev" aria-label="Previous trial">‹</button>
-                <div><div class="eyebrow">Trial ${number(trial)} / ${TRIALS.length}${mark === 2 ? " · Flawless" : mark === 1 ? " · Cleared" : ""}</div><h1>${name}</h1></div>
-                <button class="btn rune" data-cmd="next" aria-label="Next trial">›</button>
+                <button class="btn line" data-cmd="prev" aria-label="Previous trial">${icon("arrow", "back")}</button>
+                <div><h1>${name}</h1><div class="eyebrow">Trial ${number(trial)} / ${TRIALS.length}${mark === 2 ? " · Flawless" : mark === 1 ? " · Cleared" : ""}</div></div>
+                <button class="btn line" data-cmd="next" aria-label="Next trial">${icon("arrow")}</button>
               </div>
               <p>${hint}</p>
               ${controls}
-              <button class="btn gold" data-cmd="fight">${sword} Begin trial <kbd>Enter</kbd></button>
+              <button class="btn rune" data-cmd="fight">${sword} Begin trial <kbd>Enter</kbd></button>
             </section>`;
         } else if (mode === "fight") {
           root.innerHTML = `<div class="hurt-edge"></div>
             <header class="plate">
               <div class="eyebrow">${number(trial)} · ${name}</div>
-              <div class="trial-health">${'<i class="px px-heart full"></i>'.repeat(HEARTS)}</div>
+              <div class="trial-health">${itemSprite("ui_heart", "life full").repeat(HEARTS)}</div>
               <div class="step-meter" title="Dodge recovery"><i></i></div>
             </header>
             <button class="plate trial-exit" data-cmd="pause">Pause <kbd>Esc</kbd></button>
             <div class="blade-prompt" role="status"></div>
             <footer class="plate">${controls}</footer>`;
-          hearts = Array.from(root.querySelectorAll(".px-heart"));
+          hearts = Array.from(root.querySelectorAll(".life"));
           meter = root.querySelector(".step-meter i")!;
           message = root.querySelector(".blade-prompt")!;
           updateHud();
@@ -119,13 +114,12 @@ export const SWORD: LifeSystem = {
           const pause = mode === "pause", won = duel.result === "won";
           const title = pause ? "Paused" : won ? duel.hp === HEARTS ? "Flawless!" : "Trial cleared" : "Take a breather";
           root.innerHTML = `<section class="plate blade-result">
-            <div class="eyebrow">Trial ${number(trial)} · ${name}</div>
-            <h1>${title}</h1>
+            <h1>${title}</h1><div class="eyebrow">Trial ${number(trial)} · ${name}</div>
             <p>${pause || !won ? hint : prize}</p>
             ${pause ? `<p>Click to aim a cut. Hold right-click or K to block. Raise your blade just before impact to parry, then press J to counter.</p>${controls}` : ""}
             <div class="trial-options">
-              <button class="btn gold" data-cmd="${pause ? "fight" : won ? "next" : "retry"}">${pause ? "Resume" : won ? trial === TRIALS.length - 1 ? "First trial" : "Next trial" : "Retry"} <kbd>Enter</kbd></button>
-              <button class="btn rune" data-cmd="select">Choose trial</button>
+              <button class="btn rune" data-cmd="${pause ? "fight" : won ? "next" : "retry"}">${pause ? "Resume" : won ? trial === TRIALS.length - 1 ? "First trial" : "Next trial" : "Retry"} <kbd>Enter</kbd></button>
+              <button class="btn line" data-cmd="select">Choose trial</button>
               <button class="btn quiet" data-cmd="leave">Village</button>
             </div></section>`;
         }

@@ -276,7 +276,7 @@ export const REVIEW: LifeSystem = {
       use: () => (reviewSave().daily?.day === clock.day && reviewSave().daily?.done ? offerExtra() : greet()),
     });
 
-    const hud = app.hudButton({ icon: reviewIcon("sprout"), title: "Sharpness", key: "k", onClick: () => openSharpness() });
+    const hud = app.hudButton({ icon: reviewIcon("sprout"), title: "Sharpness", short: "Sharp", key: "k", onClick: () => openSharpness() });
     const sync = () => {
       hud.hidden = !unlocked(app);
       redraw();
@@ -299,6 +299,7 @@ export const REVIEW: LifeSystem = {
         if (now !== wasOpen) {
           wasOpen = now;
           sync();
+          if (now) app.toast("Daria's **Sharpness** notes (**K**) now hang with your tools.");
         }
       }
       // a soft chalk glint over the slate while today's question waits

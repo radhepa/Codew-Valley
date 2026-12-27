@@ -24,6 +24,11 @@ export const CUTS = {
   spin:    { wind: .067, sweep: .325, duration: .60,  arc: TAU,  reach: 1.53, damage: 2, advance: 0 },
 };
 type Cut = keyof typeof CUTS;
+const reverseCuts = {
+  cut: { ...CUTS.cut, arc: -CUTS.cut.arc },
+  return: { ...CUTS.return, arc: -CUTS.return.arc },
+  counter: { ...CUTS.counter, arc: -CUTS.counter.arc },
+};
 export type Action = "slash" | "guard" | "step";
 type State = "ready" | "guard" | "parry" | "step" | "hurt" | "recoil" | Cut;
 interface Point { x: number; z: number }
@@ -38,7 +43,7 @@ export const smooth = (x: number) => unit(x) ** 2 * (3 - 2 * unit(x));
 export function edge(cut: typeof CUTS[Cut], t: number) {
   return cut.arc * (t - .5) + (cut === CUTS.spin ? PI - .86 : 0);
 }
-const ready = { angle: -.78, lift: .25, reach: 0, guard: 0 };
+const ready = { angle: -.58, lift: .49, reach: 0, guard: 0 };
 type SwordPose = typeof ready;
 function between(a: SwordPose, b: SwordPose, u: number): SwordPose {
   return {
@@ -133,19 +138,33 @@ export class Duel {
   private settleDelay = 0;
   private settleFeet?: { rear: number; advance: number; weight: number };
   private pivotOnEntry = 0;
+  private deflectOnEntry = 0;
+  private braceOnEntry = 0;
   private coilOnEntry = 0;
   private turnOnEntry = 0;
   state: State = "ready";
   velocity = { x: 0, z: 0 };
+  carryPace = 0;
   direction = { x: 0, z: 0 };
   constructor(trial: Trial) {
     this.foes = trial.foes.map((f, i, all) => new Fighter(f, (i - (all.length - 1) * .5) * 3.1));
   }
-  get cut() { return this.isCut(this.state) ? CUTS[this.state] : null; }
+  get cut() {
+    if (!this.isCut(this.state)) return null;
+    if (this.state === "spin") return CUTS.spin;
+    // Start on the side where the last stroke or guard left the sword.
+    // Both the visible edge and the swept hit test use this direction.
+    const cut = CUTS[this.state];
+    return (this.entry.angle > .15) === (cut.arc > 0) ? reverseCuts[this.state] : cut;
+  }
   private isCut(s: State): s is Cut { return s in CUTS; }
   get progress() { return this.stateLength ? unit(this.elapsed / this.stateLength) : 0; }
   get stepAngle() { return this.dashYaw - this.yaw; }
   get pushAngle() { return this.pushYaw - this.yaw; }
+  get watchYaw() {
+    if (this.cut || this.state === "guard" && this.heldYaw !== undefined) return this.yaw;
+    return this.face("guard");
+  }
   get coil() {
     if (this.state === "spin") return 1 - smooth(this.progress / .32);
     const still = 1 - smooth(hypot(this.velocity.x, this.velocity.z) / 2.8);
@@ -166,10 +185,12 @@ export class Duel {
       : this.turnOnEntry * (1 - smooth(this.elapsed / .16));
   }
   get brace() {
-    return this.state === "recoil" ? smooth(this.progress / .32) * smooth((1 - this.progress) / .68) : 0;
+    return this.state === "recoil" ? smooth(this.progress / .32) * smooth((1 - this.progress) / .68)
+      : this.braceOnEntry * (1 - smooth(this.elapsed / .08));
   }
   get deflect() {
-    return this.state === "parry" ? smooth(this.progress / .48) * smooth((1 - this.progress) / .52) : 0;
+    return this.state === "parry" ? smooth(this.progress / .48) * smooth((1 - this.progress) / .52)
+      : this.deflectOnEntry * (1 - smooth(this.elapsed / .085));
   }
   /** The lead foot lands before contact. Bring the back foot up on recovery. */
   get footwork() {
@@ -201,11 +222,25 @@ export class Duel {
       const u = this.sweep;
       const spin = this.state === "spin";
       const angle = edge(c, u) - (spin ? this.spinAngle : 0);
-      const lift = this.state === "return" ? -.13 + .31 * u : .21 - .35 * u;
-      const key = { angle, lift: spin ? lift - .115 * sin(PI * u) : lift, reach: 1, guard: 0 };
-      if (this.elapsed < c.wind) return between(this.entry, key, smooth(this.elapsed / c.wind));
-      const back = smooth((this.elapsed - c.wind - c.sweep) / (c.duration - c.wind - c.sweep));
-      return between(key, { angle: angle * .8, lift: .32, reach: .43, guard: 0 }, back);
+      // Let the point dip as the backhand unwinds from a raised guard.
+      const lift = spin ? .31 - .32 * u - .115 * sin(PI * u)
+        : c.arc < 0 ? .075 + .19 * u - .07 * sin(PI * u) : .24 - .34 * u;
+      const key = { angle, lift, reach: 1, guard: 0 };
+      if (this.elapsed < c.wind) {
+        const wind = this.elapsed / c.wind;
+        return between(this.entry, key, .43 * wind + .57 * smooth(wind));
+      }
+      const recovery = unit((this.elapsed - c.wind - c.sweep) / (c.duration - c.wind - c.sweep));
+      const back = smooth(recovery);
+      const pose = between(key, { angle: angle * .8, lift: .32, reach: .43, guard: 0 }, back);
+      // The hand brakes first. The point finishes its arc, then comes up
+      // on the same side for a return. Only the active edge deals damage.
+      if (!spin) {
+        const follow = 6.75 * recovery * (1 - recovery) ** 2;
+        pose.angle += Math.sign(c.arc) * .11 * follow;
+        pose.lift -= .062 * follow;
+      }
+      return pose;
     }
     if (this.state === "recoil") {
       const catchBlade = between(this.entry, highGuard, smooth(this.progress / .19));
@@ -226,9 +261,28 @@ export class Duel {
       return between(between(this.entry, tuck, smooth(this.progress / .33)), ready, smooth((this.progress - .62) / .38));
     }
     const block = this.state === "guard";
-    const target = block ? highGuard : { ...ready, angle: ready.angle - .37 * this.charge / CHARGE };
-    const t = smooth((this.elapsed - this.settleDelay) / (block ? .066 : .215));
+    // Carry the point higher while watching a threat. Lower it alongside
+    // the stride on the approach. Keep the smaller movement of a held
+    // guard on the same clock as hit-stop and the rest of the body.
+    const travel = this.carryPace;
+    const breathe = sin(2.68 * this.time - .54);
+    const drift = sin(1.79 * this.time + .55);
+    const target = block ? {
+      ...highGuard, angle: highGuard.angle + .06 * drift, lift: highGuard.lift + .046 * breathe,
+    } : {
+      ...ready, angle: ready.angle - .57 * this.charge / CHARGE - .28 * travel + .084 * drift,
+      lift: ready.lift + .076 * breathe - .49 * travel - .18 * this.coil,
+    };
+    const t = smooth((this.elapsed - this.settleDelay) / (block ? .112 : .215));
     const pose = between(this.entry, target, t);
+    if (block) {
+      pose.guard = this.entry.guard + (1 - this.entry.guard) * smooth(this.elapsed / .078);
+      // Coming out of the spin, let the elbow fold and the hand cross
+      // first. Lifting the blade too soon rolls the grip over the cuff.
+      const low = this.entry.reach * smooth(-this.entry.angle);
+      pose.angle += low * (target.angle - this.entry.angle) * .68 * t * (1 - t);
+      pose.lift += .09 * (1 - low) * sin(PI * t) - low * (target.lift - this.entry.lift) * t * (1 - t);
+    }
     // Recover through a high guard so the unarmed part of the arc reads as recovery.
     if (!block && this.entry.angle > .6) pose.lift += .68 * sin(PI * t);
     return pose;
@@ -268,6 +322,9 @@ export class Duel {
     // A guard can start before the pivot foot has stepped back out, and
     // getting hurt can interrupt a turn halfway through.
     this.pivotOnEntry = this.pivot;
+    // A counter can begin while the sword arm is still beating away a blow.
+    this.deflectOnEntry = this.deflect;
+    this.braceOnEntry = this.brace;
     this.coilOnEntry = this.coil;
     this.turnOnEntry = turn(this.spinAngle);
     this.settleFeet = this.cut?.advance && this.sweep === 1 && this.footwork.weight > 0 ? this.footwork : undefined;
@@ -439,6 +496,9 @@ export class Duel {
       this.state === "guard" ? 1.62 : this.state !== "ready" ? 0 :
       this.charge > 0 ? 1.8 : 5.1) / max(1, hypot(x, z));
     steer(this.velocity, x * speed, z * speed, STEP);
+    // The weight of the carried sword settles a little after the feet.
+    const pace = smooth(hypot(this.velocity.x, this.velocity.z) / 4.5);
+    this.carryPace += (pace - this.carryPace) * (1 - Math.exp(-STEP * 14));
     this.x += this.velocity.x * STEP;
     this.z += this.velocity.z * STEP;
     if (this.state === "ready" && moving && !this.charge)
@@ -464,7 +524,7 @@ export class Duel {
         const d = dist(this, f);
         if (d > c.reach + f.radius || abs(turn(aim(this, f) - blade)) > .14 + Math.asin(min(1, f.radius / max(.01, d)))) continue;
         this.struck.add(f);
-        const breaksGuard = c === CUTS.spin || c === CUTS.counter;
+        const breaksGuard = c === CUTS.spin || this.state === "counter";
         const defended = ((f.blocking && !breaksGuard) || (f.armored && c.damage === 1)) &&
           abs(turn(aim(f, this) - f.yaw)) < 1.3;
         if (defended) {

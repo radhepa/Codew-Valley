@@ -400,10 +400,10 @@ def sable_cloth(key, w, h):
 def sable_face(c, shape, line):
     for m in (1, -1):
         line([(m * 38, 237), (m * 43, 233.6)], "#2a1622", 1.8)       # a flick of kohl
-        line([(m * 6.6, 247), (m * 5.6, 254)], "#c98a62", 1.4)
-    shape([(-7, 270.6), (0, 267), (7, 270.6), (0, 273.6)], "#a8623c")
-    line([(-12, 279.6), (-6, 281.4), (5, 281.4), (12.5, 278.6)], "#6e2a22", 2)
-    line([(-5, 285.4), (6, 285.2)], "#c06a50", 2)
+    # Full lips: a bow above the seam and a softer curve below. The skin's pigment multiplies them.
+    shape([(-11, 279.8), (-4, 277.4), (0, 278.2), (4, 277.4), (11, 279.8), (0, 281.6)], "#c48cbe")
+    shape([(-10, 280.2), (0, 281.6), (10, 280.2), (5.6, 284.2), (0, 285.2), (-5.6, 284.2)], "#dca4cc")
+    line([(-11, 279.6), (-6, 281), (0, 281.4), (6, 281), (11, 279.6)], "#6e2a22", 1.2)
 
 
 def eyes_at(x, y, w, h, ink, glow, rim, line, pupil="#10141b", r=(.62, .92), lid=3, tilt=0, open_=1.0, gaze=(0, 0)):

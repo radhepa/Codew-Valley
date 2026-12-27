@@ -1,9 +1,11 @@
-import "@fontsource/pixelify-sans/400.css";
-import "@fontsource/pixelify-sans/500.css";
-import "@fontsource/pixelify-sans/700.css";
+import "@fontsource/alegreya/800.css";
+import "@fontsource/alegreya-sans/500.css";
+import "@fontsource/alegreya-sans/800.css";
 import "../src/style.css";
 import "./event.css";
+import { icon } from "../src/ui/icons.ts";
 import { portrait } from "../src/ui/portrait.ts";
+import { itemSprite } from "../src/ui/sprites.ts";
 import { market } from "./market.ts";
 import { actors, contact, finish } from "./actors.ts";
 import { opening, paths, type Line } from "./story.ts";
@@ -40,7 +42,10 @@ async function start() {
   let index = 0;
   let phase: "line" | "choice" | "kiss" | "end" = "line";
   let current: Line = opening[0];
-  find(".hearts").innerHTML = '<i class="px px-heart full"></i>'.repeat(10);
+  find(".hearts").innerHTML = itemSprite("ui_heart").repeat(10);
+  heart.insertAdjacentHTML("beforeend", itemSprite("ui_heart"));
+  sound.innerHTML = itemSprite("ui_bell");
+  advance.insertAdjacentHTML("beforeend", icon("arrow"));
 
   function show() {
     const lines = path < 0 ? opening : paths[path].lines;
@@ -78,7 +83,7 @@ async function start() {
   paths.forEach(({ lines }, i) => {
     const button = document.createElement("button");
     button.type = "button";
-    button.className = "btn rune small";
+    button.className = "btn line";
     button.textContent = lines[0].text;
     button.onclick = () => select(i);
     choices.append(button);
@@ -108,7 +113,7 @@ async function start() {
     else play(night);
     sound.title = muted ? "Enable sounds" : "Mute sounds";
     sound.setAttribute("aria-label", sound.title);
-    find("#sound i").className = muted ? "px px-mute" : "px px-sound";
+    sound.innerHTML = itemSprite(muted ? "ui_bell_off" : "ui_bell");
   };
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) night.pause();

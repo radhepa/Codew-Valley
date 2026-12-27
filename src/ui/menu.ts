@@ -12,10 +12,8 @@ function controls() {
     ["W A S D", "Move · or click to walk"],
     ["Shift", "Run while moving"],
     ["E", "Talk, gather or interact"],
-      ["T", "Sword trials · choose a bout"],
-    ["B", "Bag"],
-    ["F", "Friends"],
-    ["C", "Codex"],
+    // the tools hanging on the rail: only the ones unlocked so far
+    ...Array.from(document.querySelectorAll<HTMLElement>(".hud-buttons .icon-btn:not([hidden])"), (b) => [b.dataset.key!, b.dataset.name!]).filter(([k]) => k !== "M" && k !== "Esc"),
     ["M", "Mute sound"],
     ["Esc", "Menu or back"],
   ];
@@ -80,9 +78,9 @@ function menu(title: boolean, chapter: string, enter: () => void) {
     action("New game", () => {
       const panel = el(`<div class="new-save"><p>Starting over erases this village and all your saved code.</p>
         <button class="btn rune">Keep my village</button>
-        <button class="btn line">Erase and restart</button></div>`);
+        <button class="btn red">Erase and restart</button></div>`);
       panel.querySelector<HTMLButtonElement>(".rune")!.onclick = () => back.click();
-      panel.querySelector<HTMLButtonElement>(".line")!.onclick = () => {
+      panel.querySelector<HTMLButtonElement>(".red")!.onclick = () => {
         store.reset();
         location.reload();
       };
@@ -136,9 +134,12 @@ export function showTitle(ui: HTMLElement, world: World, runner: PythonRunner, c
   });
   const player = world.playerObject;
   const camera = world.camera;
-  const { fov } = camera;
+  const { fov, near } = camera;
   const pose = player.rotation.y;
   const start = world.playerPos;
+  // A path lantern hangs right in front of this shot; clip it so it can't cover the crest.
+  camera.near = 2;
+  camera.updateProjectionMatrix();
   const frame = () => {
     const narrow = camera.aspect < 1.1;
     // Leave a band between the crest and the menu for the founder on phones.
@@ -160,6 +161,7 @@ export function showTitle(ui: HTMLElement, world: World, runner: PythonRunner, c
     unsubscribe();
     player.rotation.y = pose;
     camera.fov = fov;
+    camera.near = near;
     camera.updateProjectionMatrix();
     ui.classList.remove("titling");
     screen.remove();

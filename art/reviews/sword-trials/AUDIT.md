@@ -1,5 +1,81 @@
 # Sword trials · motion audit
 
+## The cut, frame by frame
+
+The [quarter-speed comparison](swing-study.mp4) shows the original cut on
+the left, the first revision with the new grip in the middle, and the current
+cut on the right. The camera switches overhead at 6.4 s. Both views show
+the same 96 frames at 15 fps, preserving every frame of the 60 fps capture.
+
+The first revision improved the carry but kept the fist near the chest
+through contact. Watch frames 25–32. The revised arm extends in front of
+the body, the fist descends toward the belt and the free hand opens away
+from the blade. The elbow starts folding while the point is still moving.
+
+| Measurement on the player rig | Original | Previous pass | Revised |
+| --- | ---: | ---: | ---: |
+| Elbow bend on frame 29 | 19° | 48° | 23° |
+| Largest elbow change in one frame during recovery, frames 33–42 | 15.5° | 28.3° | 5.3° |
+| Largest wrist travel in one recovery frame, relative to the player | 56 mm | 95 mm | 48 mm |
+| Elbow bend in settled guard | 18° | 54° | 54° |
+
+The two Astra 6.3 Extra High reviews focused on the carry, grip and body
+motion. The Opus 5.6 High review caught a turning cuff during hit-stop, a
+wind-up faster than the strike and a sudden elbow fold during recovery.
+The animation now holds the entire sword arm still on a frozen tick.
+Drawing a paused pose repeatedly also leaves the forearm rotation unchanged.
+
+In the scripted attack from guard the point's peak travel during wind-up
+fell from 624 to 352 mm per frame. The strike itself peaks at 444 mm per
+frame. The sweep starts on the side where the sword rests. This changes
+which side can make contact first. Attack duration, reach and damage stay
+the same.
+
+At 1.53–1.70 s in the [matched comparison](sword-carry.mp4), the rear
+boot keeps its landing spot as the run blends into a cut. Horizontal drift
+at the ankle fell from 88 mm to under 1 mm. The heel lifts for the recovery
+step after contact. The regression test checks the player rig at 30, 60
+and 120 fps.
+
+## How the Founder carries the sword
+
+The [matched comparison](sword-carry.mp4) shows the original build on the left
+and the revision on the right. Both use the same player model, camera, input
+frames and floor grid. The demonstration runs at 60 fps. The clock on the
+arena recording advances in fixed steps. These silent recordings show body
+mechanics and game timing. They cannot establish live input or audio latency.
+
+| Time | What to look for |
+| --- | --- |
+| 0–2 s | Follow the pommel as the Founder starts running. The elbow folds and the blade drops alongside the stride, then rises after the feet slow. |
+| 2–4 s | Follow the space between the sword hand and ribs. The free hand stays clear. On stopping, the moving boot lands before the other adjusts its stance. |
+| 4–6 s | Watch the elbow extend through the cut and the point finish after the hand brakes. The scripted return opportunity keeps the two takes in sync. |
+
+The previous attachment test proved the hilt stayed inside the hand. It
+missed a near-straight guard elbow and a wrist folded back on itself. The new
+check reads the joint transforms directly from the exported player model.
+It measures the angle between the upper arm and forearm, and the angle
+between the forearm and the wrist-to-palm line. Zero means straight in each
+case. These are measurements of the stylized rig, not human joint limits.
+
+- In a settled guard at 2.42 s, the elbow bends about 54°, up from 18°.
+  The sword and crossguard rotate with the palm. The forearm turns about
+  its own axis before the wrist takes the remaining bend.
+- In the [transition study](transitions.mp4), watch an attack out of guard
+  at 0.70 s, a second attempt after a miss at 1.13 s, a spin into guard
+  at 3.30 s and a dodge with guard held at 4.82 s. The first attack opens
+  with a backhand. The second starts where the backhand finished.
+- The sword tip tracks the attack direction during the active sweep.
+  The late part of a wide stroke can still reach a target through the
+  game's collision allowance. The radius is not a mesh contact test.
+
+The [Moscow bout](https://commons.wikimedia.org/wiki/File:Modern_Sword_Fighting_Moscow_VDNHA.webm)
+at 5.4–6.4 s shows the red fighter recovering with a bent elbow, a low
+weapon and an independent free hand. In the
+[hand-and-a-half drill](https://commons.wikimedia.org/wiki/File:%22IMG_8252%22_Hand-and-a-half_sword_(Bastard_sword)_exercises.webm)
+at 10.5–11.6 s, the elbows fold, extend and brake while the point continues
+down. The Founder borrows the sequence and uses a one-handed grip.
+
 ## Follow-up on turns, dodges and defense
 
 The original comparison below predates the second movement pass. Use

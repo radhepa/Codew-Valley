@@ -7,7 +7,7 @@
   * { box-sizing: border-box; }
   body {
     width: 1500px; margin: 0; padding: 16px; color: #fff1ce;
-    font: 700 30px/1 "Pixelify Sans", sans-serif;
+    font: 800 30px/1 "Alegreya", serif;
     background: url("/src/ui/px/linen.svg"), #152c35;
   }
   main { border: 19px solid transparent; border-image: url("/src/ui/px/inlay.svg") 24 stretch; }
@@ -15,7 +15,7 @@
   header { justify-content: space-between; padding: 9px 36px 27px; }
   h1 { font-size: 66px; margin: 0; color: #ffdd92; }
   header span { text-align: right; font-size: 28px; color: #8de5cc; line-height: 1.2; }
-  header small { display: block; font: 600 20px "Figtree"; color: #f8e8c1; }
+  header small { display: block; font: 500 20px "Alegreya Sans"; color: #f8e8c1; }
   section {
     display: grid; grid-template-columns: repeat(5,1fr); padding: 17px 17px 26px;
     gap: 17px 0; background: url("/src/ui/px/linen.svg"), linear-gradient(#e4ce97,#f5e8c0 30%,#edd7a9); color: #3e291e;
@@ -42,8 +42,8 @@
   <section id="hollow"><h2>The Hollow</h2></section>
 </main>
 <script type="module">
-  import "@fontsource/pixelify-sans/700.css";
-  import "@fontsource/figtree/600.css";
+  import "@fontsource/alegreya/800.css";
+  import "@fontsource/alegreya-sans/500.css";
   import * as T from "three";
   import { TRIALS } from "../../src/combat/roster.ts";
   import { grove, isGrove } from "../../src/combat/grove.ts";

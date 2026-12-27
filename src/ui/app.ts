@@ -38,6 +38,8 @@ export class App {
   private ui = document.getElementById("ui")!;
   private world!: World;
   private modal: HTMLElement | null = null;
+  /** Where the keyboard was before a sheet opened. */
+  private opener: Element | null = null;
   private dialogEl: HTMLElement | null = null;
   private promptEl = el(`<div class="plate prompt" hidden></div>`);
   private resEls: Record<Resource, HTMLElement> = {} as never;
@@ -46,7 +48,15 @@ export class App {
   private hudButtons!: HTMLElement;
   private hotkeys = new Map<string, () => void>();
 
-  constructor(private runner: PythonRunner) {}
+  constructor(private runner: PythonRunner) {
+    // Large screens draw the whole interface up to 16% bigger (style.css: zoom, --vw, --vh).
+    const fit = () => {
+      const room = Math.min((innerWidth - 1500) / 420, (innerHeight - 820) / 260);
+      this.ui.style.setProperty("--ui", String(1 + 0.16 * Math.max(0, Math.min(1, room))));
+    };
+    fit();
+    window.addEventListener("resize", fit);
+  }
 
   /** The building being worked on: the first unfinished one (the last when all are done). */
   get building(): Building {
@@ -100,11 +110,11 @@ export class App {
       res.append(r);
     }
     const buttons = el(`<div class="hud-buttons">
-      <button class="icon-btn bag-btn" data-key="B" title="Bag (B)" aria-label="Open your bag"><i class="px x3 px-bag"></i></button>
-      <button class="icon-btn friends-btn" data-key="F" title="Friends (F)" aria-label="Open your friends journal"><i class="px x3 px-friends"></i></button>
-      <button class="icon-btn codex-btn" data-key="C" title="The Codex (C)" aria-label="Open the Codex"><i class="px x3 px-book"></i></button>
-      <button class="icon-btn mute-btn" data-key="M" title="Sound on/off (M)" aria-label="Toggle sound"><i class="px px-sound"></i></button>
-      <button class="icon-btn menu-btn" title="Menu (Esc)" aria-label="Village menu" data-key="Esc"><i aria-hidden="true"></i></button>
+      <button class="icon-btn bag-btn" data-key="B" data-name="Bag" data-short="Bag" aria-label="Bag">${itemSprite("ui_bag")}</button>
+      <button class="icon-btn friends-btn" data-key="F" data-name="Friends" data-short="Friends" aria-label="Friends">${itemSprite("ui_heart")}</button>
+      <button class="icon-btn codex-btn" data-key="C" data-name="Codex" data-short="Codex" aria-label="Codex">${itemSprite("ui_book")}</button>
+      <button class="icon-btn mute-btn" data-key="M" data-name="Sound (M mutes)" data-short="Sound">${itemSprite("ui_bell")}</button>
+      <button class="icon-btn menu-btn" data-key="Esc" data-name="Menu" data-short="Menu" aria-label="Menu">${itemSprite("signpost")}</button>
     </div>`);
     buttons.querySelector(".menu-btn")!.addEventListener("click", () => this.openMenu());
     buttons.querySelector(".codex-btn")!.addEventListener("click", () => this.openCodex());
@@ -169,15 +179,15 @@ export class App {
     }
     this.promptEl.hidden = false;
     this.promptEl.innerHTML = `<kbd>E</kbd>${esc(label)}`;
-    this.promptEl.style.left = `${x}px`;
-    this.promptEl.style.top = `${y}px`;
+    this.promptEl.style.left = `calc(${x}px / var(--ui))`;
+    this.promptEl.style.top = `calc(${y}px / var(--ui))`;
   }
 
   gain(kind: Resource, x: number, y: number) {
     store.add(kind, 1);
     const f = el(`<div class="float">+1 ${ICON[kind]}</div>`);
-    f.style.left = `${x}px`;
-    f.style.top = `${y}px`;
+    f.style.left = `calc(${x}px / var(--ui))`;
+    f.style.top = `calc(${y}px / var(--ui))`;
     this.ui.append(f);
     setTimeout(() => f.remove(), 1000);
     const r = this.resEls[kind];
@@ -192,19 +202,28 @@ export class App {
   /** A heart toast when a friendship grows a heart. */
   private heartToast(g: Gain | null) {
     if (!g || g.after <= g.before) return;
+    const t = el(`<div class="plate toast heart-toast" role="status">${itemSprite("ui_heart")}<span><b>${esc(g.person.name)}</b> · ${g.after} ${g.after === 1 ? "heart" : "hearts"}</span></div>`);
+    this.showToast(t, 3600);
+  }
+
+  /** One toast at a time. It waits while a sheet is open, and joins the page only when seen so it is announced. */
+  private showToast(t: HTMLElement, left: number) {
     this.ui.querySelector(".toast")?.remove();
-    const t = el(`<div class="plate toast heart-toast" role="status"><i class="px x3 px-heart full"></i><span><b>${esc(g.person.name)}</b> · ${g.after} ${g.after === 1 ? "heart" : "hearts"}</span></div>`);
-    this.ui.append(t);
-    clearTimeout(this.toastTimer);
-    this.toastTimer = window.setTimeout(() => t.remove(), 3600);
+    clearInterval(this.toastTimer);
+    const tick = () => {
+      if (this.ui.querySelector(":scope > .modal-back")) return;
+      if (!t.isConnected) this.ui.append(t);
+      if ((left -= 200) > 0) return;
+      clearInterval(this.toastTimer);
+      t.remove();
+    };
+    this.toastTimer = window.setInterval(tick, 200);
+    tick();
   }
 
   toast(text: string) {
-    this.ui.querySelector(".toast")?.remove();
     const t = el(`<div class="plate toast" role="status">${icon("spark")}<span>${md(text)}</span></div>`);
-    this.ui.append(t);
-    clearTimeout(this.toastTimer);
-    this.toastTimer = window.setTimeout(() => t.remove(), 3200);
+    this.showToast(t, 3200);
   }
 
   // ---- dialogue ---------------------------------------------------------------
@@ -250,11 +269,15 @@ export class App {
         // type the plain text, then swap in the formatted version
         const plain = full.replace(/\*\*|`/g, "");
         let n = 0;
-        text.textContent = "";
+        // the untyped rest already takes its place, so nothing moves while it types
+        const rest = el(`<span style="visibility:hidden">${esc(plain)}</span>`);
+        text.replaceChildren(rest);
+        text.scrollTop = 0;
         clearInterval(typing);
         typing = window.setInterval(() => {
           n += 2;
-          text.textContent = plain.slice(0, n);
+          rest.textContent = plain.slice(n);
+          text.replaceChildren(plain.slice(0, n), rest);
           if (n % 6 === 0) sfx.blip();
           if (n >= plain.length) finishTyping();
         }, 22);
@@ -272,7 +295,7 @@ export class App {
             next.append(b);
           }
         } else {
-          const b = el<HTMLButtonElement>(last ? `<button class="btn">Okay</button>` : `<button class="btn quiet next-arrow" aria-label="Next">Next <i class="px px-next"></i></button>`);
+          const b = el<HTMLButtonElement>(last ? `<button class="btn">Okay</button>` : `<button class="btn quiet next-arrow" aria-label="Next">Next ${icon("arrow")}</button>`);
           b.addEventListener("click", advance);
           next.append(b);
         }
@@ -322,8 +345,20 @@ export class App {
     this.openModal(villageMenu(() => this.closeModal()));
   }
 
+  /** The top sheet takes the keyboard; whatever lies under it goes inert. */
+  private settle(content?: HTMLElement) {
+    const top = Array.from(this.ui.children).filter((n) => n.matches(".modal-back")).pop();
+    for (const n of this.ui.children) (n as HTMLElement).inert = !!top && n !== top && !n.matches(".toast");
+    if (!content) return;
+    content.tabIndex = -1;
+    content.setAttribute("aria-modal", "true");
+    content.focus({ preventScroll: true });
+  }
+
   private openModal(content: HTMLElement) {
+    const opener = this.modal ? this.opener : document.activeElement;
     this.closeModal();
+    this.opener = opener;
     this.closeDialog();
     this.world.paused = true;
     const back = el(`<div class="modal-back"></div>`);
@@ -334,6 +369,7 @@ export class App {
     this.ui.append(back);
     this.modal = back;
     this.promptEl.hidden = true;
+    this.settle(content);
   }
 
   closeModal() {
@@ -341,14 +377,20 @@ export class App {
     this.modal.querySelectorAll(".bench").forEach((b) => b.dispatchEvent(new Event("bench:destroy")));
     this.modal.remove();
     this.modal = null;
+    this.settle();
+    if (this.opener?.isConnected) (this.opener as HTMLElement).focus({ preventScroll: true });
     if (!this.dialogEl) this.world.paused = false;
   }
 
   openCodex(page?: string) {
     // The Codex opens on top of the workbench without closing it.
     const layer = el(`<div class="modal-back" style="z-index:40"></div>`);
+    const opener = document.activeElement as HTMLElement | null;
+    const book = codexBook(this.runner, page, () => close());
     const close = () => {
       layer.remove();
+      this.settle();
+      if (opener?.isConnected) opener.focus({ preventScroll: true });
       window.removeEventListener("keydown", escape, true);
       if (!this.modal) this.world.paused = false;
     };
@@ -358,11 +400,12 @@ export class App {
         close();
       }
     };
-    layer.append(codexBook(this.runner, page, close));
+    layer.append(book);
     layer.addEventListener("pointerdown", (e) => { if (e.target === layer) close(); });
     window.addEventListener("keydown", escape, true);
     this.world.paused = true;
     this.ui.append(layer);
+    this.settle(book);
   }
 
   // ---- rune stone ---------------------------------------------------------------
@@ -374,15 +417,15 @@ export class App {
     const done = this.stageCount(b);
     const root = el(`<div class="sheet modal rune-panel" role="dialog" aria-label="Rune stone">
       <div class="modal-head">
-        <span class="mark">${icon("rune")}</span>
-        <div class="titles"><div class="eyebrow">The rune stone · Chapter ${ROMAN[BUILDINGS.indexOf(b)] ?? ""}</div><h2>${esc(b.name)}</h2></div>
+        <span class="mark">${itemSprite("rune_stone")}</span>
+        <div class="titles"><h2>${esc(b.name)}</h2><div class="eyebrow">The rune stone · Chapter ${ROMAN[BUILDINGS.indexOf(b)] ?? ""}</div></div>
         <button class="close" aria-label="Close">${icon("close")}</button>
       </div>
       <div class="building-tabs" role="tablist"></div>
       <div class="build-body">
         <p class="blurb">${esc(b.blurb)} Each part is built by speaking Python to the stone.</p>
-        <div class="stages" style="--rows:${Math.ceil(b.challenges.length / 2)}"></div>
         <div class="next-slot"></div>
+        <div class="stages" style="--rows:${Math.ceil(b.challenges.length / 2)}"></div>
       </div>
     </div>`);
     root.querySelector(".close")!.addEventListener("click", () => this.closeModal());
@@ -391,7 +434,11 @@ export class App {
     if (open.length > 1) {
       for (const x of open) {
         const t = el<HTMLButtonElement>(`<button class="${x === b ? "on" : ""}" role="tab" aria-selected="${x === b}">${this.finished(x) ? icon("check") : ""}${esc(x.name)}</button>`);
-        t.addEventListener("click", () => x !== b && this.openRune(x));
+        t.addEventListener("click", () => {
+          if (x === b) return;
+          this.openRune(x);
+          this.modal?.querySelector<HTMLElement>(".building-tabs .on")?.focus();
+        });
         tabs.append(t);
       }
     } else tabs.remove();
@@ -406,7 +453,7 @@ export class App {
     });
     const slot = root.querySelector<HTMLElement>(".next-slot")!;
     if (!next) {
-      const card = el(`<div class="next-card"><div><div class="label">Complete</div><h3>${esc(b.name)} is finished</h3></div><p>Every part is built. Reopen any part above to practise it again.</p></div>`);
+      const card = el(`<div class="next-card"><div><div class="label">Complete</div><h3>${esc(b.name)} is finished</h3></div><p>Every part is built. Reopen any part below to practise it again.</p></div>`);
       if (b.chronicle) {
         const read = el<HTMLButtonElement>(`<button class="btn line">${icon("scroll")} Chronicle page ${ROMAN[BUILDINGS.indexOf(b)]}</button>`);
         read.addEventListener("click", () => this.openChronicle(b));
@@ -548,7 +595,7 @@ export class App {
       },
       openRune: (rune, onSolved) => this.openLifeRune(rune, onSolved),
       hudButton: (o) => {
-        const b = el<HTMLButtonElement>(`<button class="icon-btn" data-key="${esc(o.key?.toUpperCase() ?? "")}" title="${esc(o.title)}${o.key ? ` (${o.key.toUpperCase()})` : ""}" aria-label="${esc(o.title)}">${o.key === "j" ? itemSprite("golden_koi") : o.key === "k" ? itemSprite("wheat") : o.key === "r" ? itemSprite("bram_stew") : o.icon}</button>`);
+        const b = el<HTMLButtonElement>(`<button class="icon-btn" data-key="${esc(o.key?.toUpperCase() ?? "")}" data-name="${esc(o.title)}" data-short="${esc(o.short ?? o.title.split(" ")[0])}" aria-label="${esc(o.title)}">${o.key === "j" ? itemSprite("golden_koi") : o.key === "k" ? itemSprite("wheat") : o.key === "r" ? itemSprite("bram_stew") : o.icon}</button>`);
         b.addEventListener("click", o.onClick);
         this.hudButtons.insertBefore(b, this.hudButtons.querySelector(".codex-btn"));
         if (o.key) this.hotkeys.set(o.key.toLowerCase(), o.onClick);
@@ -562,11 +609,8 @@ export class App {
   private itemToast(id: string, n: number) {
     const d = item(id);
     if (!d) return;
-    this.ui.querySelector(".toast")?.remove();
     const t = el(`<div class="plate toast item-toast" role="status">${itemIcon(d)}<span>Got ${n > 1 ? `${n} × ` : ""}<b>${esc(d.name)}</b></span></div>`);
-    this.ui.append(t);
-    clearTimeout(this.toastTimer);
-    this.toastTimer = window.setTimeout(() => t.remove(), 2600);
+    this.showToast(t, 2600);
   }
 
   /** The workbench on a village rune instead of a building part. */

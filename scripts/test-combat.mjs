@@ -1,5 +1,6 @@
 // Gameplay checks use the same fixed clock and button edges as the browser.
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 import { Duel, HEARTS, STEP, CHARGE, DODGE, CUTS, edge, turn } from "../src/combat/duel.ts";
 import { TRIALS } from "../src/combat/roster.ts";
@@ -7,7 +8,9 @@ import { grove, isGrove } from "../src/combat/grove.ts";
 import { hollow } from "../src/combat/hollow.ts";
 import { Blade, stance } from "../src/combat/blade.ts";
 import { Pose } from "../src/game/pose.ts";
-import { Box3, Group, Quaternion, Vector3 } from "three";
+import { Animator, registerClip } from "../src/game/anim.ts";
+import { HumanRig, Motion } from "../src/game/rig.ts";
+import { Bone, Box3, Group, Quaternion, Vector3 } from "three";
 
 const tap = (d, action, yaw) => { d.press(action, yaw); d.release(action); };
 function target(range = 1.45) {
@@ -80,6 +83,159 @@ test("the sword follows the palm and passes through the grip during cuts and gua
     const axis = new Vector3(0, 1, 0).applyQuaternion(grip.getWorldQuaternion(new Quaternion()));
     assert.ok(axis.dot(sword.getWorldDirection(new Vector3())) > .99999);
     assert.ok(sword.getWorldPosition(new Vector3()).distanceTo(grip.getWorldPosition(new Vector3())) < 1e-6);
+  }
+});
+
+// Use the exported joint lengths and socket axes. No mesh, textures or WebGL
+// are needed to run the same arm solver that the player sees in the arena.
+function founderSkeleton() {
+  const glb = readFileSync(new URL("../public/models/player.glb", import.meta.url));
+  const { nodes, scenes, scene = 0 } = JSON.parse(glb.toString("utf8", 20, 20 + glb.readUInt32LE(12)));
+  function joint(index) {
+    const n = nodes[index], bone = new Bone();
+    bone.name = n.name;
+    if (n.translation) bone.position.fromArray(n.translation);
+    if (n.rotation) bone.quaternion.fromArray(n.rotation);
+    if (n.scale) bone.scale.fromArray(n.scale);
+    if (n.matrix) bone.matrix.fromArray(n.matrix).decompose(bone.position, bone.quaternion, bone.scale);
+    for (const child of n.children ?? []) bone.add(joint(child));
+    return bone;
+  }
+  return new Group().add(...scenes[scene].nodes.map(joint));
+}
+
+test("the Founder carries a bent guard and the quillons stay fixed in the hand through a return", () => {
+  const player = founderSkeleton(), rig = new HumanRig(player, "player");
+  const d = target(4), pose = new Pose(), clip = stance(() => d), motion = new Motion();
+  const blade = new Blade(), sword = blade.root.children[0], socket = player.getObjectByName("grip_r");
+  const point = name => player.getObjectByName(name).getWorldPosition(new Vector3());
+  const relative = () => socket.getWorldQuaternion(new Quaternion()).invert().multiply(sword.getWorldQuaternion(new Quaternion()));
+  let basis, last, lastFlex, returned = false;
+  motion.footwork = true;
+  motion.restL = motion.restR = false;
+  for (let i = 0; i < 202; i++) {
+    if (i === 14) d.press("guard", 0);
+    if (i === 56) d.release("guard");
+    if (i === 82 || i === 107) tap(d, "slash", 0);
+    if (i === 101) d.follow = .26;
+    // Attack from a held block, then swing again after a miss.
+    if (i === 145) d.press("guard", 0);
+    if (i === 161 || i === 187) tap(d, "slash", 0);
+    if (i === 166) d.release("guard");
+    d.advance(1 / 60);
+    motion.time = d.time;
+    clip.pose(d.time, pose.clear(), motion);
+    rig.apply(pose, 1 / 60, motion);
+    blade.draw(d, player);
+    basis ??= relative();
+    assert.ok(relative().angleTo(basis) < .003, "weapon rolled in the palm on frame " + i);
+    const wrist = point("hand_r"), elbow = point("fore_r");
+    const fore = wrist.clone().sub(elbow);
+    const flex = fore.angleTo(elbow.sub(point("upper_r")));
+    const bend = fore.angleTo(point("grip_r").sub(wrist));
+    if (i >= 27 && i < 56) assert.ok(flex > .66 && flex < 1.56, "guard elbow locked");
+    if (d.state === "cut" && d.sweep === 1) {
+      assert.ok(Math.abs(flex - lastFlex) < .21, "elbow snapped during recovery on frame " + i);
+    }
+    lastFlex = flex;
+    assert.ok(bend < 1.08, "wrist folded on frame " + i);
+    if (last) assert.ok(last.angleTo(sword.quaternion) < 1.1, "grip flipped on frame " + i);
+    if (d.cut && d.sweep > .25 && d.sweep < .8) {
+      const angle = edge(d.cut, d.sweep);
+      const tip = sword.localToWorld(new Vector3(0, 0, .88));
+      const tangent = new Vector3(Math.cos(angle), 0, -Math.sin(angle));
+      const edgeAxis = new Vector3(1, 0, 0).applyQuaternion(sword.quaternion);
+      assert.ok(Math.abs(turn(Math.atan2(tip.x - d.x, tip.z - d.z) - angle)) < .002, "tip missed the damage arc");
+      assert.ok(Math.abs(edgeAxis.dot(tangent)) > .75, "the flat of the sword led the cut");
+      if (d.sweep > .42 && d.sweep < .6) {
+        assert.ok(flex < .72, "arm stayed tucked through contact");
+        assert.ok(point("grip_r").y < point("fore_r").y, "fist rose above the elbow during the cut");
+        const cuff = player.getObjectByName("fore_r");
+        const held = cuff.quaternion.clone().normalize();
+        for (let j = 0; j < 8; j++) blade.draw(d, player);
+        assert.ok(held.angleTo(cuff.quaternion.clone().normalize()) < .0001, "forearm rolled while the simulation was paused");
+      }
+    }
+    last = sword.quaternion.clone();
+    returned ||= d.state === "return";
+  }
+  assert.ok(returned);
+});
+
+test("cuts from guard and repeated misses start on the finishing side without an overhead reset", () => {
+  const d = target(4);
+  d.press("guard", 0);
+  d.advance(.32);
+  for (const side of [1, -1, 1]) {
+    assert.ok(d.swordPose.angle * side > .6);
+    tap(d, "slash", 0);
+    d.release("guard");
+    assert.equal(d.state, "cut");
+    assert.equal(Math.sign(d.cut.arc), -side);
+    for (let i = 0; i < Math.round(CUTS.cut.wind / STEP); i++) {
+      d.advance(STEP);
+      assert.ok(d.swordPose.angle * side > .6, "wind-up crossed the body");
+      assert.ok(d.swordPose.lift < .95, "point whipped overhead");
+    }
+    d.advance(CUTS.cut.duration - CUTS.cut.wind + STEP);
+    assert.equal(d.state, "ready");
+    assert.equal(d.follow, 0);
+  }
+});
+
+test("the sword clears the cuff when going straight from spin to guard at different breath phases", () => {
+  for (let seed = 0; seed < 12; seed++) {
+    const player = founderSkeleton(), rig = new HumanRig(player, "player");
+    const d = target(4), clip = stance(() => d), motion = new Motion(), pose = new Pose();
+    const blade = new Blade(), sword = blade.root.children[0];
+    motion.footwork = true;
+    motion.restL = motion.restR = false;
+    d.press("slash", 0);
+    d.advance(CHARGE + .04);
+    d.release("slash");
+    let last;
+    for (let i = 0; i < 39; i++) {
+      if (i === 20) d.press("guard", 0);
+      d.advance(1 / 60);
+      motion.time = d.time + seed * .32;
+      clip.pose(d.time, pose.clear(), motion);
+      rig.apply(pose, 1 / 60, motion);
+      blade.draw(d, player);
+      if (d.state === "guard") {
+        assert.ok(last.angleTo(sword.quaternion) < 1.2, "wrist flip at seed " + seed + ", frame " + i);
+      }
+      last = sword.quaternion.clone();
+    }
+    assert.equal(d.state, "guard");
+  }
+});
+
+test("the rear boot lands without sliding when a run blends into a cut", () => {
+  // Exercise the actual stride blend, including a cut before braking finishes.
+  for (const [fps, run, brake] of [[30, 11, 0], [60, 34, 12], [120, 68, 24]]) {
+    const d = target(5.3), player = founderSkeleton(), anim = new Animator(player, "player");
+    d.foes[0].wait = 100;
+    registerClip("runToCut", stance(() => d));
+    anim.beginActivity("runToCut");
+    const boot = player.getObjectByName("foot_l");
+    const floor = boot.getWorldPosition(new Vector3()).y;
+    let anchor, samples = 0;
+    for (let frame = -fps * .8 - run - brake; frame < fps * .36; frame++) {
+      if (frame === -run - brake) d.direction.z = 1;
+      if (frame === -brake) d.direction.z = 0;
+      if (frame === 0) tap(d, "slash", 0);
+      d.advance(1 / fps);
+      player.position.set(d.x, 0, d.z);
+      anim.update(1 / fps, Math.hypot(d.velocity.x, d.velocity.z));
+      if (frame < 0 || d.footwork.rear > 0) continue;
+      const p = boot.getWorldPosition(new Vector3());
+      if (!anchor && p.y > floor + .018) continue;
+      anchor ??= p;
+      assert.ok(Math.hypot(p.x - anchor.x, p.z - anchor.z) < .001, `boot drift at ${fps} fps, frame ${frame}`);
+      samples++;
+    }
+    assert.ok(samples >= fps * .12);
+    assert.ok(boot.getWorldPosition(new Vector3()).z > anchor.z + .04, "rear step never released");
   }
 });
 
@@ -447,6 +603,25 @@ test("the blade absorbs a block or beats the attack away, then returns to a held
     d.advance(STEP);
     assert.equal(d.state, "ready");
   }
+});
+
+test("the guard hand leads the point and a counter carries the parry through its first frame", () => {
+  const d = target(3);
+  d.press("guard", 0);
+  d.advance(10 * STEP);
+  assert.equal(d.swordPose.guard, 1);
+  assert.ok(d.swordPose.angle < 1);
+  d.shots.push({ x: 0, z: .56, yaw: Math.PI, reflected: false });
+  d.advance(.16);
+  const deflection = d.deflect;
+  assert.ok(deflection > .85);
+  const before = d.swordPose;
+  tap(d, "slash", 0);
+  assert.equal(d.state, "counter");
+  assert.equal(d.deflect, deflection);
+  assert.deepEqual(d.swordPose, before);
+  d.advance(.1);
+  assert.equal(d.deflect, 0);
 });
 
 test("holding guard through an attack cannot farm a fresh parry window", () => {

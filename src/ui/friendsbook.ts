@@ -7,11 +7,12 @@ import { esc, el } from "./md.ts";
 import { knownLoves } from "../life/gifts.ts";
 import { item } from "../life/items.ts";
 import { portrait } from "./portrait.ts";
+import { itemSprite } from "./sprites.ts";
 
 /** A row of hearts, filled up to h. */
 export function heartRow(h: number, cls = ""): string {
   let s = "";
-  for (let i = 0; i < MAX_HEARTS; i++) s += `<i class="px px-heart${i < h ? " full" : ""}"></i>`;
+  for (let i = 0; i < MAX_HEARTS; i++) s += itemSprite(i < h ? "ui_heart" : "ui_heart_empty");
   return `<span class="hearts ${cls}" title="${h} of ${MAX_HEARTS} hearts">${s}</span>`;
 }
 
@@ -21,8 +22,8 @@ const SILHOUETTE = `<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" 
 export function friendsBook(close: () => void): HTMLElement {
   const root = el(`<div class="sheet modal friends" role="dialog" aria-label="Friends">
     <div class="modal-head">
-      <span class="mark">${icon("people")}</span>
-      <div class="titles"><div class="eyebrow">Your friends in the valley</div><h2>Friends</h2></div>
+      <span class="mark">${itemSprite("ui_heart")}</span>
+      <div class="titles"><h2>Friends</h2><div class="eyebrow">Your friends in the valley</div></div>
       <button class="close" aria-label="Close">${icon("close")}</button>
     </div>
     <div class="friends-body">
@@ -53,6 +54,7 @@ export function friendsBook(close: () => void): HTMLElement {
         current = p;
         drawList();
         drawPage();
+        list.querySelector<HTMLElement>(".on")!.focus();
       });
       list.append(b);
     }
@@ -62,7 +64,7 @@ export function friendsBook(close: () => void): HTMLElement {
     const p = current;
     page.innerHTML = "";
     if (!met(p)) {
-      page.append(el(`<div class="stranger"><span class="face big">${SILHOUETTE}</span><h3 class="lesson-title">Someone new</h3><p>You haven't met them yet. They'll arrive with <b>${esc(arrives(p))}</b>.</p></div>`));
+      page.append(el(`<div class="stranger"><span class="window">${SILHOUETTE}</span><h3 class="lesson-title">Someone new</h3><p>You haven't met them yet. They'll arrive with <b>${esc(arrives(p))}</b>.</p></div>`));
       return;
     }
     const h = hearts(p.id);
@@ -72,10 +74,9 @@ export function friendsBook(close: () => void): HTMLElement {
     const locked = (need: number) => `<p class="locked">${icon("lock")} Reach ${need} hearts to learn this.</p>`;
     const card = el(`<article>
       <header class="friend-head">
-        <span class="face big"><img alt=""></span>
+        <span class="window"><img alt=""></span>
         <div>
-          <div class="eyebrow">${esc(p.title)}</div>
-          <h3 class="lesson-title">${esc(p.name)}</h3>
+          <h3 class="lesson-title">${esc(p.name)}</h3><div class="eyebrow">${esc(p.title)}</div>
           ${heartRow(h)}
           <div class="pts">${h} of ${MAX_HEARTS} hearts${toNext ? ` · ${toNext}` : ""}${talkedToday(p.id) ? " · talked today" : " · say hello today"}</div>
         </div>

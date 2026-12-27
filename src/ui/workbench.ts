@@ -10,6 +10,7 @@ import { friendlyError } from "./errors.ts";
 import { esc, md, el } from "./md.ts";
 import { icon } from "./icons.ts";
 import { portrait } from "./portrait.ts";
+import { itemSprite } from "./sprites.ts";
 import { modelOf, nameTag, toLine } from "./speakers.ts";
 
 export interface BenchOptions {
@@ -47,7 +48,8 @@ export function workbench(o: BenchOptions): HTMLElement {
   const data = store.data;
   const root = el(`<div class="sheet modal bench" role="dialog" aria-label="${esc(c.title)}">
     <div class="modal-head">
-      <div class="titles"><div class="eyebrow">${pr ? esc(pr.eyebrow) : o.village ? "Village rune" : `Part ${o.stage} of ${o.total}`} · ${esc(c.part)} <span class="topic-chip">${esc(c.topic)}</span></div><h2>${esc(c.title)}</h2></div>
+      <span class="mark">${itemSprite("rune_stone")}</span>
+      <div class="titles"><h2>${esc(c.title)}</h2><div class="eyebrow">${pr ? esc(pr.eyebrow) : o.village ? "Village rune" : `Part ${o.stage} of ${o.total}`} · ${esc(c.part)} <span class="topic-chip">${esc(c.topic)}</span></div></div>
       <nav class="steps" role="tablist"></nav>
       <button class="close" aria-label="Close">${icon("close")}</button>
     </div>
@@ -59,13 +61,17 @@ export function workbench(o: BenchOptions): HTMLElement {
           <button class="btn line run" title="Run your program (Ctrl+Enter)">${icon("play")} Run</button>
           <button class="btn rune check" title="Check your program against the rune stone">${icon("check")} Check &amp; build</button>
           <span class="spacer"></span>
-          <span class="py-status"></span>
+          <span class="py-status status-dot" role="status" tabindex="0"><span></span></span>
           <button class="btn quiet reset" title="Put the starter code back" aria-label="Reset to the starter code">${icon("reset")}</button>
         </div>
         <div class="editor-wrap"></div>
-        <div class="feedback" aria-live="polite"></div>
-        <div class="console-head"><span class="label">Output</span></div>
-        <div class="console" aria-label="Output" aria-live="polite"><span class="dim">Your program's output appears here. Press Run (or Ctrl+Enter) to try it.</span></div>
+        <div class="results">
+          <div class="feedback" aria-live="polite"></div>
+          <div class="output">
+            <div class="label">Your output</div>
+            <div class="console" role="log" aria-label="Your output"><span class="dim">Press Run (or Ctrl+Enter) to see what your program prints.</span></div>
+          </div>
+        </div>
       </div>
     </div>
   </div>`);
@@ -93,6 +99,7 @@ export function workbench(o: BenchOptions): HTMLElement {
   const labels: Record<Tab, string> = { story: "Story", learn: "Lesson", quiz: "Quick check", task: "Task" };
   let tab: Tab = pr || data.drafts[c.id] !== undefined ? "task" : "story";
   function drawTabs() {
+    const held = tabs.contains(document.activeElement) || body.contains(document.activeElement);
     tabs.innerHTML = "";
     (Object.keys(labels) as Tab[]).filter((t) => !pr || t !== "quiz").forEach((t, i) => {
       const done = t === "quiz" && data.quiz[c.id];
@@ -100,10 +107,15 @@ export function workbench(o: BenchOptions): HTMLElement {
       b.addEventListener("click", () => show(t));
       tabs.append(b);
     });
+    return held;
   }
   function show(t: Tab) {
     tab = t;
-    drawTabs();
+    root.dataset.stage = t;
+    // one green button at a time: moving on, or, on the task, Check
+    checkBtn.classList.toggle("rune", t === "task");
+    checkBtn.classList.toggle("line", t !== "task");
+    if (drawTabs()) tabs.querySelector<HTMLElement>(".on")!.focus();
     body.innerHTML = "";
     if (t === "story") story();
     else if (t === "learn") learn();
@@ -112,7 +124,7 @@ export function workbench(o: BenchOptions): HTMLElement {
     root.querySelector(".bench-left")!.scrollTop = 0;
   }
   function nextBtn(label: string, to: Tab) {
-    const wrap = el(`<div class="next-step"><button class="btn">${label} ${icon("arrow")}</button></div>`);
+    const wrap = el(`<div class="next-step"><button class="btn rune">${label} ${icon("arrow")}</button></div>`);
     wrap.querySelector("button")!.addEventListener("click", () => show(to));
     return wrap;
   }
@@ -133,7 +145,7 @@ export function workbench(o: BenchOptions): HTMLElement {
     if (c.codex.length > 1) {
       const more = el(`<p class="also">Also useful: </p>`);
       c.codex.slice(1).forEach((id, i) => {
-        const a = el(`<a class="link">${esc(codexById.get(id)!.title)}</a>`);
+        const a = el(`<button class="link">${esc(codexById.get(id)!.title)}</button>`);
         a.addEventListener("click", () => o.openCodex(id));
         more.append(i ? ", " : "", a);
       });
@@ -173,7 +185,7 @@ export function workbench(o: BenchOptions): HTMLElement {
     body.append(wrap);
   }
   function task() {
-    const t = el(`<div class="task"><div class="eyebrow">Your task</div><h3 class="lesson-title">${esc(c.part)}</h3><ol class="task-list"></ol></div>`);
+    const t = el(`<div class="task"><h3 class="lesson-title">${esc(c.part)}</h3><ol class="task-list"></ol></div>`);
     const ol = t.querySelector("ol")!;
     // lines indented with spaces belong to the step above them
     for (const line of c.task) ol.append(el(`<li class="${/^\s/.test(line) ? "sub" : ""}">${md(line.trim())}</li>`));
@@ -185,7 +197,7 @@ export function workbench(o: BenchOptions): HTMLElement {
         box.append(el(`<details class="file-view"><summary><code>${esc(name)}</code><small>${text.split("\n").filter(Boolean).length} lines</small></summary><pre class="dark">${esc(text)}</pre></details>`));
       body.append(box);
     }
-    body.append(el(`<div class="aside">${icon("rune")}<span>Write your program on the right. <b>Run</b> shows what it does; <b>${pr ? "Check" : "Check &amp; build"}</b> asks the rune stone when you think it's right.</span></div>`));
+    body.append(el(`<div class="aside">${icon("rune")}<span>Write your program in the editor. <b>Run</b> shows what it does; <b>${pr ? "Check" : "Check &amp; build"}</b> asks the rune stone when you think it's right.</span></div>`));
     const h = el(`<div class="hints"><div class="label">Stuck?</div><div class="list"></div></div>`);
     const list = h.querySelector<HTMLElement>(".list")!;
     const drawHints = () => {
@@ -198,12 +210,13 @@ export function workbench(o: BenchOptions): HTMLElement {
           data.hints[c.id] = shown + 1;
           store.changed();
           drawHints();
+          list.querySelector<HTMLElement>("button")!.focus();
         });
         list.append(b);
       }
       const pages = el(`<p class="pages">Codex pages for this part: </p>`);
       c.codex.forEach((id, i) => {
-        const a = el(`<a class="link">${esc(codexById.get(id)!.title)}</a>`);
+        const a = el(`<button class="link">${esc(codexById.get(id)!.title)}</button>`);
         a.addEventListener("click", () => o.openCodex(id));
         pages.append(i ? " · " : "", a);
       });
@@ -235,7 +248,8 @@ export function workbench(o: BenchOptions): HTMLElement {
   });
 
   const unsub = o.runner.onStatus((s) => {
-    status.textContent = s.message;
+    status.firstElementChild!.textContent = s.message;
+    status.classList.toggle("ready", s.state === "ready");
   });
   root.addEventListener("bench:destroy", () => {
     unsub();
@@ -249,12 +263,13 @@ export function workbench(o: BenchOptions): HTMLElement {
     feedback.className = "feedback";
     feedback.innerHTML = "";
   }
-  function showFeedback(kind: "good" | "bad", title: string, text: string, extra?: HTMLElement) {
+  function showFeedback(kind: "good" | "retry" | "error", title: string, text: string, extra?: HTMLElement) {
     feedback.className = `feedback show ${kind}`;
     feedback.innerHTML = "";
     const box = el(`<div><b>${esc(title)}</b><div class="fb-text">${md(text)}</div></div>`);
     if (extra) box.append(extra);
     feedback.append(el(pipTag()), box);
+    feedback.parentElement!.scrollTop = feedback.scrollTop = 0;
   }
   /** First solve: a gold "Solved!" stamp thumps onto the code slate in a burst of pixel sparks. */
   function celebrate() {
@@ -264,30 +279,30 @@ export function workbench(o: BenchOptions): HTMLElement {
       const r = 90 + (i % 3) * 38;
       return `<b style="--dx:${Math.round(Math.cos(a) * r)}px;--dy:${Math.round(Math.sin(a) * r * 0.7)}px;--c:var(--spark-${i % 3})"></b>`;
     }).join("");
-    const burst = el(`<div class="solved-burst" aria-hidden="true">${sparks}<span class="solved-stamp"><i class="px px-rune"></i>Solved!</span></div>`);
+    const burst = el(`<div class="solved-burst" aria-hidden="true">${sparks}<span class="solved-stamp">${itemSprite("rune_stone")}Solved!</span></div>`);
     root.querySelector(".editor-wrap")!.append(burst);
     setTimeout(() => burst.remove(), 2200);
   }
   function explainResult(res: RunResult, code: string): boolean {
     editor.markError(null);
     if (res.status === "timeout") {
-      showFeedback("bad", "That took too long", "Your program didn't finish in time. Is something repeating forever? Press Run to see what it prints.");
+      showFeedback("retry", "That took too long", "Your program didn't finish in time. Is something repeating forever? Press Run to see what it prints.");
       return true;
     }
     if (res.status === "crashed") {
-      showFeedback("bad", "Python had a hiccup", "The Python engine restarted. Press Run or Check again.");
+      showFeedback("retry", "Python had a hiccup", "The Python engine restarted. Press Run or Check again.");
       return true;
     }
     if (res.error) {
       const f = friendlyError(res.error, code);
       editor.markError(res.error.line);
-      const extra = el(`<div style="margin-top:6px;font-size:.86rem"></div>`);
+      const extra = el(`<div></div>`);
       if (f.codex && codexById.has(f.codex)) {
-        const a = el(`<a class="link">Read “${esc(codexById.get(f.codex)!.title)}” in the Codex</a>`);
+        const a = el(`<button class="link">Read “${esc(codexById.get(f.codex)!.title)}” in the Codex</button>`);
         a.addEventListener("click", () => o.openCodex(f.codex!));
         extra.append(a);
       }
-      showFeedback("bad", `${f.title} (${res.error.type})`, f.explain, extra);
+      showFeedback("error", `${f.title} (${res.error.type})`, f.explain, extra);
       return true;
     }
     return false;
@@ -301,11 +316,21 @@ export function workbench(o: BenchOptions): HTMLElement {
     } else consoleEl.textContent = text;
   }
 
+  /** Python has the floor: both buttons wait, and the one that was pressed gets the keyboard back. */
+  function busy() {
+    const held = document.activeElement as HTMLElement | null;
+    runBtn.disabled = checkBtn.disabled = true;
+    return () => {
+      runBtn.disabled = checkBtn.disabled = false;
+      if ((held === runBtn || held === checkBtn) && [held, document.body].includes(document.activeElement as HTMLElement)) held.focus();
+    };
+  }
+
   async function run() {
     if (o.runner.isRunning) return;
     hideFeedback();
     const code = editor.get();
-    runBtn.disabled = checkBtn.disabled = true;
+    const free = busy();
     consoleEl.innerHTML = "";
     let live = "";
     try {
@@ -325,7 +350,7 @@ export function workbench(o: BenchOptions): HTMLElement {
     } catch (err) {
       consoleEl.textContent = String(err instanceof Error ? err.message : err);
     } finally {
-      runBtn.disabled = checkBtn.disabled = false;
+      free();
     }
   }
 
@@ -335,7 +360,7 @@ export function workbench(o: BenchOptions): HTMLElement {
     const code = editor.get();
     data.drafts[c.id] = code;
     store.changed();
-    runBtn.disabled = checkBtn.disabled = true;
+    const free = busy();
     checkBtn.textContent = "Checking…";
     try {
       const res = await o.runner.run(code, [], { timeoutMs: 6000, tests: checksFor(c), files: c.files });
@@ -360,10 +385,10 @@ export function workbench(o: BenchOptions): HTMLElement {
         b.focus();
       } else {
         sfx.fail();
-        showFeedback("bad", "Not quite yet", res.grade?.feedback || "Something doesn't match the task yet. Read the task again.");
+        showFeedback("retry", "Not quite yet", res.grade?.feedback || "Something doesn't match the task yet. Read the task again.");
       }
     } finally {
-      runBtn.disabled = checkBtn.disabled = false;
+      free();
       checkBtn.innerHTML = CHECK_LABEL;
     }
   }
