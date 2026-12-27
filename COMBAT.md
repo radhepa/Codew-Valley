@@ -107,10 +107,21 @@ Weather and particles continue.
 same angle as the damage check. [grove.ts](src/combat/grove.ts) and
 [hollow.ts](src/combat/hollow.ts) build twenty low-poly creatures from
 geometry and nearest-sampled paint, with one shared material per creature.
-[sculpt.ts](src/combat/sculpt.ts) provides the joint geometry and phase timing
-for Snapbud, Fern lynx, Hammerstone and The Old Bough.
+[sculpt.ts](src/combat/sculpt.ts) provides joint geometry and paint for the
+Grove and Hammerstone. A `Sculpture` keeps each moving part directly under
+the root so the standard stride, wingbeat and attack poses still apply.
+Snapbud, Fern lynx, Hammerstone and The Old Bough use `Carving` for nested
+joints and their own poses.
 [view.ts](src/combat/view.ts) animates the actors, effects and camera.
 [index.ts](src/combat/index.ts) handles input, the trial screens and rewards.
+
+The [Grove comparison sheet](art/reviews/sword-trials/grove-faces.png) shows
+the models from three angles and in the ring at rest, during windup and
+mid-attack. Hopcap has two hollows under its spotted cap. Amberwing's
+compound eyes wrap around its head. Bristletusk's bristles shelter small
+amber eyes, while Bramblehart's eyes follow the sides of its long muzzle.
+Briar pod aims a single seed through a ring of thorns. Buckler beetle peers
+under the rim of its shell, and Morel sage's eyes glow beneath its hood.
 
 Run `npm run test:combat` for the combat and geometry tests. Run
 `npm run build` for the type check and production bundle.

@@ -86,7 +86,7 @@ export class Joint extends T.Mesh<T.BufferGeometry, T.MeshStandardMaterial> {
   readonly rest: T.Vector3;
   readonly originMM: T.Vector3;
 
-  constructor(name: string, pivot: Point, parent: Carving | Joint) {
+  constructor(name: string, pivot: Point, parent: Sculpture | Joint) {
     super(new T.BufferGeometry(), parent.material);
     this.name = name;
     this.originMM = vec(pivot);
@@ -249,20 +249,30 @@ export interface Pose {
   move: Fighter["move"];
 }
 
-export class Carving extends T.Group {
+// A flat sculpture leaves all its sibling joints to the standard bout motion
+// in view.ts. Carvings with their own pose solver can also nest joints.
+export class Sculpture extends T.Group {
   readonly material = paint();
   readonly body: Joint;
-  private animate!: (pose: Pose) => void;
 
   constructor(hip: Point = [0, 0, 0]) {
     super();
     this.body = new Joint("body", hip, this);
   }
 
-  rig(animate: (pose: Pose) => void) {
+  finish() {
     this.traverse((o) => {
       if (o instanceof Joint) o.finish();
     });
+    return this;
+  }
+}
+
+export class Carving extends Sculpture {
+  private animate!: (pose: Pose) => void;
+
+  rig(animate: (pose: Pose) => void) {
+    this.finish();
     this.animate = animate;
     animate({ t: 0, age: -1, stride: 0, walk: 0, load: 0, strike: 0, air: 0, move: "bite" });
     return this;
