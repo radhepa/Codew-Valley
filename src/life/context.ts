@@ -28,6 +28,8 @@ export interface LifeApp {
   toast(text: string): void;
   /** Show "got 3 × Trout" with the item's icon. */
   gained(itemId: string, n?: number): void;
+  /** Return true to play a pending lesson instead of the usual chat. */
+  onTalk(buildingId: string, greet: () => boolean): void;
   /** Dialogue; the last line can end in buttons. Resolves when it closes. */
   say(lines: LifeLine[], finalButtons?: { label: string; cls?: string; action: () => void }[]): Promise<void>;
   /** Open a paper sheet as a modal (pauses the world); closeSheet() or Escape closes it. */

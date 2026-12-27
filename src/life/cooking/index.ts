@@ -250,20 +250,8 @@ async function afterCook(r: Recipe, host: string) {
   }
   // Bram tries your first stew
   if (r.id === "bram_stew" && !seen("stew")) {
-    markSeen("stew");
     await wait(1.4);
-    ctx.world.playAnim("happy", "tavern");
-    await ctx.app.say(
-      L(
-        "innkeeper",
-        "Hold on, hold on! Is that... my stew? Give it here. Just a spoonful.",
-        "...Hm. Mm. MMM. Friend, that's better than mine. Don't you dare tell anyone.",
-        "Off you go, give a bowl to someone who needs warming up. That's what stew is for.",
-      ),
-    );
-    const at = ctx.world.villagerPos("tavern");
-    if (at) hearth.fx.hearts(at.clone().setY(1.7), 4);
-    ctx.app.befriend("innkeeper", 50);
+    await tasteStew();
     return;
   }
   if (host === "baker" && !seen("first_bake")) {
@@ -278,6 +266,24 @@ async function afterCook(r: Recipe, host: string) {
     await wait(2.6);
     ctx.app.toast(`**${askers.join("** and **")}** asked for ${item(r.id)!.name.toLowerCase()}. Take it to them!`);
   }
+}
+
+async function tasteStew() {
+  const { world } = ctx;
+  if (seen("stew") || world.hold || world.paused || (world.villagerPos("tavern")?.distanceTo(world.playerPos) ?? Infinity) >= 5) return;
+  markSeen("stew");
+  ctx.world.playAnim("happy", "tavern");
+  await ctx.app.say(
+    L(
+      "innkeeper",
+      "Hold on, hold on! Is that... my stew? Give it here. Just a spoonful.",
+      "...Hm. Mm. MMM. Friend, that's better than mine. Don't you dare tell anyone.",
+      "Off you go, give a bowl to someone who needs warming up. That's what stew is for.",
+    ),
+  );
+  const at = ctx.world.villagerPos("tavern");
+  if (at && !world.indoors) hearth.fx.hearts(at.clone().setY(1.7), 4);
+  ctx.app.befriend("innkeeper", 50);
 }
 
 const wait = (s: number) => new Promise<void>((r) => window.setTimeout(r, s * 1000));
@@ -388,6 +394,11 @@ export const COOKING: LifeSystem = {
     ctx = c;
     hearth = new Hearth(c.world);
     connectPantry(c.app);
+    c.app.onTalk("tavern", () => {
+      if (!cookSave().cooked.bram_stew || seen("stew")) return false;
+      void tasteStew();
+      return true;
+    });
     let wasOpen = open();
     void hearth.load().then(() => {
       if (open()) showHearth(false);

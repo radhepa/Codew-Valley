@@ -8,6 +8,7 @@ import "./anims.ts";
 import "./fishing.css";
 import { FishingTrip, fishSave, type FishingSpot } from "./session.ts";
 import { FISH_ICON, journalSheet } from "./journal.ts";
+import { installRodLesson } from "./lesson.ts";
 import { FORECAST_RUNE } from "./runes.ts";
 
 // Fishing: the pond and the pier, Gran's rod from Marlo, fish by time and weather (LIFE.md).
@@ -78,13 +79,7 @@ export const FISHING: LifeSystem = {
       });
     }
 
-    // Marlo gives Gran's rod in the dock's finale; the first time you come down to the dock after
-    // it, he shows you how to use it (and a save from before fishing existed gets the rod here)
-    world.onFrame(() => {
-      if (world.indoors || hasRod() || !open() || world.paused || world.hold) return;
-      if (world.playerPos.distanceTo(V(14, 0, 4.4)) > 5) return;
-      giveRod(ctx);
-    });
+    installRodLesson(ctx, hasRod, () => giveRod(ctx));
     if (unlocked()) trip.warm();
 
     // fish rising here and there on the pond, once there's a dock to fish from

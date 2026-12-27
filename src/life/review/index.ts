@@ -352,15 +352,19 @@ export const REVIEW: LifeSystem = {
 
     function faceDaria() {
       const daria = world.villagerPos("mill");
-      if (daria && daria.distanceTo(world.playerPos) < 5) world.face(daria);
-      else if (!world.indoors) world.face(SLATE_AT);
+      if (daria && daria.distanceTo(world.playerPos) < 5) {
+        world.face(daria);
+        return true;
+      }
+      if (!world.indoors) world.face(SLATE_AT);
+      return false;
     }
 
     function greet() {
       const d = today();
       if (!d) return;
-      faceDaria();
       const q = questionById(d.template, d.seed)!;
+      if (!faceDaria()) return openDaily(q, d, false);
       const s = reviewSave();
       const first = !store.data.drafts[`review-day-${d.day}`];
       const line = first ? pickLine(WREN_LINES.greet, d.day + s.salt).replace("{sky}", skyNote()) : pickLine(WREN_LINES.again, d.day);
@@ -370,7 +374,7 @@ export const REVIEW: LifeSystem = {
       ]);
     }
 
-    function openDaily(q: Question, d: Daily) {
+    function openDaily(q: Question, d: Daily, greet = true) {
       if (!world.indoors) chalkDust(6);
       openQuestion(app, q, (r) => {
         if (!r.solved) {
@@ -386,7 +390,7 @@ export const REVIEW: LifeSystem = {
         id: `review-day-${d.day}`,
         eyebrow: "Daria's question",
         action: `${reviewIcon("basket")} Take the basket`,
-        intro: [`Daria: ${pickLine(WREN_LINES.greet, d.day + reviewSave().salt).replace("{sky}", skyNote())}`],
+        intro: !greet ? [] : [`Daria: ${pickLine(WREN_LINES.greet, d.day + reviewSave().salt).replace("{sky}", skyNote())}`],
       });
     }
 
@@ -399,14 +403,18 @@ export const REVIEW: LifeSystem = {
       chime(880, end, 2, 0.05);
       chime(1174.66, end + 0.12, 2, 0.04);
       basketCard(crops, hints, d.basket.length - crops.length, q);
-      setTimeout(() => {
+      let delay = Math.max(end + 0.8, 3.4);
+      const stop = world.onFrame(dt => {
+        delay -= dt;
+        if (delay > 0 || world.paused || world.hold) return;
+        stop();
         const best = item(crops[0])?.name.toLowerCase() ?? "wheat";
         const lines = [pickLine(WREN_LINES.basket, d.day).replace("{n}", String(crops.length)).replace("{best}", best)];
         if (crops.length < d.basket.length) lines.push(pickLine(WREN_LINES.lighter, d.day));
         if (q.mixed || q.difficulty === 3) lines.push(pickLine(WREN_LINES.hard, d.day));
         lines.push(pickLine(WREN_LINES.tomorrow, d.day));
         void app.say(lines.map((text) => ({ who: "Daria", text })));
-      }, Math.max(end + 0.8, 3.4) * 1000);
+      });
     }
 
     function tossCrops(crops: string[]) {

@@ -1,7 +1,18 @@
 import * as THREE from "three";
-import type { Point, Solid } from "./navigation.ts";
+import { WalkGrid, type Point, type Solid } from "./navigation.ts";
 
 export const PLAY_RADIUS = 46;
+const bounds = { min: { x: -45, z: -45 }, max: { x: 45, z: 45 } };
+
+// Residents leave future construction sites clear. A player can already
+// be standing in one when they click someone, so match player collisions.
+export function villageGrid(solids: Solid[]) {
+  return new WalkGrid(bounds, .4, [...solids, ...scenery], PATHS);
+}
+
+export function playerGrid(solids: (Solid & { site?: string })[], shown: (id: string) => number) {
+  return new WalkGrid(bounds, .4, solids.filter(s => !s.site || shown(s.site)), PATHS);
+}
 // Two small stands mark the turns beyond the clock and the guild's yard.
 export const BLOSSOMS = [
   [37.7, 9.1, .92, .4], [40.4, 5.1, .68, 2.1],
