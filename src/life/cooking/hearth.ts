@@ -168,7 +168,7 @@ export class Hearth {
     // A hotter fire pops over the steady crackle from the soundscape.
     this.crackleT -= dt;
     const heat = Math.max(this.potHeat, this.panHeat);
-    if (heat > 0 && this.crackleT <= 0) {
+    if (!this.world.indoors && heat > 0 && this.crackleT <= 0) {
       this.crackleT = 0.08 + Math.random() * 0.35;
       const d = this.world.playerPos.distanceTo(HEARTH);
       cookSfx.crackle(Math.max(0, 1 - d / 9) * heat * 0.65);

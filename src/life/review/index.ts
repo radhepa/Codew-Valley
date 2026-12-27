@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { store } from "../../state.ts";
 import { siteInfo, reserveArea } from "../../game/world.ts";
 import { model } from "../../game/models.ts";
-import { play, pluck, chime } from "../../game/audio.ts";
+import { play, pluck, chime, localSounds } from "../../game/audio.ts";
 import { esc, el } from "../../ui/md.ts";
 import type { LifeApp, LifeCtx, LifeSystem } from "../context.ts";
 import { bag, item } from "../items.ts";
@@ -318,7 +318,7 @@ export const REVIEW: LifeSystem = {
           f.delay -= dt;
           if (f.delay <= 0) {
             f.obj.visible = true;
-            pluck(NOTES[f.note % NOTES.length], 0, 0.16);
+            if (!world.indoors) localSounds.pluck(NOTES[f.note % NOTES.length], 0, 0.16);
           }
           continue;
         }
@@ -337,7 +337,7 @@ export const REVIEW: LifeSystem = {
           f.done = true;
           world.scene.remove(f.obj);
           world.fx.sparkles(to, 3, 0.4);
-          play("leather", { vol: 0.18, rate: 1.3, spread: 0.1 });
+          if (!world.indoors) localSounds.play("leather", { vol: 0.18, rate: 1.3, spread: 0.1 });
         }
       }
       if (flights.length && flights.every((f) => f.done)) flights.length = 0;

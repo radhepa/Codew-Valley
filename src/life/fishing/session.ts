@@ -160,6 +160,7 @@ export class FishingTrip {
   /** Put the rod away and walk back (Esc, or a step key). */
   stop() {
     if (this.state === "off" || this.state === "back" || this.state === "walk") return;
+    fishSfx.stop();
     const w = this.ctx.world;
     this.clearWater();
     this.hideCard();
@@ -510,6 +511,7 @@ export class FishingTrip {
           // the float flies out on a lazy arc
           const u = Math.min(1, (this.t - CAST_RELEASE) / 0.62);
           if (!this.float.visible) {
+            fishSfx.release();
             this.floatFrom.copy(tip);
             this.float.visible = true;
           }

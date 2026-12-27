@@ -307,6 +307,7 @@ export class CookSession {
       perfect = vessel === "pot" ? await this.potGo() : await this.panGo();
     }
     const servings = this.spec.times + this.spec.bonus + (perfect ? 1 : 0);
+    cookSfx.stopAll();
     await this.reveal(perfect, servings);
     return { perfect, servings };
   }
@@ -334,7 +335,7 @@ export class CookSession {
         cookSfx.chop();
         const last = k === 1;
         h.fx.pieces(this.hands(0.85, 0.45), h.soupPos, d.color ?? "#d0a060", last ? 5 : 3, h.soupPos.y, () => {
-          cookSfx.plop();
+          if (this.panel.isConnected) cookSfx.plop();
           h.fx.steam(h.soupPos, 0.8);
           for (let j = 0; j < 3; j++) h.fx.bubble(h.soupPos.clone().add(new THREE.Vector3((Math.random() - 0.5) * 0.25, 0.01, (Math.random() - 0.5) * 0.25)), 0.035);
         });
@@ -464,7 +465,7 @@ export class CookSession {
       this.say(i === 0 ? `Into the hot pan with the ${d.name.toLowerCase()}!` : `And the ${d.name.toLowerCase()}.`);
       await this.press("Into the pan");
       h.fx.pieces(pan().add(new THREE.Vector3(0, 0.45, 0)), pan(), d.color ?? "#d0a060", 4, pan().y, () => {
-        cookSfx.sizzleHit();
+        if (this.panel.isConnected) cookSfx.sizzleHit();
         h.fx.sparks(pan(), 4, 0.2);
         h.fx.steam(pan(), 0.5, 0.1);
       });

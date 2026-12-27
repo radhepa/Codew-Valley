@@ -1,4 +1,4 @@
-import { audioCtx, bus, chime, logSound, play, pluck, sample, whenUnlocked } from "../../game/audio.ts";
+import { audioCtx, effectGroup, logSound, sample, whenUnlocked } from "../../game/audio.ts";
 
 // Fishing's sounds: recorded splashes and bubbles (public/audio/sfx/fishing, CC0, see CREDITS.md),
 // the shared Kenney tick for the reel's ratchet, and a few synthesized ones (the swish of a
@@ -9,6 +9,7 @@ const FILES = { plop: take("plop", 3), bite: take("bite", 2), splash: take("spla
 whenUnlocked(() => Object.values(FILES).flat().forEach((f) => void sample(f)));
 
 const pickOne = (list: string[]) => list[Math.floor(Math.random() * list.length)];
+const { play, pluck, chime, outlet, stop } = effectGroup();
 
 /** A swish of filtered noise sweeping down: the line flying out. */
 function swish(vol = 0.22) {
@@ -30,16 +31,17 @@ function swish(vol = 0.22) {
   g.gain.setValueAtTime(0, t);
   g.gain.linearRampToValueAtTime(vol, t + 0.07);
   g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-  src.connect(f).connect(g).connect(bus("sfx"));
+  src.connect(f).connect(g).connect(outlet()!);
   src.start(t);
   logSound("synth", "swish");
 }
 
 export const fishSfx = {
+  stop,
   cast() {
-    swish();
     play("cloth", { vol: 0.35, rate: 1.3 });
   },
+  release: swish,
   /** The float lands on the water. */
   plop(vol = 0.55) {
     play(pickOne(FILES.plop), { vol, spread: 0.08 });

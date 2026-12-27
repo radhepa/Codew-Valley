@@ -13,6 +13,28 @@ import { playerGrid, villageGrid, SITES, doors, landmarks, scenery } from "../sr
 import { distance, Pursuit, WalkGrid } from "../src/game/navigation.ts";
 import { Villagers } from "../src/game/villagers.ts";
 import { Room, placeholder } from "../src/game/interiors.ts";
+import { natureLevels, roomFloor } from "../src/game/sound-mix.ts";
+
+test("rain follows the roof through changing weather and repeated door crossings", () => {
+  for (const rain of [.3, .55, 1, 0]) {
+    const w = { ...weatherState, rain, wet: rain ? .9 : 0, wind: .7 };
+    const street = natureLevels(w, false, 0, 1, 0);
+    const room = natureLevels(w, true, 0, 1, 0);
+    assert.equal(room.pond, 0);
+    assert.equal(room.hearth, 0);
+    assert.equal(street.roof, 0);
+    assert.equal(room.roof > 0, rain > 0);
+    if (rain) assert(room.roof > room.rain + room.leaves);
+    assert(room.wind < street.wind);
+    assert.equal(natureLevels(w, true, 0, 0, 1).hearth, .64);
+    assert.deepEqual(natureLevels(w, false, 0, 1, 0), street);
+  }
+  assert(natureLevels({ ...weatherState, rain: 0, wet: .8 }, true, 0, 0, 0).roof > 0);
+  assert.equal(roomFloor("tavern", 0), "wood");
+  assert.equal(roomFloor("bakery", 0), "stone");
+  assert.equal(roomFloor("clocktower", -2), "wood");
+  assert.equal(roomFloor("clocktower", 0), "stone");
+});
 
 test("chapter starts and completions, three days of fair weather and rain", () => {
   for (let n = 0; n <= ids.length; n++) for (const start of [false,true]) {
@@ -130,6 +152,7 @@ for (const id of ["placeholder", ...ids]) {
   if (id !== "placeholder" && !existsSync(path)) continue;
   test("every indoor marker is reachable in " + id, async () => {
     const room = new Room(id, id === "placeholder" ? placeholder() : await readRoom(path));
+    assert.equal(!!room.fire, ["tavern", "bakery", "forge", "guildhall", "dock", "clocktower"].includes(id), id);
     for (const key of ["door","spot_bed","spot_host", ...guestSpots.slice(0,capacity(id))]) assert(room.spots.has(key), key);
     checkRoutes(room.grid,[...room.spots.values()],room.obstacles);
   });

@@ -18,7 +18,14 @@ const DEFAULTS: SoundSettings = { music: 0.6, sfx: 0.8, amb: 0.7, muted: false }
 function loadSettings(): SoundSettings {
   try {
     const raw = localStorage.getItem(KEY);
-    if (raw) return { ...DEFAULTS, ...(JSON.parse(raw) as Partial<SoundSettings>) };
+    if (raw) {
+      const saved = JSON.parse(raw);
+      const result = { ...DEFAULTS, muted: saved.muted === true };
+      for (const key of ["music", "sfx", "amb"] as const) {
+        if (Number.isFinite(saved[key])) result[key] = Math.min(1, Math.max(0, saved[key]));
+      }
+      return result;
+    }
   } catch {
     /* no storage: use defaults */
   }
@@ -68,8 +75,14 @@ export function onSettings(f: () => void) {
 
 /** The context once the player has interacted with the page, else null. */
 export function audioCtx(): AudioContext | null {
-  if (ctx && ctx.state === "suspended") void ctx.resume();
   return ctx;
+}
+
+function resumeAudio() {
+  // Safari also reports "interrupted" after another app takes over audio.
+  if (ctx && !document.hidden && ctx.state !== "running" && ctx.state !== "closed") {
+    void ctx.resume().catch(() => { /* retry on the next gesture */ });
+  }
 }
 
 export function bus(b: Bus): GainNode {
@@ -84,10 +97,7 @@ export function whenUnlocked(f: () => void) {
 
 // Browsers only allow sound after a user gesture: create the context on the first one.
 function unlock() {
-  if (ctx) {
-    if (ctx.state === "suspended") void ctx.resume();
-    return;
-  }
+  if (ctx) return resumeAudio();
   try {
     ctx = new AudioContext();
   } catch {
@@ -96,19 +106,31 @@ function unlock() {
   const comp = ctx.createDynamicsCompressor();
   comp.threshold.value = -10;
   comp.ratio.value = 4;
+  // Simultaneous impacts can outrun the compressor's attack. Keep normal
+  // samples linear and round just the tips before the hardware clips them.
+  const ceiling = ctx.createWaveShaper();
+  ceiling.curve = Float32Array.from({ length: 2049 }, (_, i) => {
+    const x = i / 1024 - 1;
+    return Math.abs(x) <= .7 ? x : Math.sign(x) * (.7 + .22 * Math.tanh((Math.abs(x) - .7) / .22));
+  });
   master = ctx.createGain();
-  master.connect(comp).connect(ctx.destination);
+  master.connect(comp).connect(ceiling).connect(ctx.destination);
   for (const b of ["music", "sfx", "amb"] as Bus[]) {
     buses[b] = ctx.createGain();
+    buses[b].gain.value = curve(settings[b]);
     buses[b].connect(master);
   }
   master.gain.value = 0;
   applyVolumes(0.6);
+  ctx.addEventListener("statechange", resumeAudio);
+  resumeAudio();
   logSound("engine", "unlocked");
   void preloadAll();
   unlockHooks.splice(0).forEach((f) => f());
 }
-for (const ev of ["pointerdown", "keydown", "touchstart"]) window.addEventListener(ev, unlock, { capture: true });
+for (const ev of ["pointerdown", "keydown", "touchstart", "touchend"]) window.addEventListener(ev, unlock, { capture: true });
+document.addEventListener("visibilitychange", resumeAudio);
+window.addEventListener("pageshow", resumeAudio);
 
 // ---- samples ------------------------------------------------------------------
 
@@ -125,11 +147,20 @@ export function sample(path: string): Promise<AudioBuffer | null> {
     p = fetch(BASE + path)
       .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(`${r.status} ${path}`))))
       .then((a) => ctx!.decodeAudioData(a))
-      .catch((e) => {
-        console.warn("[audio] could not load", path, e);
-        return null;
-      })
+      .catch(() => null)
       .then((b) => {
+        loading.delete(path);
+        // A few impacts and the reel tick start well away from zero.
+        if (b && path.startsWith("sfx/")) {
+          const edge = Math.min(Math.floor(b.length / 2), Math.ceil(b.sampleRate * .001));
+          for (let ch = 0; ch < b.numberOfChannels; ch++) {
+            const d = b.getChannelData(ch);
+            for (let i = 0; i < edge; i++) {
+              d[i] *= i / edge;
+              d[d.length - 1 - i] *= i / edge;
+            }
+          }
+        }
         buffers.set(path, b);
         return b;
       });
@@ -164,16 +195,26 @@ function preloadAll() {
   return Promise.all(Object.values(SFX_FILES).flat().map(sample));
 }
 
+type Output = Bus | GainNode;
+const output = (b: Output) => typeof b === "string" ? bus(b) : b;
+
 interface PlayOpts {
   vol?: number;
   /** Playback rate (pitch); a random ±spread is added. */
   rate?: number;
   spread?: number;
   delay?: number;
-  bus?: Bus;
+  bus?: Output;
   /** Low-pass cutoff in Hz. */
   lowpass?: number;
 }
+
+// Match outlying takes within a set without changing the recordings.
+const trim: Record<string, number> = {
+  "sfx/step-path-4.mp3": .66, "sfx/step-wet-2.mp3": 1.28, "sfx/step-wet-3.mp3": 2.1,
+  "sfx/fishing/bubble-0.mp3": .52, "sfx/fishing/bite-0.mp3": .72, "sfx/fishing/splash-2.mp3": 1.35,
+  "sfx/wood-0.mp3": 1.25, "sfx/mine-0.mp3": .8,
+};
 
 /** Play a recorded sound (a random take when there are several). */
 export function play(name: SfxName | string, o: PlayOpts = {}) {
@@ -183,14 +224,21 @@ export function play(name: SfxName | string, o: PlayOpts = {}) {
   const path = list[Math.floor(Math.random() * list.length)];
   const buf = buffers.get(path);
   if (!buf) {
-    if (buf === undefined) void sample(path);
+    if (buf === undefined) {
+      // A button can be the unlocking gesture. Don't replay stale input
+      // if the file takes a long time to arrive.
+      const at = c.currentTime + (o.delay ?? 0);
+      void sample(path).then(b => {
+        if (b && c.currentTime - at < .15) play(path, { ...o, delay: Math.max(0, at - c.currentTime) });
+      });
+    }
     return;
   }
   const src = c.createBufferSource();
   src.buffer = buf;
   src.playbackRate.value = (o.rate ?? 1) * (1 + (Math.random() * 2 - 1) * (o.spread ?? 0.04));
   const g = c.createGain();
-  g.gain.value = o.vol ?? 1;
+  g.gain.value = (o.vol ?? 1) * (trim[path] ?? 1);
   let node: AudioNode = src;
   if (o.lowpass) {
     const f = c.createBiquadFilter();
@@ -198,7 +246,7 @@ export function play(name: SfxName | string, o: PlayOpts = {}) {
     f.frequency.value = o.lowpass;
     node = node.connect(f);
   }
-  node.connect(g).connect(buses[o.bus ?? "sfx"]);
+  node.connect(g).connect(output(o.bus ?? "sfx"));
   src.start(c.currentTime + (o.delay ?? 0));
   logSound("sfx", name);
 }
@@ -236,13 +284,13 @@ function pluckBuffer(c: AudioContext, freq: number): AudioBuffer {
   // gentle attack so it doesn't click, and normalise
   let peak = 0;
   for (let i = 0; i < len; i++) peak = Math.max(peak, Math.abs(d[i]));
-  for (let i = 0; i < len; i++) d[i] = (d[i] / (peak || 1)) * Math.min(1, i / (sr * 0.003));
+  for (let i = 0; i < len; i++) d[i] = (d[i] / (peak || 1)) * Math.min(1, i / (sr * .003), (len - 1 - i) / (sr * .08));
   plucks.set(key, buf);
   return buf;
 }
 
 /** One harp note. `when` is seconds from now. */
-export function pluck(freq: number, when = 0, vol = 0.3, b: Bus = "sfx") {
+export function pluck(freq: number, when = 0, vol = 0.3, b: Output = "sfx") {
   const c = audioCtx();
   if (!c) return;
   const src = c.createBufferSource();
@@ -252,12 +300,12 @@ export function pluck(freq: number, when = 0, vol = 0.3, b: Bus = "sfx") {
   f.frequency.value = Math.min(9000, freq * 7);
   const g = c.createGain();
   g.gain.value = vol;
-  src.connect(f).connect(g).connect(buses[b]);
+  src.connect(f).connect(g).connect(output(b));
   src.start(c.currentTime + when);
 }
 
 /** A soft sine chime with a slow shimmer (the rune stone's voice). */
-export function chime(freq: number, when = 0, dur = 1.6, vol = 0.08, b: Bus = "sfx") {
+export function chime(freq: number, when = 0, dur = 1.6, vol = 0.08, b: Output = "sfx") {
   const c = audioCtx();
   if (!c) return;
   const t = c.currentTime + when;
@@ -278,12 +326,38 @@ export function chime(freq: number, when = 0, dur = 1.6, vol = 0.08, b: Bus = "s
     g.gain.setValueAtTime(0, t);
     g.gain.linearRampToValueAtTime(vol * v, t + 0.02);
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    o.connect(g).connect(buses[b]);
+    o.connect(g).connect(output(b));
     o.start(t);
     lfo.start(t);
     o.stop(t + dur + 0.05);
     lfo.stop(t + dur + 0.05);
   }
+}
+
+/** Fade short voices together, including notes scheduled in advance.
+ * A new session gets a fresh gain, so old tails cannot return. */
+export function effectGroup() {
+  let gain: GainNode | undefined;
+  function outlet() {
+    if (!gain && ctx) {
+      gain = ctx.createGain();
+      gain.connect(bus("sfx"));
+    }
+    return gain;
+  }
+  return {
+    outlet,
+    play: (name: string, opts?: PlayOpts) => play(name, { ...opts, bus: outlet() }),
+    pluck: (freq: number, when?: number, vol?: number) => pluck(freq, when, vol, outlet()),
+    chime: (freq: number, when?: number, dur?: number, vol?: number) => chime(freq, when, dur, vol, outlet()),
+    stop() {
+      if (!gain) return;
+      const t = gain.context.currentTime;
+      gain.gain.setValueAtTime(1, t);
+      gain.gain.linearRampToValueAtTime(0, t + .025);
+      gain = undefined;
+    },
+  };
 }
 
 /** A breathy rising shimmer (filtered noise swept upward). */
@@ -314,15 +388,18 @@ const N = { A3: 220, D4: 293.66, E4: 329.63, Fs4: 369.99, A4: 440, B4: 493.88, D
 
 // ---- the sounds the game calls ----------------------------------------------------
 
+/** Footfalls and tool strikes belong to the space where they started. */
+export const localSounds = effectGroup();
+
 export const sfx = {
   /** An axe biting into a trunk. */
   chop() {
-    play("chop", { vol: 0.75, spread: 0.08 });
-    play("wood", { vol: 0.35, rate: 0.8, spread: 0.08, delay: 0.01 });
+    localSounds.play("chop", { vol: 0.75, spread: 0.08 });
+    localSounds.play("wood", { vol: 0.35, rate: 0.8, spread: 0.08, delay: 0.01 });
   },
   /** A pick on stone. */
   clink() {
-    play("mine", { vol: 0.7, spread: 0.06 });
+    localSounds.play("mine", { vol: 0.7, spread: 0.06 });
   },
   /** A resource lands in the pack. */
   pickup() {
@@ -348,6 +425,7 @@ export const sfx = {
   },
   /** A building stage rises: hammer knocks, then the rune shimmer. */
   build() {
+    const { play } = localSounds;
     play("wood", { vol: 0.6, rate: 1, delay: 0.05 });
     play("wood", { vol: 0.55, rate: 1.06, delay: 0.42 });
     play("wood", { vol: 0.65, rate: 0.95, delay: 0.8 });
@@ -361,8 +439,14 @@ export const sfx = {
   blip() {
     play("tick", { vol: 0.12, rate: 1.15, spread: 0.12 });
   },
-  /** Footstep on grass or on the dirt paths. */
-  step(surface: "grass" | "path", wet = 0) {
+  /** Dry boot strikes on boards and masonry, wet layers only outdoors. */
+  step(surface: "grass" | "path" | "wood" | "stone", wet = 0) {
+    const { play } = localSounds;
+    if (surface === "wood" || surface === "stone") {
+      play("path", { vol: .26, rate: surface === "wood" ? .9 : 1.08, lowpass: surface === "wood" ? 1800 : 5400, spread: .07 });
+      if (surface === "wood") play("wood", { vol: .09, rate: .78, lowpass: 1100, spread: .08 });
+      return;
+    }
     const dry = 1 - .55 * wet;
     if (surface === "grass") play("grass", { vol: .32 * dry, spread: .1, lowpass: 3800 });
     else play("path", { vol: .3 * dry, spread: .08, lowpass: 3200 });

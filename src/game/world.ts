@@ -633,6 +633,7 @@ export class World {
   }
 
   get indoors() { return this.room?.id; }
+  get indoorFire() { return this.room?.fire; }
 
   enter(id: string) {
     if (!this.room && this.finished.has(id)) return this.cross(id);

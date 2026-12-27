@@ -2,8 +2,9 @@
 // rain and wind from weatherState), distant thunder, footsteps, and the
 // music scene, all updated every frame from the world.
 import type * as THREE from "three";
-import { audioCtx, bus, logSound, sample, sfx, whenUnlocked } from "./audio.ts";
+import { audioCtx, bus, localSounds, logSound, sample, sfx, whenUnlocked } from "./audio.ts";
 import { music, type Scene } from "./music.ts";
+import { daylight, natureLevels, roomFloor, smoothstep } from "./sound-mix.ts";
 import { weatherState } from "./weather-state.ts";
 import { FIRES, POND, type World } from "./world.ts";
 
@@ -27,6 +28,7 @@ class Bed {
   level = 0;
 
   constructor(
+    output: AudioNode,
     file: string,
     private fade = 2.5,
     private wobble = 0.03,
@@ -37,8 +39,8 @@ class Bed {
     this.gain.gain.value = 0;
     if (directional) {
       this.pan = c.createStereoPanner();
-      this.gain.connect(this.pan).connect(bus("amb"));
-    } else this.gain.connect(bus("amb"));
+      this.gain.connect(this.pan).connect(output);
+    } else this.gain.connect(output);
     void sample(file).then((b) => (this.buf = b));
   }
 
@@ -71,7 +73,7 @@ class Bed {
       const offset = this.nextStart === 0 ? Math.random() * dur * 0.3 : 0;
       const g = c.createGain();
       const f = Math.min(this.fade, (dur - offset) / 3);
-      g.gain.setValueCurveAtTime(rise, t, f);
+      g.gain.setValueCurveAtTime(rise, t, this.nextStart < c.currentTime ? Math.min(f, .35) : f);
       g.gain.setValueCurveAtTime(fall, t + dur - offset - f, f);
       src.connect(g).connect(this.gain);
       src.start(t, offset * rate);
@@ -81,19 +83,13 @@ class Bed {
   }
 }
 
-const smoothstep = (a: number, b: number, x: number) => {
-  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
-  return t * t * (3 - 2 * t);
-};
-
-/** 1 in daylight, 0 at night, easing through dawn and dusk. */
-function daylight(tod: number) {
-  return smoothstep(0.2, 0.3, tod) * (1 - smoothstep(0.7, 0.8, tod));
-}
-
 class Soundscape {
   private world: World | null = null;
-  private beds: Record<"birds" | "crickets" | "pond" | "rain" | "leaves" | "roof" | "hearth" | "wind", Bed> | null = null;
+  private beds: Record<keyof ReturnType<typeof natureLevels>, Bed> | null = null;
+  private outside!: BiquadFilterNode;
+  private thunder!: GainNode;
+  private rumbleFilter!: BiquadFilterNode;
+  private room?: string;
   private last = 0;
   private prevPos: { x: number; z: number } | null = null;
   private stepTimer = 0;
@@ -103,20 +99,30 @@ class Soundscape {
   private sceneAt = 0;
   private pendingScene: Scene | null = null;
   /** For testing: the levels and surface last frame. */
-  readonly state = { day: 1, surface: "grass" as "grass" | "path", moving: false, beds: {} as Record<string, number>, scene: "title" as Scene };
+  readonly state = { day: 1, surface: "grass" as Parameters<typeof sfx.step>[0], moving: false, beds: {} as Record<string, number>, scene: "title" as Scene };
 
   attach(world: World) {
     this.world = world;
     whenUnlocked(() => {
+      const c = audioCtx()!;
+      const outside = this.outside = c.createBiquadFilter();
+      outside.frequency.value = c.sampleRate / 2;
+      outside.Q.value = -3;
+      outside.connect(bus("amb"));
+      this.thunder = c.createGain();
+      this.rumbleFilter = c.createBiquadFilter();
+      this.rumbleFilter.frequency.value = c.sampleRate / 2;
+      this.rumbleFilter.Q.value = -3;
+      this.thunder.connect(this.rumbleFilter).connect(bus("amb"));
       this.beds = {
-        birds: new Bed("amb/birds.mp3", 3),
-        crickets: new Bed("amb/crickets.mp3", 1.5, 0.05),
-        pond: new Bed("amb/pond.mp3", 3, .03, true),
-        hearth: new Bed("amb/hearth.mp3", 1.8, .045, true),
-        rain: new Bed("amb/rain.mp3", 3, 0.01),
-        leaves: new Bed("amb/rain-leaves.mp3", 2.8, .035),
-        roof: new Bed("amb/rain-shingles.mp3", 1.5, .065),
-        wind: new Bed("amb/wind.mp3", 4, 0.06),
+        birds: new Bed(outside, "amb/birds.mp3", 3),
+        crickets: new Bed(outside, "amb/crickets.mp3", 1.5, 0.05),
+        pond: new Bed(outside, "amb/pond.mp3", 3, .03, true),
+        hearth: new Bed(bus("amb"), "amb/hearth.mp3", 1.8, .045, true),
+        rain: new Bed(outside, "amb/rain.mp3", 3, 0.01),
+        leaves: new Bed(outside, "amb/rain-leaves.mp3", 2.8, .035),
+        roof: new Bed(outside, "amb/rain-shingles.mp3", 1.5, .065),
+        wind: new Bed(outside, "amb/wind.mp3", 4, 0.06),
       };
       void sample("amb/thunder.mp3");
     });
@@ -145,8 +151,10 @@ class Soundscape {
   private pickScene(): Scene {
     const ui = document.getElementById("ui");
     if (ui?.classList.contains("titling")) return "title";
+    if (ui?.querySelector(".sword-trials")) return "trials";
     if (document.querySelector(".bench")) return "focus";
     if (weatherState.rain > 0.45) return "rain";
+    if (weatherState.timeOfDay >= .84 || weatherState.timeOfDay < .2) return "night";
     if (daylight(weatherState.timeOfDay) < 0.5) return "evening";
     return "day";
   }
@@ -159,8 +167,9 @@ class Soundscape {
       this.pendingScene = s;
       this.sceneAt = now;
     }
-    const hold = this.state.scene === "title" ? 0 : s === "focus" ? 300 : this.state.scene === "focus" ? 1500 : 4000;
-    if (s !== this.state.scene && now - this.sceneAt > hold) {
+    const hold = this.state.scene === "title" || s === "trials" || this.state.scene === "trials" ? 0 :
+      s === "focus" ? 300 : this.state.scene === "focus" ? 1500 : 4000;
+    if (s !== this.state.scene && now - this.sceneAt >= hold) {
       this.state.scene = s;
       music.setScene(s);
     }
@@ -169,14 +178,27 @@ class Soundscape {
     const world = this.world;
     if (!c || !world || !this.beds) return;
     const w = weatherState;
-    const day = daylight(w.timeOfDay);
-    const rain = Math.min(1, Math.max(0, w.rain));
-    const wind = Math.min(1, Math.max(0, w.wind));
+    const inside = !!world.indoors;
+    if (this.room !== world.indoors) {
+      this.room = world.indoors;
+      localSounds.stop();
+      music.indoors(inside);
+      this.prevPos = null; // crossing the threshold teleports the player
+      // Filter the sum, including both sides of a loop overlap and any delayed
+      // thunder. Retarget from the current value if the player turns around.
+      this.outside.frequency.setTargetAtTime(inside ? 1550 : c.sampleRate / 2, c.currentTime, .11);
+      this.rumbleFilter.frequency.setTargetAtTime(inside ? 320 : c.sampleRate / 2, c.currentTime, .11);
+      this.thunder.gain.setTargetAtTime(inside ? .28 : 1, c.currentTime, .16);
+    }
     // inside a sheet (workbench, Codex) the valley steps back a little
-    const away = (s === "title" ? 0.55 : world.paused ? 0.5 : 1) * (world.indoors ? .27 : 1);
+    const away = s === "title" ? .55 : world.paused ? .5 : 1;
     const p = world.playerObject;
     let pondNear = 0, warmth = 0;
-    if (p && !world.indoors) {
+    if (p && inside && world.indoorFire) {
+      const dx = world.indoorFire.x - p.position.x, dz = world.indoorFire.z - p.position.z;
+      warmth = 1 - .85 * smoothstep(1, 10, Math.hypot(dx, dz));
+      this.beds.hearth.position(dx, dz, world.camera);
+    } else if (p && !inside) {
       const { x, z } = p.position;
       const d = Math.hypot(x - POND.x, z - POND.z) - POND.r;
       pondNear = 1 - smoothstep(0.5, 16, d);
@@ -189,26 +211,13 @@ class Soundscape {
         this.beds.hearth.position(pos.x - x, pos.z - z, world.camera);
       }
     }
-    const eaves = world.indoors ? 1 : p && (rain > 0 || w.wet > 0) ? 1 - smoothstep(.7, 6.8, world.distanceToEaves(p.position.x, p.position.z)) : 0;
-    const downpour = smoothstep(.32, .96, rain);
-    const shower = Math.pow(rain, .61);
-    const levels = {
-      birds: day * (1 - shower * .95) * .55,
-      crickets: (1 - day) * (1 - shower * .87) * .5,
-      pond: (0.04 + pondNear * pondNear * 0.55) * (1 - rain * 0.4),
-      hearth: warmth * .64 * (1 - rain * .25),
-      // Light showers are individual drops. Bring in the broad wash as
-      // rain intensifies, then leave a little runoff after the sky clears.
-      leaves: shower * (.86 - .26 * downpour) * (1 - .39 * eaves),
-      rain: downpour * .69 * (1 - .22 * eaves),
-      roof: eaves * (.9 * shower + .12 * w.wet * w.wet),
-      wind: (.04 + wind * wind * .49 + downpour * .12) * (1 - .25 * eaves),
-    };
+    const eaves = !inside && p && (w.rain > 0 || w.wet > 0) ? 1 - smoothstep(.7, 6.8, world.distanceToEaves(p.position.x, p.position.z)) : 0;
+    const levels = natureLevels(w, inside, eaves, pondNear, warmth);
     for (const [k, v] of Object.entries(levels)) {
-      this.beds[k as keyof typeof levels].update(v * away, k === "roof" || k === "hearth" ? .33 : .8);
+      this.beds[k as keyof typeof levels].update(v * away, inside ? .18 : k === "roof" || k === "hearth" ? .33 : .8);
       this.state.beds[k] = Math.round(v * away * 100) / 100;
     }
-    this.state.day = Math.round(day * 100) / 100;
+    this.state.day = Math.round(daylight(w.timeOfDay) * 100) / 100;
 
     // thunder: a distant rumble a moment after each flash
     // (one strike flickers several times: one rumble per strike)
@@ -221,6 +230,9 @@ class Soundscape {
     // footsteps from how far the player moved this frame
     if (p) {
       const moved = this.prevPos ? Math.hypot(p.position.x - this.prevPos.x, p.position.z - this.prevPos.z) : 0;
+      if (!this.prevPos || moved) {
+        this.state.surface = world.indoors ? roomFloor(world.indoors, p.position.x) : this.surfaceAt(p.position.x, p.position.z);
+      }
       this.prevPos = { x: p.position.x, z: p.position.z };
       const moving = !world.paused && dt > 0 && moved / dt > 1.5;
       this.state.moving = moving;
@@ -228,9 +240,7 @@ class Soundscape {
         this.stepTimer -= dt;
         if (this.stepTimer <= 0) {
           this.stepTimer += STEP_S;
-          const surf = world.indoors ? "path" : this.surfaceAt(p.position.x, p.position.z);
-          this.state.surface = surf;
-          sfx.step(surf, world.indoors ? 0 : w.wet);
+          sfx.step(this.state.surface, world.indoors ? 0 : w.wet);
         }
       } else this.stepTimer = 0.05;
     }
@@ -249,7 +259,7 @@ class Soundscape {
       f.frequency.value = 500 + Math.min(1, strength) * 900;
       const g = c.createGain();
       g.gain.value = .22 + Math.min(1, strength) * .26;
-      src.connect(f).connect(g).connect(bus("amb"));
+      src.connect(f).connect(g).connect(this.thunder);
       // sound travels slower than light: a far storm rumbles a few seconds later
       src.start(c.currentTime + 0.8 + Math.random() * 2.2);
       logSound("amb", "thunder");

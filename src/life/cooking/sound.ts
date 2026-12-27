@@ -1,4 +1,4 @@
-import { audioCtx, bus, chime, play, pluck, sample, whenUnlocked } from "../../game/audio.ts";
+import { audioCtx, bus, effectGroup, sample, whenUnlocked } from "../../game/audio.ts";
 
 // Kitchen sounds. Recorded ones are Kenney's CC0 packs (CREDITS.md in this folder); the
 // bubbling pot, the sizzling pan, the fire's crackle, the oven's breath and the millstone's
@@ -6,6 +6,7 @@ import { audioCtx, bus, chime, play, pluck, sample, whenUnlocked } from "../../g
 // (more bubbles as the pot boils, more sizzle as the pan heats).
 
 const DIR = "sfx/cooking/";
+const { play, pluck, chime, outlet, stop } = effectGroup();
 const FILES = {
   knife: ["knife-0", "knife-1"],
   pot: ["pot-0", "pot-1", "pot-2"],
@@ -41,8 +42,8 @@ function burst(when: number, dur: number, freq: number, q: number, vol: number, 
   g.gain.setValueAtTime(0, t);
   g.gain.linearRampToValueAtTime(vol, t + Math.min(0.01, dur * 0.2));
   g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  src.connect(f).connect(g).connect(bus(b));
-  src.start(t, Math.random() * 1.5);
+  src.connect(f).connect(g).connect(b === "amb" ? bus(b) : outlet()!);
+  src.start(t, Math.random() * (src.buffer.duration - dur));
   src.stop(t + dur + 0.05);
 }
 
@@ -63,7 +64,7 @@ function bubble(when: number, vol: number, base = 220) {
   const f = c.createBiquadFilter();
   f.type = "lowpass";
   f.frequency.value = 1800;
-  o.connect(f).connect(g).connect(bus("sfx"));
+  o.connect(f).connect(g).connect(outlet()!);
   o.start(t);
   o.stop(t + 0.12);
 }
@@ -75,7 +76,9 @@ class Loop {
   constructor(private tick: (level: number) => void, private every = 60) {}
   start(level = 0.5) {
     this.level = level;
-    if (!this.timer) this.timer = window.setInterval(() => this.level > 0.01 && this.tick(this.level), this.every);
+    if (!this.timer) this.timer = window.setInterval(() => {
+      if (this.level > .01 && audioCtx()?.state === "running" && !document.hidden) this.tick(this.level);
+    }, this.every);
   }
   stop() {
     clearInterval(this.timer);
@@ -137,9 +140,10 @@ export const cookSfx = {
     burst(0, 0.2, 700, 1, 0.025, "lowpass");
   },
   flip() {
-    burst(0, 0.18, 1200, 0.8, 0.05, "bandpass");
-    play(path("pot"), { vol: 0.18, rate: 0.8, delay: 0.32 });
-    burst(0.34, 0.35, 6000, 0.6, 0.1, "highpass");
+    // cook_flip lifts at .14 and the food lands back in the pan at .55.
+    burst(.14, 0.18, 1200, 0.8, 0.05, "bandpass");
+    play(path("pot"), { vol: 0.18, rate: 0.8, delay: .45 });
+    burst(.55, 0.35, 6000, 0.6, 0.1, "highpass");
   },
   knead() {
     burst(0, 0.12, 300, 0.8, 0.12, "lowpass");
@@ -194,5 +198,6 @@ export const cookSfx = {
     panLoop.stop();
     ovenLoop.stop();
     millLoop.stop();
+    stop();
   },
 };
