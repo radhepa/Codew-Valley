@@ -5,7 +5,7 @@
 .cook-book { --w: 940px; }
 .cook-tab .ico { width: 19px; height: 19px; }
 .cook-tab .cnt { font: 800 .92rem/1 var(--read); color: inherit; opacity: .85; }
-.cook-body { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) 296px; min-height: min(420px, var(--vh) - 190px); overflow: hidden; margin-top: 10px; border-top: 2px solid #b58a5066; }
+.cook-body { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) 296px; min-height: min(420px, var(--vh) - 300px); overflow: hidden; margin-top: 10px; border-top: 2px solid #b58a5066; }
 .cook-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 6px; align-content: start; padding: 14px 20px; overflow: auto; }
 .rc, .fj-card, .sharp-plot {
   position: relative;

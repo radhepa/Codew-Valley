@@ -4,3 +4,8 @@
 html:not(.touch) .on-touch, .touch .on-keys, .touch :is(.btn, .prompt, .cp-press, .trial-exit) kbd { display: none !important; }
 .touch #ui > .prompt { pointer-events: auto; }
 .prompt * { pointer-events: none; }
+
+/* the cooking and fishing notes sit where small screens put toasts, and the quest sign is hidden then */
+@media (max-width: 1250px) {
+  #ui:has(> .cook-panel, > .fish-hud:not([hidden]), > .fish-reel:not([hidden])) > .toast { top: 10px; bottom: auto; }
+}
