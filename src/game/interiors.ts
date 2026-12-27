@@ -5,7 +5,8 @@ import { doors, SITES } from "./layout.ts";
 import { capacity, guestSpots } from "../life/schedule.ts";
 import type { Spot } from "./world.ts";
 
-const rooms = new Map<string, Room>();
+const rooms = new Map<string, Promise<Room>>();
+const moon = new THREE.Color("#adc2ff"), shade = new THREE.Color("#434b87");
 const hitMaterial = new THREE.MeshBasicMaterial({ visible: false });
 
 export function entrance(id: string, name: string, use: () => void): Spot {
@@ -22,13 +23,35 @@ export function entrance(id: string, name: string, use: () => void): Spot {
   };
 }
 
+async function readRoom(id: string) {
+  const root = await model("interior_" + id).catch(() => null);
+  const valid = root && ["room", "door", "spot_host", "spot_bed", ...guestSpots.slice(0,capacity(id))].every(n => root.getObjectByName(n));
+  return new Room(id, valid ? root : placeholder());
+}
+
+// The download can finish after a cancelled visit or a night in the spare room.
 export async function loadRoom(id: string) {
-  if (!rooms.has(id)) {
-    const root = await model("interior_" + id).catch(() => null);
-    const valid = root && ["room", "door", "spot_host", "spot_bed", ...guestSpots.slice(0,capacity(id))].every(n => root.getObjectByName(n));
-    rooms.set(id, new Room(id, valid ? root : placeholder()));
+  if (!rooms.has(id)) rooms.set(id, readRoom(id));
+  const notice = document.createElement("button");
+  notice.className = "plate";
+  notice.style.cssText = "position:fixed;left:50%;top:65%;transform:translateX(-50%);z-index:9999;padding:12px 22px";
+  notice.textContent = "Opening door... Cancel (Esc)";
+  const show = window.setTimeout(() => document.body.append(notice), 250);
+  let timeout: number;
+  const cancel = new Promise<null>(resolve => notice.onclick = () => resolve(null));
+  const escape = (e: KeyboardEvent) => { if (e.key === "Escape") notice.click(); };
+  window.addEventListener("keydown", escape);
+  try {
+    const spare = new Promise<Room>(resolve => {
+      timeout = window.setTimeout(() => resolve(new Room(id, placeholder())), 2500);
+    });
+    return await Promise.race([rooms.get(id)!, spare, cancel]);
+  } finally {
+    window.clearTimeout(show);
+    window.clearTimeout(timeout!);
+    window.removeEventListener("keydown", escape);
+    notice.remove();
   }
-  return rooms.get(id)!;
 }
 
 export class Room {
@@ -39,6 +62,8 @@ export class Room {
   readonly spots = new Map<string, THREE.Vector3>();
   readonly exit: Spot;
   private key = new THREE.DirectionalLight("#ffebd5", 1.82);
+  private sky = new THREE.HemisphereLight("#fff0e3", "#c89980", 1.44);
+  private lamps: THREE.PointLight[] = [];
   private glass = new Set<THREE.MeshStandardMaterial>();
 
   constructor(readonly id: string, readonly root: THREE.Object3D) {
@@ -51,7 +76,7 @@ export class Room {
     key.shadow.mapSize.set(1024,1024);
     key.shadow.normalBias = .025;
     key.shadow.bias = -.0003;
-    this.scene.add(root, key, new THREE.HemisphereLight("#fff0e3", "#c89980", 1.44));
+    this.scene.add(root, key, this.sky);
     root.updateWorldMatrix(true,true);
     let lights = 0;
     root.traverse(o => {
@@ -65,6 +90,7 @@ export class Room {
       if (o.name.startsWith("light_") && lights++ < 4) {
         const lamp = new THREE.PointLight("#ffac53", 3.35, 5);
         this.scene.add(lamp);
+        this.lamps.push(lamp);
         o.getWorldPosition(lamp.position);
         lamp.position.y += .27;
       }
@@ -89,8 +115,16 @@ export class Room {
   }
 
   light(dusk: number) {
-    this.key.intensity = 1.82 - .55*dusk;
-    for (const pane of this.glass) pane.emissiveIntensity = .32 - .28*dusk;
+    this.key.intensity = 1.82 - 1.21*dusk;
+    this.sky.intensity = 1.44 - .76*dusk;
+    this.key.color.set(0xffebd5).lerp(moon, dusk);
+    this.sky.color.set(0xfff0e3).lerp(moon, dusk);
+    this.sky.groundColor.set(0xc89980).lerp(shade, dusk);
+    for (const lamp of this.lamps) lamp.intensity = 3.35 + 3.3*dusk;
+    for (const pane of this.glass) {
+      pane.color.set(0x78c4e1).lerp(shade, dusk);
+      pane.emissiveIntensity = .32 - .26*dusk;
+    }
   }
 
   facing(spot: string) {

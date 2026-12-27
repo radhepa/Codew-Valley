@@ -352,7 +352,8 @@ export const REVIEW: LifeSystem = {
 
     function faceDaria() {
       const daria = world.villagerPos("mill");
-      world.face(daria && daria.distanceTo(world.playerPos) < 5 ? daria : SLATE_AT);
+      if (daria && daria.distanceTo(world.playerPos) < 5) world.face(daria);
+      else if (!world.indoors) world.face(SLATE_AT);
     }
 
     function greet() {
@@ -370,7 +371,7 @@ export const REVIEW: LifeSystem = {
     }
 
     function openDaily(q: Question, d: Daily) {
-      chalkDust(6);
+      if (!world.indoors) chalkDust(6);
       openQuestion(app, q, (r) => {
         if (!r.solved) {
           if (r.fails >= 3) app.toast(pickLine(WREN_LINES.encourage, d.day + r.fails));
@@ -392,6 +393,23 @@ export const REVIEW: LifeSystem = {
     function giveBasket(q: Question, d: Daily, hints: number) {
       const crops = afterHints(d.basket, hints);
       for (const [id, n] of counted(crops)) bag.add(id, n);
+      if (world.indoors) faceDaria();
+      else tossCrops(crops);
+      const end = world.indoors ? 0 : 0.35 + crops.length * 0.16 + 0.95;
+      chime(880, end, 2, 0.05);
+      chime(1174.66, end + 0.12, 2, 0.04);
+      basketCard(crops, hints, d.basket.length - crops.length, q);
+      setTimeout(() => {
+        const best = item(crops[0])?.name.toLowerCase() ?? "wheat";
+        const lines = [pickLine(WREN_LINES.basket, d.day).replace("{n}", String(crops.length)).replace("{best}", best)];
+        if (crops.length < d.basket.length) lines.push(pickLine(WREN_LINES.lighter, d.day));
+        if (q.mixed || q.difficulty === 3) lines.push(pickLine(WREN_LINES.hard, d.day));
+        lines.push(pickLine(WREN_LINES.tomorrow, d.day));
+        void app.say(lines.map((text) => ({ who: "Daria", text })));
+      }, Math.max(end + 0.8, 3.4) * 1000);
+    }
+
+    function tossCrops(crops: string[]) {
       world.face(BASKET_AT);
       world.playAnim("pickup");
       world.playAnim("happy", "mill");
@@ -408,18 +426,6 @@ export const REVIEW: LifeSystem = {
         world.scene.add(obj);
         flights.push({ obj, from, t: 0, dur: 0.95, delay: 0.35 + i * 0.16, note: i });
       });
-      const end = 0.35 + crops.length * 0.16 + 0.95;
-      chime(880, end, 2, 0.05);
-      chime(1174.66, end + 0.12, 2, 0.04);
-      basketCard(crops, hints, d.basket.length - crops.length, q);
-      setTimeout(() => {
-        const best = item(crops[0])?.name.toLowerCase() ?? "wheat";
-        const lines = [pickLine(WREN_LINES.basket, d.day).replace("{n}", String(crops.length)).replace("{best}", best)];
-        if (crops.length < d.basket.length) lines.push(pickLine(WREN_LINES.lighter, d.day));
-        if (q.mixed || q.difficulty === 3) lines.push(pickLine(WREN_LINES.hard, d.day));
-        lines.push(pickLine(WREN_LINES.tomorrow, d.day));
-        void app.say(lines.map((text) => ({ who: "Daria", text })));
-      }, Math.max(end + 0.8, 3.4) * 1000);
     }
 
     /** The basket card: every crop pops in, then it tucks itself away. */

@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { ATMOS, SKY, WEATHER_U } from "./atmosphere.ts";
-import { weatherState } from "./weather-state.ts";
+import { DAY_SEGMENTS, DAY_S, weatherState } from "./weather-state.ts";
 import { createBirds, createDrift, createGlints, createMotes, createPondMist, createPuddles, createRain, createSplashes, createSunshafts, type AmbientFrame, type Pond } from "./ambience.ts";
 
 // The valley's weather and its day. Soft showers come and go on their own (now
@@ -23,17 +23,6 @@ export interface WeatherSetup {
   rune: THREE.Vector3;
   puddles: { x: number; z: number; r: number }[];
 }
-
-/** One real-time day, in seconds. */
-const DAY_S = 24 * 60;
-
-/** Real-time share of the day → time of day (0 midnight, 0.5 noon). Day gets most of it. */
-const DAY_SEGMENTS: [number, number, number, number][] = [
-  [0, 0.7, 0.27, 0.75], // morning to early evening: about 17 minutes
-  [0.7, 0.8, 0.75, 0.84], // golden hour and sunset
-  [0.8, 0.92, 0.84, 1.2], // a short blue night
-  [0.92, 1, 1.2, 1.27], // dawn
-];
 
 interface Key {
   t: number;

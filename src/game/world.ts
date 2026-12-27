@@ -3,7 +3,7 @@ import { PLAY_RADIUS, BLOSSOMS, TAVERN_POS, RUNE_POS, PIP_POS, SPAWN, POND, HEAR
 import { dressFooting, footShadow, loadLandscape, pondMaterial, shoreline, terrainMaterial, trailStones, waterLilies } from "./landscape.ts";
 import { villageLights, lanternStrength } from "./lanterns.ts";
 import { batchArchitecture, constructionView, revealPlayer, roofHeights } from "./architecture.ts";
-import { model, preload, realModels } from "./models.ts";
+import { characterModel, model, preload, realModels } from "./models.ts";
 import { Particles } from "./particles.ts";
 import { Animator, SWING, lineup, type AnyAnim } from "./anim.ts";
 import { TalkCamera } from "./talk-camera.ts";
@@ -15,6 +15,7 @@ import { ATMOS, WEATHER_U, addWeather, createComposer, createHills, createMeadow
 import { foliage, joinOakCrown } from "./foliage.ts";
 import { Weather } from "./weather.ts";
 import { weatherState } from "./weather-state.ts";
+import { Pursuit } from "./navigation.ts";
 import { Villagers } from "./villagers.ts";
 import { entrance, fade, loadRoom, type Room } from "./interiors.ts";
 import { BUILDINGS } from "../content/index.ts";
@@ -257,6 +258,7 @@ export class World {
   private butterflies: { obj: THREE.Object3D; phase: number; center: THREE.Vector3 }[] = [];
   private keys = new Set<string>();
   private target: THREE.Vector3 | null = null;
+  private pursuit = new Pursuit();
   private waypoints: THREE.Vector3[] = [];
   private blocked = 0;
   private pendingInteract: Node | Npc | Spot | null = null;
@@ -648,7 +650,7 @@ export class World {
     this.target = this.pendingInteract = this.nearest = null;
     try {
       const room = id ? await loadRoom(id) : undefined;
-      if (this.paused || (id && !this.finished.has(id))) return;
+      if (room === null || this.paused || (id && !this.finished.has(id))) return;
       await fade(() => {
         const p = room?.exit.pos ?? doors[this.room!.id];
         this.room = room;
@@ -656,7 +658,8 @@ export class World {
         this.composer.view.scene.add(this.player);
         if (room) room.exit.use = () => void this.leave();
         this.residents.switchRoom(room);
-        this.teleport(p.x, p.z);
+        const landing = this.residents.landing(p, room?.id ?? null) ?? p;
+        this.teleport(landing.x, landing.z);
         this.resolve(this.player.position);
         this.facing = this.player.rotation.y = this.heading.x = room ? room.facing("door") : 0;
         this.heading.v = this.lift = 0;
@@ -671,7 +674,7 @@ export class World {
 
   /** Stand a character somewhere: they idle, turn to the player and wave, but have nothing to say. */
   async stand(id: string, name: string, at: THREE.Vector3, rot = 0, walking = false) {
-    const v = await model(name);
+    const v = await characterModel(name);
     if (this.villagers.has(id) || (walking && !this.arrived.has(id))) return null;
     this.villagers.set(id, v);
     this.animators.set(id, new Animator(v, name));
@@ -945,6 +948,12 @@ export class World {
             this.target = null;
             this.doInteract(thing);
           } else {
+            if (!("kind" in thing) && !("use" in thing)) {
+              this.pursuit = new Pursuit();
+              this.target = thing.pos.clone();
+              this.pendingInteract = thing;
+              return;
+            }
             const dir = this.player.position.clone().sub(thing.pos).setY(0).normalize();
             this.target = this.room || ("use" in thing && thing.id.startsWith("enter-"))
               ? this.clickPath(thing.pos) : thing.pos.clone().addScaledVector(dir, thing.radius + 0.9);
@@ -1157,7 +1166,14 @@ export class World {
           this.velocity.set(0,0,0);
           return;
         }
-        if (!this.waypoints.length && !("kind" in pending) && !("use" in pending)) this.target.copy(pending.pos);
+        if (!("kind" in pending) && !("use" in pending)) {
+          const next = this.pursuit.next(this.room?.grid ?? this.residents.streets, this.player.position, pending.pos, dt);
+          if (!next) {
+            this.target = this.pendingInteract = null;
+            return;
+          }
+          this.target.set(next.x,0,next.z);
+        }
       }
       dir.copy(this.target).sub(this.player.position).setY(0);
       if (dir.length() < .15 && this.waypoints.length) {

@@ -27,7 +27,8 @@ favours paths and keeps future plots clear. Only the room you're in needs a
 floor simulation. No routes or positions go in the save.
 
 Drop `public/models/interior_<buildingId>.glb` into the game. The first entry
-loads it, with a furnished fallback for missing files. Use metres, +Y up,
+loads it. Escape cancels a slow entry. After 2.5 seconds a furnished spare
+room opens and a late download is used on the next visit. Use metres, +Y up,
 a centred floor at y=0, an open top and a low front wall facing +Z. Put
 visible geometry under `room`, name the floor `floor`, and leave `door`,
 `spot_host`, `spot_bed` and `spot_guest_01` through `spot_guest_04` on
@@ -36,7 +37,8 @@ guest markers. Hidden `col_*` boxes block furniture. Up to four `light_*`
 empties give warm light. See [the kit and export checks](art/specs/interiors.md).
 
 Run `npm run test:village` for chapter starts and completions in rain and
-sun, outdoor routes, all available room markers, and the supper crowd.
+sun, outdoor routes, all available room markers, walking time, pursuit,
+missing characters and supper traffic with a player in the doorway.
 In play, try `await __pv.stage(99, "tavern")`, `__pv.time(.34, true)`,
 `await __pv.enter("tavern")`, `console.table(__pv.where())` and
 `await __pv.leave()`.

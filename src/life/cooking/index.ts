@@ -294,6 +294,7 @@ function learnedCard(id: string, from: string, note: string) {
     <span class="cl-text"><span class="eyebrow">New recipe · ${esc(who)}</span><span class="cl-name">${esc(d.name)}</span><span class="cl-note">${esc(note)}</span></span>
   </button>`);
   c.addEventListener("click", () => {
+    if (ctx.world.hold) return;
     c.remove();
     openBook(id);
   });

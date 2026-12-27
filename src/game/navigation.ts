@@ -8,6 +8,37 @@ export function distance(a: Point, b: Point) {
 
 const clamp = (v: number, min: number, max: number) => Math.max(min, Math.min(max, v));
 
+/** Keep a route until the walker moves off its end or a corner stops us. */
+export class Pursuit {
+  private path: Point[] = [];
+  private best = Infinity;
+  private stalled = 0;
+
+  next(grid: WalkGrid, from: Point, target: Point, dt: number) {
+    while (this.path.length && distance(from,this.path[0]) < .15) {
+      this.path.shift();
+      this.best = Infinity;
+    }
+    const end = this.path.at(-1);
+    if (!end || distance(end,target) > 1.25 || this.stalled > .45) {
+      this.path = grid.route(from,target) ?? [];
+      // Recover from clipping the inside of a corner during a turn.
+      const start = grid.near(from);
+      if (this.stalled > .45 && start && distance(start,from) > .16) this.path.unshift(start);
+      this.best = Infinity;
+      this.stalled = 0;
+    }
+    const next = this.path[0];
+    if (!next) return null;
+    const d = distance(from,next);
+    if (d < this.best - .04) {
+      this.best = d;
+      this.stalled = 0;
+    } else this.stalled += dt;
+    return next;
+  }
+}
+
 /** One grid per floor. The outer ring stays blocked, so neighbours never wrap. */
 export class WalkGrid {
   private width: number;
