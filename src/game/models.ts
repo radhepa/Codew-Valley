@@ -11,7 +11,7 @@ const cache = new Map<string, Promise<THREE.Object3D | null>>();
 
 async function fetchGlb(name: string): Promise<THREE.Object3D | null> {
   try {
-    const res = await fetch(`${import.meta.env.BASE_URL}models/${name}.glb`, { cache: "no-cache" });
+    const res = await fetch(`${import.meta.env?.BASE_URL ?? "/"}models/${name}.glb`, { cache: "no-cache" });
     if (!res.ok) return null;
     const buf = await res.arrayBuffer();
     // The dev server answers unknown paths with index.html; only real glTF
@@ -42,6 +42,11 @@ async function fetchGlb(name: string): Promise<THREE.Object3D | null> {
     console.warn(`model ${name}: could not load, using placeholder`, err);
     return null;
   }
+}
+
+/** A failed villager download must not hold up a chapter opening. */
+export async function characterModel(name: string) {
+  return model(name).catch(() => PLACEHOLDERS.player());
 }
 
 /** True once the real model for `name` has been found. */

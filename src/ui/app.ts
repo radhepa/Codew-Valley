@@ -118,6 +118,9 @@ export class App {
       <button class="icon-btn mute-btn" data-key="M" data-name="Sound (M mutes)" data-short="Sound">${itemSprite("ui_bell")}</button>
       <button class="icon-btn menu-btn" data-key="Esc" data-name="Menu" data-short="Menu" aria-label="Menu">${itemSprite("signpost")}</button>
     </div>`);
+    buttons.addEventListener("click", e => {
+      if (world.hold) e.stopPropagation();
+    }, true);
     buttons.querySelector(".menu-btn")!.addEventListener("click", () => this.openMenu());
     buttons.querySelector(".codex-btn")!.addEventListener("click", () => this.openCodex());
     buttons.querySelector(".friends-btn")!.addEventListener("click", () => this.openFriends());
@@ -134,6 +137,7 @@ export class App {
     installLife({ world, app: this.lifeApp() });
     window.addEventListener("keydown", (e) => {
       if ((e.target as HTMLElement).closest?.("input, textarea, .cm-editor")) return;
+      if (world.hold && !this.modal && !this.dialogEl) return;
       if (e.key === "Escape") {
         if (this.modal) this.closeModal();
         else if (this.dialogEl) this.closeDialog();

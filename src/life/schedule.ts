@@ -62,36 +62,71 @@ export function schedule(time: number, day: number, rain: boolean, finished: Rea
       if (place === "square" && !finished.has("market")) return false;
       return [0, 1, 2].some(i => book(place, String(i), false));
     };
-    const stroll = () => index % 2 ? outside("pond") || outside("lane") : outside("lane") || outside("pond");
-    const errand = () => [a, b][(day + index) % 2];
+    const stroll = () => {
+      const circuit = ["green", "pond", "lane"];
+      const start = (index + day + Math.floor(h)) % 3;
+      return circuit.some((_,i) => outside(circuit[(start+i)%3])) || outside(id);
+    };
+    const errand = [a, b][(day + index) % 2];
     if (night) {
       if (id === home) book(id, "spot_bed", true);
       else visit(home);
-    } else if (h < rise + 1.5) {
-      if (id === "dock") outside("pond");
-      else if (id === "bakery") work();
+    } else if (h >= 20) {
+      if (id !== "tavern") outside(id);
+    } else if (h >= 18) {
+      if (id !== "tavern") visit("tavern", (index + day) % capacity("tavern")) || stroll();
+    } else if (rain) {
+      if (h >= lunch && h < lunch + 1.25) visit(errand) || visit("tavern", 2);
+      else if (h >= 16 && h < 17) visit("tavern", 3);
+    } else if (id === "tavern") {
+      // Bram delivers breakfast, buys supplies, then takes a turn by the
+      // water while the stew simmers. Daria covers the green during prep.
+      if (hour < 7) outside("green");
+      else if (hour < 7.75) outside(id);
+      else if (hour < 9.25) work();
+      else if (hour < 10) outside("pond") || stroll();
+      else if (hour < 10.75) outside("square") || outside("lane") || stroll();
+      else if (hour < 11.75) visit(errand) || outside(id);
+      else if (hour < 12.5) outside("green") || stroll();
+      else if (hour < 13.25) outside("lane") || stroll();
+      else if (hour < 14.75) work();
+      else if (hour < 16) outside("pond") || stroll();
+      else if (hour < 17) outside("green") || stroll();
       else outside(id);
-    } else if (h < lunch - 1) {
-      if (id === "mill" || id === "market") outside(id);
-      else if (id === home) work();
+    } else if (id === "mill") {
+      if (hour < 7) outside("pond");
+      else if (hour < 9.5) outside(id);
+      else if (hour < 10.25) id === home ? work() : outside(id);
+      else if (hour < 11) outside("green") || stroll();
+      else if (hour < 12) outside("square") || stroll();
+      else if (hour < 13) visit(errand) || visit("tavern", 2);
+      else if (hour < 14) outside("lane") || stroll();
+      else if (hour < 15) outside(id);
+      else if (hour < 16) id === home ? work() : outside(id);
+      else if (hour < 17) stroll();
       else outside(id);
-    } else if (h < lunch + .25) {
-      outside("square") || stroll() || visit(home, 1);
-    } else if (h < lunch + 1.75) {
-      visit(errand()) || visit("tavern", 2) || stroll();
-    } else if (h < 15) {
+    } else if (h < rise + 1) {
+      if (id === "dock") outside("pond") || stroll();
+      else if (id === "bakery" && id === home) work();
+      else outside(id);
+    } else if (h < lunch - 1.5) {
+      if (id !== home || id === "market" || h < lunch - 3) outside(id);
+      else work();
+    } else if (h < lunch - .5) {
+      outside("square") || stroll();
+    } else if (h < lunch + .5) {
+      outside("green") || stroll();
+    } else if (h < lunch + 1.5) {
+      visit(errand) || visit("tavern", 2) || stroll();
+    } else if (h < 15 + index % 3 * .5) {
       outside(id);
-    } else if (h < 16.5) {
-      if (id === home) work();
-      else outside(id);
-    } else if (h < 18) {
-      if (id === "forge" || id === "apothecary" || id === "dock") outside("pond");
-      else if (id === "tavern") outside(id);
-      else visit(errand()) || stroll();
-    } else if (h < 20) {
-      if (id !== "tavern") visit("tavern", (index + day) % capacity("tavern")) || outside("square") || stroll();
-    } else if (id !== "tavern") {
-      outside(id);
+    } else if (h < 16 + index % 3 * .5 && id === home) {
+      work();
+    } else if (h < 17) {
+      if (id === "forge" || id === "apothecary" || id === "dock") outside("pond") || stroll();
+      else stroll();
+    } else {
+      outside("lane") || stroll();
     }
     // Rain, a full dining room or an unopened shop sends people home.
     if (!plan.has(id)) work();

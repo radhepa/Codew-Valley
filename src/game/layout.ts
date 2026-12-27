@@ -217,6 +217,7 @@ export const doors: Record<string, Point> = {
   guildhall: { x: -31, z: 9.35 }, observatory: { x: 0, z: -30.9 },
 };
 export const landmarks: Record<string, Point[]> = {
+  green: [{ x: 4.4, z: -.2 }, { x: -1.2, z: -1.6 }, { x: 2.7, z: 3.7 }],
   pond: [{ x: 8, z: 8 }, { x: 18, z: 8.5 }, { x: 11, z: 14 }],
   lane: [{ x: 1, z: 3 }, { x: -5, z: 3 }, { x: 0, z: 11.5 }],
   square: [{ x: -2.65, z: 22 }, { x: 2.6, z: 22 }, { x: 0, z: 28 }],

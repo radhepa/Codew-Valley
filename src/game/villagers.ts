@@ -13,6 +13,7 @@ interface Walker {
   room: string | null;
   route: Point[] | null;
   wait: number;
+  blocked: number;
   amble: number;
   speed: number;
   ambling: boolean;
@@ -22,7 +23,7 @@ interface Walker {
 
 const names: Record<string, string> = {
   ...Object.fromEntries(BUILDINGS.map(b => [b.id, b.name.replace(/^The /, "the ")])),
-  lane: "the village path", pond: "the pond", square: "Market Square",
+  green: "the village green", lane: "the village path", pond: "the pond", square: "Market Square",
 };
 
 const bounds = { min: { x: -45, z: -45 }, max: { x: 45, z: 45 } };
@@ -68,7 +69,7 @@ export class Villagers {
         w.goal = goal;
         w.route = null;
         w.ambling = false;
-        w.wait = 0;
+        w.wait = w.blocked = 0;
       }
     }
   }
@@ -77,7 +78,7 @@ export class Villagers {
     const goal = this.plan.get(id);
     if (!goal) return;
     const w: Walker = {
-      id, obj, goal, room: goal.inside ? goal.place : null, route: null, wait: 0, amble: 0, speed: 0,
+      id, obj, goal, room: goal.inside ? goal.place : null, route: null, wait: 0, blocked: 0, amble: 0, speed: 0,
       ambling: false, detour: false, turn: BUILDINGS.findIndex(b => b.id === id) * 3.7,
     };
     this.walkers.set(id, w);
@@ -98,7 +99,7 @@ export class Villagers {
     obj.visible = room === (this.room?.id ?? null);
     w.route = null;
     w.detour = w.ambling = false;
-    w.wait = 0;
+    w.wait = w.blocked = 0;
     w.speed = 0;
     if (room && !obj.visible) {
       obj.removeFromParent();
@@ -131,7 +132,7 @@ export class Villagers {
 
   private rest(w: Walker) {
     w.route = [];
-    w.amble = 9 + w.turn % 9;
+    w.amble = w.room ? 9 + w.turn % 9 : 3 + w.turn % 3;
     w.obj.userData.rot = w.room ? this.room!.facing(w.goal.spot) : SITES[w.id].villagerRot ?? 0;
   }
 
@@ -155,25 +156,60 @@ export class Villagers {
     return this.walkers.get(id)?.speed ?? 0;
   }
 
-  private occupied(w: Walker, room: string | null, p: Point, player: Point) {
-    if (room === (this.room?.id ?? null) && distance(player,p) < .78) return player;
+  private occupied(w: Walker | null, room: string | null, p: Point, player?: Point) {
+    if (player && room === (this.room?.id ?? null) && distance(player,p) < .78) return player;
     for (const other of this.walkers.values()) {
       if (other !== w && other.room === room && other.obj.parent && distance(other.obj.position,p) < .77)
         return other.obj.position;
     }
   }
 
+  // Keep the mat open for traffic. If someone camps on it, use the free
+  // side of the same doorway instead. Never displace the person already there.
+  landing(door: Point, room: string | null, w: Walker | null = null, player?: Point) {
+    const grid = room ? this.room!.grid : this.streets;
+    const centre = grid.near(door);
+    if (w && centre && !this.occupied(w,room,centre,player)) return centre;
+    const sign = room ? -1 : 1;
+    for (const dx of [-1,1,-.7,.7,0,-1.25,1.25]) {
+      const p = grid.near({ x: door.x + dx, z: door.z + sign*(Math.abs(dx) === 1 ? .15 : 1) });
+      if (p && distance(p,door) >= .85 && distance(p,door) <= 1.65 && !this.occupied(w,room,p,player)) return p;
+    }
+    return null;
+  }
+
+  private yieldSpace(w: Walker, player: Point) {
+    const from = w.obj.position, grid = this.floor(w);
+    // An approaching pair in a narrow aisle can block both replans. Back
+    // one out to a free cell and approach afresh instead of retrying in place.
+    for (let i = 0; i < 8; i++) {
+      const angle = w.turn += 2.4;
+      const p = grid.near({ x: from.x + Math.cos(angle)*1.25, z: from.z + Math.sin(angle)*1.25 });
+      if (!p || distance(p,from) < .65 || this.occupied(w,w.room,p,player)) continue;
+      const route = grid.route(from,p);
+      if (!route || route.length > 3 || this.occupied(w,w.room,route[0],player)) continue;
+      w.route = route;
+      w.detour = true;
+      break;
+    }
+    w.blocked = 0;
+  }
+
   update(dt: number, player: Point, talking: string | null) {
     this.refresh();
     // Spread route searches after a downpour across successive frames.
     let searched = false;
+    const claimed = new Set<string>();
     for (const w of this.walkers.values()) {
       w.speed = 0;
       if (talking === "v:" + w.id || (w.wait > 0 && (w.wait -= dt) > 0)) continue;
       const { goal, room, obj } = w;
       const leaving = room && (!goal.inside || goal.place !== room);
       if (room && room !== this.room?.id) {
-        if (leaving) this.exit(w,room,player);
+        if (leaving && !claimed.has(room)) {
+          claimed.add(room);
+          this.exit(w,room,player);
+        }
         continue;
       }
       const from = obj.position;
@@ -198,31 +234,37 @@ export class Villagers {
         if ((w.amble -= dt) > 0 || searched) continue;
         searched = true;
         const grid = this.floor(w), base = this.destination(w);
-        const angle = (w.turn += 2.4), r = room ? 1.25 : 2.4;
+        const angle = (w.turn += 2.4), r = room ? 1.25 : 3.8;
         const point = distance(from,base) > .55 ? base :
           grid.near({ x: base.x + r*Math.cos(angle), z: base.z + r*Math.sin(angle) });
-        w.amble = 6;
-        if (!point || this.occupied(w,room,point,player)) continue;
-        const door = room ? this.room!.exit.pos : doors[goal.place];
-        if (door && distance(point,door) < 1.1) continue;
+        w.amble = room ? 6 : 1;
+        if (!point || distance(from,point) < .55 || this.occupied(w,room,point,player)) continue;
+        if (point !== base && (room ? distance(point,this.room!.exit.pos) < 1.25 :
+          Object.values(doors).some(d => distance(d,point) < 1.25))) continue;
         const route = grid.route(from,point);
         if (!route || route.length > 8) continue;
         w.ambling = true;
         w.route = route;
       }
       const next = w.route[0], d = distance(from,next);
-      // Cross the threshold as soon as the walker reaches it. Trying to
-      // occupy the exact same point can strand a pair shoulder to shoulder.
-      if (!w.detour && distance(from, w.route[w.route.length - 1]) < .62) {
-        if (leaving) {
-          this.exit(w,room,player);
-          continue;
-        }
-        if (!room && goal.inside) {
-          const door = goal.place === this.room?.id ? this.room.exit.pos : undefined;
-          if (!door || !this.occupied(w, goal.place, door, player)) {
-            w.room = goal.place;
-            this.place(w, door);
+      // One walker claims the last metre. Let them cross beside a player
+      // on the mat without having to occupy the same point.
+      const doorway = leaving ? room : !room && goal.inside ? goal.place : null;
+      const end = w.route[w.route.length - 1];
+      const gap = distance(from,end);
+      const blockedMat = doorway && obj.visible && gap < 1.85 && distance(player,end) < 1.2 && distance(player,from) < .86;
+      if (doorway && !w.detour && (gap < 1.15 || blockedMat)) {
+        if (claimed.has(doorway)) continue;
+        claimed.add(doorway);
+        if (gap < .66 || blockedMat) {
+          if (leaving) this.exit(w,doorway,player);
+          else {
+            const visible = doorway === this.room?.id;
+            const landing = visible ? this.landing(this.room!.exit.pos, doorway, w, player) : undefined;
+            if (landing !== null) {
+              w.room = doorway;
+              this.place(w,landing);
+            }
           }
           continue;
         }
@@ -236,13 +278,17 @@ export class Villagers {
         if (block && distance(block,p) <= distance(block,from)) {
           if (searched) continue;
           searched = true;
-          const end = w.route[w.route.length-1];
-          const around = distance(end,block) > .83 && this.floor(w).route(from,end,[block]);
-          if (around) w.route = around;
-          else if (w.ambling) this.rest(w);
-          w.wait = .25 + (obj.id%7)*.06;
+          w.wait = .2 + w.turn % .29;
+          w.blocked += w.wait;
+          if (w.ambling) this.rest(w);
+          else if (w.blocked > 1.5) this.yieldSpace(w,player);
+          else if (distance(end,block) > .83) {
+            const around = this.floor(w).route(from,end,[block]);
+            if (around) w.route = around;
+          }
           continue;
         }
+        w.blocked = Math.max(0, w.blocked - step);
         from.set(p.x,0,p.z);
         w.speed = step/dt;
       }
@@ -256,8 +302,8 @@ export class Villagers {
   }
 
   private exit(w: Walker, room: string, player: Point) {
-    const door = this.streets.near(doors[room]) ?? doors[room];
-    if (this.occupied(w, null, door, player)) return;
+    const door = this.landing(doors[room], null, w, player);
+    if (!door) return;
     w.room = null;
     this.place(w, door);
     w.obj.rotation.y = w.obj.userData.heading.x = w.obj.userData.rot = 0;
