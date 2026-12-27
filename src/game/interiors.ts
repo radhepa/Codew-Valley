@@ -60,6 +60,7 @@ export class Room {
   readonly bounds: THREE.Box3;
   readonly obstacles: THREE.Box3[] = [];
   readonly spots = new Map<string, THREE.Vector3>();
+  readonly fire?: THREE.Vector3;
   readonly exit: Spot;
   private key = new THREE.DirectionalLight("#ffebd5", 1.82);
   private sky = new THREE.HemisphereLight("#fff0e3", "#c89980", 1.44);
@@ -79,6 +80,8 @@ export class Room {
     this.scene.add(root, key, this.sky);
     root.updateWorldMatrix(true,true);
     let lights = 0;
+    const fire = root.getObjectByName("light_hearth") ?? root.getObjectByName("light_stove");
+    this.fire = fire?.getWorldPosition(new THREE.Vector3());
     root.traverse(o => {
       if (o.name.startsWith("col_")) {
         o.visible = false;

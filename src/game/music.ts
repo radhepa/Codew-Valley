@@ -1,9 +1,8 @@
-// The music director: picks a track for the moment (title, day, evening,
-// rain, the workbench), crossfades between them, and leaves long quiet gaps
-// between pieces so the valley's own sounds get a turn.
+// The music director fades between scenes and leaves quiet gaps after
+// complete pieces so the valley's own sounds get a turn.
 import { audioCtx, bus, logSound, pluck, chime, sample, whenUnlocked } from "./audio.ts";
 
-export type Scene = "title" | "day" | "evening" | "rain" | "focus";
+export type Scene = "title" | "day" | "evening" | "night" | "rain" | "focus" | "trials";
 
 interface Track {
   file: string;
@@ -18,15 +17,15 @@ interface Track {
 /** Every piece and where it plays. Credits are in public/audio/CREDITS.md. */
 export const TRACKS: Track[] = [
   { file: "music/mill-lane.mp3", title: "Mill Lane", scenes: ["day"], theme: true },
-  { file: "music/last-lantern.mp3", title: "The Last Lantern", scenes: ["evening"], theme: true },
+  { file: "music/last-lantern.mp3", title: "The Last Lantern", scenes: ["evening", "night"], theme: true },
   { file: "music/under-the-eaves.mp3", title: "Under the Eaves", scenes: ["rain"], theme: true },
   { file: "music/title-windswept.mp3", title: "Windswept", scenes: ["title"] },
   { file: "music/day-morning.mp3", title: "Morning", scenes: ["day"] },
-  { file: "music/day-exploration.mp3", title: "Medieval: Exploration", scenes: ["day"] },
+  { file: "music/day-exploration.mp3", title: "Medieval: Exploration", scenes: ["trials"] },
   { file: "music/day-bards-tale.mp3", title: "Medieval: The Bard's Tale", scenes: ["day"] },
   { file: "music/day-clear-air.mp3", title: "Clear Air", scenes: ["day"] },
   { file: "music/evening.mp3", title: "Evening", scenes: ["evening"] },
-  { file: "music/night-midnight-tale.mp3", title: "Midnight Tale", scenes: ["evening"] },
+  { file: "music/night-midnight-tale.mp3", title: "Midnight Tale", scenes: ["night"] },
   { file: "music/rain-on-the-shore.mp3", title: "On the Shore", scenes: ["rain"] },
   { file: "music/rain-healing.mp3", title: "Healing", scenes: ["rain"] },
   { file: "music/focus-enchanted-journey.mp3", title: "Enchanted Journey", scenes: ["focus"], vol: 0.7 },
@@ -59,10 +58,19 @@ const GAP: Record<Scene, [number, number]> = {
   title: [6, 10],
   day: [35, 80],
   evening: [40, 90],
+  night: [40, 90],
   rain: [30, 70],
   focus: [20, 40],
+  trials: [1, 3],
 };
 const FADE = 3.5;
+
+/** Anchor the new ramp here, even halfway through an old fade. */
+function holdGain(gain: AudioParam, t: number) {
+  const value = gain.value;
+  gain.cancelScheduledValues(t);
+  gain.setValueAtTime(value, t);
+}
 
 interface Playing {
   track: Track;
@@ -73,22 +81,32 @@ interface Playing {
 class Music {
   scene: Scene = "title";
   private current: Playing | null = null;
-  private fading: Playing[] = [];
+  private fading: Playing | null = null;
+  private fadeUntil = 0;
   /** When (performance.now ms) the next piece may start. */
   private nextAt = 0;
   private last = new Map<Scene, string>();
+  private unavailable = new Set<string>();
   private duck: GainNode | null = null;
+  private roomGain: GainNode | null = null;
 
   constructor() {
     whenUnlocked(() => {
       const c = audioCtx()!;
       this.duck = c.createGain();
-      this.duck.connect(bus("music"));
+      this.roomGain = c.createGain();
+      this.duck.connect(this.roomGain).connect(bus("music"));
       // the title theme starts on the first click; the game's first piece after a short breath
       this.nextAt = performance.now() + (this.scene === "title" ? 300 : 2500);
       void sample("music/sting-finish.mp3");
       setInterval(() => this.tick(), 500);
     });
+  }
+
+  /** Keep the time/weather piece across a doorway, leaving room for the fire and roof. */
+  indoors(inside: boolean) {
+    const g = this.roomGain;
+    if (g) g.gain.setTargetAtTime(inside ? .68 : 1, g.context.currentTime, .25);
   }
 
   /** Move to a scene. The current piece fades out if it doesn't belong. */
@@ -97,21 +115,33 @@ class Music {
     const from = this.scene;
     this.scene = s;
     logSound("music-scene", s);
-    if (this.current && !this.current.track.scenes.includes(s)) {
-      this.fadeOut(this.current, s === "focus" || from === "focus" ? 2 : FADE);
+    if (this.current?.track.scenes.includes(s)) {
+      this.last.set(s, this.current.track.file);
+      return;
+    }
+    if (this.current) {
+      const dur = s === "trials" || from === "trials" ? 1 : s === "focus" || from === "focus" ? 2 : FADE;
+      this.fadeOut(this.current, dur);
       this.current = null;
-      // a short breath before the new mood (longer coming back from the workbench)
-      const wait = s === "focus" ? 1500 : from === "focus" ? 12000 + Math.random() * 10000 : from === "title" ? 2500 : 5000;
-      this.nextAt = performance.now() + wait;
-    } else if (!this.current && from === "title") this.nextAt = Math.min(this.nextAt, performance.now() + 2500);
-    else if (!this.current) this.nextAt = performance.now() + (s === "focus" ? 1500 : 4000);
+    }
+    // Changing scene supersedes even a long between-song break.
+    this.nextAt = performance.now() + (s === "trials" || from === "trials" ? 0 : from === "title" ? 2500 : 1500);
   }
 
   get playing(): string | null {
-    return this.current ? this.current.track.title : null;
+    return (this.current ?? this.fading)?.track.title ?? null;
   }
 
   private tick() {
+    const c = audioCtx();
+    if (!c || c.state !== "running" || document.hidden) return;
+    // A suspended audio clock also freezes a ramp. Wait for that ramp, not
+    // a wall-clock timeout, before retiring the old element or starting another.
+    if (this.fading) {
+      if (c.currentTime < this.fadeUntil) return;
+      this.release(this.fading);
+      this.fading = null;
+    }
     const now = performance.now();
     if (this.current?.el.ended) {
       this.release(this.current);
@@ -119,6 +149,9 @@ class Music {
       const [a, b] = GAP[this.scene];
       this.nextAt = now + (a + Math.random() * (b - a)) * 1000;
       logSound("music", "gap");
+    } else if (this.current?.el.paused) {
+      // A mobile interruption may pause the element independently of Web Audio.
+      void this.current.el.play().catch(() => {});
     }
     if (!this.current && now >= this.nextAt) this.start();
   }
@@ -126,7 +159,7 @@ class Music {
   private start() {
     const c = audioCtx();
     if (!c || !this.duck) return;
-    const options = TRACKS.filter((t) => t.scenes.includes(this.scene));
+    const options = TRACKS.filter((t) => t.scenes.includes(this.scene) && !this.unavailable.has(t.file));
     if (!options.length) return;
     const last = this.last.get(this.scene);
     const fresh = options.filter(t => t.file !== last);
@@ -137,8 +170,7 @@ class Music {
     el.preload = "auto";
     const src = c.createMediaElementSource(el);
     const gain = c.createGain();
-    gain.gain.setValueAtTime(0, c.currentTime);
-    gain.gain.linearRampToValueAtTime(track.vol ?? 1, c.currentTime + 2.5);
+    gain.gain.value = 0;
     src.connect(gain).connect(this.duck);
     const p: Playing = { track, el, gain };
     this.current = p;
@@ -147,14 +179,16 @@ class Music {
       // the next scene has started. Never delay that scene's music.
       if (this.current !== p) return;
       this.current = null;
-      if (el.error) console.warn("[audio] music failed to load", track.file);
+      if (el.error) this.unavailable.add(track.file);
       this.release(p);
       this.last.set(this.scene, track.file);
-      this.nextAt = performance.now() + (options.length > 1 ? 2500 : 15000);
+      this.nextAt = performance.now() + 1500;
     };
     el.addEventListener("error", failed, { once: true });
     void el.play().then(() => {
       if (this.current !== p) return;
+      gain.gain.setValueAtTime(0, c.currentTime);
+      gain.gain.linearRampToValueAtTime(track.vol ?? 1, c.currentTime + 2.5);
       this.last.set(this.scene, track.file);
       logSound("music", track.title);
     }, failed);
@@ -163,11 +197,10 @@ class Music {
   private fadeOut(p: Playing, dur: number) {
     const c = audioCtx();
     if (!c) return;
-    p.gain.gain.cancelScheduledValues(c.currentTime);
-    p.gain.gain.setValueAtTime(p.gain.gain.value, c.currentTime);
-    p.gain.gain.linearRampToValueAtTime(0, c.currentTime + dur);
-    this.fading.push(p);
-    setTimeout(() => this.release(p), dur * 1000 + 200);
+    holdGain(p.gain.gain, c.currentTime);
+    this.fadeUntil = c.currentTime + dur;
+    p.gain.gain.linearRampToValueAtTime(0, this.fadeUntil);
+    this.fading = p;
     logSound("music-fade", p.track.title);
   }
 
@@ -176,7 +209,6 @@ class Music {
     p.el.removeAttribute("src");
     p.el.load();
     p.gain.disconnect();
-    this.fading = this.fading.filter((x) => x !== p);
   }
 
   /** Lower the music for a moment (stings, big events). */
@@ -185,8 +217,7 @@ class Music {
     if (!c || !this.duck) return;
     const g = this.duck.gain;
     const t = c.currentTime;
-    g.cancelScheduledValues(t);
-    g.setValueAtTime(g.value, t);
+    holdGain(g, t);
     g.linearRampToValueAtTime(to, t + 0.4);
     g.setValueAtTime(to, t + hold);
     g.linearRampToValueAtTime(1, t + hold + 2.5);

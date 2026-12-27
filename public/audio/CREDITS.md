@@ -11,8 +11,8 @@ the first visit to their respective scenes, then join the music rotation.
 | music/last-lantern.mp3 | The Last Lantern | Dusk and night |
 | music/under-the-eaves.mp3 | Under the Eaves | Rainy days |
 | amb/rain-leaves.mp3 | Rain on leaves and meadow grass | Outdoor shower layer |
-| amb/rain-shingles.mp3 | Raindrops on wood and drips from the eaves | Near finished roofs |
-| amb/hearth.mp3 | Wood fire with popping embers | Tavern hearth, bakery oven and forge |
+| amb/rain-shingles.mp3 | Raindrops on wood and drips from the eaves | Near roofs and filtered inside rooms |
+| amb/hearth.mp3 | Wood fire with popping embers | Outdoor fires, indoor hearths and stoves |
 | sfx/step-wet-0..3.mp3 | Four wet boot steps | Water underfoot during and after rain |
 
 The themes were trimmed, equalized and level matched. The stereo rain layers
@@ -34,7 +34,7 @@ licence requires.
 | music/title-windswept.mp3 | Windswept | Kevin MacLeod (incompetech.com) | https://incompetech.com/music/royalty-free/mp3-royaltyfree/Windswept.mp3 | CC BY 4.0 | Title screen |
 | music/day-morning.mp3 | Morning | Kevin MacLeod (incompetech.com) | https://incompetech.com/music/royalty-free/mp3-royaltyfree/Morning.mp3 | CC BY 4.0 | Daytime, exploring (rotates) |
 | music/day-clear-air.mp3 | Clear Air | Kevin MacLeod (incompetech.com) | https://incompetech.com/music/royalty-free/mp3-royaltyfree/Clear%20Air.mp3 | CC BY 4.0 | Daytime, exploring (rotates) |
-| music/day-exploration.mp3 | Medieval: Exploration | RandomMind | https://opengameart.org/content/medieval-exploration | CC0 | Daytime, exploring (rotates) |
+| music/day-exploration.mp3 | Medieval: Exploration | RandomMind | https://opengameart.org/content/medieval-exploration | CC0 | Sword trials |
 | music/day-bards-tale.mp3 | Medieval: The Bard's Tale | RandomMind | https://opengameart.org/content/medieval-the-bards-tale | CC0 | Daytime, exploring (rotates) |
 | music/evening.mp3 | Evening | Kevin MacLeod (incompetech.com) | https://incompetech.com/music/royalty-free/mp3-royaltyfree/Evening.mp3 | CC BY 4.0 | Dusk and night |
 | music/night-midnight-tale.mp3 | Midnight Tale | Kevin MacLeod (incompetech.com) | https://incompetech.com/music/royalty-free/mp3-royaltyfree/Midnight%20Tale.mp3 | CC BY 4.0 | Dusk and night |
