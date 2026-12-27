@@ -17,16 +17,16 @@ Asha is an orchard character model with no village spawn.
 
 | Model | Character | Triangles | Width × depth × height | Design |
 |---|---|---:|---|---|
-| `player` | Founder | 5,750 | 0.63 × 0.52 × 1.64 | Tall teal scarf knotted behind, swept blue hair, laced bracers, belt pouch and stitched hem |
+| `player` | Founder | 6,518 | 0.63 × 0.52 × 1.64 | Slim face, swept blue locks, teal scarf knotted behind with embroidered tails, bracers, belt pouch and stitched hem |
 | `pip` | Pip | 4,118 | 0.50 × 0.40 × 0.63 | Gold-edged fins, an amber brow crystal, pale belly scales and a leaf at the tip of the tail |
 | `innkeeper` | Bram | 5,744 | 0.87 × 0.49 × 1.55 | Bald crown, full beard and moustache, broad shoulders, red apron and bar towel |
-| `miller` | Daria | 7,594 | 0.59 × 0.49 × 1.66 | Tall red cap with a golden feather, long blond braid, red neckerchief and a pleated blue dress |
+| `miller` | Daria | 7,594 | 0.59 × 0.53 × 1.66 | Tall red cap with a golden feather, long blond braid, red neckerchief and a pleated blue dress |
 | `fisher` | Marlo | 7,760 | 1.04 × 1.01 × 1.61 | Wide straw hat, indigo cowl, rod and tackle box |
-| `merchant` | Myriam | 6,610 | 0.55 × 0.50 × 1.67 | Corded head wrap and veil, turquoise jewel, plum bodice and rose brocade |
+| `merchant` | Myriam | 6,610 | 0.55 × 0.51 × 1.67 | Corded head wrap and veil, turquoise jewel, plum bodice and rose brocade |
 | `baker` | Hazel | 5,500 | 0.78 × 0.50 × 1.59 | Flour-coloured cap, cream apron and rolling pin |
 | `smith` | Ingrid | 7,850 | 0.81 × 0.64 × 1.67 | Cropped copper spikes, gold hoops, laced leather and a steel hammer |
 | `librarian` | Otto | 5,576 | 0.65 × 0.48 × 1.47 | Round spectacles, bald crown with white tufts, green robe with a gold braid |
-| `herbalist` | Luciana | 7,994 | 0.54 × 0.55 × 1.55 | Violet blossom in long dark hair, mint cowl, lilac gown and belt vials |
+| `herbalist` | Luciana | 7,994 | 0.54 × 0.58 × 1.55 | Violet blossom in long dark hair, mint cowl, lilac gown and belt vials |
 | `mayor` | Thistle | 6,848 | 0.80 × 0.50 × 1.38 | Bald crown with a white fringe, curled moustache, purple robe, gold collar, chain of office and cane |
 | `tinker` | Emil | 7,222 | 0.54 × 0.46 × 1.41 | Olive beret with a tiny clock, copper bob, freckles, tool pouch and a strap with a gear |
 | `captain` | Rook | 5,038 | 0.83 × 0.51 × 1.71 | Swept bright white hair, red tunic, plated shoulders and greaves |
@@ -53,6 +53,7 @@ to reopen all 15 sources and check the skeletons, skin weights, paint and game e
 - The other nine each have two files of their own: `drawn_<id>.py` for the mesh and `paint_<id>.py` for the paint. `drawn_parts.py` holds what they share.
 - `drawn_sheets.py` writes every human atlas, and `drawn_paint.py` holds the painted cloth, hair and faces of the founder, Bram and Myriam, and the shared brushes. Run `python art/scripts/drawn_sheets.py [ids]` before Blender when the paint changes.
 - Pip sets the style: pixel art on a 3D model. The 14 human characters follow it with hard-edged pixels about 7 mm wide, a small fixed palette and ragged horizontal streaks where two tones meet. Do not blur, dither or smooth the paint.
+- `FIGURE` in `drawn_cast.py` gives the six women their bust, waist and hips after the costume is built, so cloth, beads, straps and braids move together. Myriam has the fullest chest, which is part of her design; her bodice covers it.
 - `check_hair.py` looks at each human head from 144 directions. It fails if skin shows where hair belongs or touches the rim of a hat, or if hair comes through a hat. Run it after any change to a head.
 - `turn_patterns.py` stores the drawing landmarks and world heights. The sagittal plane is at X = 0. `turn_models.py` and the portrait functions in `valley_cast.py` are the previous builders and no longer make any character.
 - `check_cast.py` checks the skin colour on the saved mesh after accounting for ambient occlusion.

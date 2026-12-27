@@ -10,7 +10,8 @@ W, H = 512, 640
 ISLANDS = {
     "player": dict(
         tunic=(0, 130, 256, 140), scarf=(0, 272, 256, 84), sleeve=(258, 130, 124, 66), bracer=(386, 130, 124, 66),
-        hair=(258, 198, 96, 130), sweep=(322, 330, 40, 76), trousers=(358, 198, 152, 76), boot=(0, 358, 200, 96), cuff=(358, 276, 152, 26),
+        hair=(258, 198, 96, 130), sweep=(322, 330, 40, 76), knot=(366, 330, 84, 32),
+        trousers=(358, 198, 152, 76), boot=(0, 358, 200, 96), cuff=(358, 276, 152, 26),
         shirt=(358, 304, 152, 24), tail=(204, 358, 44, 110), pouch=(258, 330, 60, 54), belt=(0, 456, 200, 22), trim=(0, 480, 200, 14)),
     "innkeeper": dict(
         torso=(0, 130, 384, 140), arm=(386, 130, 126, 84), bracer=(386, 216, 126, 60), strap=(386, 278, 24, 90), towel=(412, 278, 60, 72),
@@ -108,6 +109,10 @@ def player_cloth(key, w, h):
             c.light += .14 * bump(sag, at + .06, .035)
         c.grain(.09)
         return c.tones("145c66", "1b7a80", "2a9a96", "46b5a8", "6acbb8", "92dfca")
+    if key == "knot":
+        tuck = v + .15 * sin(u * tau + .3)
+        c.light = .60 - .32 * bump(tuck, .52, .09) + .16 * bump(tuck, .68, .13) - .19 * v
+        return c.grain(.08, (3, 2)).tones("145c66", "1b7a80", "2a9a96", "46b5a8", "6acbb8")
     if key == "tail":
         c.light = .50 + .20 * sin((u + .1 * sin(v * 5)) * tau * 1.5) + .14 * c.noise(3, 7) - .18 * bump(v, 0, .12)
         c.grain(.10)
@@ -313,10 +318,10 @@ def sable_cloth(key, w, h):
         c.light = .50 + .20 * bump(down, 366, 12) * bump(front, 34, 22) - .24 * bump(down, 432, 14) + .14 * c.noise(7, 5) - .10 * bump(front, 90, 25)
         c.light += .05 * sin((u + .02 * sin(v * 8)) * tau * 9) * v
         px = c.grain(.10).tones("3d0f30", "551642", "701f58", "8c2f6e", "a64486")
-        scoop = np.interp(down, (317, 322, 329, 342, 350, 357, 362), (80, 62, 43, 37, 32, 21, 0))
-        vee = np.interp(down, (348, 385), (34, 0))
-        px[(abs(front - vee) < 3.4) & (down > 348) & (down < 387)] = (238, 196, 142)
-        px[(front < scoop + 5) & (down < 366)] = (232, 188, 120)
+        scoop = np.interp(down, (317, 322, 329, 336, 342, 347, 350), (80, 62, 43, 35, 26, 14, 0))
+        vee = np.interp(down, (342, 385), (34, 0))
+        px[(abs(front - vee) < 3.4) & (down > 346) & (down < 387)] = (238, 196, 142)
+        px[(front < scoop + 5) & (down < 354)] = (232, 188, 120)
         bare = front < scoop
         px[bare] = [int(flesh("merchant", (1, 1, 1))[0][i:i + 2], 16) for i in (0, 2, 4)]
         px[(v < .045) & ~bare] = (232, 188, 120)

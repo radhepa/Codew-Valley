@@ -5,7 +5,7 @@ into the drawing (negative faces the viewer) and y down the sheet. Every
 costume facet samples the front, side or back drawing it faces. Skin is one
 pigment, with the features on their own island. See drawn_sheets.py.
 """
-from math import sin, cos, pi, tau, hypot, radians, atan2
+from math import exp, sin, cos, pi, tau, hypot, radians, atan2
 from valley_mesh import V
 from turn_models import Piece, tone, tools, SIDES, WHITE
 from turn_patterns import patterns
@@ -714,6 +714,51 @@ def even_skin(m, skin, chin):
     m.even = even
 
 
+# The women's figures, as heights on the sheet: bust, how far it stands out and its breadth, waist and how much it narrows,
+# hips and how much they widen.
+FIGURE = {
+    "merchant": (376, 23, 20, 434, .14, 482, .11),
+    "miller": (378, 15, 17, 428, .13, 474, .09),
+    "herbalist": (379, 15, 17, 428, .13, 474, .09),
+    "baker": (386, 14, 18, 440, .13, 486, .06),
+    "smith": (391, 15, 19, 443, .13, 484, .08),
+    "orchard_keeper": (350, 10, 16, 402, .10, 448, .08),
+}
+
+
+def near(x, r):
+    return exp(-abs(x / r) ** 2.5)
+
+
+def figure(k, parts):
+    """Shape a finished costume over the body beneath it. Cloth, beads, straps and long hair move together, so nothing sinks in."""
+    bust, out, wide, waist, slim, hips, full = FIGURE[k]
+    for m in parts[:2]:
+        for q in m.verts:
+            y = patterns[k].sole - q.z
+            front = max(0, min(1, -q.y / 24))
+            q.y -= out * front * near(abs(q.x) - 21, wide) * near(y - bust, 29 if y < bust else 21)
+            if m.name == "body":
+                size = 1 + out * .003 * near(y - bust, 24) - slim * near(y - waist, 22) + full * near(y - hips, 26)
+                q.x *= size
+                q.y *= size
+
+
+def figure_shade(k, m, scale):
+    """The fold beneath the bust and the dip in the middle, which the baked light is too soft to show."""
+    bust, out, wide = FIGURE[k][:3]
+    even = m.even
+
+    def shade(ink, q, s):
+        x, y = abs(q.x) / scale, patterns[k].sole - q.z / scale
+        if q.y > -20 * scale:
+            return even(ink, q, s)
+        under = near(x - 20, wide + 4) * near(y - bust - 22, 13)
+        dip = near(x, 9) * near(y - bust, 16)
+        return even(ink, q, s) * (1 - out * (.024 * under + .012 * dip))
+    m.even = shade
+
+
 def sculpt(d):
     k = d.id
     p = patterns[k]
@@ -734,6 +779,8 @@ def sculpt(d):
         body = make_body()
         arms = [arm(s, side, body) for s, side in SIDES]
         parts = [body, head(body), *arms, *[leg(s, side, body) for s, side in SIDES], *tools(k, arms)]
+    if k in FIGURE:
+        figure(k, parts)
     scale = p.stature / (p.sole - p.top)
     for part in parts:
         part.verts = [q * scale for q in part.verts]
@@ -746,4 +793,6 @@ def sculpt(d):
         weathered(part, INKS[k]["skin"])
         if k != "innkeeper":        # Bram's bare torso and arms are painted, already in step with his face
             even_skin(part, INKS[k]["skin"], chin)
+    if k in FIGURE:
+        figure_shade(k, parts[0], scale)
     return parts

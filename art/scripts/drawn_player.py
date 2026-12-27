@@ -144,10 +144,11 @@ def player_lock(hair, outward, rows, tip):
     start = len(m.polys)
     ids = [[m.vertex(q) for q in row] for row in rings]
     end = m.at(*tip)
+    across = (0, .46, 1, .75, .27)
     for j, row in enumerate(ids):
         for i, ink in enumerate(("ffffff", "ffffff", "a5adce", "7881b0", "939fcb")):
             k = (i + 1) % 5
-            u, v = (0, .46, 1, .75, .27)[i], (0, .46, 1, .75, .27)[k]
+            u, v = across[i], across[k]
             top, bottom = j / len(ids), (j + 1) / len(ids)
             face = [row[i], row[k]]
             uv = [(u, top), (v, top)]
@@ -168,7 +169,7 @@ def player_head(body):
     rows = [(168, 40, 54, 44, 0), (178, 42, 57, 46, 0), (192, 44, 61, 50, 0), (210, 45, 63, 53, 0), (224, 45, 63, 53, 0),
             (237, 43, 62.5, 50, 3), (249, 38, 62, 42, 7), (261, 29, 60, 29, 10), (271, 20, 56.5, 9, 12), (277, 11.5, 51, -12, 13)]
     m = skull(K, body, rows, [(225, 2.8, .4), (232, 4.2, 5), (238.5, 5.7, 11), (242.5, 4.9, 6.4), (245, 3.8, .2)],
-              lambda i, y: y >= 178 and (i <= 4 if y < 206 else i <= 5 if y < 237 else i <= 6 if y < 261 else True))
+              lambda i, y: y >= 178 and (i <= 4 if y < 206 else i <= 5 if y < 224 else i <= 6 if y < 261 else True))
     m.__class__ = Worn
     eye(m, SHEETS[K]["lids"])
     from drawn_parts import brows       # that module builds on this one
@@ -186,7 +187,7 @@ def player_head(body):
                 (41, 188), (51, 201), (59, 208), (68, 225), (77, 214), (87, 207), (100, 207),
                 (108, 235), (123, 257), (138, 253), (153, 261), (166, 251), (180, 259)], thick=7)
 
-    # A left part and one long wave across the forehead, with a short return on the other side.
+    # An off-centre part and one long wave across the forehead, with a short return on the other side.
     def lock(out, rows, tip):
         player_lock(hair, out, rows, tip)
 
@@ -286,7 +287,7 @@ def player_body():
     jewel(m, -2, -48.7, 360, 8, 9.5, ("8bf2d3", "28a397", "116774", "178682", "55d8b9"), rim=GOLD, n=4, depth=10)
 
     # Two tails fall from the knot of the scarf at the back.
-    for x0, x1, y1, w0, w1, lean in [(6, 23, 395, 8, 14, -3), (-5, -16, 378, 8, 12, 5)]:
+    for x0, x1, y1, w0, w1, lean in [(6, 23, 395, 8, 14, -2), (-5, -17, 378, 8, 12, 3)]:
         grid = []
         for j in range(7):
             t = j / 6
@@ -297,7 +298,7 @@ def player_body():
             for i in (-1, -.34, .34, 1):
                 x = c + i * w
                 yy = y + i * lean * t + (11 * (abs(i) - .6) if j == 6 else 0)
-                d = on_loft(tunic, .88, x, min(396, max(303, yy)), True) + 7 + 8 * sin(pi * min(1, t * 1.15)) * .6 + (3 if abs(i) < .5 else 0) + 5 * t + (4 if lean < 0 else 0)
+                d = on_loft(tunic, .88, x, min(396, max(303, yy)), True) + 7 + 8 * sin(pi * min(1, t * 1.15)) * .6 + (3 if abs(i) < .5 else 0) + 5 * t + (8 if lean < 0 else 0)
                 row.append(m.xyz(x, d, yy))
             grid.append(row)
         m.ring0 = len(m.verts)
@@ -305,16 +306,16 @@ def player_body():
         m.sheet(start, 7, 4, "tail", edge="1f7a7c")
 
     # A thick cowl of three rolls, hanging lower at the front.
-    cowl = [(280, 30, 28, 30, 0, 0, 0), (267, 37, 37, 38, 0, 3, -3), (265, 45, 46, 45, 0, 5, -3), (272, 51, 53, 50, 0, 9, -1), (281, 50, 52, 49, 0, 12, 0),
-            (285, 56, 57, 53, 0, 15, 1), (295, 61.5, 62, 57, 0, 20, 2), (304, 58, 58.5, 54, 0, 23, 2), (307, 61, 61, 56, 0, 25, 3), (317, 59, 59, 54, 0, 27, 3),
+    cowl = [(286, 30, 28, 30, 0, 6, 0), (274, 37, 37, 38, 0, 17, -6), (271, 45, 46, 45, 0, 17, -5), (278, 51, 53, 50, 0, 17, -3), (285, 50, 52, 49, 0, 18, -1),
+            (289, 56, 57, 53, 0, 19, 1), (296, 61.5, 62, 57, 0, 21, 2), (304, 58, 58.5, 54, 0, 23, 2), (307, 61, 61, 56, 0, 25, 3), (317, 59, 59, 54, 0, 27, 3),
             (321, 50, 51, 46, 0, 24, 2), (312, 42, 40, 38, 0, 10, 0)]
     m.wrapped(m.loft, cowl, "scarf", [0, .06, .14, .26, .36, .44, .60, .70, .76, .92, 1, 1], 16, power=.94, cap="1f5a60")
     # The gathered ends tuck inside a slanted knot at the nape.
     first = len(m.verts)
     m.wrapped(m.loft, [(290, 9, 7, 7, -3), (296, 15, 11, 12, -2), (303, 16, 12, 14),
-                       (311, 14, 10, 12, 2), (318, 9, 8, 8, 3)], "scarf", [.14, .25, .40, .54, .7], 10, power=.9)
+                       (311, 14, 10, 12, 2), (318, 9, 8, 8, 3)], "knot", [0, .23, .5, .77, 1], 10, power=.9, cap="359e96")
     for q in m.verts[first:]:
-        q.y += 58
+        q.y += 59
         q.z += q.x * .23
     return m
 
