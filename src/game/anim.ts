@@ -435,6 +435,13 @@ export class Animator {
         else if (p === "arm_r") O.v.hand_r.fill(0);
       }
       a.clip.pose(a.t, O, this);
+      // In the close shot the chin must clear the dialogue panel even
+      // at the bottom of a bow. Keep the full gesture out in the village.
+      if (this.speech && REPLIES[a.name]) {
+        if (O.v.body[0] > 0) O.v.body[0] *= .65;
+        if (O.v.head[0] > 0) O.v.head[0] *= .75;
+        if (O.v.body[4] < 0) O.v.body[4] *= .6;
+      }
       if (a.clip.gain) this.limitArms(O);
       this.idleT = 0;
     }

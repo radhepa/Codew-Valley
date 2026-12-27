@@ -72,7 +72,7 @@ export class TalkCamera {
       for (const angle of [.56, -.56, .82, -.82, .34, -.34, 1.04, -1.04]) {
         const yaw = azimuth + side * angle;
         const x = Math.sin(yaw), z = Math.cos(yaw);
-        eye.set(x * dist, .32, z * dist).add(focus);
+        eye.set(x * dist, this.actor ? .2 : .32, z * dist).add(focus);
         // At very short range a shoulder can cover the speaker even
         // when the camera itself is a comfortable distance away.
         const along = x * dx + z * dz;
@@ -88,7 +88,8 @@ export class TalkCamera {
         this.amount = 0;
         this.end.copy(eye);
         this.aim.copy(focus);
-        this.aim.y -= dist * (narrow ? .139 : .102);
+        // Keep room below the mouth for a nod, even on a short doorway shot.
+        this.aim.y -= this.actor ? .3 : dist * (narrow ? .139 : .102);
         this.subject = subject;
         this.open = true;
         return;
