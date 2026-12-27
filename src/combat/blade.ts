@@ -1,9 +1,10 @@
 import * as T from "three";
 import type { Clip } from "../game/pose.ts";
-import { CHARGE, smooth, type Duel } from "./duel.ts";
+import { BLOCK_PUSH, CHARGE, DODGE, dodgeTravel, smooth, unit, type Duel } from "./duel.ts";
 
 const mix = T.MathUtils.lerp;
 const length = .88;
+const bell = (t: number) => Math.sin(Math.PI * unit(t)) ** 2;
 const mint = 0x6ffff3, gold = 0xffbc3b;
 
 /** Staggered feet, knees flexed. Step into the arc and pass the load from
@@ -16,7 +17,11 @@ export function stance(read: () => Duel): Clip {
       const d = read(), spin = d.state === "spin";
       const { angle, reach: out, guard } = d.swordPose;
       const hurt = d.state === "hurt" ? Math.sin(Math.PI * d.progress) : 0;
-      const duck = d.state === "step" ? Math.sin(Math.PI * d.progress) : 0;
+      const step = d.state === "step" ? d.progress : 0;
+      const push = bell(step / .35), land = bell((step - .54) / .46);
+      const bound = Math.sin(Math.PI * step);
+      const dx = Math.sin(d.stepAngle), dz = Math.cos(d.stepAngle);
+      const { pivot, brace, deflect } = d;
       const lean = Math.sin(t * 4);
       animator.spin = d.spinAngle;
       const { lead, rear, advance, weight } = d.footwork;
@@ -26,8 +31,15 @@ export function stance(read: () => Duel): Clip {
       const direction = spin ? 0 : Math.sign(d.cut?.arc ?? 0);
       const turn = direction * weight * Math.sin(Math.PI * smooth((sweep + .21) / 1.02));
       const transfer = weight * (2 * smooth((sweep + .05) / .58) - 1);
-      animator.hipTurn = .245 * turn;
-      const twist = .08 + .49 * angle * out - .18 * guard + .18 * turn;
+      // Look into the turn, throw the hips through first, then open the
+      // free arm and sink onto the catching leg as the sword slows down.
+      const round = bell(d.spinAngle / (2 * Math.PI));
+      const drive = spin ? bell(d.progress / .47) : 0;
+      const brake = spin ? bell((d.progress - .42) / .58) : 0;
+      const wind = pivot * d.coil;
+      animator.hipTurn = .245 * turn + .26 * drive - .18 * brake - .12 * wind - .12 * deflect;
+      const twist = .08 + .49 * angle * out - .18 * guard + .18 * turn
+        - .38 * wind + .22 * brake - .21 * deflect + .17 * brace - .26 * dx * bound;
 
       // Subtract the advance already applied by Duel. Both soles stay put
       // through contact, then the back foot comes up under the hips.
@@ -37,40 +49,66 @@ export function stance(read: () => Duel): Clip {
       const liftR = Math.sin(Math.PI * lead) ** 2;
       const liftL = Math.sin(Math.PI * rear) ** 2;
       // Step onto the pivot on wind-up, clear the free leg, then step out.
-      const pivot = d.pivot;
-      const round = Math.sin(d.spinAngle * .5) ** 2;
-      const plant = Math.max(pivot, weight);
-      p.v.leg_r.set([-.105 * liftR, -.13, plant, mix(-spread, .069, pivot),
-        .052 * liftR + .05 * Math.sin(Math.PI * pivot), plantR * (1 - pivot)]);
-      p.v.leg_l.set([.24 * liftL + .31 * round, .56 + .11 * liftL, plant, spread + .058 * round,
-        .064 * liftL + .113 * round, plantL]);
-      if (duck) {
-        // Push off the inside leg and catch the landing on the outside one.
-        // A backstep leads with the back leg, even without a direction key.
-        const x = Math.sin(d.stepAngle), z = Math.cos(d.stepAngle);
-        const rightFirst = z * .65 > x;
-        const [first, last] = rightFirst ? [p.v.leg_r, p.v.leg_l] : [p.v.leg_l, p.v.leg_r];
-        const lift = Math.sin(Math.PI * smooth(d.progress / .75));
-        const follow = Math.sin(Math.PI * smooth((d.progress - .16) / .84));
-        first[3] += .083 * x * duck;
-        first[4] += .091 * lift;
-        first[5] += .089 * z * duck;
-        last[3] -= .045 * x * duck;
-        last[4] += .078 * follow;
-        last[5] -= .048 * z * duck;
-        last[0] += .22 * follow;
+      const plant = Math.max(pivot, weight, bound, brace, deflect);
+      const heel = .24 * round;
+      p.v.leg_r.set([-.105 * liftR + heel, -.13, plant, mix(-spread, .069, pivot),
+        .052 * liftR + .05 * Math.sin(Math.PI * pivot) + .032 * round, plantR * (1 - pivot)]);
+      p.v.leg_l.set([.24 * liftL + .43 * round, .56 + .11 * liftL - .26 * round, plant, spread - .076 * round,
+        .064 * liftL + .137 * Math.sqrt(round), plantL - .068 * round]);
+      if (d.state === "recoil") {
+        // The back foot catches the impact. Keep the lead planted while
+        // the body moves, then bring it back under the sword arm.
+        const back = d.progress / .32, front = (d.progress - .24) / .36;
+        const offset = BLOCK_PUSH * (smooth(front) - smooth(back));
+        p.v.leg_r[3] += Math.sin(d.pushAngle) * offset;
+        p.v.leg_r[5] += Math.cos(d.pushAngle) * offset;
+        p.v.leg_r[4] += .027 * bell(front);
+        p.v.leg_l[4] += .038 * bell(back);
       }
-      p.add("body", .085 + .099 * out + .043 * transfer + .36 * duck - .35 * hurt, twist,
-        -.018 - .072 * transfer, .022 - .065 * transfer - .034 * pivot,
-        -.078 - .056 * duck - .033 * weight - .018 * guard + .005 * lean, .044 * transfer);
-      p.add("head", -.08 - .09 * duck, -.79 * twist, -.035);
-      p.add("arm_l", -.82 + .84 * out - .39 * guard + .31 * transfer, -.28 - .21 * turn,
-        .35 + .32 * out + .15 * Math.abs(turn));
+
+      if (step) {
+        // The outside foot leads. Subtract the actual root travel under
+        // the pushing foot and reserve the remaining trip under the catch.
+        const rightFirst = dz * .65 > dx;
+        const [first, last] = rightFirst ? [p.v.leg_r, p.v.leg_l] : [p.v.leg_l, p.v.leg_r];
+        const lift = bell(step / .705), follow = bell((step - .16) / .78);
+        const gather = bell((step - .17) / .59);
+        // Bring the knees past one another before the catching leg opens.
+        for (const leg of [first, last]) {
+          leg[3] *= 1 - .98 * gather;
+          leg[5] *= 1 - .61 * gather;
+        }
+        const travel = dodgeTravel(step);
+        const reach = (DODGE.distance - travel) * smooth((step - .52) / .185) + .095 * lift;
+        const trail = travel * (1 - smooth((step - .16) / .16)) + .068 * follow;
+        first[3] += dx * reach;
+        first[4] += .147 * lift;
+        first[5] += dz * reach;
+        first[0] -= .15 * dz * lift;
+        last[3] -= dx * trail;
+        last[4] += .119 * follow;
+        last[5] -= dz * trail;
+        last[0] += .33 * follow;
+      }
+      const shift = .06 * push - .044 * land;
+      const seat = .048 * pivot + .046 * brake - .072 * round + .081 * push + .095 * land - .051 * bound;
+      p.add("body", .085 + .099 * out + .043 * transfer + (.28 + .17 * dz) * bound - .35 * hurt
+        + .075 * wind + .1 * brake - .145 * brace + .075 * deflect, twist,
+        -.018 - .072 * transfer - .38 * dx * bound + .091 * round - .083 * deflect,
+        .022 - .065 * transfer - .038 * pivot + .073 * brake + dx * shift + .057 * brace,
+        -.078 - seat - .033 * weight - .027 * guard - .054 * brace - .031 * deflect + .005 * lean,
+        .044 * transfer + dz * shift - .066 * brace + .042 * deflect);
+      p.add("head", -.08 - .16 * bound - .065 * brake + .08 * brace,
+        -.79 * twist + .39 * drive - .24 * brake, -.035 + .16 * dx * bound);
+      p.add("arm_l", -.82 + .84 * out - .36 * guard + .31 * transfer
+        - .41 * wind + .46 * brake + .42 * bound + .24 * deflect,
+        -.28 - .21 * turn + .31 * round, .35 + .32 * out + .15 * Math.abs(turn)
+        - .29 * round + .39 * brake + .28 * bound + .29 * deflect);
       p.v.hand_r.set([
-        mix(-334 + guard * 199, -118 + 213 * Math.sin(angle), out),
-        mix(769 + 11 * lean + 94 * guard, 849 - 47 * Math.sin(angle), out),
-        mix(301 + 86 * guard, 315 + 139 * Math.cos(angle), out),
-        .46, .05, -.24, -.12, 1,
+        mix(-334 + guard * 147, -118 + 213 * Math.sin(angle), out) - 58 * wind - 56 * deflect,
+        mix(769 + 11 * lean + 84 * guard, 849 - 47 * Math.sin(angle), out) + 59 * wind - 48 * brace + 64 * deflect,
+        mix(301 + 134 * guard, 315 + 139 * Math.cos(angle), out) - 79 * brace - 126 * bound - 60 * wind,
+        .46 - .21 * guard + .18 * round, .05, -.24, -.12, 1,
       ]);
     },
   };
@@ -155,15 +193,21 @@ export class Blade {
   private sword = sword();
   private ribbon = ribbon();
   private glint = new T.Mesh(new T.OctahedronGeometry(.061), new T.MeshBasicMaterial({ color: gold }));
-  private ward = new T.Mesh(new T.RingGeometry(.79, .86, 28, 1, -.97, 1.94).rotateX(-Math.PI / 2).rotateY(-Math.PI / 2),
-    new T.MeshBasicMaterial({ color: mint, transparent: true, opacity: .85, side: T.DoubleSide }));
+  private ward = new T.Mesh(new T.RingGeometry(.76, .86, 36, 1, -1.45, 2.9).rotateX(-Math.PI / 2).rotateY(-Math.PI / 2),
+    new T.MeshBasicMaterial({ color: mint, transparent: true, depthWrite: false, side: T.DoubleSide }));
   private grip?: T.Object3D;
 
   constructor() {
     this.sword.root.add(this.glint);
     this.glint.position.z = length - .035;
-    this.ward.position.y = .59;
+    this.ward.position.y = .038;
     this.root.add(this.sword.root, this.ribbon.trail, this.ward);
+  }
+
+  /** Contact on the strong part of the blade, in arena space. */
+  contact() {
+    const sword = this.sword.root;
+    return new T.Vector3(0, 0, .41).applyQuaternion(sword.quaternion).add(sword.position).add(this.root.position);
   }
 
   draw(d: Duel, player: T.Object3D) {
@@ -207,6 +251,7 @@ export class Blade {
     this.glint.rotation.z = 4 * d.time;
     this.ward.visible = guard;
     this.ward.rotation.y = d.yaw;
+    this.ward.material.opacity = d.readyParry ? .94 : .54 + .29 * d.brace;
     this.ward.material.color.set(d.readyParry ? 0xffffff : mint);
     this.ribbon.draw(d, root);
   }

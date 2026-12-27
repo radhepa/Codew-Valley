@@ -17,7 +17,7 @@ Asha is an orchard character model with no village spawn.
 
 | Model | Character | Triangles | Width × depth × height | Design |
 |---|---|---:|---|---|
-| `player` | Founder | 6,518 | 0.63 × 0.52 × 1.64 | Slim face, swept blue locks, teal scarf knotted behind with embroidered tails, bracers, belt pouch and stitched hem |
+| `player` | Founder | 6,518 | 0.63 × 0.52 × 1.71 | Slim face, swept blue locks, teal scarf knotted behind with embroidered tails, bracers, belt pouch and stitched hem |
 | `pip` | Pip | 4,118 | 0.50 × 0.40 × 0.63 | Gold-edged fins, an amber brow crystal, pale belly scales and a leaf at the tip of the tail |
 | `innkeeper` | Bram | 5,744 | 0.87 × 0.49 × 1.55 | Bald crown, full beard and moustache, broad shoulders, red apron and bar towel |
 | `miller` | Daria | 7,594 | 0.59 × 0.53 × 1.66 | Tall red cap with a golden feather, long blond braid, red neckerchief and a pleated blue dress |
@@ -49,7 +49,7 @@ Run `blender -b --factory-startup --python-exit-code 1 -P art/scripts/check_cast
 to reopen all 15 sources and check the skeletons, skin weights, paint and game exports.
 
 - `valley_cast.py` routes the character ID to its builder.
-- `drawn_cast.py` builds Hazel and Rook facet by facet from `art/specs/sheets/<id>.png`. `drawn_player.py`, `drawn_bram.py` and `drawn_sable.py` build the founder, Bram and Myriam the same way.
+- `drawn_cast.py` builds Hazel and Rook facet by facet from `art/specs/sheets/<id>.png`. `drawn_player.py`, `drawn_bram.py` and `drawn_sable.py` build the founder, Bram and Myriam the same way. `TALLER` in `drawn_cast.py` stretches a body below the neck and leaves the head alone; it puts the founder eye to eye with Myriam.
 - The other nine each have two files of their own: `drawn_<id>.py` for the mesh and `paint_<id>.py` for the paint. `drawn_parts.py` holds what they share.
 - `drawn_sheets.py` writes every human atlas, and `drawn_paint.py` holds the painted cloth, hair and faces of the founder, Bram and Myriam, and the shared brushes. Run `python art/scripts/drawn_sheets.py [ids]` before Blender when the paint changes.
 - Pip sets the style: pixel art on a 3D model. The 14 human characters follow it with hard-edged pixels, a small fixed palette and ragged horizontal streaks where two tones meet. Folds and hair are shaded in flat steps on a grid of about 15 mm (`Cloth.tones` and `BLOCK`), and `weave()` in `drawn_sheets.py` draws what each material is made of: herringbone for cloth, V stitches for knitwear, strands for hair, creases for leather, sheen for metal. Never use random tone: it looks like static. Stitches and the embroidered hems (`HEMS`) keep 7 mm pixels. Judge the result in the game beside a building, because their texels are 36 to 39 mm. Do not blur, dither or smooth the paint. Skin is the exception, by the owner's decision: faces, necks, arms, hands and chests are smooth and have no pattern (`Cloth.smooth`), brows are sculpted, and eyes and lips are drawn with soft edges and filtered smoothly (`face_light()`, `painted_eye()` and `src/game/face.ts`). Pixels belong on clothes, hair and gear only.
@@ -95,6 +95,11 @@ The six human mesh names stay available for selection and inspection. Rotate the
   solver lifts the boot before moving it and locks it again on landing.
   For a hop, the solver measures the front of each boot from sole vertices
   under 4 mm in bind space and pivots about the toe until the boot lifts off.
+- `act()` in `pose.ts` builds every villager and founder gesture. The gaze leads, the
+  chest follows and the arms come last, so joints never hit a key together. `settle`
+  marks when the arms start back to the person's own stance. Breath and sway stay on
+  under a gesture. `keyed()` keeps joints together by default, because tool strokes
+  need that timing.
 - `gestures.ts` holds the shared replies, job routines and extra founder idles.
   `DELIVERY` maps line moods to a first gesture. A repeated sentiment can use
   the speaker's own hand gestures. `WORK` is keyed by model, and runs between

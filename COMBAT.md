@@ -24,10 +24,13 @@ at 1500 pixels wide.
   for a stronger return stroke. An early extra tap spends the opening.
 - **Hold J or left-click** through the first cut. At the bright tip and chime,
   release for a full spin. You can reposition while charging.
-- **K / right-click** guards in front. Time it just before impact to parry,
-  then cut back. Parrying a shot sends it back along its path.
-- **Space** steps in the movement direction, or backward from rest. The mint
-  line below your hearts refills when the next step is ready.
+- **Hold K or right-click** to block attacks in the arc in front of you.
+  K tracks threats while you strafe or retreat. Right-click fixes your aim.
+  The blade absorbs the impact and returns to guard. Raise it just before
+  contact to parry. A gold flash opens an immediate **J** counter. Parrying
+  a shot sends it back along its path.
+- **Space** dodges in the movement direction, or backward from rest. The mint
+  line below your hearts refills when the next dodge is ready.
 - A red lane fixes the direction of a charge or shot. Step across it.
   A filling red circle warns of an unblockable slam. A blue arc marks frontal
   armour. Go around, charge a spin or wait for recovery.
@@ -44,6 +47,32 @@ The [combat audit](art/reviews/sword-trials/AUDIT.md) includes references,
 [slow motion](art/reviews/sword-trials/footwork.mp4), [bout footage](art/reviews/sword-trials/trials.mp4)
 and [the four rebuilt enemies beside the Founder](art/reviews/sword-trials/rebuilt-three-quarter.png).
 
+## Turning and defending
+
+Watch the [close-ups](art/reviews/sword-trials/defense.mp4),
+[guard footwork](art/reviews/sword-trials/guard-footwork.mp4) and
+[arena recordings](art/reviews/sword-trials/defense-arena.mp4). The close-ups
+show each move for 1.5 seconds. The spin, directional dodge, block and parry
+begin at 0, 1.5, 3 and 4.5 seconds respectively.
+
+The spin gathers the feet during the charge. The hips start the turn and
+the sword follows its own damage arc. The free leg clears the ground and
+catches the turn before the stance opens back up.
+
+From rest the dodge covers 2.08 m in 350 ms. It carries running momentum into
+takeoff and restores steering on landing. The first 185 ms evade damage. The
+720 ms cooldown starts at takeoff. Tap in the last 150 ms to queue the next
+dodge in the direction you pressed. Dodging spends your charge. Keep holding
+J or the mouse button to start charging again on landing.
+
+A frontal block pushes you back 11.5 cm as your rear foot catches the impact.
+A timed parry holds ground. A fresh guard can parry for 150 ms, with 470 ms
+between attempts.
+The counter is available for 850 ms. Press J to strike back at the opponent
+you parried even while retreating. Click to aim elsewhere. Holding through a
+deflection or an unblockable hit restores the block without awarding a second
+parry window.
+
 ## Tuning
 
 | Move | Windup | Blade active | Total | Damage |
@@ -51,10 +80,15 @@ and [the four rebuilt enemies beside the Founder](art/reviews/sword-trials/rebui
 | Cut | 75 ms | 175 ms | 408 ms | 1 |
 | Return | 75 ms | 183 ms | 458 ms | 2 |
 | Counter | 83 ms | 175 ms | 450 ms | 3 |
-| Spin | 67 ms | 325 ms | 600 ms | 3 |
+| Spin | 67 ms | 325 ms | 600 ms | 2 |
 
-The simulation advances at 120 Hz. A single input may be queued in the
-last 100 ms of recovery. The return window extends 165 ms past recovery,
+The spin cracks shields and hits all around the player. A heavy opponent
+can finish its attack through a spin and takes only one damage from the
+front while armored. A parry, counter or reflected shot can interrupt it.
+
+The simulation advances at 120 Hz. One action can be queued. Attack inputs
+have a 100 ms buffer and defensive inputs can be saved for up to 200 ms
+before a cancel. The return window extends 165 ms past recovery,
 and a full charge takes 680 ms. The first 150 ms of a fresh guard can parry.
 During a brief impact pause, the pose, trail and damage clock all stop together.
 Weather and particles continue.

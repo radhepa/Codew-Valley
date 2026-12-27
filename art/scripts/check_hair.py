@@ -13,7 +13,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
-from drawn_cast import INKS, OWN, sculpt
+from drawn_cast import TALLER, INKS, OWN, sculpt
 from turn_patterns import patterns
 from valley_cast import CAST
 
@@ -33,8 +33,9 @@ def check(name):
     want, p = HEADS[name], patterns[name]
     head = sculpt(CAST[name])[1]
     scale = p.stature / (p.sole - p.top)
+    rise = head.pivot.z * (1 - 1 / TALLER.get(name, 1))
     tree = BVHTree.FromPolygons(head.verts, head.polys)
-    mid = Vector((0, 0, (p.sole - want["ear"]) * scale))
+    mid = Vector((0, 0, (p.sole - want["ear"]) * scale + rise))
     bald, poke = Counter(), Counter()
     for yaw in range(0, 360, 15):
         for pitch in (-28, -12, 5, 20, 45, 70):
@@ -47,7 +48,7 @@ def check(name):
                     hit, _, f, _ = tree.ray_cast(mid + out * 2000 + right * (i * 9) + up * (j * 9), -out)
                     if hit is None:
                         continue
-                    y, bearing = p.sole - hit.z / scale, abs(degrees(atan2(hit.x, -hit.y)))
+                    y, bearing = p.sole - (hit.z - rise) / scale, abs(degrees(atan2(hit.x, -hit.y)))
                     skin = head.inks[f] == INKS[name]["skin"]
                     low = want["ear"] if want.get("temple", 72) < bearing <= 118 else want["nape"] if bearing > 126 else 0
                     facing = hit.x * out.x + hit.y * out.y > .5 * Vector((hit.x, hit.y)).length * cos(b)

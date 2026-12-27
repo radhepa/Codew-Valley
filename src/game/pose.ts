@@ -69,6 +69,8 @@ const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
 const io: Ease = (x) => 0.5 - 0.5 * Math.cos(Math.PI * x);
 const easeIn: Ease = (x) => x * x * x;
 const out: Ease = (x) => 1 - (1 - x) ** 3;
+/** Away at once without a jolt, then a long settle. */
+const launch: Ease = (x) => 1 - (1 - x) ** 3 * (1 + 3 * x);
 const lin: Ease = (x) => x;
 const back: Ease = (x) => 1 + 2.4 * (x - 1) ** 3 + 1.4 * (x - 1) ** 2;
 /** 0 → 1 → 0 bump between a and b. */
@@ -97,8 +99,15 @@ export type Key = [number, KeyPose, Ease?];
 
 const channel = (p: PartName, pose: KeyPose, c: number) => (isHand(p) && c === 7 ? Number(!!pose[p]) : (pose[p]?.[c] ?? 0));
 
-/** A keyframed clip body: adds the interpolated pose at t to P; s scales positions to the character. */
-export function keyed(keys: Key[]) {
+// Nobody moves in one piece: the look goes first, the chest follows, then the nod and the arms.
+// Seconds behind the keys. Both arms share one delay, because they may be holding something between them.
+const delay = (p: PartName, c: number) => (p === "head" ? (c === 1 ? -0.06 : c < 3 ? 0.07 : 0) : p === "body" ? (c === 2 ? 0.035 : 0) : p.startsWith("leg") ? 0 : 0.055);
+
+/**
+ * A keyframed clip body: adds the interpolated pose at t to P; s scales positions to the character.
+ * A loose body staggers its joints, sets off a little faster than it settles and swings slightly past where it stops.
+ */
+export function keyed(keys: Key[], loose = false) {
   const n = keys.length;
   // Tangents of a monotone cubic: a joint keeps moving through a key that is on its way and only
   // stops at a turning point, a hold, or beside a segment with its own easing.
@@ -118,22 +127,30 @@ export function keyed(keys: Key[]) {
     }
     return { p, size, value, slope };
   });
-  return (t: number, P: Pose, s = 1) => {
-    let i = 0;
+  let i = 0, e = 0, m0 = 0, m1 = 0, past = 0;
+  const seek = (t: number) => {
+    i = 0;
     while (i < n - 2 && t >= keys[i + 1][0]) i++;
-    const t0 = keys[i][0];
-    const h = keys[i + 1][0] - t0;
+    const h = keys[i + 1][0] - keys[i][0];
     const ease = keys[i + 1][2];
-    const u = clamp01((t - t0) / h);
-    const e = ease ? ease(u) : u * u * (3 - 2 * u);
-    const m0 = ease ? 0 : u * (1 - u) * (1 - u) * h;
-    const m1 = ease ? 0 : -u * u * (1 - u) * h;
+    let u = clamp01((t - keys[i][0]) / h);
+    past = loose && !ease ? 4 * u ** 4 * (1 - u) ** 2 : 0;
+    // the same speed at both ends as without it, so a joint still flows through its keys
+    if (loose && !ease) u += 2 * (u * (1 - u)) ** 2;
+    e = ease ? ease(u) : u * u * (3 - 2 * u);
+    m0 = ease ? 0 : u * (1 - u) * (1 - u) * h;
+    m1 = ease ? 0 : -u * u * (1 - u) * h;
+  };
+  return (t: number, P: Pose, s = 1) => {
+    if (!loose) seek(t);
     for (const { p, size, value, slope } of tracks) {
       const d = P.v[p];
+      let at = NaN;
       for (let c = 0; c < size; c++) {
+        if (loose && at !== (at = delay(p, c))) seek(t - at);
         const a = i * size + c;
         const b = a + size;
-        d[c] += (value[a] + (value[b] - value[a]) * e + slope[a] * m0 + slope[b] * m1) * (c >= 3 && size === 6 ? s : 1);
+        d[c] += (value[a] + (value[b] - value[a]) * e + slope[a] * m0 + slope[b] * m1 + (size === 6 && c < 3 && !slope[b] ? (value[b] - value[a]) * past : 0)) * (c >= 3 && size === 6 ? s : 1);
       }
     }
   };
@@ -158,6 +175,8 @@ export interface Clip {
   tool?: string;
   /** Scale arm swings by the character's prop-arm limits. */
   gain?: boolean;
+  /** From when on (s) the character sinks back into its own way of standing. */
+  settle?: number;
   /** Stops when the character starts moving. */
   cancelOnMove?: boolean;
   fadeIn?: number;
@@ -172,9 +191,10 @@ export const ALL = PARTS;
 
 /** A clip written as keys, with an optional extra layer on top. */
 export const act = (dur: number, keys: Key[], extra?: (t: number, P: Pose, a: Animator) => void, o: Partial<Clip> = {}): Clip => {
-  const k = keyed(keys);
+  const k = keyed(keys.map(([t, pose, e]): Key => [t, pose, e === out ? launch : e]), true);
+  const [last, rest] = [keys[keys.length - 2][0], keys[keys.length - 1][1]];
   return {
-    dur, cancelOnMove: true, fadeIn: 0.25, fadeOut: 0.35, parts: PARTS.filter((p) => keys.some((key) => key[1][p])),
+    dur, settle: Object.keys(rest).length ? undefined : last + .3 * (dur - last), cancelOnMove: true, fadeIn: 0.25, fadeOut: 0.35, parts: PARTS.filter((p) => keys.some((key) => key[1][p])),
     pose: (t, P, a) => (k(t, P, a.size), extra?.(t, P, a)), ...o,
   };
 };

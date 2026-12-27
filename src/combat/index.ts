@@ -26,7 +26,7 @@ const sword = `<svg class="trial-sword" aria-hidden="true" viewBox="0 0 20 20" s
 
 const record = () => lifeSave("sword", () => ({ marks: [] as number[] }));
 const controls = `<div class="blade-keys"><span><kbd>WASD</kbd> Move</span>
-  <span><kbd>J</kbd> Cut · hold & release to spin</span><span><kbd>K</kbd> Guard</span><span><kbd>Space</kbd> Step</span></div>`;
+  <span><kbd>J</kbd> Cut · hold to spin</span><span><kbd>K</kbd> Block · time to parry</span><span><kbd>Space</kbd> Dodge</span></div>`;
 const keys: Record<string, Action> = { j: "slash", k: "guard", " ": "step" };
 type Mode = "select" | "fight" | "pause" | "result";
 
@@ -106,7 +106,7 @@ export const SWORD: LifeSystem = {
             <header class="plate">
               <div class="eyebrow">${number(trial)} · ${name}</div>
               <div class="trial-health">${'<i class="px px-heart full"></i>'.repeat(HEARTS)}</div>
-              <div class="step-meter" title="Quickstep"><i></i></div>
+              <div class="step-meter" title="Dodge recovery"><i></i></div>
             </header>
             <button class="plate trial-exit" data-cmd="pause">Pause <kbd>Esc</kbd></button>
             <div class="blade-prompt" role="status"></div>
@@ -122,7 +122,7 @@ export const SWORD: LifeSystem = {
             <div class="eyebrow">Trial ${number(trial)} · ${name}</div>
             <h1>${title}</h1>
             <p>${pause || !won ? hint : prize}</p>
-            ${pause ? `<p>Click to aim a cut. Right-click to guard. Time your guard just before contact to parry.</p>${controls}` : ""}
+            ${pause ? `<p>Click to aim a cut. Hold right-click or K to block. Raise your blade just before impact to parry, then press J to counter.</p>${controls}` : ""}
             <div class="trial-options">
               <button class="btn gold" data-cmd="${pause ? "fight" : won ? "next" : "retry"}">${pause ? "Resume" : won ? trial === TRIALS.length - 1 ? "First trial" : "Next trial" : "Retry"} <kbd>Enter</kbd></button>
               <button class="btn rune" data-cmd="select">Choose trial</button>
@@ -176,7 +176,7 @@ export const SWORD: LifeSystem = {
         meter.style.transform = "scaleX(" + (1 - d.stepCooldown / STEP_COOLDOWN) + ")";
         const note = d.counter > 0 ? "Parry!  ·  J Counter" : d.charge >= CHARGE ? "Release for spin" :
           d.glint ? "J  ·  Return cut" : d.charge > .38 ? "Charging…" :
-          d.readyParry ? "Parry" : d.state === "guard" ? "Guard" : "";
+          d.state === "recoil" ? "Blocked" : d.state === "guard" ? "Blocking" : "";
         if (previous !== note) {
           previous = note;
           message.textContent = note;

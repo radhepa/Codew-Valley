@@ -769,6 +769,19 @@ def figure_shade(k, m, scale):
     m.even = shade
 
 
+# How much longer than drawn the legs and the trunk are. The head keeps its size and rides on top.
+TALLER = {"player": 1.072}      # eye to eye with Myriam
+
+
+def lengthen(k, parts):
+    more = TALLER[k] - 1
+    neck = parts[1].pivot.z
+    points = {id(q): q for part in parts for q in (*part.verts, part.pivot, getattr(part, "palm", None)) if q is not None}
+    for q in points.values():
+        q.z += more * min(q.z, neck)
+    parts[0].hem += more * parts[0].hem
+
+
 def sculpt(d):
     k = d.id
     p = patterns[k]
@@ -798,6 +811,8 @@ def sculpt(d):
         if hasattr(part, "palm"):
             part.palm *= scale
     parts[0].hem *= scale
+    if k in TALLER:
+        lengthen(k, parts)
     chin = min(q.z for q in parts[1].verts[:len(CONTOUR) * 8])      # the skull comes first
     for part in parts[:6]:
         weathered(part, INKS[k]["skin"])

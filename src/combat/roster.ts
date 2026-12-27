@@ -54,7 +54,7 @@ export const TRIALS: Trial[] = [
   {
     name: "Heartwood",
     hint: "Dodge out of a red circle. A ground slam goes through your guard.",
-    foes: [foe("timber", "The Old Bough", 12, 1.9, ["slam", "fan", "lance", "slam"], "heavy")],
+    foes: [foe("timber", "The Old Bough", 14, 1.9, ["slam", "fan", "lance", "slam"], "heavy")],
   },
   {
     name: "Moon tide",

@@ -662,7 +662,7 @@ const ingrid = villager({
       [2.8, {}],
     ], (t, P) => {
       const lift = abs(beat(t, 1.0, 0.45, 2.0, 0.12)) ** 0.8;
-      P.add("arm_r", -0.41 * lift).add("head", -0.05 * lift).nudge("hand_l", 0, -8 * (1 - lift));
+      P.add("arm_r", -0.33 * lift).add("head", -0.05 * lift).nudge("hand_l", 0, -8 * (1 - lift));
     }),
     // wipes the brow with the back of the hand and flicks it off
     act(2.8, [

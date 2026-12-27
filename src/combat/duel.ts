@@ -8,15 +8,24 @@ export const RADIUS = 5.55;
 export const HEARTS = 5;
 export const CHARGE = .68;
 export const STEP_COOLDOWN = .72;
+export const DODGE = { duration: .35, distance: 2.08, evade: .185 };
+export const BLOCK_PUSH = .115;
+const PARRY_WINDOW = .15;
+const PARRY_PAUSE = 6 * STEP;
+const highGuard = { angle: 1.08, lift: .81, reach: 0, guard: 1 };
+
+// Use differences of the same curve for root motion and foot placement.
+// The first few frames load the pushing leg. Leave time to catch the landing.
+export const dodgeTravel = (u: number) => DODGE.distance * smooth((u - .032) / .77);
 export const CUTS = {
   cut:     { wind: .075, sweep: .175, duration: .408, arc: 2.75, reach: 1.40, damage: 1, advance: .18 },
   return:  { wind: .075, sweep: .183, duration: .458, arc: -2.9, reach: 1.44, damage: 2, advance: .22 },
   counter: { wind: .083, sweep: .175, duration: .45,  arc: 3.18, reach: 1.46, damage: 3, advance: .29 },
-  spin:    { wind: .067, sweep: .325, duration: .60,  arc: TAU,  reach: 1.53, damage: 3, advance: 0 },
+  spin:    { wind: .067, sweep: .325, duration: .60,  arc: TAU,  reach: 1.53, damage: 2, advance: 0 },
 };
 type Cut = keyof typeof CUTS;
 export type Action = "slash" | "guard" | "step";
-type State = "ready" | "guard" | "step" | "hurt" | "recoil" | Cut;
+type State = "ready" | "guard" | "parry" | "step" | "hurt" | "recoil" | Cut;
 interface Point { x: number; z: number }
 type Signal = Cut | "hit" | "finish" | "wound" | "parry" | "block" | "step" | "spark" | "charged" | "armor" | "shoot" | "slam";
 export interface Cue extends Point { kind: Signal }
@@ -103,13 +112,18 @@ export class Duel {
   stepCooldown = 0;
   parryCooldown = 0;
   counter = 0;
+  private counterTarget?: Fighter;
+  private counterYaw = 0;
   follow = 0;
   charge = 0;
   guarding = false;
   private parrying = false;
   private charging = false;
+  private recharge = false;
   private rushed = false;
   private dashYaw = 0;
+  private heldYaw?: number;
+  private guardDuringCut = false;
   private pushYaw = 0;
   private pending?: { action: Action; yaw?: number; held: boolean };
   private struck = new Set<Fighter>();
@@ -119,6 +133,7 @@ export class Duel {
   private settleDelay = 0;
   private settleFeet?: { rear: number; advance: number; weight: number };
   private pivotOnEntry = 0;
+  private coilOnEntry = 0;
   private turnOnEntry = 0;
   state: State = "ready";
   velocity = { x: 0, z: 0 };
@@ -130,12 +145,31 @@ export class Duel {
   private isCut(s: State): s is Cut { return s in CUTS; }
   get progress() { return this.stateLength ? unit(this.elapsed / this.stateLength) : 0; }
   get stepAngle() { return this.dashYaw - this.yaw; }
+  get pushAngle() { return this.pushYaw - this.yaw; }
+  get coil() {
+    if (this.state === "spin") return 1 - smooth(this.progress / .32);
+    const still = 1 - smooth(hypot(this.velocity.x, this.velocity.z) / 2.8);
+    const gather = this.state === "ready" ? still * smooth((this.charge - .44) / .215) : 0;
+    return max(gather, this.coilOnEntry * (1 - smooth(this.elapsed / .14)));
+  }
   get pivot() {
-    return this.state === "spin" ? smooth(this.progress / .11) * smooth((1 - this.progress) / .23)
-      : this.pivotOnEntry * (1 - smooth(this.elapsed / .128));
+    if (this.state === "spin") {
+      const gather = this.pivotOnEntry + (1 - this.pivotOnEntry) * smooth(this.elapsed / .074);
+      return gather * smooth((1 - this.progress) / .23);
+    }
+    return max(this.coil, this.pivotOnEntry * (1 - smooth(this.elapsed / .128)));
   }
   get spinAngle() {
-    return this.state === "spin" ? TAU * this.sweep : this.turnOnEntry * (1 - smooth(this.elapsed / .19));
+    // The body starts turning before the edge comes through and keeps
+    // turning after the blade has cleared, braking on the landing foot.
+    return this.state === "spin" ? TAU * smooth(this.elapsed / .445)
+      : this.turnOnEntry * (1 - smooth(this.elapsed / .16));
+  }
+  get brace() {
+    return this.state === "recoil" ? smooth(this.progress / .32) * smooth((1 - this.progress) / .68) : 0;
+  }
+  get deflect() {
+    return this.state === "parry" ? smooth(this.progress / .48) * smooth((1 - this.progress) / .52) : 0;
   }
   /** The lead foot lands before contact. Bring the back foot up on recovery. */
   get footwork() {
@@ -165,43 +199,76 @@ export class Duel {
     const c = this.cut;
     if (c) {
       const u = this.sweep;
-      const angle = this.state === "spin" ? -.86 : edge(c, u);
+      const spin = this.state === "spin";
+      const angle = edge(c, u) - (spin ? this.spinAngle : 0);
       const lift = this.state === "return" ? -.13 + .31 * u : .21 - .35 * u;
-      const key = { angle, lift, reach: 1, guard: 0 };
+      const key = { angle, lift: spin ? lift - .115 * sin(PI * u) : lift, reach: 1, guard: 0 };
       if (this.elapsed < c.wind) return between(this.entry, key, smooth(this.elapsed / c.wind));
       const back = smooth((this.elapsed - c.wind - c.sweep) / (c.duration - c.wind - c.sweep));
       return between(key, { angle: angle * .8, lift: .32, reach: .43, guard: 0 }, back);
     }
-    const block = this.state === "guard" || this.state === "recoil";
-    const target = block ? { angle: .21, lift: 1.03, reach: 0, guard: 1 } :
-      { ...ready, angle: ready.angle - .37 * this.charge / CHARGE };
-    const t = smooth((this.elapsed - this.settleDelay) / (block ? .095 : .215));
+    if (this.state === "recoil") {
+      const catchBlade = between(this.entry, highGuard, smooth(this.progress / .19));
+      return between(catchBlade, { angle: 1.34, lift: .59, reach: 0, guard: 1 }, this.brace);
+    }
+    if (this.state === "parry") {
+      // When the button lands on the very last tick, finish raising the
+      // blade during hit-stop before sweeping the attack to the side.
+      const meet = between(this.entry, highGuard, smooth((PARRY_PAUSE - this.freeze) / (4 * STEP)));
+      // Beat the blade out to the sword side. Leave the point out there
+      // for a counter, or return across the body if guard is still held.
+      const clear = { angle: -.91, lift: .54, reach: .55, guard: .38 };
+      const beat = between(meet, clear, smooth(this.progress / .48));
+      return between(beat, { angle: -.65, lift: .7, reach: .19, guard: .26 }, smooth((this.progress - .48) / .52));
+    }
+    if (this.state === "step") {
+      const tuck = { angle: -.42, lift: .67, reach: 0, guard: .42 };
+      return between(between(this.entry, tuck, smooth(this.progress / .33)), ready, smooth((this.progress - .62) / .38));
+    }
+    const block = this.state === "guard";
+    const target = block ? highGuard : { ...ready, angle: ready.angle - .37 * this.charge / CHARGE };
+    const t = smooth((this.elapsed - this.settleDelay) / (block ? .066 : .215));
     const pose = between(this.entry, target, t);
     // Recover through a high guard so the unarmed part of the arc reads as recovery.
     if (!block && this.entry.angle > .6) pose.lift += .68 * sin(PI * t);
     return pose;
   }
-  get readyParry() { return this.parrying && this.state === "guard" && this.elapsed < .15; }
+  get readyParry() { return this.parrying && this.state === "guard" && this.elapsed < PARRY_WINDOW; }
   get glint() { return this.follow > 0 && this.follow <= .265 && !this.charging; }
   private cue(kind: Signal, p: Point = this) {
     this.cues.push({ kind, x: p.x, z: p.z });
   }
   private face(action: Action, yaw?: number) {
     if (yaw !== undefined) return yaw;
+    if (action === "slash" && this.counter > 0)
+      return this.counterTarget?.hp ? aim(this, this.counterTarget) : this.counterYaw;
     const d = this.direction;
-    if (d.x || d.z) return atan2(d.x, d.z);
-    // With no direction held, square up to the nearest threat. Explicit aim always wins.
-    const target = this.foes.filter(f => f.hp).sort((a, b) => dist(a, this) - dist(b, this))[0];
+    // Keyboard guard tracks danger while the movement keys control strafing.
+    // Only lock onto a projectile if its forward path crosses the player.
     if (action === "guard") {
-      const incoming = this.shots.find(s => !s.reflected && dist(this, s) < 3);
+      let incoming: Shot | undefined, nearest = 3;
+      for (const s of this.shots) {
+        if (s.reflected) continue;
+        const x = this.x - s.x, z = this.z - s.z;
+        const travel = x * sin(s.yaw) + z * cos(s.yaw);
+        if (travel > 0 && travel < nearest && abs(x * cos(s.yaw) - z * sin(s.yaw)) < .55) {
+          incoming = s;
+          nearest = travel;
+        }
+      }
       if (incoming) return aim(this, incoming);
-    }
+    } else if (d.x || d.z) return atan2(d.x, d.z);
+    const enemies = this.foes.filter(f => f.hp).sort((a, b) => dist(a, this) - dist(b, this));
+    const imminent = action === "guard" && enemies.find(f => !f.ranged && f.move !== "slam" &&
+      !f.spent && (f.phase === "attack" || f.phase === "tell"));
+    const target = imminent || enemies[0];
     return target ? aim(this, target) : this.yaw;
   }
   private set(state: State, duration: number) {
     // A guard can start before the pivot foot has stepped back out, and
     // getting hurt can interrupt a turn halfway through.
     this.pivotOnEntry = this.pivot;
+    this.coilOnEntry = this.coil;
     this.turnOnEntry = turn(this.spinAngle);
     this.settleFeet = this.cut?.advance && this.sweep === 1 && this.footwork.weight > 0 ? this.footwork : undefined;
     this.entry = this.swordPose;
@@ -209,6 +276,13 @@ export class Duel {
     this.state = state;
     this.stateLength = duration;
     this.elapsed = 0;
+  }
+  /** Both buffering and playback must use the first legal cancel tick. */
+  private unlock(action: Action) {
+    if (this.state === "guard" && action !== "guard") return .1;
+    if (this.state === "recoil" && action !== "guard") return .15;
+    if (this.cut && action !== "slash") return this.cut.wind + this.cut.sweep;
+    return this.stateLength;
   }
   /** Only a fresh button edge can attack. Never queue more than one action. */
   press(action: Action, yaw?: number) {
@@ -219,43 +293,62 @@ export class Duel {
       this.follow = 0;
       this.rushed = true;
     }
-    if (action === "guard") this.guarding = true;
-    const defend = action !== "slash" && this.cut && this.sweep === 1 &&
-      (action !== "step" || this.stepCooldown <= 0);
-    if (this.state === "ready" || defend || (this.state === "guard" && action !== "guard" && this.elapsed >= .1)) {
+    if (action === "guard") {
+      this.guarding = true;
+      this.heldYaw = yaw;
+      this.guardDuringCut = !!this.cut;
+    }
+    if (action === "step") {
+      if (this.stepCooldown > .15 + 1e-9) return;
+      // Preserve the requested direction even if the movement key is
+      // released before a buffered dodge gets its first legal frame.
+      const { x, z } = this.direction;
+      yaw ??= x || z ? atan2(x, z) : this.yaw + PI;
+      if (this.stepCooldown > 0) {
+        if (!this.pending && this.unlock(action) - this.elapsed <= .2) this.pending = { action, yaw, held: true };
+        return;
+      }
+    }
+    const defend = action !== "slash" && this.cut && (this.sweep === 1 || (action === "step" && !this.sweep));
+    const leaveGuard = action !== "guard" && (this.state === "parry" ||
+      ((this.state === "guard" || this.state === "recoil") && this.elapsed >= this.unlock(action)));
+    if (this.state === "ready" || defend || leaveGuard) {
+      this.pending = undefined;
       this.start(action, yaw);
-    } else if (this.state !== "guard" && this.stateLength - this.elapsed <= .1 && !this.pending) {
-      this.pending = { action, yaw, held: true };
+    } else if (!this.pending && !(this.state === "guard" && action === "guard")) {
+      if (this.unlock(action) - this.elapsed <= (action === "slash" ? .1 : .2)) this.pending = { action, yaw, held: true };
     }
   }
   release(action: Action) {
     if (this.pending?.action === action) this.pending.held = false;
-    if (action === "guard") this.guarding = false;
+    if (action === "guard") this.guarding = this.guardDuringCut = false;
     if (action === "slash") {
+      this.recharge = false;
       if (!this.result && this.charging && this.charge >= CHARGE && this.state === "ready") this.swing("spin");
+      else if (this.charging && this.state === "ready") this.set("ready", 0);
       this.charging = false;
       this.charge = 0;
     }
   }
   clearInput() {
     this.direction.x = this.direction.z = 0;
-    this.guarding = this.charging = false;
+    this.guarding = this.guardDuringCut = this.charging = this.recharge = false;
     this.charge = 0;
     this.pending = undefined;
   }
   private start(action: Action, yaw?: number, held = true) {
     if (action === "step" && this.stepCooldown > 0) return;
     const angle = this.face(action, yaw);
-    this.charge = 0;
+    this.recharge = action === "step" && this.charging;
     this.charging = held && action === "slash";
     if (action === "step") {
-      this.dashYaw = this.direction.x || this.direction.z ? angle : this.yaw + PI;
+      this.dashYaw = angle;
       this.stepCooldown = STEP_COOLDOWN;
-      this.invulnerable = max(this.invulnerable, .185);
-      this.velocity.x = this.velocity.z = 0;
-      this.set("step", .255);
+      this.invulnerable = max(this.invulnerable, DODGE.evade);
+      this.set("step", DODGE.duration);
       this.cue("step");
     } else if (action === "guard") {
+      this.guardDuringCut = false;
       this.yaw = angle;
       this.set("guard", .19);
       this.parrying = this.parryCooldown <= 0;
@@ -264,6 +357,7 @@ export class Duel {
       this.yaw = angle;
       this.swing(this.counter > 0 ? "counter" : this.follow > 0 ? "return" : "cut");
     }
+    this.charge = 0;
   }
   private swing(kind: Cut) {
     this.struck.clear();
@@ -273,11 +367,19 @@ export class Duel {
     this.cue(kind);
   }
 
+  private resumeGuard() {
+    // Resume an existing hold without manufacturing another parry input.
+    this.yaw = this.heldYaw ?? this.yaw;
+    this.set("guard", 0);
+    this.charging = this.recharge = this.parrying = this.guardDuringCut = false;
+    this.charge = 0;
+  }
+
   advance(dt: number) {
     this.remainder += dt;
     while (this.remainder + 1e-9 >= STEP) {
       this.remainder -= STEP;
-      if (this.freeze > 0) {
+      if (this.freeze > 1e-9) {
         this.freeze -= STEP;
         continue;
       }
@@ -285,7 +387,7 @@ export class Duel {
       if (this.result) {
         // Finish the killing stroke without enabling further input or damage.
         this.elapsed += STEP;
-        if (this.elapsed >= this.stateLength) this.set("ready", 0);
+        if (this.state !== "ready" && this.elapsed >= this.stateLength) this.set("ready", 0);
         continue;
       }
       this.player();
@@ -309,16 +411,22 @@ export class Duel {
       this.charge = min(CHARGE, this.charge + STEP);
       if (this.charge >= CHARGE) this.cue("charged");
     }
-    if (this.state !== "ready" && this.elapsed >= this.stateLength && !(this.state === "guard" && this.guarding)) {
-      if (this.state === "cut" && this.glint) this.cue("spark");
-      const blocking = this.state === "recoil" && this.guarding;
-      this.set("ready", 0);
-      const queued = this.pending;
+    const buffered = this.pending?.action === "step" && this.stepCooldown > 0 ? undefined : this.pending;
+    if (buffered && !this.cut && (this.state === "ready" || this.state === "parry" || this.elapsed >= this.unlock(buffered.action))) {
       this.pending = undefined;
-      if (queued) this.start(queued.action, queued.yaw, queued.held);
-      else if (blocking) {
-        this.set("guard", .19);
-        this.parrying = false;
+      this.start(buffered.action, buffered.yaw, buffered.held);
+    } else if (this.state !== "ready" && this.elapsed >= this.stateLength && !(this.state === "guard" && this.guarding)) {
+      if (this.state === "cut" && this.glint) this.cue("spark");
+      const blocking = this.guarding && (this.state === "recoil" || this.state === "parry" ||
+        this.state === "step" || this.state === "hurt");
+      this.set("ready", 0);
+      if (buffered) {
+        this.pending = undefined;
+        this.start(buffered.action, buffered.yaw, buffered.held);
+      } else if (blocking) this.resumeGuard();
+      else if (this.recharge) {
+        this.charging = true;
+        this.recharge = false;
       }
     }
     const { x, z } = this.direction;
@@ -327,15 +435,25 @@ export class Duel {
     // Brake the incoming stride during wind-up. The planted part of the
     // swing is carried by its own advance, then steering comes back in.
     const recover = c ? smooth((this.elapsed - c.wind - c.sweep) / (c.duration - c.wind - c.sweep)) : 0;
-    const speed = (c ? 3.6 * recover : this.state === "guard" ? 2.25 : this.state !== "ready" ? 0 :
-      this.charge > 0 ? 2.8 : 5.1) / max(1, hypot(x, z));
+    const speed = (c ? 3.6 * recover : this.state === "step" ? 5.1 * smooth((this.progress - .66) / .34) :
+      this.state === "guard" ? 1.62 : this.state !== "ready" ? 0 :
+      this.charge > 0 ? 1.8 : 5.1) / max(1, hypot(x, z));
     steer(this.velocity, x * speed, z * speed, STEP);
     this.x += this.velocity.x * STEP;
     this.z += this.velocity.z * STEP;
     if (this.state === "ready" && moving && !this.charge)
       this.yaw += turn(atan2(x, z) - this.yaw) * .24;
-    if (this.state === "step") move(this, this.dashYaw, 2.15 * (1 - this.progress) * 2 * STEP / this.stateLength);
-    if (this.state === "hurt" || this.state === "recoil") move(this, this.pushYaw, 6 * (1 - this.progress) * STEP);
+    if (this.state === "guard" && this.heldYaw === undefined)
+      this.yaw += max(-.052, min(.052, turn(this.face("guard") - this.yaw)));
+    if (this.state === "step") {
+      const prev = (this.elapsed - STEP) / this.stateLength;
+      move(this, this.dashYaw, dodgeTravel(this.progress) - dodgeTravel(prev));
+    }
+    if (this.state === "hurt") move(this, this.pushYaw, 6 * (1 - this.progress) * STEP);
+    if (this.state === "recoil") {
+      const shift = smooth(this.elapsed / .08) - smooth((this.elapsed - STEP) / .08);
+      move(this, this.pushYaw, BLOCK_PUSH * shift);
+    }
     if (c && this.sweep > 0 && this.elapsed - STEP < c.wind + c.sweep) {
       const previous = unit((this.elapsed - STEP - c.wind) / c.sweep);
       const delta = this.sweep - (.55 * previous + .45 * smooth(previous));
@@ -346,20 +464,27 @@ export class Duel {
         const d = dist(this, f);
         if (d > c.reach + f.radius || abs(turn(aim(this, f) - blade)) > .14 + Math.asin(min(1, f.radius / max(.01, d)))) continue;
         this.struck.add(f);
-        const defended = ((f.blocking && c.damage < 3) || (f.armored && c.damage === 1)) &&
+        const breaksGuard = c === CUTS.spin || c === CUTS.counter;
+        const defended = ((f.blocking && !breaksGuard) || (f.armored && c.damage === 1)) &&
           abs(turn(aim(f, this) - f.yaw)) < 1.3;
         if (defended) {
           this.cue("armor", f);
           this.freeze = .021;
           continue;
         }
-        this.hit(f, c.damage, aim(this, f));
+        const resisted = c === CUTS.spin && f.armored && abs(turn(aim(f, this) - f.yaw)) < 1.3;
+        this.hit(f, resisted ? 1 : c.damage, aim(this, f));
         if (this.state === "cut" && !this.rushed) this.follow = CUTS.cut.duration - this.elapsed + .165;
       }
     }
-    if (c && this.sweep === 1 && this.guarding) {
+    if (c && this.sweep === 1 && buffered && buffered.action !== "slash") {
       this.pending = undefined;
-      this.start("guard");
+      this.start(buffered.action, buffered.yaw, buffered.held);
+    } else if (c && this.sweep === 1 && this.guarding) {
+      // A held guard can cover the few ticks before a queued step is ready.
+      if (this.pending?.action !== "step") this.pending = undefined;
+      if (this.guardDuringCut) this.start("guard", this.heldYaw);
+      else this.resumeGuard();
     }
     confine(this, RADIUS - .33);
   }
@@ -384,15 +509,18 @@ export class Duel {
     if (!unblockable && this.state === "guard" && abs(turn(angle - this.yaw)) < 1.45) {
       if (this.readyParry) {
         this.cue("parry");
-        this.freeze = .048;
+        this.freeze = PARRY_PAUSE;
         this.counter = .85;
+        this.counterTarget = f;
+        this.counterYaw = angle;
         this.invulnerable = .22;
         if (f) f.set("stun");
-        this.set("ready", 0);
+        this.set("parry", .225);
+        this.pending = undefined;
         return "reflect";
       }
       this.cue("block");
-      this.set("recoil", .22);
+      this.set("recoil", .25);
       this.invulnerable = .28;
     } else {
       this.hp--;
@@ -403,7 +531,7 @@ export class Duel {
     }
     this.pushYaw = angle + PI;
     this.counter = this.follow = this.charge = 0;
-    this.charging = false;
+    this.charging = this.recharge = false;
     this.pending = undefined;
     return "absorb";
   }
@@ -491,13 +619,16 @@ export class Duel {
           move(other, yaw, -amount);
         }
       }
-      if (this.state !== "step") {
+      if (this.state !== "step" || this.progress > .75) {
         const overlap = f.radius + .32 - dist(f, this);
         if (overlap > 0) {
           const yaw = aim(f, this);
           const weight = f.phase === "attack" ? .84 : .28;
-          move(this, yaw, overlap * weight);
-          move(f, yaw, -overlap * (1 - weight));
+          // Ease apart over several ticks when a dodge ends inside a foe.
+          const landing = this.stepCooldown > STEP_COOLDOWN - DODGE.duration - .15;
+          const separation = landing ? min(overlap, 5.5 * STEP) : overlap;
+          move(this, yaw, separation * weight);
+          move(f, yaw, -separation * (1 - weight));
         }
       }
       confine(f, RADIUS - f.radius);

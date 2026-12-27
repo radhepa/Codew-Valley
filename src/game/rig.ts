@@ -6,6 +6,7 @@ import type { Pose } from "./pose.ts";
 const q = new THREE.Quaternion();
 const e = new THREE.Euler();
 const tau = Math.PI * 2;
+const shuffleLength = .51;
 const { sin, cos, min, max, acos, atan2, hypot } = Math;
 const { lerp, clamp, smoothstep } = THREE.MathUtils;
 
@@ -232,6 +233,7 @@ function limb(model: THREE.Object3D, side: "l" | "r", id: string, hipY: number) 
     armLength: arm.length(), foreLength: lower.length(), armAxis: arm.normalize(), foreAxis: lower.normalize(),
     // the arm follows its pose with a little drag and overshoot
     ax: new Spring(30, .66), ay: new Spring(30, .72), az: new Spring(30, .72),
+    wasUpper: upper.object.quaternion.clone(), wasFore: fore.object.quaternion.clone(),
     flex: new Spring(24, .8), wrist: new Spring(20, .55), relaxed: new Spring(16),
     // where the foot is (its own axes: right of the hips, ahead, toes out), and how far that is off the pose
     x: thigh.rest.x, z: 0, yaw: 0, offX: new Spring(19), offY: new Spring(19), offZ: new Spring(19), offYaw: new Spring(19),
@@ -250,6 +252,9 @@ export class HumanRig {
   private legs: Limb[];
   private undoHips = new THREE.Quaternion();
   private strideLength = 1;
+  private travelX = 0;
+  private travelZ = 1;
+  private shufflePhase = 0;
   // momentum: the pace the body has got used to, the lean into a change of pace, the bank into a
   // turn, the head leading it, and what trails behind (head, coat)
   private pace = 0;
@@ -307,12 +312,27 @@ export class HumanRig {
     // and reaches its high point during the subsequent flight.
     const bob = lerp(-.035 + .016 * cos(phase * 2 + .2), -.036 - .03 * cos(phase * 2 - .27), run);
     let lift = b[4] + size * (lerp(-.014 + .0025 * breath, bob, moving) - .13 * Math.abs(surge) - .08 * Math.abs(bank));
-    const hipX = b[3] + size * (sway - .2 * bank), hipZ = b[5] + size * .24 * surge;
+    let hipX = b[3] + size * (sway - .2 * bank);
+    const hipZ = b[5] + size * .24 * surge;
 
     // Only shorten the stride for a genuine slowdown, such as sliding along
     // a wall. At rest the locomotion weight already eases both feet home.
     const length = speed > .1 ? clamp(speed / (m.cadence * size), .2, 1) : 1;
     this.strideLength += (length - this.strideLength) * (1 - Math.exp(-dt * 12));
+    // Guard separates facing from travel. Follow the displacement in the
+    // character's local frame and let the stride shorten during a reversal.
+    const displacement = hypot(m.dx, m.dz);
+    if (m.footwork && displacement > 1e-5 && speed > .1) {
+      const blend = moving < .12 ? 1 : 1 - Math.exp(-dt * 28);
+      this.travelX += (m.dx / displacement - this.travelX) * blend;
+      this.travelZ += (m.dz / displacement - this.travelZ) * blend;
+      this.shufflePhase = (this.shufflePhase + tau * displacement / (shuffleLength * size)) % tau;
+    }
+    if (m.footwork) {
+      const across = Math.abs(this.travelX) * moving * (1 - p.v.leg_r[2]);
+      hipX -= .033 * size * across * cos(this.shufflePhase);
+      lift -= .022 * size * across * Math.abs(sin(this.shufflePhase));
+    }
     let short = 0;
     for (const l of this.legs) {
       this.place(l, p.v[l.side === "l" ? "leg_l" : "leg_r"], b[4], dt, m, size, yawRate);
@@ -369,20 +389,35 @@ export class HumanRig {
     // would count it twice, then take a corrective step in the middle of a cut.
     if (m.footwork) {
       const gait = moving * (1 - leg[2]);
-      l.x = l.thigh.rest.x + leg[3] * (1 - .58 * gait);
-      const travel = lerp(strideCurve(walk.forward, cycle), strideCurve(sprint.forward, cycle), run);
-      l.z = leg[5] * (1 - gait) + gait * this.strideLength * travel * size;
-      l.yaw = leg[1] * (1 - .65 * gait);
-      // A planted pivot carries the body around the support ankle. Leave
-      // the other leg free to step round it and land ahead of the recovery.
+      const forward = gait * Math.abs(this.travelZ);
+      const shuffle = 1 - smoothstep(this.travelZ, .1, .85);
+      const stride = lerp(strideCurve(walk.forward, cycle), strideCurve(sprint.forward, cycle), run)
+        * gait * this.strideLength * size;
+      // Subtract the body's travel for the whole planted part of the
+      // stride. Ease the foot forward only as its heel starts to lift.
+      const across = Math.abs(this.travelX);
+      const sidePhase = this.shufflePhase + (l.sign === 1 ? Math.PI : 0);
+      const phase = (sidePhase % tau) / tau;
+      const lateral = shuffleLength * (smoothstep(phase, .165, .835) - phase);
+      l.x = l.thigh.rest.x + leg[3] * (1 - .58 * forward - .34 * gait * across)
+        + lateral * size * gait * this.travelX;
+      l.z = leg[5] * (1 - forward) + stride * this.travelZ;
+      l.yaw = leg[1] * (1 - .65 * forward) + .22 * gait * this.travelX;
+      // Rotate on the ball of the planted foot. Carry the ankle around
+      // that contact patch as the heel comes off the ground.
       if (m.spin && l.side === "r") {
         const c = cos(m.spin), s = sin(m.spin);
-        const x = l.x * c - l.z * s;
-        l.z = l.x * s + l.z * c;
-        l.x = x;
+        const ball = (l.toe.rest.z - l.foot.rest.z) * .7;
+        const bx = ball * sin(l.yaw), bz = ball * cos(l.yaw);
+        const x = l.x + bx, z = l.z + bz;
+        l.x = x * c - z * s - bx;
+        l.z = x * s + z * c - bz;
       }
-      l.rise = l.rise * (1 - leg[2]) + leg[4];
-      l.pitch = l.pitch * (1 - leg[2]) + leg[0];
+      // Sideways and retreating guards shuffle low. The opposite leg
+      // supports the weight throughout, without the airborne part of a jog.
+      const clearance = .074 * weight * size * max(0, -lerp(cos(legPhase), cos(sidePhase), across)) ** 2;
+      l.rise = lerp(l.rise, clearance, shuffle) * (1 - leg[2]) + leg[4];
+      l.pitch = l.pitch * (1 - leg[2]) * this.travelZ * (1 - .77 * shuffle) + leg[0];
       l.roll = 0;
       l.step = -1;
       l.held = l.rise < .004;
@@ -515,7 +550,7 @@ export class HumanRig {
     const az = l.az.to(a[2] + sign * (Math.abs(surge) * .9 * loose + catchStep), dt, tool ? 400 : 30);
     const raised = clamp((-ax + Math.abs(az) - .48) * .64, 0, 1);
     const pump = -sign * sin(phase + .42);
-    const overhead = clamp((-ax - 1.79) * 1.72, 0, 1);
+    const overhead = smoothstep(-ax, 1.7, 2.6);
     const flex = .19 + .03 * breath + raised * .76 + moving * (.18 + .12 * run + .16 * pump);
     // Small delays distinguish shoulder, forearm and wrist even on sharp key changes.
     const bend = l.flex.to(cane ? .045 : carry ? min(flex, .46) : tool ? flex * .33 : lerp(flex, .23, overhead), dt);
@@ -564,6 +599,12 @@ export class HumanRig {
       // across the torso and the supporting elbow starts to fold.
       if (!strike) vd.x = max(vd.x, .04 * size);
       if (w > .001) this.reach(l, vd, 0, 0, 0, 0, w, strike);
+    }
+    // Flesh has weight: standing, the arm glides into its pose and the forearm comes a moment later.
+    const glide = (1 - moving) * Number(!tool && !level && !carry && !m.footwork && m.grab < .001);
+    for (const [j, q0, rate] of [[l.upper, l.wasUpper, 42], [l.fore, l.wasFore, 30]] as const) {
+      j.object.quaternion.slerp(q0, glide * Math.exp(-rate * dt));
+      q0.copy(j.object.quaternion);
     }
     if (!strike && (!tool || aimed < .95)) this.clearCoat(l, size);
   }

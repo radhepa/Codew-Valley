@@ -1,6 +1,55 @@
 # Sword trials · motion audit
 
-Start with the [front and side views at one-third speed](footwork.mp4). Watch
+## Follow-up on turns, dodges and defense
+
+The original comparison below predates the second movement pass. Use
+[the updated close-ups](defense.mp4) and [gameplay capture](defense-arena.mp4)
+for the current spin and defense. The close-ups are scripted 60 fps shots
+of the actual player rig. The arena uses keyboard input and the normal combat
+simulation, recorded at 30 fps. Both are silent.
+
+[Guard footwork](guard-footwork.mp4) shows a lateral shuffle followed by a
+retreat with the blade still facing forward. These three recordings use the
+taller Founder. The older cut and hammer comparisons retain the earlier model.
+
+| Action | Close-up | Arena | What to watch |
+| --- | --- | --- | --- |
+| Spin | 0–1.5 s | 0–2 s | The heel rises during the pivot. The back foot catches the turn as the sword slows. |
+| Dodge | 1.5–3 s | 2–4 s | The knees gather in transit. The outside foot lands first. The arena shows a dodge through a slam. |
+| Block | 3–4.5 s | 4–6 s | The point dips into the blue spark as the legs take the weight. The fighter comes back to guard. |
+| Parry | 4.5–6 s | 6–8 s | The gold ring marks contact. The point beats outward. The close-up shows a reflected shot and the arena shows a melee counter. |
+
+The original spin could interrupt the strongest enemies for the same damage as
+a counter. It now breaks shields for two damage and allows heavies to finish a
+blow. The three-damage counter rewards a timed parry. Keyboard guard follows a
+threat during a retreat. Pointer guard remains aimed. Holding through an
+attack restores a block without granting a new parry window.
+
+### Three design checks
+
+1. Opus 5.6 found that repeating the spin could clear all twelve trials.
+   Heavy enemies now resist it from the front during attacks. Old Bough
+   has 14 health, up from 12. The dodge carries running speed into takeoff.
+2. Astra 6.3 Extra High checked the revised fights. The counter now targets
+   the parried enemy during a retreat, a held guard returns after a hit,
+   and buffered inputs use the same recovery timing as fresh presses.
+3. Opus 5.6 flagged a wide split during strafing. The revised guard uses
+   shorter steps and shifts the hips over the supporting foot. Blocks push
+   the fighter back slightly. Regular hits use a smaller flash. A dodge tap
+   in the last 150 ms of cooldown keeps its direction, and holding the sword
+   button through a dodge starts a fresh charge on landing.
+
+The clips above show the changes made after the last review. Scripted input
+and a stepped clock make the timing repeatable. They do not measure live
+input latency or audio timing.
+
+## Earlier cut and hammer comparison
+
+Start with the [side-by-side comparison](comparison.mp4). The cameras match
+in both columns. At 2.15 s watch the change of direction at the top. At 3.70 s
+compare which surface of the hammer reaches the ground below.
+
+In the [front and side views at one-third speed](footwork.mp4), watch
 the front knee as the sword passes center, then the hammer head as it lands.
 The timestamps **inside** the slow clip show simulation time. The [real-time
 close-up](revised.mp4) and [earlier build](baseline.mp4) include a view down
@@ -101,7 +150,8 @@ small. The strongest cues there are the direction of the stroke, the stance
 at impact, the fading trail and the target's response. Hit detection uses a
 swept angular sector with radius allowances. A glancing hit can register
 without exact mesh contact. The circular slam is intentionally wider than
-the head. The spin and the quick dodge remain stylized.
+the head. The spin still completes a full turn in less than half a second
+and the dodge deliberately travels farther than a walking step.
 
 Run `npm run test:combat` for the attack windows, foot planting, pivot
 recovery, socket alignment, hammer contact, button timing, defenses, fixed

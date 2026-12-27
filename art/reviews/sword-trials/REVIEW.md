@@ -1,5 +1,8 @@
 # Sword Trials enemy art review
 
+This review covers the original roster. See the [motion audit](AUDIT.md) and
+[updated lineup](rebuilt-three-quarter.png) for the first four rebuilds.
+
 **Keep the 20 combat roles. Rework the visual language before calling the cast finished.** The player looks like someone who lives in the valley. Most opponents look like collectible companions because so much of each body is devoted to the same expressive face. The strongest exception, Hammerstone, has the fewest triangles in the roster.
 
 ## Two sequential reviews

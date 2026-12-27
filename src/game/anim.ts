@@ -427,14 +427,25 @@ export class Animator {
       if ((moving && this.action.clip.cancelOnMove) || this.action.t >= this.action.clip.dur) this.stop();
     }
     const a = this.action;
+    const settling = !!a?.clip.settle && a.t > a.clip.settle;
     if (a) {
+      // Breath, sway and stance go on under a gesture, and come back in full before it is over.
+      const { settle, dur } = a.clip;
+      const alive = settle ? 1 - .5 * io(clamp01(a.t / .3)) * (1 - io(clamp01((a.t - settle) / (dur - settle)))) : 0;
       for (const p of a.clip.parts) {
-        O.v[p].fill(0);
+        const k = p === "body" || p === "head" || (p.startsWith("arm") && this.loop === "idle" && !this.speech) ? alive : 0;
+        for (let c = 0; c < O.v[p].length; c++) O.v[p][c] *= k;
         // a clip that swings the arm itself takes the hand off its spot
         if (p === "arm_l") O.v.hand_l.fill(0);
         else if (p === "arm_r") O.v.hand_r.fill(0);
       }
       a.clip.pose(a.t, O, this);
+      if (settle) {
+        // The hips go where the chest turns, and a hand held out is never quite still.
+        m.weight = clamp(m.weight + 1.3 * O.v.body[1], -1, 1);
+        const drift = 5 * Math.sin(this.time * this.moves.breath - .6), roam = 4 * Math.sin(this.time * 1.3);
+        O.nudge("hand_l", roam, drift).nudge("hand_r", roam, drift);
+      }
       // In the close shot the chin must clear the dialogue panel even
       // at the bottom of a bow. Keep the full gesture out in the village.
       if (this.speech && REPLIES[a.name]) {
@@ -467,8 +478,9 @@ export class Animator {
       m.breath = this.moves.breath;
       const parts = a?.clip.parts;
       const handsFree = !this.speech && !parts?.includes("hand_l") && !parts?.includes("hand_r");
-      m.restL = this.loop === "idle" && handsFree && !parts?.includes("arm_l");
-      m.restR = this.loop === "idle" && handsFree && !parts?.includes("arm_r");
+      const free = this.loop === "idle" && !this.speech;
+      m.restL = free && (settling || (handsFree && !parts?.includes("arm_l")));
+      m.restR = free && (settling || (handsFree && !parts?.includes("arm_r")));
       m.armed = !!a?.clip.tool;
       m.footwork = !!a?.clip.footwork;
       m.tool = this.tool ? (this.tools.get(this.tool.name) ?? null) : null;

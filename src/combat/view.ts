@@ -91,9 +91,11 @@ function warning(f: Fighter) {
     for (const lane of lanes.children)
       lane.scale.set(f.ranged ? .46 : (f.radius + .32) * 2, 1, f.ranged ? f.attack.range : f.attack.travel + .97);
     lanes.children[0].visible = lanes.children[2].visible = f.move === "fan";
-    fill.opacity = .14 + .29 * u;
-    edge.color.set(u > .77 ? 0xfff6af : 0xff5c35);
-    edge.opacity = .57 + u * .43;
+    // A dark red lane stays distinct from the sunlit sand until the
+    // pale strike warning. The wider slam already has a moving inner ring.
+    fill.opacity = (slam ? .14 : .22) + .29 * u;
+    edge.color.set(u > .77 ? 0xfff6af : slam ? 0xff5c35 : 0x861636);
+    edge.opacity = slam ? .57 + u * .43 : .9 + u * .1;
   }
   return { root, draw };
 }
@@ -153,7 +155,8 @@ function opponent(f: Fighter) {
         if (part.name === "head") part.rotation.x = -.11 + .072 * sin(3.7 * t) + .32 * tell;
       }
     }
-    paint.emissive.setRGB(1.5 * hurt + .16 * tell, .58 * hurt + .038 * tell, .23 * hurt);
+    const glow = f.hp ? .5 * hurt : hurt;
+    paint.emissive.setRGB(1.5 * glow + .16 * tell, .58 * glow + .038 * tell, .23 * glow);
     shadow.scale.setScalar(1 - death);
     shield.visible = f.blocking || f.armored;
     shield.scale.setScalar((f.radius + .21) / .73);
@@ -172,6 +175,9 @@ function opponent(f: Fighter) {
 
 function burst() {
   const root = new T.Group();
+  const halo = ring(.45, .045, 0xffc340);
+  halo.rotation.x = PI / 2;
+  root.add(halo);
   const rays = Array.from({ length: 8 }, (_, i) => {
     const a = i * PI / 4;
     const ray = flat(new T.OctahedronGeometry(1), 0xffe662);
@@ -182,9 +188,11 @@ function burst() {
   let age = 1;
   return {
     root,
-    flash(x: number, z: number, color: number) {
+    flash(x: number, z: number, color: number, y = .94, impact?: "block" | "parry" | "hit" | "finish") {
       age = 0;
-      root.position.set(x, .94, z);
+      root.scale.setScalar(impact === "block" ? .46 : impact === "parry" ? .77 : impact === "hit" ? .65 : 1);
+      halo.visible = impact === "parry";
+      root.position.set(x, y, z);
       rays.forEach((m, i) => m.material.color.set(i % 2 ? 0xfff7dc : color).multiplyScalar(2));
     },
     draw(dt: number, camera: T.Camera) {
@@ -192,6 +200,8 @@ function burst() {
       root.visible = u < 1;
       if (!root.visible) return;
       root.quaternion.copy(camera.quaternion);
+      halo.scale.setScalar(.58 + .98 * smooth(u));
+      halo.material.opacity = 1 - u;
       for (const [i, ray] of rays.entries()) {
         const a = i * PI / 4 + u * .18;
         ray.position.set(sin(a), cos(a), 0).multiplyScalar(.11 + .56 * smooth(u));
@@ -243,15 +253,21 @@ export class DuelView {
     switch (c.kind) {
       case "cut": case "return": case "spin": case "counter": swish(c.kind === "spin"); break;
       case "finish": case "hit":
-        flash(0xff9b24);
+        this.bursts[this.burstIndex++ % this.bursts.length].flash(c.x, c.z, 0xff9b24, .94, c.kind);
         play("chop", { rate: 1.25, vol: .54 });
         play("mine", { rate: 1.5, vol: .26 });
         if (c.kind === "finish") this.world.fx.sparkles(p, 9, 1.1);
         break;
-      case "parry": case "block": case "armor":
+      case "parry": case "block": {
+        const at = this.blade.contact(), beat = c.kind === "parry";
+        this.bursts[this.burstIndex++ % this.bursts.length].flash(at.x, at.z, beat ? 0xffbc3b : 0x54eeff, at.y, c.kind);
+        play("mine", { rate: beat ? 1.77 : .89, vol: .69 });
+        if (beat) chime(1220, 0, .51, .114);
+        break;
+      }
+      case "armor":
         flash(0x54eeff);
-        play("mine", { rate: c.kind === "parry" ? 1.77 : .89, vol: .69 });
-        if (c.kind === "parry") chime(1220, 0, .51, .114);
+        play("mine", { rate: .89, vol: .69 });
         break;
       case "wound": this.hit = .22; flash(0xff5123); play("wood", { rate: .62, vol: .72 }); break;
       case "step": this.world.fx.dust(p, 4, .4); play("cloth", { rate: 1.34, vol: .43 }); break;
@@ -292,10 +308,12 @@ export class DuelView {
     player.position.set(d.x, 0, d.z).add(CENTRE);
     const motionTime = preview ? dt : d.time - this.lastTime;
     this.lastTime = d.time;
-    this.viewYaw += turn(d.yaw - this.viewYaw) * (1 - Math.exp(-motionTime * (d.cut || d.state === "guard" ? 58 : 26)));
+    const playerTime = d.state === "parry" && d.freeze > 0 ? dt : motionTime;
+    const committed = d.cut || d.state === "guard" || d.state === "parry";
+    this.viewYaw += turn(d.yaw - this.viewYaw) * (1 - Math.exp(-playerTime * (committed ? 58 : 26)));
     player.rotation.y = this.viewYaw;
     const pace = Math.hypot(d.velocity.x, d.velocity.z);
-    if (motionTime > 0) anim.update(motionTime, pace);
+    if (playerTime > 0) anim.update(playerTime, pace);
     this.blade.draw(d, player);
     this.actors.forEach(a => a.draw(camera, t, motionTime, preview, ending));
     this.bolts.forEach((b, i) => {
