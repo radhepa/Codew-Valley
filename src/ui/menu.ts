@@ -20,7 +20,7 @@ function controls() {
   for (const [keys, label] of entries) {
     panel.append(el(`<div><span>${keys.split(" ").map(k => `<kbd>${k}</kbd>`).join("")}</span>${label}</div>`));
   }
-  panel.append(el(`<p>Click a person or resource to approach it. Use the scroll wheel to zoom.</p>`));
+  panel.append(el(`<p>Click or tap a person or resource to approach it. Scroll or pinch to zoom.</p>`));
   return panel;
 }
 

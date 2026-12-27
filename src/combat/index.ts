@@ -8,6 +8,7 @@ import { store } from "../state.ts";
 import { el } from "../ui/md.ts";
 import { CENTRE, yard } from "./yard.ts";
 import { icon } from "../ui/icons.ts";
+import { hint as either } from "../ui/touch.ts";
 import { itemSprite } from "../ui/sprites.ts";
 import { TRIALS } from "./roster.ts";
 import { CHARGE, Duel, HEARTS, STEP_COOLDOWN, type Action } from "./duel.ts";
@@ -20,8 +21,11 @@ reserveArea({ x: CENTRE.x, z: CENTRE.z, hw: 6.45, hd: 6.6 });
 const sword = itemSprite("ui_sword", "trial-sword");
 
 const record = () => lifeSave("sword", () => ({ marks: [] as number[] }));
-const controls = `<div class="blade-keys"><span><kbd>WASD</kbd> Move</span>
-  <span><kbd>J</kbd> Cut · hold to spin</span><span><kbd>K</kbd> Block · time to parry</span><span><kbd>Space</kbd> Dodge</span></div>`;
+const controls = `<div class="blade-keys on-keys"><span><kbd>WASD</kbd> Move</span>
+  <span><kbd>J</kbd> Cut · hold to spin</span><span><kbd>K</kbd> Block · time to parry</span><span><kbd>Space</kbd> Dodge</span></div>
+  <div class="blade-keys on-touch"><span>Left thumb moves</span><span>Hold Cut to spin</span><span>Time Block to parry</span></div>`;
+const pad = `<div class="blade-pad on-touch"><div class="stick"><i></i></div>
+  <div><button data-act="guard">Block</button><button data-act="step">Dodge</button><button data-act="slash">Cut</button></div></div>`;
 const keys: Record<string, Action> = { j: "slash", k: "guard", " ": "step" };
 type Mode = "select" | "fight" | "pause" | "result";
 
@@ -50,6 +54,9 @@ export const SWORD: LifeSystem = {
       const root = el(`<div class="sword-trials" role="dialog" aria-label="Sword trials"></div>`);
       app.ui.append(root);
       const down = new Set<string>();
+      // what each finger or mouse button is holding, and how far the thumb has pushed the stick
+      const held = new Map<number, Action>();
+      const push = { id: -1, x: 0, z: 0 };
       const canvas = world.renderer.domElement;
       let trial = Math.max(0, TRIALS.findIndex((_, i) => !record().marks[i]));
       let mode: Mode;
@@ -60,6 +67,9 @@ export const SWORD: LifeSystem = {
       const number = (i: number) => String(i + 1).padStart(2, "0");
       function resetInput() {
         down.clear();
+        held.clear();
+        push.id = -1;
+        push.x = push.z = 0;
         duel.clearInput();
       }
       function select(i: number) {
@@ -105,7 +115,7 @@ export const SWORD: LifeSystem = {
             </header>
             <button class="plate trial-exit" data-cmd="pause">Pause <kbd>Esc</kbd></button>
             <div class="blade-prompt" role="status"></div>
-            <footer class="plate">${controls}</footer>`;
+            <footer class="plate on-keys">${controls}</footer>${pad}`;
           hearts = Array.from(root.querySelectorAll(".life"));
           meter = root.querySelector(".step-meter i")!;
           message = root.querySelector(".blade-prompt")!;
@@ -116,7 +126,7 @@ export const SWORD: LifeSystem = {
           root.innerHTML = `<section class="plate blade-result">
             <h1>${title}</h1><div class="eyebrow">Trial ${number(trial)} · ${name}</div>
             <p>${pause || !won ? hint : prize}</p>
-            ${pause ? `<p>Click to aim a cut. Hold right-click or K to block. Raise your blade just before impact to parry, then press J to counter.</p>${controls}` : ""}
+            ${pause ? `<p>${either("Click to aim a cut. Hold right-click or K to block.", "Tap a foe to aim a cut.")} Raise your blade just before impact to parry, then ${either("press J", "cut")} to counter.</p>${controls}` : ""}
             <div class="trial-options">
               <button class="btn rune" data-cmd="${pause ? "fight" : won ? "next" : "retry"}">${pause ? "Resume" : won ? trial === TRIALS.length - 1 ? "First trial" : "Next trial" : "Retry"} <kbd>Enter</kbd></button>
               <button class="btn line" data-cmd="select">Choose trial</button>
@@ -168,12 +178,12 @@ export const SWORD: LifeSystem = {
         const d = duel;
         for (const [i, h] of hearts.entries()) h.classList.toggle("full", i < d.hp);
         meter.style.transform = "scaleX(" + (1 - d.stepCooldown / STEP_COOLDOWN) + ")";
-        const note = d.counter > 0 ? "Parry!  ·  J Counter" : d.charge >= CHARGE ? "Release for spin" :
-          d.glint ? "J  ·  Return cut" : d.charge > .38 ? "Charging…" :
+        const note = d.counter > 0 ? either("Parry!  ·  J Counter", "Parry!  ·  Cut to counter") : d.charge >= CHARGE ? "Release for spin" :
+          d.glint ? either("J  ·  Return cut", "Cut again!") : d.charge > .38 ? "Charging…" :
           d.state === "recoil" ? "Blocked" : d.state === "guard" ? "Blocking" : "";
         if (previous !== note) {
           previous = note;
-          message.textContent = note;
+          message.innerHTML = note;
         }
       }
       function frame(dt: number, anim: Parameters<DuelView["draw"]>[1]) {
@@ -189,8 +199,8 @@ export const SWORD: LifeSystem = {
       }
       function direction() {
         const axis = (a: string, b: string) => Number(down.has(a) || down.has(b));
-        duel.direction.x = axis("d", "arrowright") - axis("a", "arrowleft");
-        duel.direction.z = axis("s", "arrowdown") - axis("w", "arrowup");
+        duel.direction.x = axis("d", "arrowright") - axis("a", "arrowleft") + push.x;
+        duel.direction.z = axis("s", "arrowdown") - axis("w", "arrowup") + push.z;
       }
       select(trial);
       root.addEventListener("click", e => {
@@ -227,10 +237,44 @@ export const SWORD: LifeSystem = {
         ray.setFromCamera(new T.Vector2(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2), world.camera);
         if (!ray.ray.intersectPlane(new T.Plane(new T.Vector3(0, 1, 0), -.7), hit)) return;
         const p = hit.sub(world.playerObject.position);
-        duel.press(e.button === 0 ? "slash" : "guard", Math.atan2(p.x, p.z));
+        hold(e, e.button === 0 ? "slash" : "guard", Math.atan2(p.x, p.z));
       }, { signal });
-      window.addEventListener("pointerup", e => {
-        if (mode === "fight" && (e.button === 0 || e.button === 2)) duel.release(e.button === 0 ? "slash" : "guard");
+      function hold(e: PointerEvent, action: Action, yaw?: number) {
+        held.set(e.pointerId, action);
+        duel.press(action, yaw);
+      }
+      function steer(e: PointerEvent) {
+        if (e.pointerId !== push.id) return;
+        const stick = root.querySelector<HTMLElement>(".stick")!, box = stick.getBoundingClientRect();
+        const x = (e.clientX - box.x) / box.width * 2 - 1, z = (e.clientY - box.y) / box.height * 2 - 1;
+        const reach = Math.max(1, Math.hypot(x, z));
+        push.x = x / reach;
+        push.z = z / reach;
+        // a thumb resting in the middle stands still
+        if (Math.hypot(push.x, push.z) < .22) push.x = push.z = 0;
+        (stick.firstElementChild as HTMLElement).style.translate = `${push.x * 50}% ${push.z * 50}%`;
+        direction();
+      }
+      root.addEventListener("pointerdown", e => {
+        if (mode !== "fight") return;
+        const target = e.target as Element, act = target.closest<HTMLElement>("[data-act]");
+        if (act) hold(e, act.dataset.act as Action);
+        else if (target.closest(".stick") && push.id < 0) {
+          push.id = e.pointerId;
+          steer(e);
+        }
+      }, { signal });
+      window.addEventListener("pointermove", steer, { signal });
+      for (const type of ["pointerup", "pointercancel"] as const) window.addEventListener(type, e => {
+        if (e.pointerId === push.id) {
+          push.id = -1;
+          push.x = push.z = 0;
+          root.querySelector<HTMLElement>(".stick i")!.style.translate = "";
+          direction();
+        }
+        const action = held.get(e.pointerId);
+        held.delete(e.pointerId);
+        if (mode === "fight" && action) duel.release(action);
       }, { signal });
       window.addEventListener("blur", () => {
         if (mode === "fight" && !duel.result) show("pause");

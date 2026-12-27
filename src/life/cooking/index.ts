@@ -12,7 +12,7 @@ import { RECIPES, ingredientsFor, match, recipe, needName, type Recipe, type Ves
 import { bigPot, cooked, cookSave, knows, learn, markSeen, seen } from "./state.ts";
 import { recipeBook, potIcon, type CookChoice } from "./book.ts";
 import { Hearth, HEARTH, millPlaces, ovenPlaces } from "./hearth.ts";
-import { CookSession } from "./cook.ts";
+import { CookSession, Quit } from "./cook.ts";
 import { connectPantry, openAsks, phrase } from "./pantry.ts";
 import { cookSfx } from "./sound.ts";
 import { COOKING_RUNES } from "./runes.ts";
@@ -207,7 +207,7 @@ async function startCook(c: CookChoice, where: "hearth" | "oven") {
   const isNew = !knows(r.id);
   for (const id of items) bag.take(id);
   busy = true;
-  const extra = takeExtra();
+  const extra = cardExtra();
   try {
     const session = new CookSession(ctx, hearth, {
       vessel: r.vessel,
@@ -221,10 +221,12 @@ async function startCook(c: CookChoice, where: "hearth" | "oven") {
     try {
       res = await session.run();
     } catch (e) {
-      // something broke mid-cook: nothing is lost
+      // left early, or something broke mid-cook: nothing is lost
       if (!session.made) for (const id of items) bag.add(id, 1);
+      if (e instanceof Quit) return ctx.app.toast("Everything's back in your bag.");
       throw e;
     }
+    takeExtra();
     bag.add(r.id, res.servings);
     cooked(r.id, res.servings);
     ctx.app.gained(r.id, res.servings);

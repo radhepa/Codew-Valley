@@ -4,6 +4,7 @@ import "@fontsource/alegreya-sans/500-italic.css";
 import "@fontsource/alegreya-sans/800.css";
 import "@fontsource/jetbrains-mono/400.css";
 import "./style.css";
+import "./ui/touch.ts";
 import { PythonRunner } from "./python/runner.ts";
 import { World } from "./game/world.ts";
 import { App } from "./ui/app.ts";

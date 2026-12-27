@@ -931,7 +931,7 @@ export class World {
       if (this.activity || this.room) return;
       this.zoom = Math.min(2, Math.max(0.6, this.zoom + Math.sign(e.deltaY) * 0.1));
     }, { passive: true });
-    canvas.addEventListener("pointerdown", (e) => {
+    const act = (e: PointerEvent) => {
       if (this.paused || this.hold || this.cinematic || e.button !== 0) return;
       this.waypoints = [];
       this.pendingInteract = null;
@@ -966,7 +966,34 @@ export class World {
       if (this.raycaster.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), p)) {
         this.target = this.room ? this.clickPath(p) : p;
       }
+    };
+    // A tap acts when the finger lifts, so the first finger of a pinch doesn't walk or open a door.
+    const fingers = new Map<number, THREE.Vector2>();
+    let pinched = false;
+    const spread = () => {
+      const [a, b] = [...fingers.values()];
+      return a.distanceTo(b);
+    };
+    canvas.addEventListener("pointerdown", (e) => {
+      if (e.pointerType !== "touch") return act(e);
+      fingers.set(e.pointerId, new THREE.Vector2(e.clientX, e.clientY));
+      pinched ||= fingers.size > 1;
     });
+    canvas.addEventListener("pointermove", (e) => {
+      const finger = fingers.get(e.pointerId);
+      if (!finger) return;
+      const before = fingers.size === 2 ? spread() : 0;
+      finger.set(e.clientX, e.clientY);
+      if (before && !this.activity && !this.room) this.zoom = THREE.MathUtils.clamp(this.zoom * before / Math.max(1, spread()), 0.6, 2);
+    });
+    const lift = (e: PointerEvent) => {
+      if (!fingers.delete(e.pointerId)) return;
+      if (e.type === "pointerup" && !pinched) act(e);
+      if (!fingers.size) pinched = false;
+    };
+    canvas.addEventListener("pointerup", lift);
+    canvas.addEventListener("pointercancel", lift);
+    canvas.addEventListener("contextmenu", (e) => e.preventDefault());
   }
 
   private streets?: ReturnType<typeof playerGrid>;

@@ -45,6 +45,8 @@
 .needs li.pantry .ico { width: 24px; height: 24px; justify-self: center; }
 .needs li.pantry b { color: inherit; font-weight: 500; }
 .cook-go { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; }
+/* the page scrolls under its button, so Cook is always in sight */
+.cook-info .cook-go { position: sticky; bottom: -20px; margin: 12px -20px -20px; padding: 8px 20px 14px; background: #ead7ab; box-shadow: 0 -6px 8px -6px #6d2a1c80; }
 .cook-go .btn.gold { flex: 1; }
 .batch { display: flex; align-items: center; gap: 6px; font-weight: 800; }
 .seg { display: inline-flex; margin: 2px 0 10px; }
@@ -97,7 +99,8 @@
 .cp-chips .chip .item-ico { width: 34px; height: 34px; }
 .cp-chips .chip.on { background: var(--slot-on); transform: translateY(-4px); }
 .cp-chips .chip.done { opacity: .4; }
-.cp-press { display: flex; align-items: center; gap: 10px; min-height: 58px; padding: 4px 22px 9px; background: none; border: 0; border-image: url("../../ui/kit/btn_gold.webp") 28 fill / 14px round; color: var(--ink); font: 800 1.32rem/1 var(--display); filter: drop-shadow(0 4px 3px #2a0f1459); touch-action: none; user-select: none; }
+.cp-press { display: flex; align-items: center; gap: 10px; min-height: 58px; padding: 4px 22px 9px; background: none; border: 0; border-image: url("../../ui/kit/btn_gold.webp") 28 fill / 14px round; color: var(--ink); font: 800 1.32rem/1 var(--display); filter: drop-shadow(0 4px 3px #2a0f1459) }
+.cp-press, .cp-stop { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .cp-press[hidden] { display: none; }
 .cp-press kbd { font-size: .92rem; }
 .cp-press:active, .cp-press.pop { transform: translateY(3px); }
@@ -134,9 +137,11 @@
   .cook-info .big, .fj-plate { float: left; width: 96px; height: 84px; margin: 0 12px 6px 0; }
   .cook-info .big .sprite { width: 66px; height: 66px; }
   .cook-info .needs, .fj-facts { clear: both; }
+  .cook-info .cook-go { bottom: -12px; margin: 12px -12px -12px; padding: 8px 12px 10px; }
   .cook-tabs { padding-inline: 10px; }
   .cook-tab .ico { display: none; }
   .cook-runes { max-height: 20dvh; overflow: auto; padding: 8px 10px; }
   .cook-panel { bottom: 12px; max-height: calc(100dvh - 24px); overflow: auto; }
   .cp-steps { display: none; }
+  .cp-stop { margin-left: auto; }
 }

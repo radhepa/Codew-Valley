@@ -5,6 +5,7 @@ import { clock } from "../clock.ts";
 import { lifeSave, runeSolved } from "../save.ts";
 import { store } from "../../state.ts";
 import { esc, el } from "../../ui/md.ts";
+import { hint } from "../../ui/touch.ts";
 import { model, preload } from "../../game/models.ts";
 import { CAST_DUR, CAST_RELEASE, CATCH_DUR, rig } from "./anims.ts";
 import { FISH, biting, fishInfo, pickCatch, rollSize, type FishSpot } from "./fish.ts";
@@ -43,6 +44,8 @@ export const fishSave = () => lifeSave<FishSave>("fishing", () => ({ rod: false,
 
 const IMGS = import.meta.glob("./img/*.png", { eager: true, query: "?url", import: "default" }) as Record<string, string>;
 export const fishImg = (id: string) => IMGS[`./img/${id}.png`] ?? "";
+
+const TO_CAST = hint("<kbd>E</kbd> or click to cast · <kbd>Esc</kbd> to put the rod away", "Tap the water to cast");
 
 type State = "off" | "walk" | "ready" | "cast" | "wait" | "bite" | "reel" | "land" | "show" | "back";
 
@@ -89,15 +92,16 @@ export class FishingTrip {
     void this.fx.ready.then(() => this.float.add(this.fx.makeFloat()));
     this.float.visible = false;
     w.scene.add(this.float, this.shadow);
-    this.hud = el(`<div class="plate fish-hud" hidden><div class="fish-status"></div><div class="fish-keys"></div><div class="fish-forecast"></div><button class="btn small rune fish-ripple" hidden>Read the rune ripple <kbd>Q</kbd></button></div>`);
+    this.hud = el(`<div class="plate fish-hud" hidden><div class="fish-status"></div><div class="fish-keys"></div><div class="fish-forecast"></div><button class="btn small rune fish-ripple" hidden>Read the rune ripple <kbd>Q</kbd></button><button class="btn small line fish-stop on-touch">Put the rod away</button></div>`);
     this.rippleEl = this.hud.querySelector(".fish-ripple")!;
     this.rippleEl.addEventListener("click", () => this.readRipple());
+    this.hud.querySelector(".fish-stop")!.addEventListener("click", () => this.stop());
     this.bang = el(`<div class="fish-bang" hidden>!</div>`);
     this.reelEl = el(`<div class="plate fish-reel" hidden>
       <div class="fish-reel-top"><span class="fish-reel-title">Reel it in</span><span class="fish-reel-mode"></span></div>
       <div class="fish-track"><span class="fish-track-water"></span><span class="fish-marker"></span><span class="fish-you"></span></div>
       <div class="fish-tension"><span></span></div>
-      <div class="fish-reel-hint">Hold <kbd>E</kbd>, <kbd>Space</kbd> or the mouse to reel. Let go when it runs.</div>
+      <div class="fish-reel-hint">${hint("Hold <kbd>E</kbd>, <kbd>Space</kbd> or the mouse to reel.", "Hold a finger down to reel.")} Let go when it runs.</div>
     </div>`);
     ctx.app.ui.append(this.hud, this.bang, this.reelEl);
     w.onFrame((dt) => this.frame(dt));
@@ -197,7 +201,7 @@ export class FishingTrip {
     this.setRodVisible(true);
     this.state = "ready";
     this.t = 0;
-    this.status(hasLuck() ? "The pond owes you one. Cast!" : "Ready to cast.", "<kbd>E</kbd> or click to cast · <kbd>Esc</kbd> to put the rod away");
+    this.status(hasLuck() ? "The pond owes you one. Cast!" : "Ready to cast.", TO_CAST);
     this.forecast();
     this.rippleOn = !hasLuck() && !!rippleToday();
     this.rippleT = 0.6;
@@ -213,7 +217,7 @@ export class FishingTrip {
       const at = this.spot ? this.spot.water.clone().setY(WATER_Y + 0.1) : w.playerPos;
       w.fx.sparkles(at, 14, 0.7);
       fishSfx.fanfare(1, false);
-      this.status("<b>The ripple goes still.</b> The pond owes you one: your next fish is a rare one.", "<kbd>E</kbd> or click to cast · <kbd>Esc</kbd> to put the rod away");
+      this.status("<b>The ripple goes still.</b> The pond owes you one: your next fish is a rare one.", TO_CAST);
     });
   }
 
@@ -261,7 +265,7 @@ export class FishingTrip {
       },
       { capture: true },
     );
-    window.addEventListener("pointerup", () => (this.held = false));
+    for (const type of ["pointerup", "pointercancel"]) window.addEventListener(type, () => (this.held = false));
     window.addEventListener("blur", () => (this.held = false));
   }
 
@@ -308,7 +312,7 @@ export class FishingTrip {
     this.t = 0;
     this.newBite();
     this.ctx.world.playAnim("fish_wait");
-    this.status("Watch the float...", "<kbd>E</kbd> to reel in · <kbd>Esc</kbd> to put the rod away");
+    this.status("Watch the float...", hint("<kbd>E</kbd> to reel in · <kbd>Esc</kbd> to put the rod away", "Tap to reel in"));
   }
 
   private newBite() {
@@ -331,7 +335,7 @@ export class FishingTrip {
     this.line.hide();
     this.fx.ripple(this.floatAt, 0.4, 1.0);
     this.ctx.world.playAnim("fish_wait");
-    this.status("Nothing yet. Cast again?", "<kbd>E</kbd> or click to cast · <kbd>Esc</kbd> to put the rod away");
+    this.status("Nothing yet. Cast again?", TO_CAST);
   }
 
   private bite() {
@@ -350,7 +354,7 @@ export class FishingTrip {
     this.bang.classList.remove("pop");
     void this.bang.offsetWidth;
     this.bang.classList.add("pop");
-    this.status("<b>A bite!</b>", "<kbd>E</kbd> or click, now!");
+    this.status("<b>A bite!</b>", hint("<kbd>E</kbd> or click, now!", "Tap, now!"));
   }
 
   private hook() {
@@ -377,7 +381,7 @@ export class FishingTrip {
     this.t = 0;
     this.newBite();
     this.ctx.world.playAnim("fish_wait");
-    this.status(this.missed > 1 ? "Too slow again. The bait's still on." : "It got away. The bait's still on.", "Watch the float, and press <kbd>E</kbd> when it dips under");
+    this.status(this.missed > 1 ? "Too slow again. The bait's still on." : "It got away. The bait's still on.", hint("Watch the float, and press <kbd>E</kbd> when it dips under", "Watch the float, and tap when it dips under"));
   }
 
   private escaped() {
@@ -389,7 +393,7 @@ export class FishingTrip {
     this.ctx.world.playAnim("fish_wait");
     this.state = "ready";
     this.t = 0;
-    this.status("It slipped the hook. Gran would say: next one.", "<kbd>E</kbd> or click to cast · <kbd>Esc</kbd> to put the rod away");
+    this.status("It slipped the hook. Gran would say: next one.", TO_CAST);
   }
 
   private async landed() {

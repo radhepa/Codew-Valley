@@ -23,6 +23,7 @@ import { chronicleSheet } from "./chronicle.ts";
 import { installLife } from "../life/index.ts";
 import type { LifeApp, LifeRune } from "../life/context.ts";
 import { itemSprite } from "./sprites.ts";
+import { hint } from "./touch.ts";
 import { bagSheet, giftPicker, itemIcon } from "../life/bagbook.ts";
 import { canGift, give, knownLoves } from "../life/gifts.ts";
 import { villageChat } from "../life/cooking/pantry.ts";
@@ -133,6 +134,7 @@ export class App {
     soundButton(mute, this.ui);
     installUiSounds(this.ui);
     soundscape.attach(world);
+    this.promptEl.addEventListener("click", () => world.interact());
     this.ui.append(this.questEl, res, buttons, this.promptEl);
     store.on(() => this.drawHud());
     this.drawHud();
@@ -172,7 +174,7 @@ export class App {
       if (d.wood < next.cost.wood) need.push(`${next.cost.wood - d.wood} more wood`);
       if (d.stone < next.cost.stone) need.push(`${next.cost.stone - d.stone} more stone`);
       goal = `Gather ${need.join(" and ")}`;
-      sub = `For the ${next.part.toLowerCase()}. Trees grow in the west grove, rocks in the east quarry. Press <kbd>E</kbd> next to one.`;
+      sub = `For the ${next.part.toLowerCase()}. Trees grow in the west grove, rocks in the east quarry. ${hint("Press <kbd>E</kbd> next to one.", "Tap one to gather.")}`;
     } else {
       goal = `Speak to the rune stone`;
       sub = `“${esc(next.title)}” builds the ${esc(next.part.toLowerCase())}. The glowing stone stands beside Pip.`;
@@ -706,7 +708,7 @@ export class App {
       if (d.wood < next.cost.wood) need.push(`**${next.cost.wood - d.wood} more wood**`);
       if (d.stone < next.cost.stone) need.push(`**${next.cost.stone - d.stone} more stone**`);
       lines.push({ who: "Pip", text: `For the ${next.part.toLowerCase()} we need ${need.join(" and ")}.` });
-      lines.push({ who: "Pip", text: "Trees grow west of the tavern and rocks sit to the east. Walk up close and press **E** (or click them). They grow back, so don't worry!" });
+      lines.push({ who: "Pip", text: "Trees grow west of the tavern and rocks sit to the east. Walk up close and press **E** (or click or tap them). They grow back, so don't worry!" });
     } else {
       lines.push({ who: "Pip", text: `We have everything for the ${next.part.toLowerCase()}. Speak to the rune stone right behind me!` });
     }
@@ -739,7 +741,7 @@ export class App {
       { who: "Pip", text: "Oh! A visitor! Hello hello. Welcome to the valley. I'm **Pip**." },
       { who: "Pip", text: "This deed says the valley is yours now. It's a bit... empty. But it's full of possibility. And trees. Mostly trees." },
       { who: "Pip", text: "The valley's magic answers to the Old Tongue, **Python**. Speak it to the glowing rune stone and it builds things for you." },
-      { who: "Pip", text: "Let's start with a tavern. Every village needs a warm place. First, gather some wood: walk with **WASD** (or click), and press **E** next to a tree." },
+      { who: "Pip", text: "Let's start with a tavern. Every village needs a warm place. First, gather some wood: walk with **WASD** (or click or tap), and press **E** next to a tree (or tap it)." },
       { who: "Pip", text: "When you have enough, come back to the rune stone. And don't worry: I'll teach you every word of Python you need. Everything's in the **Codex** (press **C**)." },
     ]);
     store.data.introSeen = true;
@@ -753,5 +755,5 @@ const pipTips = [
   "Tip: if Python shows an error, I'll translate it. Fix one thing, then run again.",
   "Tip: every example in the Codex has a **Try it** button that runs it for real.",
   "Tip: stuck? Hints in the workbench go from a gentle nudge to almost the answer.",
-  "Tip: scroll the mouse wheel to zoom the camera in and out.",
+  "Tip: scroll the mouse wheel, or pinch, to zoom the camera in and out.",
 ];

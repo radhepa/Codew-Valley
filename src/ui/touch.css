@@ -1,0 +1,6 @@
+/* The browser's own pan, pinch and long press would cancel a held stir or reel, and a pinch would blow up the whole page. */
+#scene { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+#ui { touch-action: pan-x pan-y; }
+html:not(.touch) .on-touch, .touch .on-keys, .touch :is(.btn, .prompt, .cp-press, .trial-exit) kbd { display: none !important; }
+.touch #ui > .prompt { pointer-events: auto; }
+.prompt * { pointer-events: none; }

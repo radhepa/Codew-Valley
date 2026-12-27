@@ -36,6 +36,9 @@ export interface CookResult {
 
 const { out, back } = ease;
 
+/** The founder left before the dish was made (nothing broke). */
+export class Quit extends Error {}
+
 export class CookSession {
   private panel: HTMLElement;
   private holding = false;
@@ -45,6 +48,8 @@ export class CookSession {
   private ovenGlow: { mat: THREE.MeshStandardMaterial; base: number } | null = null;
   /** The dish was made (the caller gives back the ingredients if not). */
   made = false;
+  private quit!: (why: Quit) => void;
+  private left = new Promise<never>((_, no) => (this.quit = no));
   private pressQ: (() => void)[] = [];
   private waits: { t: number; done: () => void }[] = [];
   private frame: ((dt: number) => void) | null = null;
@@ -65,6 +70,7 @@ export class CookSession {
         <span class="cp-dish${spec.isNew ? " mystery" : ""}">${itemIcon(d, spec.isNew ? "shadow" : "")}</span>
         <div><div class="eyebrow">${spec.isNew ? "Something new…" : spec.times > 1 ? `Cooking ×${spec.times}` : "Cooking"}</div><div class="cp-name">${spec.isNew ? "???" : esc(d.name)}</div></div>
         <ol class="cp-steps">${steps.map((s, i) => `<li data-i="${i}">${s}</li>`).join("")}</ol>
+        <button class="btn small line cp-stop">Stop <kbd>Esc</kbd></button>
       </div>
       <div class="cp-say"></div>
       <div class="cp-gauge" hidden><div class="band"></div><div class="fill"></div><div class="mark"></div><div class="ends"><span></span><span></span></div></div>
@@ -76,6 +82,7 @@ export class CookSession {
       e.preventDefault();
       this.down();
     });
+    this.panel.querySelector(".cp-stop")!.addEventListener("click", () => this.stop());
     // the whole screen is the button while cooking (a trackpad tap anywhere works)
     const canvasDown = (e: Event) => {
       if (this.ctx.world.paused) return;
@@ -88,8 +95,9 @@ export class CookSession {
     const up = () => (this.holding = false);
     const key = (e: Event) => {
       const k = (e as KeyboardEvent).key.toLowerCase();
-      if (this.ctx.world.paused || k === "m" || k === "escape") return;
+      if (this.ctx.world.paused || k === "m") return;
       e.stopPropagation();
+      if (k === "escape") this.stop();
       if (k === " " || k === "e" || k === "enter") {
         e.preventDefault();
         if (!(e as KeyboardEvent).repeat) this.down();
@@ -111,6 +119,11 @@ export class CookSession {
   private listen(type: string, f: EventListener, capture: boolean) {
     window.addEventListener(type, f, capture);
     this.listeners.push([type, f, capture]);
+  }
+
+  /** Walk away, unless the dish is already on its way out. */
+  private stop() {
+    if (!this.panel.classList.contains("out")) this.quit(new Quit());
   }
 
   private down() {
@@ -273,28 +286,29 @@ export class CookSession {
   // ---- the run ----
 
   async run(): Promise<CookResult> {
-    const { vessel } = this.spec;
-    const w = this.ctx.world;
-    w.hold = true;
-    let perfect = false;
+    this.ctx.world.hold = true;
     try {
-      if (vessel === "oven") {
-        const o = ovenPlaces()!;
-        await this.walkTo(o.stand, o.mouth);
-        perfect = await this.bake(o.mouth);
-      } else {
-        const stand = vessel === "pot" ? STAND.pot : STAND.pan;
-        const look = vessel === "pot" ? this.hearth.soupPos : this.hearth.grillPos;
-        await this.walkTo(stand, new THREE.Vector3(stand.x, 0, stand.z + 2));
-        void look;
-        perfect = vessel === "pot" ? await this.potGo() : await this.panGo();
-      }
-      const servings = this.spec.times + this.spec.bonus + (perfect ? 1 : 0);
-      await this.reveal(perfect, servings);
-      return { perfect, servings };
+      return await Promise.race([this.cook(), this.left]);
     } finally {
       this.end();
     }
+  }
+
+  private async cook(): Promise<CookResult> {
+    const { vessel } = this.spec;
+    let perfect = false;
+    if (vessel === "oven") {
+      const o = ovenPlaces()!;
+      await this.walkTo(o.stand, o.mouth);
+      perfect = await this.bake(o.mouth);
+    } else {
+      const stand = vessel === "pot" ? STAND.pot : STAND.pan;
+      await this.walkTo(stand, new THREE.Vector3(stand.x, 0, stand.z + 2));
+      perfect = vessel === "pot" ? await this.potGo() : await this.panGo();
+    }
+    const servings = this.spec.times + this.spec.bonus + (perfect ? 1 : 0);
+    await this.reveal(perfect, servings);
+    return { perfect, servings };
   }
 
   private distinct() {

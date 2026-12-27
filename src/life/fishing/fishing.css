@@ -2,12 +2,16 @@
    Cards and side panels share their rules with cooking.css; pieces and tokens from style.css. */
 
 /* ---- the note while fishing ---- */
-.fish-hud { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); padding: 7px 18px 9px; text-align: center; max-width: min(680px, calc(var(--vw) - 36px)); animation: riseIn .26s cubic-bezier(.2, .9, .25, 1); }
-.fish-hud[hidden], .fish-reel[hidden], .fish-bang[hidden], .fish-ripple[hidden] { display: none; }
+.fish-hud { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); padding: 7px 18px 9px; text-align: center; width: max-content; max-width: min(680px, calc(var(--vw) - 36px)); animation: riseIn .26s cubic-bezier(.2, .9, .25, 1); }
+.fish-hud[hidden], .fish-reel[hidden], .fish-bang[hidden], .fish-hud .btn[hidden] { display: none; }
 .fish-status { font: 800 1.36rem/1.2 var(--display); }
 .fish-keys { margin-top: 3px; color: var(--ink-2); }
 .fish-status:empty, .fish-keys:empty { display: none; }
-.fish-ripple { margin-top: 8px; }
+.fish-hud .btn { margin: 8px 4px 0; pointer-events: auto; }
+/* a press on these lands on the water behind them: a thumb rests right where they sit */
+#ui > :is(.fish-hud, .fish-reel, .fish-card) { pointer-events: none; }
+/* the tools don't work during a trip, so they stay away while the catch is shown too */
+#ui:has(> .fish-card) :is(.hud-buttons, .quest) { visibility: hidden; }
 .fish-forecast:not(:empty) { margin-top: 7px; padding-top: 6px; border-top: 2px solid var(--plate-line); }
 .fish-forecast .label { margin-right: 6px; font-size: 1rem; }
 
