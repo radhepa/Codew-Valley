@@ -16,7 +16,7 @@ const faces: Record<string, Features> = {
   innkeeper:      { rest: "happy",    lip: 91,  brow: 1354, count: 144 },
   miller:         { rest: "happy",    lip: 106, brow: 1306, count: 144 },
   fisher:         { rest: "sleepy",   lip: 100, brow: 1309, count: 144 },
-  merchant:       { rest: "neutral",  lip: 101, brow: 1367, count: 144 },
+  merchant:       { rest: "neutral",  lip: 101, brow: 1365, count: 144 },
   baker:          { rest: "happy",    lip: 97,  brow: 1284, count: 144 },
   smith:          { rest: "thinking", lip: 104, brow: 1344, count: 176 },
   librarian:      { rest: "thinking", lip: 111, brow: 1284, count: 216 },
@@ -284,8 +284,11 @@ export class Face {
     a.tilt = m[2] * side;
     a.open = m[3];
     a.round = Number(mood === "surprised" || mood === "confused");
-    // Myriam rests on a soft, even smile.
-    if (mood === "neutral" && this.id === "merchant") a.curve = 4.6;
+    // Myriam rests on a soft, even smile, with her lids a little low.
+    if (mood === "neutral" && this.id === "merchant") {
+      a.curve = 4.6;
+      a.shut = shapes.smug[3];
+    }
     // A conspiratorial smile from Myriam and Chuck, a quieter one from Rook.
     if (mood === "wink" || mood === "proud") {
       if (this.id === "lord_vane" || this.id === "merchant") a.arch += 7 * side;
