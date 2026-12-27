@@ -250,7 +250,10 @@ export class Villagers {
         const dx = next.x-from.x, dz = next.z-from.z;
         obj.userData.rot = Math.atan2(dx,dz);
         const p = { x: from.x + dx*step/d, z: from.z + dz*step/d };
-        const block = w.blocked < 3 && this.occupied(w,room,p,player);
+        const near = this.occupied(w,room,p,player);
+        const block = w.blocked < 3 && near;
+        // Past them: give way again to the next person.
+        if (w.blocked >= 3 && !near) w.blocked = 0;
         if (block && distance(block,p) <= distance(block,from)) {
           if (w.ambling) this.rest(w);
           else if (!w.blocked) {

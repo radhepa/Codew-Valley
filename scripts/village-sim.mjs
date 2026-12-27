@@ -83,13 +83,17 @@ export function evening(room, day, fps, order, player, offset) {
   const dt = 1/fps;
   for (let i = 0; ; i++) {
     const hour = 24*(weatherState.timeOfDay = timeAt(start+i*dt));
-    if (hour >= 23) break;
+    // The last guest out can have a 40 m walk home after 21:00.
+    if (hour >= 23.25) break;
     sim.update(dt,player,null);
     if (!checked && hour >= 19.5) {
       for (const w of walkers) assert.equal(w.room,"tavern",JSON.stringify({ day,fps,player,offset,id:w.id,hour }));
       checked = true;
     }
     for (const w of walkers) {
+      // Brushing past is brief. Nobody walks a whole trip through others.
+      w.pushing = w.blocked >= 3 && w.route?.length ? (w.pushing ?? 0) + dt : 0;
+      assert(w.pushing < 5, w.id+" kept walking through people");
       if (w.lastRoom !== w.room || w.lastGoal !== w.goal || !w.route?.length) {
         if (w.lastRoom === null && w.room)
           assert(distance(w.previous,doors[w.room]) < .5, w.id+" vanished before the door");
