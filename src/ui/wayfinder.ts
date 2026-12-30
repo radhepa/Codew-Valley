@@ -13,6 +13,8 @@ import { portrait } from "./portrait.ts";
 import { itemSprite } from "./sprites.ts";
 import { filedCount } from "./desk.ts";
 import { LETTERS } from "../content/mending.ts";
+import { FOX_SIGN } from "../wilds/emblems.ts";
+import { ORCHARD_GATE, ASHA_PLACE } from "../wilds/shrine.ts";
 import "./wayfinder.css";
 
 interface MapOptions {
@@ -50,6 +52,8 @@ export function wayfinder(o: MapOptions) {
   const minutes = Math.floor(clock.timeOfDay * 1440) % 1440;
   const time = `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, "0")}`;
   const places: Destination[] = [
+    { id:"orchard-gate",name:"The Lanternwild",mark:"fox",point:ORCHARD_GATE,
+      description:"Follow Wick through five regions. Write Python to bring the orchard lights home.",action:"Walk to the arch",go:()=>w.visit("orchard-gate") },
     { id: "rune", name: "Rune stone", point: RUNE_POS, mark: "rune_stone", description: "Speak Python to the stone. Start your next lesson or revisit an old plan.", go: () => w.seek("rune") },
     { id: "grove", name: "West Grove", point: { x:-12, z:4.5 }, mark: "log_pile", description: "Oaks and pines with a view of the inn. Hold E at a trunk or tap it to chop.", action: "Find wood", go: () => w.seek("wood") },
     { id: "quarry", name: "East Quarry", point: { x:15, z:-7.5 }, mark: "rock_large", description: "The exposed grey rock east of the green is good building stone.", action: "Find stone", go: () => w.seek("stone") },
@@ -69,6 +73,8 @@ export function wayfinder(o: MapOptions) {
     description:w.withPip ? "Travelling with you, curled around your scarf." : "Keeper of the Old Tongue",
     action: w.withPip ? "Talk to Pip" : "Go say hello", go: () => w.visit("pip"),
   }];
+  people.push({id:"orchard-asha",name:"Asha",person:"orchard_keeper",point:ASHA_PLACE,
+    description:"Orchard keeper · Lanternwild arch",action:"Go say hello",go:()=>w.visit("orchard-asha")});
   for (const b of BUILDINGS) {
     const n = shown(b.id);
     if (!n && b !== o.current) continue;
@@ -155,16 +161,16 @@ export function wayfinder(o: MapOptions) {
     }
     const leaders = root.querySelector<SVGElement>(".map-leaders")!;
     leaders.replaceChildren();
-    const used: number[][] = persons ? [mapPoint(me)] : [];
+    const used: number[][] = [mapPoint(me)];
     for (const [i,d] of rows.entries()) {
       const pinPoint = d.pin ?? d.point;
       // Several residents can be sharing the same table. Keep every face tappable
       // while leaving a fine leader to its actual location.
       const [ox, oy] = mapPoint(pinPoint);
       let x = ox, y = oy;
-      const spacing = innerWidth <= 720 || innerHeight <= 590 ? 66 : 48;
-      if (persons) {
-        for (let j = 1; j < 90 && used.some(([mx,my]) => Math.hypot(x-mx,y-my) < spacing); ++j) {
+      const spacing = innerWidth <= 720 || innerHeight <= 590 ? 70 : 53;
+      if (persons || d.mark || d.keepsake) {
+        for (let j = 1; j < 90 && used.some(([mx,my],index) => Math.hypot(x-mx,y-my) < (index ? spacing : spacing*.76)); ++j) {
           const r = spacing * .45 * Math.sqrt(j);
           x = Math.max(34, Math.min(686, ox + Math.cos(j * 2.4) * r));
           y = Math.max(38, Math.min(570, oy + Math.sin(j * 2.4) * r));
@@ -177,7 +183,7 @@ export function wayfinder(o: MapOptions) {
         <path d="M16 5 24 15 16 26 8 15Z" fill="${d.keepsake}" stroke="#8f522e"/>
         <path d="M16 5 16 15 8 15Z" fill="#fff" opacity=".68"/>
         ${d.found ? '<path d="m8 16 6 6L26 9" fill="none" stroke="#173d37" stroke-width="4"/><path d="m8 16 6 6L26 9" fill="none" stroke="#fff" stroke-width="2"/>' : ""}
-      </svg>` : d.person ? '<img alt="">' : d.mark ? itemSprite(d.mark) : `<b>${BUILDINGS.findIndex(b => b.id === d.id) + 1}</b>`;
+      </svg>` : d.person ? '<img alt="">' : d.mark==="fox" ? FOX_SIGN : d.mark ? itemSprite(d.mark) : `<b>${BUILDINGS.findIndex(b => b.id === d.id) + 1}</b>`;
       const pin = el<HTMLButtonElement>(`<button class="map-pin${persons ? " face" : ""}${d.mark ? " spot" : ""}" title="${esc(d.name)}" aria-label="${esc(d.name)}" style="left:${x/7.2}%;top:${y/6.1}%">${mark}</button>`);
       const name = el<HTMLButtonElement>(`<button class="map-name"><span>${mark}</span>${esc(d.name)}</button>`);
       paper.append(pin);

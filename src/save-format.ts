@@ -1,4 +1,5 @@
 import { LETTERS } from "./content/mending.ts";
+import { PATHS, REGIONS, available } from "./wilds/paths.ts";
 import type { SaveData } from "./state.ts";
 
 export const MAX_SAVE_BYTES = 8 * 1024 * 1024;
@@ -40,6 +41,11 @@ const desk: Test = x => object(x) && (x.mode === "notes" || x.mode === "letters"
   && list(id => LETTERS.some(l => l.id === id))(x.mended);
 const life: Record<string, Test> = {
   desk,
+  lanternwild: x => object(x) && count(x.current) && x.current < PATHS.length
+    && Array.isArray(x.solved) && new Set(x.solved).size === x.solved.length
+    && x.solved.every(id => PATHS.some(p => p.id === id))
+    && available(x.current, x.solved)
+    && record(count)(x.best) && list(id => REGIONS.some(r => r.id === id))(x.witnessed),
   clock: fields({ day: count }),
   runes: fields({ solved: strings }),
   sword: fields({ marks: list(n => n === null || count(n)) }),

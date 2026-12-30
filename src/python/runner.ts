@@ -1,4 +1,5 @@
 import type { FromWorker, RunResult, RunStatus, ToWorker } from "./protocol";
+import type { Field } from "../wilds/model.ts";
 
 export type PythonState = "loading" | "ready" | "restarting" | "error";
 
@@ -11,6 +12,7 @@ export interface PythonStatus {
 export type StreamKind = "out" | "err" | "input" | "notice";
 
 export interface RunOptions {
+  trails?: Field[];
   /** Record the first 320 learner steps for the Field Desk. */
   trace?: boolean;
   /** Stream console output while the program runs. */
@@ -114,7 +116,7 @@ export class PythonRunner {
       };
       this.active = run;
       if (opts.timeoutMs) run.timers.push(window.setTimeout(() => this.stop("timeout"), opts.timeoutMs));
-      this.send({ type: "run", id: run.id, code, inputs, stream: Boolean(opts.onStream), tests: opts.tests, files: opts.files, trace: opts.trace });
+      this.send({ type: "run", id: run.id, code, inputs, stream: Boolean(opts.onStream), tests: opts.tests, files: opts.files, trace: opts.trace, trails: opts.trails });
     });
   }
 

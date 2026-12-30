@@ -29,6 +29,7 @@ export const POND = { x: 13, z: 9, r: 4.2 };
 export const HEARTH = new THREE.Vector3(TAVERN_POS.x + 6.45, 0, TAVERN_POS.z + 1.6);
 /** Dirt paths (polyline points on the ground). */
 export const PATHS: [number, number][][] = [
+  [[0, 9.65], [-2.05, 10.11], [-4.46, 9.82], [-4.9, 8.88]],
   [
     [0, 14],
     [.27, 7.4],

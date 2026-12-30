@@ -46,8 +46,6 @@ await world.build(app.progress());
 app.attach(world);
 world.start();
 if (SHOWCASE) {
-  // Asha has a model but no part in the story yet.
-  void world.stand("orchard_keeper", "orchard_keeper", world.playerPos.set(-3, 0, 10.5), 0.3);
   app.resume();
 } else
   app.titleScreen(() => {

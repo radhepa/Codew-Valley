@@ -57,6 +57,9 @@ def _pg_new_ns(source):
 class _PgTraceEnd(BaseException):
     pass
 
+class _PgTrailHalt(BaseException):
+    pass
+
 def _pg_exec(source, ns):
     result = {"status": "ok", "type": None, "message": None, "line": None, "traceback": ""}
     try:
@@ -70,6 +73,8 @@ def _pg_exec(source, ns):
         result["status"] = "interrupted"
     except _PgTraceEnd:
         result["limited"] = True
+    except _PgTrailHalt:
+        pass
     except BaseException as e:
         result["status"] = "error"
         result["type"] = type(e).__name__

@@ -20,6 +20,17 @@ interface Tastes {
 
 /** Each villager's taste, by person id. Tags and item ids both work. */
 const TASTES: Record<string, Tastes> = {
+  orchard_keeper: {
+    loved: ["fruit", "flower", "honey"],
+    liked: ["carrot", "herb", "sweet", "grain"],
+    disliked: ["junk", "spicy"],
+    say: {
+      loved: "You found {item}! Can I put a little aside for Wick? That’s one happy fox you’ve made.",
+      liked: "I always make room for {item}. Plenty of space in the basket, see?",
+      neutral: "Thank you. I’ll tuck the {item} in here, out of the sun.",
+      disliked: "Ah. I don’t get on terribly well with {item}. Let’s see if the neighbours could use it.",
+    },
+  },
   pip: {
     loved: ["stew", "warm"],
     liked: ["egg", "shiny", "fish"],

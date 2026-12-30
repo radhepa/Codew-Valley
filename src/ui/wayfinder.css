@@ -26,6 +26,7 @@
 }
 .map-pin:is(.face, .spot) { --diameter: clamp(27px, 6.2cqw, 48px); }
 .map-pin .sprite { width: 84%; height: 84%; }
+.map-pin .fox-sign, .map-name .fox-sign { width: 92%; height: 92%; }
 .map-pin img { width: 100%; height: 100%; border-radius: 50%; }
 .map-pin::before { content: ""; position: absolute; inset: -6px; }
 .map-pin:hover, .map-pin:focus-visible { filter: brightness(1.15); z-index: 60 !important; }

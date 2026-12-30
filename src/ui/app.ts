@@ -37,6 +37,12 @@ import "./plans.css";
 import { fieldDesk, copyToDesk } from "./desk.ts";
 import { FOLDED_MAP } from "./cartography.ts";
 import { wayfinder } from "./wayfinder.ts";
+import { lanternwild } from "../wilds/index.ts";
+import { FOX_SIGN } from "../wilds/emblems.ts";
+import { isGate } from "../wilds/paths.ts";
+import { installShrine } from "../wilds/shrine.ts";
+import { restored } from "../wilds/journal.ts";
+import { ASHA } from "../content/people/orchard_keeper.ts";
 
 const ICON: Record<Resource, string> = { wood: itemSprite("log_pile"), stone: itemSprite("rock_large") };
 const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"];
@@ -166,6 +172,8 @@ export class App {
     store.on(() => this.drawHud());
     this.drawHud();
     this.syncVillagers(true);
+    installShrine(world,()=>this.openWilds(),()=>this.talkAsha());
+    this.lifeApp().hudButton({ key:"l", title:"The Lanternwild", short:"Trails", icon:FOX_SIGN, onClick:()=>this.openWilds() });
     installLife({ world, app: this.lifeApp() });
     this.visitFirst = installFirsts({world, app: this.lifeApp()});
     this.updateCharms();
@@ -443,12 +451,16 @@ export class App {
     });
     this.ui.append(back);
     this.modal = back;
+    this.world.studying = content.classList.contains("wilds") || content.classList.contains("bench")
+      || content.classList.contains("desk");
     this.promptEl.hidden = true;
     this.settle(content);
   }
 
   closeModal() {
     if (!this.modal) return;
+    this.world.studying = false;
+    this.modal.firstElementChild?.dispatchEvent(new Event("sheet:close"));
     this.modal.querySelectorAll(".bench").forEach((b) => b.dispatchEvent(new Event("bench:destroy")));
     this.modal.remove();
     this.modal = null;
@@ -459,6 +471,35 @@ export class App {
 
   openDesk(letters = false) {
     this.openModal(fieldDesk({ runner: this.runner, close: () => this.closeModal(), codex: p => this.openCodex(p), letters }));
+  }
+
+  openWilds() {
+    meet(ASHA.id);
+    this.openModal(lanternwild({
+      runner:this.runner, close:()=>this.closeModal(), codex:p=>this.openCodex(p),
+      withPip:this.world.withPip,
+      onSolve:i=>{
+        const g=befriend(ASHA.id,isGate(i)?65:20);
+        this.heartToast(g);
+        return g?.milestones.join(" ")??"";
+      },
+    }));
+  }
+
+  private talkAsha() {
+    const first = !bond(ASHA.id).met;
+    meet(ASHA.id);
+    const count = restored();
+    const text = first
+      ? "I’m Asha. The little thief with the bell is Wick. He’s made off with the last of the orchard lights. I need someone who can write him a path back through the **Lanternwild**."
+      : count===5 ? "Five seals. The whole orchard has started singing again. Put your ear against the wood when you have a minute."
+      : count ? `${count} of the five seals. Come look at the new fruit on the arch. You can see the light right through the skin.`
+      : "Want to try the arch? Call `step()` to walk a tile. He’ll take your instructions very seriously. Especially the wrong ones.";
+    void this.say([{who:ASHA.name,text}],[
+      {label:"Follow Wick",cls:"rune",action:()=>this.openWilds()},
+      {label:"Let’s talk",cls:"gold",action:()=>void this.converse(ASHA)},
+      {label:"Goodbye",cls:"quiet",action:()=>{}},
+    ]);
   }
 
   openMap(walks = false) {
@@ -744,6 +785,7 @@ export class App {
 
   openFriends() {
     this.openModal(friendsBook(() => this.closeModal(), model => {
+      if (model === ASHA.id) return "At the Lanternwild arch";
       if (model === "pip") return this.world.withPip ? "On your shoulder" : "By the rune stone";
       const b = BUILDINGS.find(b => b.villager?.model === model);
       return b ? this.world.residents.location(b.id) : "";

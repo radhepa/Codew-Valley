@@ -2,6 +2,14 @@
 
 The first number changes for an expansion that changes how you play. The second changes for an individual mechanic or smaller update. The third changes for fixes and content patches. Save format versions are independent of game releases.
 
+## 2.0.0 · The Lanternwild
+
+- Meet Asha and a small fox called Wick by the orchard arch. Pet Wick in the village, make friends with Asha and help her bring the light back to five regions. Press L or use the fox sign to play.
+- Write real Python to walk, turn, hop, gather keys and light flowers. There are 25 trails across 71 islands, from a first function call to a recursive search. Later trails need one program that works in several places.
+- Pause, rewind and step through the path with the source line, direction, variables, position and flower count in view. Inspect individual tiles or switch to a text description. Drafts, hints and personal records travel with your save.
+- Each new trail earns supplies and friendship. Gold leaves reward short solutions. Restore all five seals to wake Aravel and bring the orchard to life at home.
+- The village pauses behind the trail editor to leave more time for Python and the island scene. Reduced motion starts at the result and leaves replay controls available.
+
 ## 1.6.0 · Pip’s Firsts
 
 - After the Observatory, follow six golden moths with Pip. Walk up to any one or press H to pick a place on the map. Each stop offers a new Python problem and a memory you can revisit.

@@ -191,6 +191,9 @@ export class World {
   readonly camera = new THREE.PerspectiveCamera(WALK_FOV, 1, 0.1, 400);
   /** Freezes the player while a menu is open. */
   paused = true;
+  /** The village remains a still backdrop behind full study sheets. */
+  studying = false;
+  private resized = false;
 
   private hooks: WorldHooks;
   private clock = new THREE.Clock();
@@ -883,7 +886,7 @@ export class World {
     }
   }
 
-  private addFade(obj: THREE.Object3D, post = false) {
+  private addFade(obj: THREE.Object3D, post = false, depth?:number) {
     const mats: THREE.MeshStandardMaterial[] = [];
     obj.traverse((o) => {
       const m = o as THREE.Mesh;
@@ -892,6 +895,11 @@ export class World {
       mats.push(m.material as THREE.MeshStandardMaterial);
     });
     const bounds = new THREE.Box3().setFromObject(obj).expandByScalar(.28);
+    if (depth) {
+      // Low steps and paving in front of a portal cannot hide the player.
+      bounds.min.z = obj.position.z - depth;
+      bounds.max.z = obj.position.z + depth;
+    }
     this.fadeables.push({ obj, mats, opacity: 1, post, bounds });
   }
 
@@ -978,7 +986,7 @@ export class World {
               return;
             }
             const dir = this.player.position.clone().sub(thing.pos).setY(0).normalize();
-            this.target = this.room || ("use" in thing && (thing.id.startsWith("enter-") || thing.id.startsWith("pip-first-")))
+            this.target = this.room || ("use" in thing && /^(enter|pip-first|orchard|order)-/.test(thing.id))
               ? this.clickPath(thing.pos) : thing.pos.clone().addScaledVector(dir, thing.radius + 0.9);
             this.pendingInteract = thing;
           }
@@ -1100,6 +1108,8 @@ export class World {
 
   /** Recheck a resident's location when leaving the map. They may have stepped inside. */
   visit(id: string) {
+    const spot = this.spots.get(id);
+    if (spot?.label()) return this.walkTo(spot.pos,spot);
     if (id === "pip" && this.withPip) {
       this.hooks.pip();
       return true;
@@ -1230,6 +1240,7 @@ export class World {
     const width = Math.round(w * pixelScale), height = Math.round(h * pixelScale);
     this.renderer.setSize(width, height, false);
     this.composer?.setSize(width, height);
+    this.resized = true;
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
   }
@@ -1240,6 +1251,8 @@ export class World {
 
   private frame() {
     const dt = Math.min(0.05, this.clock.getDelta());
+    if (this.studying && !this.resized && this.paused && !this.hold && !this.activity && !this.cinematic && !this.building && !this.pendingHit) return;
+    this.resized = false;
     this.time += dt;
     this.cooldown = Math.max(0, this.cooldown - dt);
     if (this.stepIn) {
@@ -1692,13 +1705,17 @@ export class World {
   }
 
   /** Put an object in the world with the shared weather look (wet sheen, cloud shadows); optional collider radius. */
-  addProp(obj: THREE.Object3D, collide = 0) {
+  addProp(obj: THREE.Object3D, collide = 0, fadeDepth?:number) {
+    if (fadeDepth) this.addFade(obj,false,fadeDepth);
     this.scene.add(obj);
     obj.traverse((o) => (o as THREE.Mesh).isMesh && [(o as THREE.Mesh).material].flat().forEach(addWeather));
-    if (collide > 0) {
-      this.colliders.push({ x: obj.position.x, z: obj.position.z, r: collide });
-      this.invalidatePaths();
-    }
+    if (collide > 0) this.block(obj.position.x, obj.position.z, collide);
+  }
+
+  /** A post or buttress with an open walkway alongside. */
+  block(x:number,z:number,r:number) {
+    this.colliders.push({x,z,r});
+    this.invalidatePaths();
   }
 
   /** The player's position on the ground (a copy) and the way they face (radians). */

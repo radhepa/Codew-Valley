@@ -27,6 +27,16 @@ test("raw 1.0 save and exported records preserve Python, friendship and activiti
   assert.deepEqual(readVillage(JSON.stringify(v1)),{...fresh(), ...v1});
   assert.deepEqual(readVillage(packVillage(original,"1.3.0")),original);
 });
+test("Lanternwild progress, notebook hints and drafts survive export together", () => {
+  const lanternwild = { current:1, solved:["paws"], best:{paws:1}, witnessed:[] };
+  const v = { ...fresh(), drafts:{"wild-paws":"step(2)"}, hints:{"wild-paws":2}, life:{lanternwild} };
+  assert.deepEqual(readVillage(packVillage(v,"2.0.0")),v);
+  for (const change of [{current:-1},{current:500},{current:24},{best:{paws:-1}},{solved:["bogus"]},
+                        {solved:["paws","paws"]},{witnessed:[7]}]) {
+    const bad={ ...v, life:{lanternwild:{...lanternwild,...change}} };
+    assert.throws(()=>readVillage(packVillage(bad,"2.0.0")));
+  }
+});
 test("reject broken records and future formats before replacing anything", () => {
   for (const data of [[], null, { ...original, wood:-1 }, { ...original, done: "all" },
     { ...original, life:{desk:{pages:[]}} }, { ...original, hints:{huge:4000} },
