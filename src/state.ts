@@ -1,7 +1,9 @@
 import type { Cost } from "./content/types.ts";
+import { fresh, readVillage } from "./save-format.ts";
 
 export const GAME_TITLE = "Codew Valley";
 const SAVE_KEY = "pyvillage.save.v1";
+const BACKUP_KEY = "pyvillage.backup.v1";
 /** `?showcase`: a finished village with every character out. It never reads or writes the real save. */
 export const SHOWCASE = typeof location !== "undefined" && new URLSearchParams(location.search).has("showcase");
 
@@ -48,26 +50,58 @@ export interface Bond {
   gifts?: string[];
 }
 
-const fresh = (): SaveData => ({ wood: 0, stone: 0, done: [], drafts: {}, hints: {}, quiz: {}, introSeen: false, opened: [], friends: {}, items: {}, life: {} });
-
-function load(): SaveData {
-  if (SHOWCASE) return fresh();
-  try {
-    const raw = localStorage.getItem(SAVE_KEY);
-    if (raw) return { ...fresh(), ...JSON.parse(raw) };
-  } catch {
-    /* private window or corrupt save: start fresh */
-  }
-  return fresh();
-}
-
 type Listener = () => void;
 
 /** The whole save, plus a change signal the HUD and world listen to. */
-class Store {
-  data: SaveData = load();
+export class Store {
+  data: SaveData = fresh();
   private listeners = new Set<Listener>();
+  private storageListeners = new Set<Listener>();
+  private protectedRecord = false;
+  private replaced = false;
+  warning = "";
   private timer = 0;
+
+  constructor() {
+    if (SHOWCASE || typeof window === "undefined") return;
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (raw) {
+        try { this.data = readVillage(raw); }
+        catch {
+          this.protectedRecord = true;
+          this.warning = "Couldn’t read your save. The original is untouched. Open Saves to recover or export.";
+        }
+      }
+    } catch {
+      this.warning = "Browser storage is unavailable. Open Saves to export your village before leaving.";
+    }
+  }
+
+  onStorage(fn: Listener) {
+    this.storageListeners.add(fn);
+    fn();
+    return () => this.storageListeners.delete(fn);
+  }
+
+  private warn(value: string) {
+    if (this.warning === value) return;
+    this.warning = value;
+    for (const fn of this.storageListeners) fn();
+  }
+
+  get backup() {
+    if (!SHOWCASE) try {
+      const raw = localStorage.getItem(BACKUP_KEY);
+      if (raw) return readVillage(raw);
+    } catch { /* no readable backup */ }
+    return null;
+  }
+
+  get original() {
+    if (this.protectedRecord && !SHOWCASE) try { return localStorage.getItem(SAVE_KEY); } catch { /* blocked */ }
+    return null;
+  }
 
   get hasSave() {
     return this.data.introSeen;
@@ -85,18 +119,39 @@ class Store {
   }
 
   save() {
-    if (SHOWCASE) return;
+    if (SHOWCASE || this.replaced) return true;
+    if (this.protectedRecord) return false;
     try {
       localStorage.setItem(SAVE_KEY, JSON.stringify(this.data));
+      this.warn("");
+      return true;
     } catch {
-      /* storage full or blocked: progress lives for this session only */
+      this.warn("Autosave paused. Open Saves to download your village before leaving.");
+      return false;
+    }
+  }
+
+  /** Back up first. Both writes must succeed before a reload or any change to the live game. */
+  replace(next: SaveData) {
+    if (SHOWCASE || this.replaced) return false;
+    try {
+      const raw = JSON.stringify(next);
+      readVillage(raw);
+      if (this.hasSave || this.data.done.length || Object.keys(this.data.drafts).length)
+        localStorage.setItem(BACKUP_KEY, JSON.stringify(this.data));
+      localStorage.setItem(SAVE_KEY, raw);
+      // A delayed change, pagehide or visibility event must not write the old state back.
+      clearTimeout(this.timer);
+      this.replaced = true;
+      this.data = next;
+      return true;
+    } catch {
+      return false;
     }
   }
 
   reset() {
-    this.data = fresh();
-    this.save();
-    this.changed();
+    return this.replace(fresh());
   }
 
   add(kind: "wood" | "stone", n: number) {

@@ -1,0 +1,18 @@
+.save-panel .btn { width: 100%; margin-top: 6px; }
+.save-panel p { line-height: 1.32; margin-block: 10px; }
+.save-panel .save-stats { font-weight: 800; color: var(--rune-deep); }
+.save-review:not(:empty) { margin-top: 16px; border-top: 2px solid var(--rule); padding-block: 10px; }
+.save-review h3 { margin: 0; font-size: 1.36rem; }
+.storage-notice:not([hidden]) { position: fixed; z-index: 80; top: 8px; left: 50%; translate: -50%; border: 2px solid #fff1b9; background: #752b19; color: #fff6ce; max-width: min(92vw, 430px); padding: 7px 14px; border-radius: 6px; pointer-events: none; box-shadow: 0 4px 8px #31160a70; }
+body:has(.modal-back, .menu-page:not([hidden]), .dialog) .storage-notice { display: none; }
+.title-center:has(.sign:nth-child(5)) { gap: 16px; }
+.title-center:has(.sign:nth-child(5)) .logo { width: min(92%, calc(var(--vh) * .65)); }
+@media (max-height: 680px) {
+  .title-center:has(.sign:nth-child(5)) .sign { min-height: 46px; font-size: 1.34rem; }
+  .title-center:has(.sign:nth-child(5)) .logo { width: min(85%, calc(var(--vh) * .54)); }
+  .village-menu:has(.title-menu .sign:nth-child(5)) .title-menu { gap: 2px; }
+  .village-menu:has(.title-menu .sign:nth-child(5)) .sign small { font-size: .94rem; }
+}
+@media (max-height: 480px) {
+  .modal-back > .village-menu { max-height: var(--vh); overflow-y: auto; }
+}

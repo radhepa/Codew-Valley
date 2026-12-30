@@ -1,6 +1,7 @@
 import type { World } from "../game/world.ts";
 import type { PythonRunner } from "../python/runner.ts";
-import { store, GAME_TITLE } from "../state.ts";
+import { store, GAME_TITLE, SHOWCASE } from "../state.ts";
+import { savePanel } from "./saves.ts";
 import { sfx } from "../game/audio.ts";
 import { el, esc } from "./md.ts";
 import { icon } from "./icons.ts";
@@ -78,22 +79,23 @@ function menu(title: boolean, chapter: string, enter: () => void, desk?: () => v
   if (desk) action("Field Desk", desk, "Python notebook & repairs");
   action("Controls", () => show("Controls", controls()));
   action("Sound", () => show("Sound", buildPanel()));
+  if (!SHOWCASE) action("Saves", () => show("Saves", savePanel()));
   if (title && store.hasSave) {
     action("New game", () => {
-      const panel = el(`<div class="new-save"><p>Starting over erases this village and all your saved code.</p>
+      const panel = el(`<div class="new-save"><p>Start a new village? Your current village and code will replace the previous backup in Saves.</p>
         <button class="btn rune">Keep my village</button>
-        <button class="btn red">Erase and restart</button></div>`);
+        <button class="btn red">Back up and restart</button></div>`);
       panel.querySelector<HTMLButtonElement>(".rune")!.onclick = () => back.click();
       panel.querySelector<HTMLButtonElement>(".red")!.onclick = () => {
-        store.reset();
-        location.reload();
+        if (store.reset()) location.reload();
+        else panel.querySelector("p")!.textContent = "Backup failed. Your village is unchanged. Open Saves to download a copy.";
       };
       show("Start over?", panel);
     });
   }
   if (!title) action("Title screen", () => {
-    store.save();
-    location.reload();
+    if (store.save()) location.reload();
+    else show("Export before leaving", savePanel());
   });
 
   root.addEventListener("keydown", (e) => {

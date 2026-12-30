@@ -8,6 +8,7 @@ import "./ui/touch.ts";
 import { PythonRunner } from "./python/runner.ts";
 import { World } from "./game/world.ts";
 import { App } from "./ui/app.ts";
+import { storageNotice } from "./ui/saves.ts";
 import { SHOWCASE, store } from "./state.ts";
 import { BUILDINGS } from "./content/index.ts";
 import { settings as soundSettings, soundLog } from "./game/audio.ts";
@@ -28,6 +29,7 @@ if (SHOWCASE) {
 // Python starts loading straight away (in its worker) while the world builds.
 const runner = new PythonRunner();
 const app = new App(runner);
+storageNotice();
 window.addEventListener("pagehide", () => store.save());
 document.addEventListener("visibilitychange", () => { if (document.hidden) store.save(); });
 

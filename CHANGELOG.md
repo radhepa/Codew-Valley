@@ -2,6 +2,11 @@
 
 The first number changes for an expansion that changes how you play. The second changes for an individual mechanic or smaller update. The third changes for fixes and content patches. Save format versions are independent of game releases.
 
+## 1.3.0 · The Caravan Chest
+
+- Download the village as a versioned JSON file in Saves on the title or pause menu. Review progress before loading a file. Old local village records are still readable.
+- A restart or replacement keeps one previous village to restore. If storage is blocked, full or damaged, the game explains how to keep a copy. Showcase mode stays separate.
+
 ## 1.2.0 · The Field Desk
 
 - Open the Field Desk from the menu or with P. Keep up to 18 independent Python notebooks with input lines, try a snapshot of your real inventory, and download any program as a Python file. Open a copy of a Codex example for editing.
