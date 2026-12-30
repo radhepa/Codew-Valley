@@ -51,7 +51,9 @@ export function wayfinder(o: MapOptions) {
   ];
   const residents = w.residents.where();
   const people: Destination[] = [{
-    id:"pip", name:"Pip", person:"pip", point:w.pipPosition, description:"Keeper of the Old Tongue", go: () => w.visit("pip"),
+    id:"pip", name:"Pip", person:"pip", point:w.withPip ? me : w.pipPosition,
+    description:w.withPip ? "Travelling with you, curled around your scarf." : "Keeper of the Old Tongue",
+    action: w.withPip ? "Talk to Pip" : "Go say hello", go: () => w.visit("pip"),
   }];
   for (const b of BUILDINGS) {
     const n = shown(b.id);
@@ -111,15 +113,16 @@ export function wayfinder(o: MapOptions) {
       list.scrollLeft = name.offsetLeft - 4;
     if (name.offsetTop < list.scrollTop || name.offsetTop + name.offsetHeight > list.scrollTop + list.clientHeight)
       list.scrollTop = name.offsetTop - 8;
-    const path = w.routeTo(d.point);
+    const here = d.id === "pip" && w.withPip;
+    const path = here ? null : w.routeTo(d.point);
     const distance = path ? Math.ceil(remaining(me, path)) : Math.ceil(Math.hypot(me.x-d.point.x,me.z-d.point.z));
     course.setAttribute("d", `M${mapPoint(me)} L${(path?.length ? path : [d.point]).map(mapPoint).join(" ")}`);
     info.innerHTML = `<div class="map-place"><h3>${esc(d.name)}</h3><b>${distance} m</b></div>
       <p>${esc(d.description)}</p>
-      <button class="btn rune">${w.indoors ? "Go outside and walk" : d.action ?? "Walk there"} ${icon("arrow")}</button>`;
+      <button class="btn rune">${w.indoors && !here ? "Go outside and walk" : d.action ?? "Walk there"} ${icon("arrow")}</button>`;
     info.querySelector("button")!.onclick = async () => {
       o.close();
-      if (w.indoors) await w.leave();
+      if (w.indoors && !here) await w.leave();
       if (!(d.go ? d.go() : w.walkTo(d.point))) o.toast("The path is blocked for now. Try again in a moment.");
     };
   }

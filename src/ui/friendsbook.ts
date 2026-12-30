@@ -1,5 +1,6 @@
 import { BUILDINGS } from "../content/index.ts";
 import { PEOPLE } from "../content/people/index.ts";
+import { TRAVELLING_PIP } from "../content/people/traveller.ts";
 import type { Person } from "../content/types.ts";
 import { bond, hearts, MAX_HEARTS, PER_HEART, talkedToday } from "../friends.ts";
 import { icon } from "./icons.ts";
@@ -19,7 +20,7 @@ export function heartRow(h: number, cls = ""): string {
 const SILHOUETTE = `<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="24" r="12"/><path d="M12 60c0-12 9-20 20-20s20 8 20 20z"/></svg>`;
 
 /** The Friends journal: everyone you've met, your hearts, what you've learned about them. */
-export function friendsBook(close: () => void, location: (model: string) => string): HTMLElement {
+export function friendsBook(close: () => void, location: (model: string) => string, travelling = false): HTMLElement {
   const root = el(`<div class="sheet modal friends" role="dialog" aria-label="Friends">
     <div class="modal-head">
       <span class="mark">${itemSprite("ui_heart")}</span>
@@ -35,13 +36,14 @@ export function friendsBook(close: () => void, location: (model: string) => stri
   const list = root.querySelector<HTMLElement>(".friends-list")!;
   const page = root.querySelector<HTMLElement>(".friend-page")!;
   const met = (p: Person) => bond(p.id).met;
-  let current = PEOPLE.find(met) ?? PEOPLE[0];
+  const people = PEOPLE.map(p => travelling && p.id === "pip" ? TRAVELLING_PIP : p);
+  let current = people.find(met) ?? people[0];
 
   const arrives = (p: Person) => BUILDINGS.find((b) => b.id === p.home)?.name ?? "a later chapter";
 
   function drawList() {
     list.innerHTML = "";
-    for (const p of PEOPLE) {
+    for (const p of people) {
       const known = met(p);
       const b = el<HTMLButtonElement>(`<button class="${p === current ? "on" : ""} ${known ? "" : "unknown"}">
         <span class="face">${known ? `<img alt="">` : SILHOUETTE}</span>

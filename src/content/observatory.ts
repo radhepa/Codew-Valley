@@ -576,7 +576,7 @@ export const OBSERVATORY: Building = {
     "Rook: Steady, all of you. Give the serpent a moment. Three hundred years is a long time to sit still.",
     "She bound me to wait for a speaker. Not one who borrowed the words, but one who learned them, out loud, wrong and then right, and passed them on. That's you. Every one of those years was worth it.",
     "Thistle: By the powers vested in me by eight voters and one serpent, I declare this valley... Pip, you say it. You've earned it.",
-    "Willowmere has its voice back. This is **Rune Town**! And now, if nobody minds, I have a valley to see. All of it. All at once. I'll be very tired. Walk with me tomorrow?",
+    "Willowmere has its voice back. This is **Rune Town**! And now, if nobody minds, I have a valley to see. All of it. All at once. May I borrow your shoulder?",
   ],
   chatDuring: [
     "Is it tall yet? Describe it. No, use more words. Use all the words.",

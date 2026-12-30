@@ -16,6 +16,7 @@ import { modelOf, nameTag, toLine, toLines, type Line } from "./speakers.ts";
 import { workbench } from "./workbench.ts";
 import { installUiSounds, soundButton } from "./sound-panel.ts";
 import { personById } from "../content/people/index.ts";
+import { TRAVELLING_PIP } from "../content/people/traveller.ts";
 import type { Person } from "../content/types.ts";
 import { answer, befriend, bond, chat, GAIN, hearts, meet, type Gain } from "../friends.ts";
 import { friendsBook, heartRow } from "./friendsbook.ts";
@@ -98,7 +99,8 @@ export class App {
   }
 
   /** Villagers who have arrived: at the start of their chapter, or once their building is done. */
-  syncVillagers(welcome = false) {
+  syncVillagers(welcome = false, finale = false) {
+    if (!finale) this.world.travelWithPip(!this.nextChallenge());
     const arrived = new Set<string>();
     if (store.data.introSeen) meet("pip");
     for (const b of BUILDINGS)
@@ -146,10 +148,15 @@ export class App {
       if (world.paused || world.hold) return;
       const action = (e.target as HTMLElement).closest("button")?.dataset.action;
       if (action === "lesson") this.lesson();
+      if (action === "pip") this.talkPip();
       if (action === "wood" || action === "stone") this.findSupply(action);
     });
     this.hotkeys.set("v", () => this.lesson());
     this.hotkeys.set("p", () => this.openDesk());
+    this.hotkeys.set("q", () => {
+      if (world.withPip) this.talkPip();
+      else if (!world.visit("pip")) this.toast("Pip is outside by the rune stone.");
+    });
     this.ui.append(this.questEl, res, buttons, this.promptEl);
     store.on(() => this.drawHud());
     this.drawHud();
@@ -214,7 +221,8 @@ export class App {
       action = d.drafts[next.id] !== undefined ? "Resume code" : "Start lesson";
     }
     const chapter = ROMAN[BUILDINGS.indexOf(this.building)] ?? "";
-    const track = missing[0] ? `<button data-action="${missing[0]}" class="link">${ICON[missing[0]]} Find ${missing[0]}</button>` : "";
+    const track = !next ? `<button data-action="pip" class="link">${hint("<kbd>Q</kbd>", "")} Talk to Pip</button>`
+      : missing[0] ? `<button data-action="${missing[0]}" class="link">${ICON[missing[0]]} Find ${missing[0]}</button>` : "";
     const markup = `<div class="eyebrow"><span>Chapter ${chapter} · ${esc(this.building.name)}</span><b>${done} / ${total}</b></div><div class="goal">${goal}</div><div class="sub">${sub}</div><div class="plan-actions"><button data-action="lesson" class="link">${hint("<kbd>V</kbd>", "")} ${action}</button>${track}</div><div class="progress">${bar}</div>`;
     if (markup !== this.lastGoal) {
       this.questEl.innerHTML = markup;
@@ -307,6 +315,7 @@ export class App {
       };
       const step = () => {
         const line = lines[i];
+        line.onShow?.();
         const active = i;
         const id = modelOf(line.who);
         const mood = expression(id, line.text);
@@ -315,7 +324,7 @@ export class App {
           if (i === active && u) img.src = u;
         });
         img.alt = nameTag(line.who);
-        const person = personById.get(id);
+        const person = id === "pip" && this.world.withPip ? TRAVELLING_PIP : personById.get(id);
         who.textContent = nameTag(line.who);
         head.innerHTML = `<span>${person ? esc(person.title) : ""}</span>${person && bond(person.id).met ? heartRow(hearts(person.id)) : ""}`;
         full = line.text;
@@ -584,12 +593,19 @@ export class App {
     gains.forEach((g) => this.heartToast(g));
     if (this.finished(b)) {
       if (b.villager?.arrives === "end") this.world.residents.introduce(b.id);
-      await this.syncVillagers(true);
+      const finale = b.id === "observatory" && !this.nextChallenge();
+      await this.syncVillagers(true, finale);
       lines.push(...toLines(b.finale));
+      if (finale) {
+        lines.push({ who:"Pip", text:"Oh. I can see over the fence. I’ve been wondering what was on the other side of that fence for three hundred years.",
+          onShow: () => this.world.travelWithPip(true, true) });
+        lines.push({ who:"Pip", text:"It’s another fence! Let’s go see what’s past that one. I’ll stay right here. Tap **Talk to Pip** whenever you want a word." });
+      }
       const after = BUILDINGS[BUILDINGS.indexOf(b) + 1];
       if (b.id === "tavern") lines.push({ who: "Bram", text: "I put a new edge on your tools. Three pieces a swing now. Mind your thumbs." });
       if (b.id === "forge") lines.push({ who: "Ingrid", text: "Forged a steel axe and pick for you. Five pieces a swing. Try them." });
       await this.say(lines);
+      if (finale) this.world.travelWithPip(true);
       if (b.villager?.arrives === "end") this.world.residents.introduce(b.id, 8);
       if (b.chronicle) await this.openChronicle(b);
       if (after?.challenges.length) await this.openChapter(after);
@@ -714,10 +730,10 @@ export class App {
 
   openFriends() {
     this.openModal(friendsBook(() => this.closeModal(), model => {
-      if (model === "pip") return "By the rune stone";
+      if (model === "pip") return this.world.withPip ? "On your shoulder" : "By the rune stone";
       const b = BUILDINGS.find(b => b.villager?.model === model);
       return b ? this.world.residents.location(b.id) : "";
-    }));
+    }, this.world.withPip));
   }
 
   /**
@@ -761,7 +777,7 @@ export class App {
     const d = store.data;
     const pip = personById.get("pip")!;
     if (!next) {
-      void this.converse(pip, [{ who: "Pip", text: `We did it! ${this.building.name} is finished, and your Python grows stronger every day.` }]);
+      void this.converse(TRAVELLING_PIP, [], BUILDINGS.at(-1)?.chatAfter ?? []);
       return;
     }
     const lines: Line[] = [];

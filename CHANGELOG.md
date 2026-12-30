@@ -2,6 +2,11 @@
 
 The first number changes for an expansion that changes how you play. The second changes for an individual mechanic or smaller update. The third changes for fixes and content patches. Save format versions are independent of game releases.
 
+## 1.5.0 · A Shoulder for Pip
+
+- Light the Great Rune to set Pip free. He curls around your scarf for the next journey. His head and leaf-tipped tail move as you travel, work and fight.
+- Press Q, pick Talk to Pip on the chapter sign or choose him on the map to talk on the road or indoors. He joins you automatically on a finished village save.
+
 ## 1.4.0 · The Wayfinder
 
 - Press G or read the sign at the crossroads for an illustrated map of the real roads, homes, work sites and landmarks. The map fills in as roofs go up.

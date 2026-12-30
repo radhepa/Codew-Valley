@@ -29,7 +29,8 @@ export class TalkCamera {
       }
       return;
     }
-    let subject = id === "pip" ? pip : undefined;
+    const shoulder = id === "pip" && !pip.visible;
+    let subject = id === "pip" ? shoulder ? player : pip : undefined;
     for (const [key, a] of cast) {
       if (key.startsWith("dev:") || a.id !== id) continue;
       subject = a.root;
@@ -42,9 +43,10 @@ export class TalkCamera {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     if (this.subject === subject && this.open) return;
     const focus = subject.position.clone();
-    focus.y += this.actor?.face?.height ?? .71;
+    if (shoulder) focus.add(new THREE.Vector3(.135,1.35,.04).applyQuaternion(player.quaternion));
+    else focus.y += this.actor?.face?.height ?? .71;
     const dx = player.position.x - focus.x, dz = player.position.z - focus.z;
-    const azimuth = Math.atan2(dx, dz);
+    const azimuth = shoulder ? player.rotation.y : Math.atan2(dx, dz);
     const ray = new THREE.Raycaster();
     const buildings: THREE.Object3D[] = [];
     for (const root of room ? [room] : Array.from(sites.values(), s => s.root)) {
@@ -71,14 +73,14 @@ export class TalkCamera {
     const side = Math.sin(azimuth) > 0 ? -1 : 1;
     const narrow = camera.aspect < .82;
     for (const dist of [narrow ? 2.44 : 2.16, 1.63, 1.43]) {
-      for (const angle of [.56, -.56, .82, -.82, .34, -.34, 1.04, -1.04]) {
+      for (const angle of shoulder ? [.26, 0, -.26, .64, -.55] : [.56, -.56, .82, -.82, .34, -.34, 1.04, -1.04]) {
         const yaw = azimuth + side * angle;
         const x = Math.sin(yaw), z = Math.cos(yaw);
         eye.set(x * dist, room ? .48 : this.actor ? .2 : .32, z * dist).add(focus);
         // At very short range a shoulder can cover the speaker even
         // when the camera itself is a comfortable distance away.
         const along = x * dx + z * dz;
-        if (along > 0 && along < dist && Math.abs(z * dx - x * dz) < .42) continue;
+        if (!shoulder && along > 0 && along < dist && Math.abs(z * dx - x * dz) < .42) continue;
         if (Math.hypot(eye.x - player.position.x, eye.z - player.position.z) < .55) continue;
         if (!clear(eye, focus) || !clear(camera.position, eye)) continue;
         // A lamp on a counter can clear the face and still fill half the shot.

@@ -4,6 +4,7 @@ import { PEOPLE } from "../content/people/index.ts";
 export interface Line {
   who: string;
   text: string;
+  onShow?: () => void;
 }
 
 // Every villager with a profile can speak in story lines, including those without a

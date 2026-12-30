@@ -7,6 +7,7 @@ import { characterModel, model, preload, realModels } from "./models.ts";
 import { Particles } from "./particles.ts";
 import { Animator, SWING, lineup, type AnyAnim } from "./anim.ts";
 import { TalkCamera } from "./talk-camera.ts";
+import { Traveller } from "./traveller.ts";
 import type { Mood } from "./face.ts";
 import { Blinker } from "./blink.ts";
 import { SerpentRig, Spring, steer } from "./rig.ts";
@@ -221,6 +222,9 @@ export class World {
   private conversation = new TalkCamera();
 
   dialogue(id = "", mood: Mood = "neutral", seconds = 0) {
+    this.traveller?.speak(id === "pip", mood);
+    if (this.withPip && id === "pip") this.talkTo = "pip";
+    else if (this.talkTo === "pip") this.talkTo = null;
     if (id) {
       for (const [key, actor] of this.animators) {
         if (actor.id === id && actor.root.visible && actor.root.parent === this.player.parent &&
@@ -235,6 +239,8 @@ export class World {
   private pip!: THREE.Object3D;
   private pipEyes: Blinker | null = null;
   private pipRig?: SerpentRig;
+  private traveller?: Traveller;
+  private pipSeat: Collider = { x: PIP_POS.x, z: PIP_POS.z, r: .45 };
   private villagers = new Map<string, THREE.Object3D>();
   private sightTarget = new THREE.Vector3();
   private sites = new Map<string, {
@@ -727,7 +733,7 @@ export class World {
     this.pipEyes = Blinker.on(this.pip.getObjectByName("pip_head"));
     if (this.pip.getObjectByName("coil") instanceof THREE.Bone) this.pipRig = new SerpentRig(this.pip);
     this.npcs.push({ id: "pip", obj: this.pip, pos: PIP_POS, radius: 0.5, label: "Talk to Pip" });
-    this.colliders.push({ x: PIP_POS.x, z: PIP_POS.z, r: 0.45 });
+    this.colliders.push(this.pipSeat);
   }
 
   private async placeResources() {
@@ -1063,10 +1069,37 @@ export class World {
     return this.room ? null : this.walkGrid.route(this.player.position, point);
   }
 
-  get pipPosition() { return this.pip.position.clone(); }
+  get withPip() { return !!this.traveller?.root.visible; }
+  get pipPosition() { return this.withPip ? this.playerPos : this.pip.position.clone(); }
+
+  travelWithPip(free: boolean, welcome = false) {
+    if (free === this.withPip) return;
+    this.pip.visible = !free;
+    const seat = this.colliders.indexOf(this.pipSeat);
+    if (free) {
+      this.traveller ??= new Traveller(this.player, this.pip);
+      const animate = welcome && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (seat >= 0) this.colliders.splice(seat, 1);
+      this.traveller.arrive(animate);
+      if (welcome) {
+        if (animate) this.particles.sparkles(this.playerPos.add(new THREE.Vector3(0,.5,0)), 28, .6);
+        sfx.solved();
+      }
+    } else {
+      if (seat < 0) this.colliders.push(this.pipSeat);
+      if (this.traveller) this.traveller.root.visible = false;
+    }
+    this.invalidatePaths();
+  }
+
+  pipGlance() { this.traveller?.lookBack(); }
 
   /** Recheck a resident's location when leaving the map. They may have stepped inside. */
   visit(id: string) {
+    if (id === "pip" && this.withPip) {
+      this.hooks.pip();
+      return true;
+    }
     const room = this.residents.where()[id]?.room;
     if (room) return this.walkTo(doors[room], this.spots.get("enter-" + room));
     const person = this.npcs.find(n => n.id === (id === "pip" ? id : "v:" + id));
@@ -1223,6 +1256,7 @@ export class World {
     }
     if (!this.paused && this.keys.has("e") && this.nearest && "kind" in this.nearest) this.doInteract(this.nearest);
     this.updateNodes(dt);
+    this.traveller?.update(this.time, dt, this.velocity.length());
     this.weather.update(dt, this.player.position, !!this.room);
     this.residents.update(dt, this.player.position, this.talkTo);
     this.updateVillagers(dt);
@@ -1349,7 +1383,8 @@ export class World {
     if (loop !== this.playerLoop) this.anim.setLoop((this.playerLoop = loop));
     const p = this.player.position;
     const tgt = this.talkTo ? this.npcs.find((n) => n.id === this.talkTo) : this.nearest;
-    this.anim.lookAt(tgt ? Math.atan2(tgt.pos.x - p.x, tgt.pos.z - p.z) - this.player.rotation.y : null);
+    this.anim.lookAt(this.talkTo === "pip" && this.withPip ? .86 :
+      tgt ? Math.atan2(tgt.pos.x - p.x, tgt.pos.z - p.z) - this.player.rotation.y : null);
     this.anim.update(dt, speed, speed > 6);
     for (const [k, a] of this.animators) if (k.startsWith("dev:")) a.update(dt);
   }
@@ -1459,7 +1494,7 @@ export class World {
       b.obj.getObjectByName("wr")!.rotation.y = -flap;
     }
     // Pip: gentle sway, head turns toward the player when close
-    if (this.pip) {
+    if (this.pip.visible) {
       const head = this.pip.getObjectByName("pip_head");
       const toPlayer = Math.atan2(this.player.position.x - PIP_POS.x, this.player.position.z - PIP_POS.z);
       const near = this.player.position.distanceTo(PIP_POS) < 7;
