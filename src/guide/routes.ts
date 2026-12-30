@@ -1,5 +1,5 @@
 import { BUILDINGS } from "../content/index.ts";
-import { foundation, remaining } from "./course.ts";
+import { foundation, hasLessonProgress, remaining } from "./course.ts";
 import { LETTERS } from "../content/mending.ts";
 import { FIRSTS } from "../life/firsts/runes.ts";
 import { COUNCIL, masterOf, PER_MASTER } from "../order/council.ts";
@@ -155,8 +155,8 @@ export function register(data: SaveData) {
     }
   }
   const count = (r: Route) => r.tasks.filter(done).length;
-  const draft = (t: Task) => !done(t) && (Object.hasOwn(data.drafts,t.key) ||
-    (t.home === "catches" && !!catches?.evidence[CATCHES[t.index].id]));
+  const draft = (t: Task) => !done(t) && (hasLessonProgress(data,t.key) ||
+    (t.home === "catches" && !!catches && [catches.evidence,catches.inputs].some(r => Object.hasOwn(r,CATCHES[t.index].id))));
   const ready = (t: Task) => !done(t) && open(t);
   const resume = [steps.trails[wild?.current ?? 0],steps.tower[order.current],steps.repairs[desk?.letter ?? 0],steps.catches[catches?.current ?? 0]]
     .filter(t => t && ready(t) && draft(t));

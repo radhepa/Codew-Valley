@@ -38,7 +38,12 @@ def _short(v):
     return t
 
 def _nums(text):
-    return [int(x) for x in _re.findall(r"\d+", text)]
+    return [int(x) for x in _re.findall(r"(?<!\w)-\d+|\d+", text)]
+
+def _in_order(want, text):
+    # every number of want turns up in text in that order, on one line or many
+    found = iter(_nums(text))
+    return all(n in found for n in want)
 
 class _Lost(Exception):
     pass
@@ -646,7 +651,7 @@ check(got is not None, "find_stake gave back None. Does it return the position, 
 check(got == 0, "find_stake(['Ash', 'Birch', 'Cedar'], 'Ash') gave back " + _short(got) + ". Ash is the first stake, and Python counts from 0.")
 got = call("find_stake", ring, "Cedar")
 check(got == 2, "find_stake(['Ash', 'Birch', 'Cedar'], 'Cedar') gave back " + _short(got) + ", but Cedar is at position 2. Does your search give up before it reaches the last stake?")
-got = call("find_stake", ring, "Rowan")
+got = call("find_stake", ring, "Asha")
 check(got is not None, "When the name isn't on the ring, find_stake gave back None. Once every stake has been checked and none matched, give back -1.")
 check(got == -1, "find_stake(['Ash', 'Birch', 'Cedar'], 'Asha') gave back " + _short(got) + ", but Asha isn't on the ring at all, so the answer is -1.")
 got = call("find_stake", ["Oak", "Elm", "Oak", "Elm"], "Elm")
@@ -973,8 +978,8 @@ items = [_g.randint(20, 90) for _ in range(12)]
 pile = Counted(items)
 call("heaviest_first", pile)
 check(pile.moves <= 2 * len(items), "Your sort works, but stones changed places " + str(pile.moves) + " times in a pile of 12. A selection sort hunts for the heaviest stone left, and only then swaps it into place: one swap per place in the row.")
-check(any("64" in l and "29" in l for l in lines), "Print the starter's stones after sorting them.")
-check(lines and lines[-1].find("64") < lines[-1].find("29"), "Print the stones after heaviest_first has sorted them.")`,
+check(64 in _nums(out) and 29 in _nums(out), "Print the starter's stones after sorting them.")
+check(_in_order([64, 60, 55, 51, 47, 38, 33, 29], out), "Print the stones after heaviest_first has sorted them.")`,
       hints: [
         "Do it with real things first: five cards with numbers on them. Find the biggest and swap it into the far-left place. Now ignore that place and repeat with the rest. How many times do you repeat? While you hunt for the biggest, what do you need to remember about it?",
         "Two loops: the outer one walks the places in the row, the inner one hunts from that place to the end. Remember the **position** of the best stone so far, not only its weight, or you won't know where to swap from. `row[a], row[b] = row[b], row[a]` swaps two places.",
@@ -1077,7 +1082,7 @@ _cmp[0] = 0
 got = call("insertion_sort", G(range(30)))
 check(got == list(range(30)), "insertion_sort of 30 cards already in order should give them back in the same order.")
 check(_cmp[0] <= 90, "insertion_sort works, but 30 cards that were already in order took " + str(_cmp[0]) + " comparisons. Slotting each card in from the back, an in-order card needs just one look.")
-check(any("12" in l and "33" in l and l.find("14") < l.find("15") for l in lines), "Print the starter's cards, sorted.")`,
+check(_in_order([12, 14, 15, 19, 20, 21, 25, 28, 30, 33], out), "Print the starter's cards, sorted.")`,
       hints: [
         "Hold three cards in order, say 2 5 9, and slide a 7 in from the right-hand end. Which cards do you look at, and when do you stop? Now try it with a 1, and with a 10, and with an empty hand.",
         "`.insert(position, item)` puts an item into a list at a position and shifts the rest along, so the real job is finding the position. Start just past the end of the row and step left, as long as you're not at the front yet and the card just before that spot is bigger than the new one.",

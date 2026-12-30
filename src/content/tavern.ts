@@ -62,13 +62,13 @@ export const TAVERN: Building = {
         answer: 0,
         why: "The quotes only tell Python where the text starts and ends. They are not printed.",
       },
-      task: ["Print exactly: `Hello, valley!`"],
+      task: ["Print `Hello, valley!` on a line of its own. Keep the comma and the exclamation mark."],
       starter: r`# Speak to the rune stone.
 # Write your line below:
 `,
       tests: r`check(len(lines) > 0, "The rune stone heard nothing. Use print(...) to say something out loud.")
 check(lines[0].lower().replace(",", "").replace("!", "").strip() == "hello valley", "The stone wants you to say: Hello, valley!")
-check(lines[0] == "Hello, valley!", "So close! Match it exactly: capital H, a comma after Hello, and an exclamation mark at the end.")
+check(lines[0] == "Hello, valley!", "So close! Check the comma and space after Hello and the exclamation mark at the end.")
 expect_lines(["Hello, valley!"])`,
       hints: [
         "`print()` shows whatever is inside its parentheses.",

@@ -51,7 +51,7 @@ def shows(line, value):
     if isinstance(value, list):
         return str(value) in line
     if isinstance(value, (int, float)) and not isinstance(value, bool):
-        return _re.search(r"(?<![\d.])" + _re.escape(str(value)) + r"(?!\d|\.\d)", _plain(line)) is not None
+        return _re.search(r"(?<![\d.])(?<!(?<!\w)-)" + _re.escape(str(value)) + r"(?!\d|\.\d)", _plain(line)) is not None
     return str(value) in _plain(line)
 
 def says(got, want, when=""):

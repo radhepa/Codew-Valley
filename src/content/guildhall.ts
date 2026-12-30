@@ -30,6 +30,10 @@ function swap(s: string, ...pairs: [string, string][]): string {
 //   again(old, new, label)             rerun with a starter line swapped -> (variables, lines)
 const PRE = r`import io, sys, re
 
+def _gh_says(line, n):
+    # n stands in the line as a number of its own: not part of a longer one, not negative
+    return re.search(r"(?<![\d.])(?<!(?<!\w)-)" + str(n) + r"(?!\d|\.\d)", line) is not None
+
 def _gh_show(a):
     n = getattr(a, "name", None)
     if isinstance(n, str) and not isinstance(a, str):
@@ -1031,7 +1035,11 @@ check((other.level, other.xp) == (1, 0), "A brand-new member should start at lev
 daria = named(Member, "Daria")
 check(daria is not None, "Keep Daria's page from the starter.")
 check((daria.level, daria.xp) == (3, 10), "Send Daria to drill for 3 hours and then 7 more. Her page says level " + str(daria.level) + " with " + str(daria.xp) + " experience.")
-check(len(lines) >= 2, "Print Daria's level and experience after each drill.")`,
+check(len(lines) >= 2, "Print Daria's level and experience after each drill.")
+said = re.findall(r"(?<![\d.])(?<!(?<!\w)-)\d+(?!\d|\.\d)", out)
+check("1" in said and "15" in said, "The first report should show Daria's level and experience as they stand after her 3-hour drill, before the second one.")
+said = said[max(said.index("1"), said.index("15")) + 1:]
+check("3" in said and "10" in said, "The second report should show Daria's level and experience as they stand after her 7-hour drill.")`,
       hints: [
         "Work Daria's drills out on paper first. How much experience after 3 hours? After 7 more? How many times do you take 20 away? Notice that 'how many times' isn't always once.",
         "A method changes its object through self: `self.honey += spoons`. Repeating something *while* a condition holds is a `while` loop: `while self.honey >= 10:` take 10 away and add one to `self.jars`.",
@@ -1367,7 +1375,7 @@ def judge(got, sheet_text, when):
     check(sorted(got[:len(pages)]) == sorted(pages), say("every line of the roll should be one member's page. Print the member itself, so its __str__ is used."))
     check(got[:len(pages)] == pages, say("the roll is in the wrong order: the member with the most years on the road comes first, then the next most, and so on down."))
     last = got[len(pages)]
-    check(str(vets) in last and "veteran" in last.lower(), say("the last line should say how many veterans there are (with the word veteran). Yours says " + repr(last) + "."))
+    check(_gh_says(last, vets) and "veteran" in last.lower(), say("the last line should say how many veterans there are (with the word veteran). Yours says " + repr(last) + "."))
     check(len(got) == len(pages) + 1, say("nothing more should be printed after the veterans line."))
 check(any(isinstance(v, list) and v and all(isinstance(x, Member) for x in v) for v in ns.values()), "Keep all the new members together in one list: start with an empty list and add each new Member to it.")
 judge(lines, SHEET, "")
@@ -2083,7 +2091,7 @@ print(best[0].kind, best[1].kind)`,
         "`load_guild(filename)` reads a roster file like `roster.csv` and hands back a list with one page per line, in the same order: a `Scout` for scouts, a `Healer` (with their herbs) for healers, and a plain `Member` for everyone else, each at the level the file gives.",
         "`choose_party(guild, size)` hands back a `Party` of that size, chosen by Rook's rules: first the highest-level scout, then the healer with the most herbs, then the highest levels of everyone left, until it's full. Ties go to whoever comes first on the roster. With no scout, or no healer, skip that place.",
         "The program loads `roster.csv`, chooses a party of `party_size`, and prints each member's page in the order they were chosen.",
-        "Last, one line: if the party can carry everything in `supplies.csv`, how many kilos they have to spare (with the word `spare`); if not, how many kilos short they are (with the word `short`).",
+        "On the last line, say how many kilos the party has to `spare` after loading `supplies.csv`, or how many kilos `short` they are. Use the word `spare` or `short`. If the load fits exactly, they have `0` kilos to `spare`.",
       ],
       files: { "roster.csv": ROSTER, "supplies.csv": SUPPLIES },
       starter: HEAD16 + r`
@@ -2144,12 +2152,22 @@ mp = run_fn("choose_party", 'choose_party() on roster.csv, size 5', guild, 5)
 pages = [page_of(x) for x in mp.members]
 check(lines[:len(pages)] == pages, "First print the chosen party's pages, one per line, in the order they were chosen.")
 check(len(lines) == len(pages) + 1, "After the pages, print one line about the supplies, and nothing else.")
-check(re.search(r"open\(\s*[\"']supplies\.csv", src), "Read the supplies from supplies.csv and add up their kilos.")
 spare = mp.total_carry() - 81
-check("spare" in lines[-1].lower() and str(spare) in lines[-1], "This party can carry everything in supplies.csv, so the last line should say how many kilos they have to spare (with the word spare). Yours says " + repr(lines[-1]) + ".")
+check("spare" in lines[-1].lower() and _gh_says(lines[-1], spare), "This party can carry everything in supplies.csv, so the last line should say how many kilos they have to spare (with the word spare). Yours says " + repr(lines[-1]) + ".")
 _, l2 = again("party_size = 5", "party_size = 2", "the line party_size = 5")
 short = 81 - mp.members[0].pack_limit() - mp.members[1].pack_limit()
-check(l2 and "short" in l2[-1].lower() and str(short) in l2[-1], "With a party of 2, they can't carry everything, so the last line should say how many kilos short they are (with the word short). Your program said " + repr(l2[-1] if l2 else "nothing") + ". Work it out from the party and the file rather than typing numbers.")`,
+check(l2 and "short" in l2[-1].lower() and _gh_says(l2[-1], short), "With a party of 2, they can't carry everything, so the last line should say how many kilos short they are (with the word short). Your program said " + repr(l2[-1] if l2 else "nothing") + ". Work it out from the party and the file rather than typing numbers.")
+for extra in (0, 1):
+    packed = files["supplies.csv"].rstrip() + "\nblankets," + str(spare + extra) + "\n"
+    setup = "with open('supplies.csv', 'w') as _gh_file:\n    _gh_file.write(" + repr(packed) + ")\n"
+    try:
+        _, report = rerun(setup + src)
+    except Exception as e:
+        check(False, "With blankets added to supplies.csv, your program stopped with " + type(e).__name__ + ": " + str(e))
+    if extra == 0:
+        check(report and "spare" in report[-1].lower() and _gh_says(report[-1], 0), "With blankets added to supplies.csv, the load exactly matches the party's limit. Read every row and count an exact fit as 0 kilos to spare.")
+    else:
+        check(report and "short" in report[-1].lower() and _gh_says(report[-1], 1), "One more kilo of blankets takes this party over its limit. The last line should say they are 1 kilo short.")`,
       hints: [
         "Plan on paper. What does one line of the roster turn into? For choosing, write Rook's rules as three steps, and notice that the party already turns away anyone twice and anyone once it's full, so you can offer it everyone.",
         "`csv.DictReader` hands you each line as a dictionary of text, so numbers need `int()`. To get the best of a group, sort it with a key function and take the first: `sorted(jars, key=honey_of, reverse=True)[0]`. Sorting keeps ties in their starting order, even with `reverse=True`.",

@@ -387,7 +387,7 @@ export const LIBRARY: Template[] = [
             "`sorted(heights, key=heights.get)` gives the keys of `heights`, shortest first, and ties keep their order. `xs[:3]` is the first three of a list.",
             "`ranked = sorted(sales, key=sales.get, reverse=___)`, then print the first `n` of them.",
           ],
-          needs: [["sorted\\(", "Let sorted put the crops in order."]],
+          needs: [["sorted\\(|\\.sort\\(", "Let sorted put the crops in order."]],
           advice: "One line per crop, best seller first.",
           codex: ["sorting-dicts"],
         };

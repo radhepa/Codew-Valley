@@ -340,7 +340,7 @@ export const TOWNHALL: Template[] = [
             "`for row in csv.DictReader(f):` gives each row as a dictionary keyed by the header, so `row[\"honey\"]` is the honey column wherever it sits.",
             "`if row[\"crop\"] == crop:` print `row[\"who\"]`, a colon and a space, then `row[\"___\"]`.",
           ],
-          needs: [["import csv", "Let the csv module read the rows."]],
+          needsCsv: "read",
           advice: "One line per delivery: who, a colon and a space, then the sacks.",
           codex: ["csv-dicts", "csv-reading"],
         };
@@ -381,7 +381,7 @@ export const TOWNHALL: Template[] = [
             "`import csv`, then `csv.reader(f)` gives each row as a list of fields with the quotes handled; `list(...)` keeps them all, and `[1:]` skips the header.",
             "`for basket, coins, who in rows[1:]:` and add `___` to the total.",
           ],
-          needs: [["import csv", "Let the csv module read the rows: it knows about the quotes."]],
+          needsCsv: "read",
           advice: "One number: all the coins.",
           codex: ["csv-reading"],
         };
@@ -404,7 +404,7 @@ export const TOWNHALL: Template[] = [
           "`import csv`, then `csv.reader(f)` gives each row as a list of fields with the quotes handled. `\"fig\" in \"plum, fig\"` is True.",
           "`for basket, coins, who in rows[1:]:` and `if crop ___ basket:` print who.",
         ],
-        needs: [["import csv", "Let the csv module read the rows: it knows about the quotes."]],
+        needsCsv: "read",
         advice: "One name per line.",
         codex: ["csv-reading"],
       };
@@ -484,6 +484,7 @@ export const TOWNHALL: Template[] = [
           { files: { "harvest.csv": "crop,field,kilos\n" }, note: "Only the header line: totals.csv gets just its header." },
           { files: { "harvest.csv": csvText("crop,field,kilos", [["mint", "hill plot", 4], ["mint", "north field", 6], ["mint", "river strip", 1]]) }, note: "One crop, picked three times." },
           { files: { "harvest.csv": csvText("kilos,crop,field", [[5, "wheat", "east meadow"], [2, "garlic", "mill patch"]]) }, note: "The columns come in another order." },
+          { files: { "harvest.csv": 'crop,field,kilos\n"beans, red",hill plot,6\nmint,north field,3\n"beans, red",river strip,4\n' }, note: "The comma in the crop name belongs inside one field. Let the CSV writer quote it." },
         ],
         wrong: [L(read(sum), write(false)), L(read('int(row["kilos"])'), write(true)), L(read('totals.get(row["crop"], "") + row["kilos"]'), write(true))],
         hints: [
@@ -491,7 +492,7 @@ export const TOWNHALL: Template[] = [
           "`writer = csv.writer(f)` then `writer.writerow([\"hive\", \"jars\"])` writes one row; numbers are fine in there. `csv.DictReader(f)` reads rows by column name.",
           "After the tally: open totals.csv with `\"w\"` and `newline=\"\"`, `writer.writerow([\"crop\", \"kilos\"])`, then for each `crop, kilos in totals.items()`, `writer.writerow(___)`.",
         ],
-        needs: [["csv\\.(writer|DictWriter)", "Let the csv module write the rows for you."]],
+        needsCsv: "write",
         advice: "totals.csv: the header, then one row per crop with its kilos.",
         codex: ["csv-writing", "csv-dicts", "counting"],
       };
@@ -813,7 +814,7 @@ export const TOWNHALL: Template[] = [
           "`for row in csv.DictReader(f):` gives each row as a dictionary keyed by the header; `count[k] = count.get(k, 0) + 1` adds to a tally whether or not `k` is there yet.",
           twist === "crops" ? "`tally[row[\"crop\"]] = tally.get(row[\"crop\"], 0) + ___`, then print each crop and its total." : "`tally[row[\"buyer\"]] = tally.get(row[\"buyer\"], 0) + ___`, then print each buyer and their count.",
         ],
-        needs: [["DictReader", "Read the rows by column name with csv.DictReader: the columns move."]],
+        needsCsv: "dict",
         advice: "One line per name: the name, a colon and a space, then the tally.",
         codex: ["csv-dicts", "counting"],
       };

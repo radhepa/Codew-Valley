@@ -2,6 +2,14 @@
 
 The first number changes for an expansion that changes how you play. The second changes for an individual mechanic or smaller update. The third changes for fixes and content patches. Save format versions are independent of game releases.
 
+## 3.3.2 · Check the Edges
+
+- An untouched lesson reopens on Story. Pass its quick check or edit your program and the village sign, Logbook and workbench will take you back to the task.
+- Daria keeps the drafts and hints for all three of today’s practice questions when you move between them. Catch Me Out remembers when you’ve started testing an input.
+- The Town Hall now spells out how to break ties. The Guild Hall checks whether a load fits exactly and what happens when you add one more kilo.
+- The rune stone catches more reversed totals, missing reports and off-by-one errors. It also accepts more correct solutions, including loops for market calculations and different ways of importing CSV readers and writers.
+- If Python fails to start, try running your code again. The workbench and Codex can recover without a page reload.
+
 ## 3.3.1 · Faces of the Order
 
 - Fig, Tonko, Kite, Skim, Io, Docket and Noon now use the same character construction, skeleton and expression system as Offby’s residents. Each teacher has a distinct face, silhouette, prop and set of pixel-painted clothes.

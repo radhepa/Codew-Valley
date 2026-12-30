@@ -3,6 +3,11 @@ import type { Challenge } from "../content/types.ts";
 import type { SaveData } from "../state.ts";
 import { CARDS, type Idea } from "./cards.ts";
 
+/** Opening the story alone doesn't start a draft. Passing its quiz does reach the task. */
+export function hasLessonProgress(data: SaveData, key: string) {
+  return Object.hasOwn(data.drafts, key) || data.quiz[key] === true;
+}
+
 // Content keys are also the real draft keys. Give each exercise only its last
 // few ideas. The dependency tree supplies earlier concepts in teaching order.
 const practice: Record<string,Idea[]> = {

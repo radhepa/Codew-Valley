@@ -49,6 +49,7 @@ import { restored } from "../wilds/journal.ts";
 import { ASHA } from "../content/people/orchard_keeper.ts";
 import { bookTab, guide, pin, trackedGoal } from "../guide/book.ts";
 import { parts, pinned, register, type Task } from "../guide/routes.ts";
+import { hasLessonProgress } from "../guide/course.ts";
 import { catchMeOut } from "../guide/catch-game.ts";
 
 const ICON: Record<Resource, string> = { wood: itemSprite("log_pile"), stone: itemSprite("rock_large") };
@@ -259,7 +260,7 @@ export class App {
     } else {
       goal = esc(next.title);
       sub = `${esc(next.topic)} · ${esc(next.part)}`;
-      action = d.drafts[next.id] !== undefined ? "Resume code" : "Start lesson";
+      action = hasLessonProgress(d, next.id) ? "Resume code" : "Start lesson";
     }
     const chapter = ROMAN[BUILDINGS.indexOf(this.building)] ?? "";
     const track = !next ? `<button data-action="pip" class="link">${hint("<kbd>Q</kbd>", "")} Talk to Pip</button>`
@@ -670,7 +671,7 @@ export class App {
         <h3>${esc(next.title)}</h3>
         <div class="cost">${cost || "<span>No materials needed</span>"}</div>
       </div>`);
-      const caption = d.checked === next.id ? "View plan" : d.drafts[next.id] !== undefined ? "Resume" : "Begin";
+      const caption = d.checked === next.id ? "View plan" : hasLessonProgress(d, next.id) ? "Resume" : "Begin";
       const btn = el<HTMLButtonElement>(`<button class="btn rune">${caption} ${icon("arrow")}</button>`);
       btn.addEventListener("click", () => this.openBench(next));
       card.append(btn);

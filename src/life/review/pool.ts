@@ -2,6 +2,7 @@ import { store } from "../../state.ts";
 import { codexById, PAGES_BY_BUILDING } from "../../content/codex.ts";
 import type { Practice } from "../../ui/workbench.ts";
 import type { LifeApp, LifeRune } from "../context.ts";
+import { clock } from "../clock.ts";
 import { lifeSave } from "../save.ts";
 import type { BuildingId } from "./build.ts";
 import { makeQuestion, templateById, type Question } from "./question.ts";
@@ -114,9 +115,13 @@ export function toRune(q: Question, o: OpenOptions & { onCheck?(passed: boolean)
   return rune;
 }
 
-/** Drafts and hint counts of practice questions that are no longer open anywhere. */
-function tidy(keep: string[]) {
+/**
+ * Drop the drafts and hint counts of practice questions that can't be opened again. Today's slate,
+ * ripple and kitchen card each wait until they're solved or the day ends, whichever one was closed.
+ */
+function tidy(open = "", solved = "") {
   const d = store.data;
+  const keep = [open, ...["day", "ripple", "card"].map((k) => `review-${k}-${clock.day}`)].filter((id) => id !== solved);
   for (const k of Object.keys(d.drafts)) if (k.startsWith("review-") && !keep.includes(k)) delete d.drafts[k];
   for (const k of Object.keys(d.hints)) if (k.startsWith("review-") && !keep.includes(k)) delete d.hints[k];
   const runes = lifeSave("runes", () => ({ solved: [] as string[] }));
@@ -136,14 +141,13 @@ export function openQuestion(app: LifeApp, q: Question, done: (r: Result) => voi
   let fails = 0;
   let finished = false;
   const id = o.id ?? `review-${q.template}-${q.seed}`;
-  const daily = reviewSave().daily;
-  tidy([id, ...(daily ? [`review-day-${daily.day}`] : [])]);
+  tidy(id);
   const end = (solved: boolean) => {
     if (finished) return;
     finished = true;
     const r: Result = { id, solved, hints: store.data.hints[id] ?? 0, fails };
     recordAnswer(q, r);
-    tidy(daily && id === `review-day-${daily.day}` && !solved ? [id] : []);
+    tidy("", solved ? id : "");
     done(r);
   };
   const rune = toRune(q, { ...o, id, onCheck: (p) => !p && fails++, onClose: () => setTimeout(() => end(false), 0) });

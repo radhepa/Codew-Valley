@@ -80,7 +80,7 @@ export function warmup({root, key, fresh, codex, pause}:Options) {
         ${sequence === all && sequence.length > 1 ?
           `<select class="study-index" aria-label="Review an idea">${sequence.map((s,i)=>`<option value="${i}" ${i===pos?"selected":""}>${esc(CARDS[s].title)}</option>`).join("")}</select>` :
           `<div class="study-dots" aria-hidden="true">${sequence.map((s,i)=>`<i class="${i===pos?"here":answered.has(s)?"checked":""}"></i>`).join("")}</div>`}
-        <button class="link skip">Go straight to the task ${icon("arrow")}</button>
+        <button class="link skip">Go straight to the challenge ${icon("arrow")}</button>
       </div>
       <div class="study-panes">
         <article>
@@ -98,7 +98,7 @@ export function warmup({root, key, fresh, codex, pause}:Options) {
       <div class="study-bottom">
         <button class="btn small line study-before" ${pos===0?"disabled":""}>‹ Back</button>
         <div class="study-response" aria-live="polite"></div>
-        <button class="btn rune study-next" ${solved?"":"disabled"}>${last?"To the task":"Next idea"} ${icon("arrow")}</button>
+        <button class="btn rune study-next" ${solved?"":"disabled"}>${last?"To the challenge":"Next idea"} ${icon("arrow")}</button>
       </div>`;
     const find = (s:string) => cover.querySelector<HTMLButtonElement>(s)!;
     const reply = cover.querySelector<HTMLElement>(".study-response")!;

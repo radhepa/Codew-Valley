@@ -15,7 +15,7 @@ const r = String.raw;
 //   uses("outer", "inner", args) -> True if outer(*args) calls inner
 // Functions are called with fresh values and their prints are hidden, so
 // typed-in answers fail and the output panel stays tidy.
-const PRE = r`import io, sys
+const PRE = r`import io, re, sys
 
 def again(*swaps):
     v = src
@@ -1161,10 +1161,11 @@ for mark in ["4.5", "", "??", "nine", "3 4"]:
     g = call("read_mark", mark)
     check(g is None, "read_mark(" + repr(mark) + ") should give back None, because it isn't a whole number, but it gave back " + repr(g) + ".")
 check("except ValueError" in code_only(), "Name the trouble you're catching: except ValueError:. A bare except catches every mistake, even typing errors, and hides them from you.")
-check("265" in out, "Add up the marks that can be read and print the total. The rune can't see the right total in what you printed.")
+total_line = r"(?<![\d.])(?<!(?<!\w)-)%d(?!\d)"
+check(re.search(total_line % 265, out), "Add up the marks that can be read and print the total. The rune can't see the right total in what you printed.")
 vns, vl = again(('marks = ["120", " 85", "smear", "4.5", "", "60 ", "??"]', 'marks = ["10", "x", " 5"]'))
 vout = " ".join(vl)
-check("15" in vout and "265" not in vout, "With other marks, \"10\", \"x\" and \" 5\", the readable total is 15, but your program printed: " + vout + ". Add up from marks using read_mark, instead of typing the total.")`,
+check(re.search(total_line % 15, vout) and "265" not in vout, "With other marks, \"10\", \"x\" and \" 5\", the readable total is 15, but your program printed: " + vout + ". Add up from marks using read_mark, instead of typing the total.")`,
       hints: [
         "Which single line in `read_mark` could go wrong? Everything else is safe. Then: what should the function hand back when that line fails?",
         "`try:` runs its block; if a `ValueError` happens inside it, Python jumps to `except ValueError:` instead of stopping. For example: `try:` / `    eggs = int(\"a dozen\")` / `except ValueError:` / `    eggs = 0`.",

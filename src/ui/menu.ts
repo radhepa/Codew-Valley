@@ -143,6 +143,7 @@ export function showTitle(ui: HTMLElement, world: World, runner: PythonRunner, c
   const status = screen.querySelector<HTMLElement>(".status")!;
   const unsubscribe = runner.onStatus(s => {
     status.textContent = s.message;
+    status.title = s.detail ?? "";
     status.classList.toggle("ready", s.state === "ready");
   });
   const player = world.playerObject;

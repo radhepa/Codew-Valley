@@ -381,7 +381,7 @@ check(nums != [], "Your countdown printed no numbers. range only counts down if 
 check("0" not in nums, "Your countdown says 0. The crew heaves straight after 1: where does range stop?")
 check(nums != ["1", "2", "3"], "That count goes up. A countdown needs a step that goes down.")
 check(nums != ["3", "2"], "Your countdown stops at 2. The crew counts all the way down to 1.")
-check(", -" in code or ",-" in code, "Let range do the countdown too: range can count down if you give it a step that goes down.")
+check(", -" in code or ",-" in code or "reversed(" in code or "[::-1]" in code, "Let range do the countdown too: range can count down if you give it a step that goes down.")
 expect_lines(want_r + ["3", "2", "1", "Heave!"])
 vns, got = again(("length = 600", "length = 590"))
 past = [l for l in got if l.startswith("Rafter at ") and l.endswith(" cm") and l[10:-3].isdigit() and int(l[10:-3]) > 590]
@@ -1147,7 +1147,7 @@ expect_when([('` + READINGS + r`', "readings = [200, 250, 230]")], ["Fire: +-", 
 expect_when([('` + READINGS + r`', "readings = [300, 300, 280]")], ["Fire: =-", "Ready to bake."], "Work from the readings, not today's numbers.")`,
       hints: [
         "Write today's marks on paper first: 120 to 180, 180 to 230, and so on. Each reading is compared with the one just before it, so the loop has to remember 'the one before'. And what happens with the very first reading?",
-        "`line = \"\"` then `line += \"x\"` adds a piece. What must the loop carry from one round to the next? The Learn page's last section shows a loop that keeps 'the one before' in a variable. `nums[1:]` is everything but the first item, and `nums[-1]` is the last.",
+        "`line = \"\"` then `line += \"x\"` adds a piece. What must the loop carry from one round to the next? The Lesson tab's last section shows a loop that keeps 'the one before' in a variable. `nums[1:]` is everything but the first item, and `nums[-1]` is the last.",
         "`before = readings[0]` and `marks = \"\"`, then `for heat in readings[1:]:` with an `if` / `elif` / `else` adding `+`, `-` or `=`, and `before = ___` last in the loop. After it, print `\"Fire: \" + marks`, then check `readings[-1]`.",
       ],
       solution: READINGS + r`

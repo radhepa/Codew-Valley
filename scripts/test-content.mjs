@@ -149,6 +149,79 @@ for (const page of checkedPages) {
   });
 }
 
+// Small changes to the reference solution, [old, new, old, new...]: another correct way to write
+// it that must pass, or a slip that must fail. Each of these was once graded wrongly.
+const RIGHT = {
+  "b04-rafters": [
+    ["range(count, 0, -1)", "reversed(range(1, count + 1))"],
+    ["range(count, 0, -1)", "range(1, count + 1)[::-1]"],
+  ],
+  "c05-the-date-stone": [['print(hung.year - stopped.year, "years since the clock stopped")', 'print(f"Years-{hung.year - stopped.year}")']],
+  "th05-the-oath": [
+    ["fixed = 0\n", "fixed = 0\n# draft = open('oath_draft.txt')\n"],
+    ['with open("oath_draft.txt") as draft:\n    with open("oath.txt", "w") as clean:\n', 'with (\n    open("oath_draft.txt") as draft,\n    open("oath.txt", "w") as clean,\n):\n    if True:\n'],
+  ],
+  "th09-the-petition": [["import csv", "from csv import reader as rows_of", "csv.reader(", "rows_of("]],
+  "th10-the-census": [["import csv", "from csv import DictReader", "csv.DictReader(", "DictReader("]],
+  "th11-roll-of-trades": [["import csv", "import csv as tables", "csv.writer(", "tables.writer("]],
+  "th13-per-regulation": [["import csv", "from csv import reader, writer", "csv.reader(", "reader(", "csv.writer(", "writer("]],
+  "g16-the-road-up-the-hill": [['with open("supplies.csv") as f:', 'filename = "supplies.csv"\nwith open(filename) as f:']],
+  "o05-heaviest-first": [["print(stones)", "for stone in stones:\n    print(stone)"]],
+  "o06-insertion-sort": [["print(insertion_sort(cards))", "for card in insertion_sort(cards):\n    print(card)"]],
+  "dk-knots": [[/\bi\b/g, "spot"]],
+  "mk-sacks": [["top = max(kilos)", "top = kilos[0]\nn = 0\nwhile n < len(kilos):\n    if kilos[n] > top:\n        top = kilos[n]\n    n += 1"]],
+  "mk-fair": [["    print(round(sum(baskets) / len(baskets), 1))", "    total = 0\n    for n in baskets:\n        total += n\n    print(round(total / len(baskets), 1))"]],
+  "lb-rank": [["ranked = sorted(sales, key", "ranked = list(sales)\nranked.sort(key"]],
+  "th-csv": [["import csv", "from csv import DictReader, reader", "csv.", ""]],
+  "th-update": [["import csv", "from csv import DictReader, reader, writer as pen", "csv.writer", "pen", "csv.", ""]],
+  "th-tally": [["import csv", "from csv import DictReader as rows_of", "csv.DictReader(", "rows_of("]],
+};
+const WRONG = {
+  "m01-reading-the-wind": [["wind > 25", "wind >= 25"]],
+  "m06-shutters": [["candles > 0", "candles > 1"]],
+  "m12-wheat": [["off_by <= 1", "off_by < 1"]],
+  "mk13-price-tags": [["worth +=", "worth -="]],
+  "a10-smudged-marks": [["total += length", "total -= length"]],
+  "th05-the-oath": [["fixed += 1", "fixed -= 1"], ['with open("oath_draft.txt") as draft:\n', 'draft = open("oath_draft.txt")\nif True:\n']],
+  "th08-town-chest": [["if amount > most:", "if amount >= most:"]],
+  "th10-the-census": [
+    ['if int(row["chickens"]) > most:', 'if int(row["chickens"]) >= most:'],
+    ["for row in csv.DictReader(f):", "# csv.DictReader\n    fields = f.readline().strip().split(',')\n    for line in f:\n        row = dict(zip(fields, line.strip().split(',')))"],
+  ],
+  "th11-roll-of-trades": [["count += 1", "count -= 1"]],
+  "th13-per-regulation": [["repeats += 1", "repeats -= 1"]],
+  "c05-the-date-stone": [["hung.year - stopped.year", "stopped.year - hung.year"]],
+  "c06-glass-by-cart": [["(ready - stopped).days", "(stopped - ready).days"]],
+  "c07-the-season-board": [["(turns[-1] - turns[0]).days", "(turns[0] - turns[-1]).days"]],
+  "c14-the-clocks-first-day": [["range(7)", "range(8)"]],
+  "g04-drill-day": [['print(f"Daria: level {daria.level}, {daria.xp} experience saved")', 'print("Done drilling.")'], ["{daria.xp}", "{-daria.xp}"]],
+  "g08-the-whole-roll": [["veterans += 1", "veterans -= 1"]],
+  "g16-the-road-up-the-hill": [
+    ["{can - needed}", "{needed - can}"], ["{needed - can}", "{can - needed}"],
+    ["if can >= needed:", "if can > needed:"],
+    ["if can >= needed:", "if can + 1 >= needed:"],
+  ],
+  "o01-survey-ring": [["if stake == name:", "if stake in name:"]],
+  "o04-counting-looks": [["saved += slow - fast", "saved += fast - slow"]],
+};
+const nearUsed = new Set();
+function checkNear(where, id, c) {
+  for (const [table, ok] of [[RIGHT, true], [WRONG, false]])
+    for (const [i, swaps] of (table[id] ?? []).entries()) {
+      const name = `${where} ${ok ? "right" : "wrong"} variant#${i}`;
+      let changed = c.solution;
+      for (let k = 0; k < swaps.length; k += 2) changed = changed.replaceAll(swaps[k], swaps[k + 1]);
+      if (changed === c.solution) continue; // a question template has several forms
+      nearUsed.add(swaps);
+      count++;
+      const res = check(changed, checksFor(c), c.files);
+      if (ok && !res.passed) fail(name, `fails but should pass: ${res.feedback || res.message}`);
+      if (!ok && res.passed) fail(name, "passes but should fail");
+      if (!ok && res.feedback.startsWith("The rune-checker tripped")) fail(name, `checker crashed: ${res.feedback}`);
+      if (process.argv.includes("-v")) console.log(`  ${name}: ${res.feedback}`);
+    }
+}
+
 function checkChallenge(where, c, at) {
   if (!c.topic?.trim()) fail(where, "needs a topic");
   for (const p of c.codex) {
@@ -188,6 +261,7 @@ function checkChallenge(where, c, at) {
     else if (res.feedback.startsWith("The rune-checker tripped")) fail(`${where} wrong#${i}`, `checker crashed: ${res.feedback}`);
     else if (process.argv.includes("-v")) console.log(`  ${where} wrong#${i}: ${res.status === "error" ? res.type + ": " + res.message : res.feedback}`);
   });
+  checkNear(where, c.id, c);
 }
 
 const ids = new Set();
@@ -260,6 +334,7 @@ if (!only.length || reviewArgs.length) {
       if (!m.title || !m.topic || !m.task.length) fail(w, "needs a title, a topic and a task");
       if (m.hints.length !== 3 || m.hints.some((h) => !h.trim())) fail(w, "needs exactly three hints");
       if (m.wrong.length < 2) fail(w, "needs at least two wrong answers");
+      if (/[^`], when Daria runs/.test(m.tests)) fail(w, "a checker message runs a file's last row into the next sentence");
       for (const p of m.codex ?? []) if (!codexById.has(p)) fail(w, `unknown codex page ${p}`);
       for (const [code, what] of [[m.solution, "solution"], [m.starter, "starter"], ...m.wrong.map((x, i) => [x, `wrong#${i}`])])
         for (const [re, home] of TAUGHT) if (order.indexOf(home) > at && re.test(bare(code))) fail(w, `${what} uses ${re.exec(bare(code))[0].trim()}, taught at the ${home}`);
@@ -282,9 +357,13 @@ if (!only.length || reviewArgs.length) {
         else if (res.feedback.startsWith("The rune-checker tripped")) fail(`${w} ${what}`, `checker crashed: ${res.feedback}`);
         else if (process.argv.includes("-v") && seed === 1) console.log(`  ${w} ${what}: ${res.status === "error" ? res.type + ": " + res.message : res.feedback}`);
       }
+      checkNear(w, t.id, m);
     }
   }
 }
+
+if (!only.length) for (const table of [RIGHT, WRONG]) for (const [id, list] of Object.entries(table))
+  for (const swaps of list) if (!nearUsed.has(swaps)) fail(`variant of ${id}`, "its reference solution no longer contains the text to replace");
 
 // Villagers: every profile is complete, and every building's villager has one.
 const questionIds = new Set();

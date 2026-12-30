@@ -37,6 +37,18 @@ function finish(d,t) {
   }
 }
 
+test("A quick check resumes at the task but never earns a building part",()=>{
+  const d = fresh();
+  const first = register(d).next(adventures[0]);
+  assert.equal(register(d).draft(first), false);
+  d.quiz[first.key] = true;
+  const reg = register(d);
+  assert.equal(reg.draft(first), true);
+  assert.equal(reg.done(first), false);
+  assert.equal(reg.next(adventures[0]), first);
+  assert.deepEqual(d.drafts, {});
+});
+
 test("A new founder can open every page without acquiring any progress",()=>{
   const d = fresh(), before = JSON.stringify(d);
   const reg = register(d);
@@ -112,6 +124,11 @@ test("A saved draft takes precedence, respects unlocks, and keeps its credits ac
   assert.equal(register(d).focus(pinned(d)).play.key,"catch-clock");
   finish(d,register(d).focus(pinned(d)).play);
   assert.equal(register(d).focus(pinned(d)).play.key,"tower-first-drop");
+  // A typed input opens the card without its short lessons, so the page must say Resume.
+  const typed = adventures.flatMap(a=>a.tasks).find(t=>t.home==="catches" && register(d).needed(t));
+  d.life.catches.inputs[CATCHES[typed.index].id]="1";
+  assert.equal(register(d).draft(typed),true);
+  assert.equal(register(d).needed(typed),0);
   d.life.logbook.pin="retired";
   assert.equal(pinned(d),undefined);
   d.life.logbook.pin=42;

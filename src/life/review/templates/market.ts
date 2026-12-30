@@ -28,6 +28,7 @@ export const MARKET: Template[] = [
           variants: [
             { data: { names: other, kilos: [12, 31, 7, 20] } },
             { data: { names: other, kilos: [25, 9, 25, 3] }, note: "Two sacks weigh the same here: the one who came first wins." },
+            { data: { names: other, kilos: [8, 11, 18, 19] }, note: "The last sack is the heaviest." },
             { data: { names: other.slice(0, 1), kilos: [14] }, note: "Only one sack today." },
           ],
           wrong: ["print(names[kilos.index(min(kilos))])", "print(max(names))", "print(names[max(kilos)])", "top = max(kilos)\nprint(top)"],
@@ -36,7 +37,6 @@ export const MARKET: Template[] = [
             "`max(eggs)` gives the biggest value; `eggs.index(12)` says where 12 first sits; `hens[2]` is the hen at place 2.",
             "`spot = kilos.index(max(kilos))`, then print the item of `names` at ___.",
           ],
-          needs: [["max\\(|sort", "Let Python find the heaviest: today's numbers are only today's."]],
           advice: "Just the name, nothing else on the line.",
         };
       if (twist === "second")
@@ -67,14 +67,13 @@ export const MARKET: Template[] = [
         data: { kilos: kg },
         plan: ["The heaviest", "The lightest", "The difference"],
         body: "print(max(kilos) - min(kilos))",
-        variants: [{ data: { kilos: [12, 31, 7, 20] } }, { data: { kilos: [18, 18, 18] }, note: "All the sacks weigh the same today." }, { data: { kilos: [40, 5] } }],
+        variants: [{ data: { kilos: [12, 31, 7, 20] } }, { data: { kilos: [18, 18, 18] }, note: "All the sacks weigh the same today." }, { data: { kilos: [40, 5] } }, { data: { kilos: [7, 12, 7, 9, 31] } }],
         wrong: ["print(kilos[-1] - kilos[0])", "print(min(kilos) - max(kilos))", "print(max(kilos) + min(kilos))"],
         hints: [
           "Two numbers matter here, and neither of them is the first or the last sack.",
           "`max(jars)` and `min(jars)` find the biggest and smallest value in a list, wherever they sit.",
           "`print(max(kilos) ___ min(kilos))`",
         ],
-        needs: [["max\\(|sort", "Let Python find the heaviest and lightest, so it works on any day's sacks."]],
         advice: "One number on its own.",
       };
     },
@@ -186,6 +185,7 @@ export const MARKET: Template[] = [
           body: L("if len(baskets) == 0:", "    print(0)", "else:", "    print(round(sum(baskets) / len(baskets), 1))"),
           variants: [
             { data: { baskets: [3, 4, 4] }, note: "The average here doesn't come out even: round it to one place." },
+            { data: { baskets: [4, 4, 13, 9, 2] }, note: "Each basket counts, even when two weigh the same." },
             { data: { baskets: [] }, note: "Nobody came to the fair: no baskets at all." },
             { data: { baskets: [4, 6] } },
             { data: { baskets: [9] } },
@@ -201,7 +201,6 @@ export const MARKET: Template[] = [
             "`sum(jars)` adds a list up and `len(jars)` counts it. `round(17 / 6, 1)` keeps one place after the point. `if len(jars) == 0:` catches an empty list.",
             "Inside the else: `print(round(sum(baskets) / ___, 1))`.",
           ],
-          needs: [["sum\\(|while", "Let Python add the baskets up, so it works on any day's list."]],
           advice: "One number: the average rounded to one place, or 0 on an empty day.",
           codex: ["list-maths"],
         };

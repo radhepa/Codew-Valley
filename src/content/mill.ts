@@ -126,6 +126,7 @@ expect_lines(["Good wind: True", "Ring done: True", "Too strong: False"])
 expect_when([("wind = 14", "wind = 10")], ["Good wind: True", "Ring done: True", "Too strong: False"], "10 counts as good wind: \"10 or more\" is >=.")
 expect_when([("wind = 14", "wind = 6")], ["Good wind: False", "Ring done: True", "Too strong: False"], "Compare wind with 10 instead of typing True.")
 expect_when([("wind = 14", "wind = 30")], ["Good wind: True", "Ring done: True", "Too strong: True"], "Compare wind with 25 instead of typing False.")
+expect_when([("wind = 14", "wind = 25")], ["Good wind: True", "Ring done: True", "Too strong: False"], "\"More than 25\" doesn't include 25 itself.")
 expect_when([("stakes_placed = 8", "stakes_placed = 7")], ["Good wind: True", "Ring done: False", "Too strong: False"], "Compare stakes_placed with stakes_needed instead of typing True.")`,
       hints: [
         "Each variable stores the answer to a yes/no question. Write the question as a comparison on the right of `=`, and Python stores True or False.",
@@ -542,7 +543,8 @@ expect_when([("wind = 12", "wind = 30")], ["Shutters closed.", "A candle in the 
 expect_when([("wind = 12", "wind = 25")], ["Shutters open.", "A candle in the window."], "\"Over 25\" means more than 25: wind > 25.")
 expect_when([("hour = 19", "hour = 12")], ["Shutters open."], "No candle at noon: the hour must be 18 or later.")
 expect_when([("hour = 19", "hour = 18")], ["Shutters open.", "A candle in the window."], "\"18 or later\" includes 18: hour >= 18.")
-expect_when([("candles = 3", "candles = 0")], ["Shutters open."], "No candles, no candle in the window. Both things must be true: join them with and.")`,
+expect_when([("candles = 3", "candles = 0")], ["Shutters open."], "No candles, no candle in the window. Both things must be true: join them with and.")
+expect_when([("candles = 3", "candles = 1")], ["Shutters open.", "A candle in the window."], "\"At least one\" includes exactly one.")`,
       hints: [
         "These are two separate decisions, so two separate ifs. The shutters always say something (open or closed), so that if needs an else. The candle line either prints or doesn't, so no else.",
         "Shutters: either reason is enough, so `or`. Candle: both must be true, so `and`. Each side must be a whole question on its own, like `wind > 25`. `raining` is already True or False, so it can stand alone.",
@@ -1149,7 +1151,7 @@ print(f"Good for sowing: {good_temp}")`],
       cost: { wood: 3, stone: 2 },
       intro: [
         "Daria: It's a millstone. An old one, older than any mill I've heard of. And Pip, look: it's carved with the same runes as your stone.",
-        "Ah. Yesss. That's a Offby stone. Grey granite from the east bank, the spiral cut by the Founder's own guild, three hundred years old if it's a day.",
+        "Ah. Yesss. That's an Offby stone. Grey granite from the east bank, the spiral cut by the Founder's own guild, three hundred years old if it's a day.",
         "Daria: Offby? Pip, how do you know all that?",
         "Lucky guess! Oh look, the wheat is up! Daria, your measuring stick! Quickly, before it grows!",
         "Python has built-in helpers for deciding with numbers: `min()` and `max()` pick the smallest and biggest, `abs()` drops the minus sign, and `round()` tidies decimals.",
@@ -1199,6 +1201,7 @@ expect_lines(["Rows planted: 9", "Tallest: 14.6 cm", "Average: 13.2 cm", "The wh
 expect_when([("seed_bags = 9", "seed_bags = 15")], ["Rows planted: 12", "Tallest: 14.6 cm", "Average: 13.2 cm", "The wheat is right on time."], "With 15 bags but only 12 rows, you plant 12: whichever of the two runs out first.")
 expect_when([("north = 14.6", "north = 20.0")], ["Rows planted: 9", "Tallest: 20.0 cm", "Average: 15.0 cm", "The wheat needs more sun."], "Use max() on the three heights instead of typing 14.6.")
 expect_when([("south = 11.2", "south = 8.0")], ["Rows planted: 9", "Tallest: 14.6 cm", "Average: 12.2 cm", "The wheat is right on time."])
+expect_when([("south = 11.2", "south = 7.5")], ["Rows planted: 9", "Tallest: 14.6 cm", "Average: 12.0 cm", "The wheat is right on time."], "Here off_by is exactly 1.0, and \"1 or less\" includes 1.")
 expect_when([("south = 11.2", "south = 5.0")], ["Rows planted: 9", "Tallest: 14.6 cm", "Average: 11.2 cm", "The wheat needs more sun."], "Here average is 1.8 BELOW target, so average - target is -1.8. Wrap it in abs() so the distance is never negative.")`,
       hints: [
         "Each line matches one built-in: \"the smaller\" → `min`, \"the biggest\" → `max`, \"never negative\" → `abs`, \"rounded\" → `round`. Work out which goes where.",

@@ -142,6 +142,29 @@ def _pg_check(cond, msg):
     if not cond:
         raise _PgFail(msg)
 
+def _pg_uses_csv(source, names):
+    # Accept both qualified and directly imported readers/writers, including
+    # aliases. Comments, filenames and unused imports don't count as practice.
+    import ast
+    tree = ast.parse(source)
+    modules, direct = set(), set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            modules.update(a.asname or a.name for a in node.names if a.name == "csv")
+        elif isinstance(node, ast.ImportFrom) and node.module == "csv":
+            for a in node.names:
+                if a.name == "*":
+                    direct.update(names)
+                elif a.name in names:
+                    direct.add(a.asname or a.name)
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Load) and node.id in direct:
+            return True
+        if (isinstance(node, ast.Attribute) and node.attr in names
+                and isinstance(node.value, ast.Name) and node.value.id in modules):
+            return True
+    return False
+
 def _pg_casefold(x):
     if isinstance(x, tuple):
         return tuple(_pg_casefold(i) for i in x)
@@ -261,7 +284,8 @@ def _pg_grade(source, tests, files=None):
     # split into lines, right-stripped), src (the source), check(cond, msg),
     # expect_lines(list), rerun(variant_source) -> (ns, lines), as_output(text
     # or lines a check captured itself, so they compare like out) and files (the
-    # starting files). The program's folder is the current directory. Unless
+    # starting files). uses_csv(*names) recognizes the requested CSV helpers
+    # in the learner's source. The program's folder is the current directory. Unless
     # the checks start with "# case: strict", out and lines (and rerun's
     # lines) ignore capitals when compared: see _PgText.
     _pg_fold[0] = not tests.startswith("# case: strict")
@@ -286,6 +310,7 @@ def _pg_grade(source, tests, files=None):
             "lines": lines,
             "expect_lines": lambda expected: _pg_expect_lines(lines, expected),
             "rerun": _pg_rerun,
+            "uses_csv": lambda *names: _pg_uses_csv(source, names),
             "src": source,
             "files": dict(_pg_files),
             "check": _pg_check,

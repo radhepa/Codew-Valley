@@ -42,7 +42,7 @@ export function trackedGoal(r: Route): string {
   const count = reg.count(r);
   const n = r.tasks.length;
   const msg = play ? lock ? `To unlock · ${play.place}` : `${activity[play.home]} · ${play.topic}` : "Every task here is complete.";
-  const action = !play ? "More practice" : lock ? "Unlock next" : play.home === "walks" ? "Walk with Pip" : reg.draft(play) ? "Resume" : "Start";
+  const action = !play ? "More practice" : lock ? "Unlock next" : play.home === "walks" ? "Walk with Pip" : reg.draft(play) ? "Resume" : reg.needed(play) ? "Learn" : "Start";
   const nbar = Math.min(16,n);
   const bar = Array.from({length:nbar},(_,i) => `<i class="${i < Math.floor(count*nbar/n) ? "on" : i === Math.floor(count*nbar/n) ? "next" : ""}"></i>`).join("");
   return `<div class="eyebrow"><span>${esc(r.title)}</span><b>${count} / ${n}</b></div>

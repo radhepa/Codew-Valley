@@ -58,7 +58,7 @@ def same(got, want, when):
         check(False, when + ", there should be " + str(len(want)) + " lines, but there are " + str(len(got)) + ". This one is extra:" + nl + got[len(want)])
 
 def has_number(line, n):
-    return _re.search(r"(?<![0-9])" + str(n) + r"(?![0-9])", line) is not None
+    return _re.search(r"(?<![0-9])(?<!(?<!\w)-)" + str(n) + r"(?![0-9])", line) is not None
 
 def shows(got_lines, file_lines):
     printed = [l for l in got_lines if l.strip()]
@@ -186,7 +186,7 @@ export const TOWNHALL: Building = {
       intro: [
         "Thistle: Ahem! Before a single stake goes in: the summons. A royal rider brought it this morning, sealed with so much wax it could stand up on its own.",
         "Pip unrolled it into the rune stone's folder, ssso now it's a **file** called `summons.txt`. You can open it under the task and see what's inside.",
-        "To get at the words, `open` the file by its name, then ask it for `.read()`. The Learn tab shows how.",
+        "To get at the words, `open` the file by its name, then ask it for `.read()`. The Lesson tab shows how.",
       ],
       codex: ["files-reading", "strings"],
       quiz: {
@@ -711,9 +711,12 @@ def judge(draft, got_lines, when):
         check(False, when + ", line " + str(i + 1) + " of oath.txt should match line " + str(i + 1) + " of the draft (minus an Ahem! at the start), but it is:" + chr(10) + "  " + got[i])
     check(any(has_number(l, fixed) for l in got_lines), when + ", " + str(fixed) + " lines needed fixing. Print that count, worked out as you go.")
 
-for line in src.splitlines():
-    if "open(" in line:
-        check(line.strip().startswith("with "), "Open every file with a with block this time: with open(...) as name:")
+import ast
+tree = ast.parse(src)
+held = [n for w in ast.walk(tree) if isinstance(w, ast.With) for item in w.items for n in ast.walk(item.context_expr)]
+for n in ast.walk(tree):
+    if isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id == "open":
+        check(n in held, "Open every file with a with block this time: with open(...) as name:")
 judge(files["oath_draft.txt"], lines, "Today")
 other = "Ahem! We will plant a tree for every new citizen." + chr(10) + "The Mayor may say Ahem! as often as the Mayor likes." + chr(10) + "Ahem! We will keep the minutes short."
 vns, vlines = variant({"oath_draft.txt": other}, why="a different draft in the folder")
@@ -1089,6 +1092,7 @@ print(naps + naps)`,
       },
       task: [
         "Read `ledger.txt` and work out how many coins are in the chest altogether, and who has given the most, adding up all of each person's gifts (some people gave more than once).",
+        "If two people tie for the biggest total, choose the one whose name appears first in the ledger.",
         "Print two lines: `Chest: <coins> coins`, then `Most generous: <name> (<their coins> coins)`.",
       ],
       starter: r`# Myriam's ledger is in the folder: ledger.txt
@@ -1142,7 +1146,10 @@ def judge(text, got, when):
 judge(files["ledger.txt"], lines, "With today's ledger")
 other = "who,what,coins" + chr(10) + "Marlo,fish for the feast,5" + chr(10) + "Ingrid,mended hinges,30" + chr(10) + "Marlo,more fish,9" + chr(10) + "Marlo,a lot more fish,18" + chr(10) + "Daria,flour,12" + chr(10)
 vns, vlines = variant({"ledger.txt": other}, why="a different ledger in the folder")
-judge(other, vlines, "With a different ledger")`,
+judge(other, vlines, "With a different ledger")
+tied = "who,what,coins\nMarlo,fish,7\nDaria,flour,12\nMarlo,more fish,5\n"
+_, tiedlines = variant({"ledger.txt": tied}, why="two people tied on total gifts")
+same(tiedlines, chest(tied)[0], "Marlo and Daria each gave 12 coins. Marlo appears first in the ledger and wins the tie. With those gifts")`,
       hints: [
         "Two jobs for every record: add its coins to the chest, and add them to that person's own total. A dictionary is good at *their own total*. Choose the most generous only after every line has been read.",
         "`name, item, price = line.strip().split(\",\")` unpacks a record into its three fields, and `int(price)` turns the price into a number. The first line is the column names: `f.readlines()[1:]` skips it.",
@@ -1260,7 +1267,7 @@ def judge(text, got, when):
     check(got[:-1] == want[:-1], when + ", the list of people who haven't signed isn't right. Print each name whose signed field isn't yes, in the file's order, and nobody else.")
     same(got, want, when)
 
-check("csv.reader" in src or "csv.DictReader" in src, "Read the petition with the csv module: import csv, then csv.reader on the open file.")
+check(uses_csv("reader", "DictReader"), "Read the petition with the csv module: import csv, then csv.reader on the open file.")
 check("Bram" not in lines, "Bram signed! split cut Bram's home in two at the comma inside the quotes, so the signed field came from the wrong place. csv.reader keeps a quoted field whole.")
 judge(files["petition.csv"], lines, "With today's petition")
 nl = chr(10)
@@ -1355,7 +1362,8 @@ with open("jars.csv", newline="") as f:
         why: "row[\"count\"] is the text \"4\", and text times 2 repeats it. int(row[\"count\"]) * 2 would be 8.",
       },
       task: [
-        "From `census.csv`, work out how many people live in the valley altogether, and which household keeps the most chickens (the envoy asked; nobody knows why).",
+        "Use the `csv` module to read `census.csv`. Work out how many people live in the valley altogether and which household keeps the most chickens (the envoy asked, and nobody knows why).",
+        "If several households tie for the most chickens, choose the first of them in the file.",
         "Print `People: <total>` and then `Most chickens: <household>`, and nothing else.",
         "Your program must still be right if the clerk sends the census back with its columns in another order.",
       ],
@@ -1373,7 +1381,7 @@ with open("jars.csv", newline="") as f:
             best = row["household"]
     return ["People: " + str(people), "Most chickens: " + best]
 
-check("csv." in src, "Read the census with the csv module (csv.DictReader).")
+check(uses_csv("reader", "DictReader"), "Read the census with the csv module (csv.DictReader).")
 want = census(files["census.csv"])
 p = [l for l in lines if l.startswith("People:")]
 check(len(p) == 1, "Print one line that starts with People: and gives the total.")
@@ -1388,7 +1396,10 @@ vns, vlines = variant({"census.csv": other}, why="the census columns in another 
 want = census(other)
 check(len(vlines) > 0 and vlines[0] == want[0], "When the census comes back with its columns in another order (cats,chickens,household,people), your people total is wrong. Look each value up by its column's name, not its position.")
 check("Most chickens: Cobble Cottage" not in vlines, "With the reordered census, Hen House Farm has 12 chickens, more than Cobble Cottage's 9. Compare numbers, not text: as text, \"9\" comes after \"12\".")
-same(vlines, want, "With the columns in another order")`,
+same(vlines, want, "With the columns in another order")
+tied = "household,people,chickens,cats\nCobble Cottage,3,4,2\nThe Mill Loft,1,8,1\nHen House Farm,2,8,0\n"
+_, tiedlines = variant({"census.csv": tied}, why="a tie for the most chickens")
+same(tiedlines, census(tied), "The Mill Loft and Hen House Farm both have 8 chickens. The Mill Loft appears first, so it wins the tie. With those households")`,
       hints: [
         "Look each value up by its column's name, never by where it sits in the row. And remember that every value comes out of the file as text.",
         "`for row in csv.DictReader(f):` gives dictionaries like `{\"jar\": \"honey\", \"count\": \"3\"}`, so `row[\"count\"]` works whichever column it was in. `int()` it before adding or comparing.",
@@ -1479,7 +1490,7 @@ with open("out.csv") as f:
         why: "The writer puts commas between the fields, and wraps a field that has a comma of its own in double quotes so it stays one field.",
       },
       task: [
-        "Turn Thistle's notebook, `trades.txt`, into `trades.csv`: a header row with the columns `name` and `trade`, then one row per citizen with their name and their whole trade.",
+        "Use the `csv` module to turn Thistle's notebook, `trades.txt`, into `trades.csv`. Write a header row with the columns `name` and `trade`, then one row per citizen with their name and their whole trade.",
         "Some trades have commas in them, and they must stay one field each. Thistle's notebook may have empty lines too; they aren't citizens.",
         "Then print how many citizens you wrote.",
       ],
@@ -1517,7 +1528,7 @@ def judge(text, got_lines, when):
     same([",".join(r) for r in rows], [",".join(r) for r in want], when + ", reading trades.csv row by row (fields joined with commas here)")
     check(len(got_lines) > 0 and has_number(got_lines[-1], len(want) - 1), when + ", " + str(len(want) - 1) + " citizens went into trades.csv. Print that count, worked out as you go.")
 
-check("csv.writer" in src or "csv.DictWriter" in src, "Let the csv module write the rows: csv.writer (or csv.DictWriter) on the open file.")
+check(uses_csv("writer", "DictWriter"), "Let the csv module write the rows: csv.writer (or csv.DictWriter) on the open file.")
 judge(files["trades.txt"], lines, "Today")
 nl = chr(10)
 other = "Nettle: goose-herd, gate-mender" + nl + nl + "Briar: thatcher" + nl + "Thorn: hedge-layer, and in winter, storyteller" + nl + nl
@@ -1765,7 +1776,7 @@ with open("pie.txt") as f:
         why: "Opening pie.txt with \"w\" emptied it at once, before f.read() had read anything. So an empty string was written back.",
       },
       task: [
-        "Tidy `register.csv` and write it back to the same file: every name with no spaces at either end and capitals at the start of each word, and each citizen only once (keep their first row, drop any repeat).",
+        "Use the `csv` module to read and rewrite `register.csv`. Trim spaces from both ends of each name and start each word with a capital. Keep only the first row for each citizen.",
         "The header row stays at the top, and the other columns stay exactly as they were.",
         "Then print how many repeats you removed.",
       ],
@@ -1816,7 +1827,7 @@ def judge(text, got_lines, when):
     same([",".join(r) for r in rows], [",".join(r) for r in want], when + ", reading register.csv row by row (fields joined with commas here)")
     check(len(got_lines) > 0 and has_number(got_lines[-1], repeats), when + ", " + str(repeats) + " repeats should have been removed. Print that count (the last thing you print), worked out as you go.")
 
-check("csv." in src, "Read and write the register with the csv module, so homes with commas in them keep their quotes.")
+check(uses_csv("reader", "DictReader") and uses_csv("writer", "DictWriter"), "Read and write the register with the csv module, so homes with commas in them keep their quotes.")
 judge(files["register.csv"], lines, "Today")
 nl = chr(10)
 other = "name,home,since" + nl + 'nettle,"Willow Cottage, east bank",spring' + nl + "Briar,The Old Barn,summer" + nl + 'NETTLE,"Willow Cottage, east bank",spring' + nl + " briar ,The Old Barn,summer" + nl + "Thorn,Hill Farm,autumn" + nl

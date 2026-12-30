@@ -83,6 +83,8 @@ export interface Spec {
   hints: [string, string, string];
   /** Things the program must use: [regex on the source, message]. */
   needs?: [string, string][];
+  /** State any required CSV technique in the task and recognize aliased imports. */
+  needsCsv?: "read" | "write" | "dict";
   /** Said when today's run prints the wrong thing. */
   advice?: string;
   /** Capitals in the output matter (the task asks for them); see content/types.ts checksFor. */
@@ -216,6 +218,16 @@ export function build(s: Spec): Made {
   // what the program must use: before the first run when the checks call a function by
   // name, after today's output otherwise (so a plain wrong answer hears about its output)
   const needs = (s.needs ?? []).map(([re, msg]) => `check(_rv_re.search(${JSON.stringify(re)}, src), ${JSON.stringify(msg)})`);
+  const task = [...s.task];
+  if (s.needsCsv) {
+    const [names, instruction] = ({
+      read: [["reader", "DictReader"], "Use the csv module to read the rows."],
+      write: [["writer", "DictWriter"], "Use the csv module to write the rows."],
+      dict: [["DictReader"], "Use csv.DictReader to read the columns by name."],
+    } as const)[s.needsCsv];
+    task.push(instruction);
+    needs.push(`check(uses_csv(*${JSON.stringify(names)}), ${JSON.stringify(instruction)})`);
+  }
   const advice = s.advice ?? "Read the task again, one step at a time.";
   if (s.drive) t.push(...needs, `_rv_try([], "", ${JSON.stringify(s.drive)}, ${JSON.stringify(`When Daria runs\n  ${show(s.drive.trim())}\n`)}, ${JSON.stringify(advice)})`);
   else t.push(`_rv_today(${JSON.stringify(advice)})`, ...needs);
@@ -238,13 +250,13 @@ export function build(s: Spec): Made {
     const drive = v.drive ?? s.drive ?? "";
     // a message that ends in a newline (code or a file shown) goes on "Daria expects:" directly
     let when = said.length ? `With ${said.join(" and ")}` : "With other values";
-    if (v.drive) when = (said.length ? when.trimEnd() + ", w" : "W") + `hen Daria runs\n  ${show(v.drive.trim())}\n`;
+    if (v.drive) when = (!said.length ? "W" : when.endsWith("\n") ? `${when}w` : `${when}, w`) + `hen Daria runs\n  ${show(v.drive.trim())}\n`;
     t.push(`_rv_try(${JSON.stringify(swaps)}, ${JSON.stringify(pre)}, ${JSON.stringify(drive)}, ${JSON.stringify(when)}, ${JSON.stringify(v.note ?? "")})`);
   }
   return {
     title: s.title,
     topic: s.topic,
-    task: s.task,
+    task,
     starter,
     tests: t.join("\n") + "\n",
     solution,

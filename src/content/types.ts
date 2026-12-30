@@ -46,7 +46,7 @@ export interface Challenge {
   cost: Cost;
   /** Story lines before the challenge (Pip, or "Name: …" for a villager). */
   intro: string[];
-  /** Codex pages; the first is the lesson shown in the Learn tab. */
+  /** Codex pages; the first is the lesson shown in the Lesson tab. */
   codex: string[];
   quiz: Quiz;
   /** The task as a short checklist. */

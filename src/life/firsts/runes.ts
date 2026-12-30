@@ -66,13 +66,14 @@ const pond: First = {
   codex: ["list-slicing", "building-lists", "list-functions"],
   quiz: {
     code: `rows = ["blue", "gold", "red"]
-copy = rows[::-1]
+copy = rows[:]
+copy.reverse()
 copy.pop()
 print(rows[0], copy[0])`,
     question: "What does the last line show?",
     options: ["gold red", "red red", "blue red", "blue gold"],
     answer: 2,
-    why: "The backward slice makes a new list. Removing blue from the end of the copy leaves blue at the front of the original.",
+    why: "The slice makes a new list. Turning the copy round and taking blue off its end leaves blue at the front of the original.",
   },
   task: [
     "The list `rows` gives colours in the order they appear in the pond. A `None` means a ripple hid that row.",
@@ -83,7 +84,7 @@ print(rows[0], copy[0])`,
     signature: "reflection(rows)",
     example: `print(reflection(["mint", None, "gold", "gold", "blue"]))`,
     body: `    colours = []
-    for row in rows[::-1]:
+    for row in reversed(rows):
         if row is not None:
             colours.append(row)
     return colours`,
@@ -94,7 +95,7 @@ try_it(["pearl"], "One stripe still belongs in a list.", ["pearl"])
 try_it([], "Every row is hidden this time.", [None, None])
 try_it([], "An empty reflection has no visible colours.", [])`,
     mistakes: [
-      ["rows[::-1]", "rows"],
+      ["reversed(rows)", "rows"],
       ["row is not None", "True"],
       ["row is not None", "row is not None and row not in colours"],
       ["    colours = []", "    rows.reverse()\n    colours = []"],
@@ -104,8 +105,8 @@ try_it([], "An empty reflection has no visible colours.", [])`,
   }),
   hints: [
     "Imagine reading a strip of paper from the bottom up. Which marks would you copy onto a clean strip?",
-    "A slice with a negative step can walk backwards. `[3, 5, 7][::-1]` gives a fresh list starting at 7.",
-    "Begin with an empty list. Inside `for row in rows[::-1]:` add a row only `if row is not ___:`. Return the list once the walk is over.",
+    "`for n in reversed([3, 5, 7]):` meets 7 first, then 5, then 3. The list itself stays as it was.",
+    "Begin with an empty list. Inside `for row in reversed(rows):` add a row only `if row is not ___:`. Return the list once the walk is over.",
   ],
   done: "There's a little gold patch right under my jaw! Have you known about that this whole time? Here, a drop of pond glass for your scarf.",
   memory: "I used to practice my introductions in a spoon. The pond gives me room to do the whole bow.",

@@ -30,7 +30,7 @@ def again(*swaps):
         check(False, "When " + when + ", your program crashes with " + type(e).__name__ + ": " + str(e) + ". Work from the starting values, so it fits any of them, not just today's.")
 
 def shows(got, value):
-    pat = r"(?<![\d.:])" + re.escape(str(value)) + r"(?!\d|[.:]\d)"
+    pat = r"(?<![\d.:])(?<!(?<!\w)-)" + re.escape(str(value)) + r"(?!\d|[.:]\d)"
     return any(re.search(pat, line) for line in got)
 
 def near(got, value, gap):
@@ -1710,6 +1710,8 @@ def clock(got, restart, first, last, every, drops, tin, days, market):
         word = "long" if d.strftime("%A") == market else "short"
         other = "short" if word == "long" else "long"
         check(all(re.search(r"\b" + word + r"\b", l) and not re.search(r"\b" + other + r"\b", l) for l in rows), "The line for " + d.isoformat() + " should say " + word + when + ": long only on the market day. Compare the date's weekday name with market.")
+    d = restart + timedelta(days=7)
+    check(not any(str(d.day) + " " + d.strftime("%B") in l and re.search(r"\b(long|short)\b", l) for l in got), "The week runs on to " + d.isoformat() + when + ". Seven days, counting the restart day itself, make a week.")
 clock(lines, date(2026, 10, 21), 420, 1320, 75, 3, 250, 61, "Saturday")
 clock(again(("every = 75", "every = 180"))[1], date(2026, 10, 21), 420, 1320, 180, 3, 250, 61, "Saturday")
 clock(again(("restart = date(2026, 10, 21)", "restart = date(2027, 2, 25)"), ('market = "Saturday"', 'market = "Monday"'))[1], date(2027, 2, 25), 420, 1320, 75, 3, 250, 61, "Monday")

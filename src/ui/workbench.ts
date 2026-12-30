@@ -7,7 +7,7 @@ import { sfx } from "../game/audio.ts";
 import { renderBlocks } from "./blocks.ts";
 import { createEditor } from "./editor.ts";
 import { tracePanel } from "./trail-of-ink.ts";
-import { level, priorLesson } from "../guide/course.ts";
+import { hasLessonProgress, level, priorLesson } from "../guide/course.ts";
 import { warmup } from "../guide/warmup.ts";
 import { friendlyError } from "./errors.ts";
 import { esc, md, el } from "./md.ts";
@@ -110,7 +110,7 @@ export function workbench(o: BenchOptions): HTMLElement {
   // ---- left side tabs -------------------------------------------------------
 
   const labels: Record<Tab, string> = { story: "Story", learn: "Lesson", quiz: "Quick check", task: "Task" };
-  let tab: Tab = pr || data.drafts[c.id] !== undefined ? "task" : "story";
+  let tab: Tab = pr || hasLessonProgress(data, c.id) ? "task" : "story";
   function drawTabs() {
     const held = tabs.contains(document.activeElement) || body.contains(document.activeElement);
     tabs.innerHTML = "";
@@ -317,14 +317,15 @@ export function workbench(o: BenchOptions): HTMLElement {
   });
 
   const unsub = o.runner.onStatus((s) => {
-    status.firstElementChild!.textContent = s.message;
+    status.firstElementChild!.textContent = s.state === "error" ? "Retry on run" : s.message;
+    status.title = s.detail ?? s.message;
+    status.setAttribute("aria-label", s.message);
     status.classList.toggle("ready", s.state === "ready");
   });
   root.addEventListener("bench:destroy", () => {
     disposed = true;
     if (!stopBtn.hidden) o.runner.stop();
     unsub();
-    data.drafts[c.id] = editor.get();
     editor.view.destroy();
     store.changed();
     pr?.onClose?.();
@@ -506,7 +507,9 @@ export function workbench(o: BenchOptions): HTMLElement {
         showFeedback("retry", "Not quite yet", res.grade?.feedback || "Something doesn't match the task yet. Read the task again.");
       }
     } catch (err) {
-      if (!disposed) showFeedback("error", "Python couldn’t start", String(err));
+      if (!disposed) showFeedback("error", "Python couldn’t start", o.runner.status.state === "error"
+        ? "Press Check code again to retry. Your program is still here."
+        : err instanceof Error ? err.message : String(err));
     } finally {
       free();
       checkBtn.innerHTML = CHECK_LABEL;
@@ -518,7 +521,7 @@ export function workbench(o: BenchOptions): HTMLElement {
 
   show(tab);
   if (o.village && !pr) {
-    const leaveLesson = warmup({root,key:c.id,codex:o.openCodex,fresh:!o.solved && !Object.hasOwn(data.drafts,c.id)});
+    const leaveLesson = warmup({root,key:c.id,codex:o.openCodex,fresh:!o.solved && !hasLessonProgress(data,c.id)});
     root.addEventListener("bench:destroy",leaveLesson,{once:true});
   }
   if (plan && data.checked === c.id && data.drafts[c.id] !== undefined) passed(false, false);

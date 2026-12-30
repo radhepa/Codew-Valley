@@ -11,9 +11,9 @@ Desktop · Python 3.14 · <a href="CHANGELOG.md">Release notes</a></p>
 
 Your first line of Python marks out the Sleepy Serpent. The last building
 overlooks the rooftops of Offby. Along the way you can take a detour with a
-fox, duel seven teachers or find a bug that slipped past Pip. Finish the
-Observatory and Pip the Python will leave his stone, curl around your neck
-and come along on your walks.
+fox, duel [seven teachers](art/screens/order-cast.jpg) or find a bug that
+slipped past Pip. Finish the Observatory and [Pip the Python](art/screens/pip.jpg)
+will leave his stone, curl around your neck and come along on your walks.
 
 ## Where to start
 

@@ -35,8 +35,14 @@ export function renderBlocks(blocks: CodexBlock[], runner: PythonRunner, copy?: 
           const res = await runner.run(b.code, [], { timeoutMs: 4000 });
           const text = res.error ? `${res.output}${res.error.type}: ${res.error.message}` : res.output || "(nothing printed)";
           out.textContent = text.trimEnd();
+          out.removeAttribute("title");
           out.classList.toggle("err-out", Boolean(res.error));
           label.textContent = "Real output";
+        } catch (err) {
+          out.textContent = runner.status.state === "error" ? "Press “Try it” to reload Python." : err instanceof Error ? err.message : String(err);
+          out.title = runner.status.detail ?? "";
+          out.classList.add("err-out");
+          label.textContent = "Python couldn’t start";
         } finally {
           btn.innerHTML = TRY;
         }

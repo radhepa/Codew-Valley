@@ -7,6 +7,8 @@ export type PythonState = "loading" | "ready" | "restarting" | "error";
 export interface PythonStatus {
   state: PythonState;
   message: string;
+  /** Browser diagnostic, available on hover without crowding the lesson. */
+  detail?: string;
   pythonVersion?: string;
 }
 
@@ -50,7 +52,7 @@ export class PythonRunner {
   /** True when Stop can raise KeyboardInterrupt instead of restarting. */
   readonly canInterrupt: boolean;
 
-  private worker!: Worker;
+  private worker?: Worker;
   private readonly interrupt: Uint8Array | null;
   private active: ActiveRun | null = null;
   private busy = false;
@@ -78,14 +80,15 @@ export class PythonRunner {
   /** Retry after a failed load. */
   retry() {
     if (this.status.state !== "error") return;
-    this.worker.terminate();
+    this.worker?.terminate();
+    this.setStatus({ state: "loading", message: "Loading Python…" });
     this.spawn();
   }
 
   /** A new interpreter for each controlled check, including modules and files. */
   async freshEnvironment() {
     if (this.busy) throw new Error("A program is already running.");
-    this.worker.terminate();
+    this.worker?.terminate();
     this.setStatus({ state: "loading", message: "Preparing a clean Python environment…" });
     this.spawn();
     await this.whenReady();
@@ -96,6 +99,8 @@ export class PythonRunner {
     this.busy = true;
     this.stopBeforeStart = false;
     try {
+      // One failed download must not lock every lesson until the page reloads.
+      this.retry();
       await this.whenReady();
     } catch (e) {
       this.busy = false;
@@ -144,23 +149,39 @@ export class PythonRunner {
 
   // ---- internals -----------------------------------------------------------
 
+  private startError(detail: string) {
+    this.setStatus({ state: "error", message: "Python couldn’t start. Your next run will retry.", detail });
+  }
+
   private spawn() {
-    this.worker = new Worker(new URL("./worker.ts", import.meta.url), { type: "module" });
-    this.worker.onmessage = (e: MessageEvent<FromWorker>) => this.onMessage(e.data);
-    this.worker.onerror = (e) => {
+    let worker: Worker;
+    try {
+      worker = new Worker(new URL("./worker.ts", import.meta.url), { type: "module" });
+    } catch (err) {
+      this.worker = undefined;
+      this.startError(err instanceof Error ? err.message : String(err));
+      return;
+    }
+    this.worker = worker;
+    worker.onmessage = (e: MessageEvent<FromWorker>) => {
+      if (worker === this.worker) this.onMessage(e.data);
+    };
+    worker.onerror = (e) => {
       e.preventDefault();
-      this.setStatus({ state: "error", message: `Python could not start (${e.message || "worker error"}).` });
+      if (worker !== this.worker) return;
+      this.startError(e.message || "The Python worker failed.");
       const run = this.active;
       if (run) this.finish(run, {
         status: "crashed", error: { type: "RuntimeError", message: e.message || "The Python worker failed.", line: null, traceback: "" },
         output: "", prompts: [], inputsUsed: 0, ranOutOfInput: false, transcript: [], truncated: false, durationMs: performance.now() - run.started,
       });
     };
-    const indexURL = new URL(`${import.meta.env.BASE_URL}pyodide/`, location.href).href;
+    const indexURL = new URL(`${import.meta.env?.BASE_URL ?? "/"}pyodide/`, location.href).href;
     this.send({ type: "init", interruptBuffer: this.interrupt, indexURL });
   }
 
   private send(msg: ToWorker) {
+    if (!this.worker) throw new Error(this.status.message);
     this.worker.postMessage(msg);
   }
 
@@ -191,7 +212,7 @@ export class PythonRunner {
         this.setStatus({ state: "ready", message: `Python ${msg.pythonVersion} ready`, pythonVersion: msg.pythonVersion });
         break;
       case "load-error":
-        this.setStatus({ state: "error", message: `Python failed to load: ${msg.message}` });
+        this.startError(msg.message);
         break;
       case "stream":
         if (this.active?.id === msg.id) this.active.onStream?.(msg.kind, msg.text);
@@ -214,7 +235,7 @@ export class PythonRunner {
 
   /** Kill the worker, settle any active run, and boot a fresh Python. */
   private restart(run: ActiveRun | null, note?: string) {
-    this.worker.terminate();
+    this.worker?.terminate();
     this.setStatus({ state: "restarting", message: "Restarting Python…" });
     if (run) {
       const status: RunStatus =

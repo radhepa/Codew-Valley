@@ -398,7 +398,7 @@ export const DOCK: Template[] = [
           '`i = 0` and `while i < len(note):` walk a string; `note[i]` is the letter there. `note[i + 1:i + 2]` peeks at the next one and is just empty at the end (no IndexError). `found += letter` grows a string.',
           'At each letter that isn\'t a star: `if knots[i + 1:i + 2] == ___:` adds it to the word, `else:` counts a fake one. Then `i += 1`.',
         ],
-        needs: [WHILE, ["\\[\\s*i", "Walk the message with an index, like knots[i]."]],
+        needs: [WHILE, ["\\[\\s*[A-Za-z_]", "Walk the message with an index, like knots[i]."]],
         advice: "Two lines: the word in capitals, then the number of fake letters.",
         codex: ["walking-strings", "while"],
       };

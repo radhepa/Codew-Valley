@@ -158,6 +158,69 @@ test("construction is atomic and unrepeatable", () => {
   assert.equal(s.data.stone,0);
   assert.equal(s.data.checked,undefined);
 });
+test("closing one practice question keeps the drafts and hints of the others until the day ends", async () => {
+  globalThis.window = { setTimeout: () => 0 };
+  const { store } = await import("../src/state.ts");
+  const { clock } = await import("../src/life/clock.ts");
+  const { TEMPLATES } = await import("../src/life/review/templates/index.ts");
+  const { openQuestion, questionById } = await import("../src/life/review/pool.ts");
+  const d = clock.day;
+  const [daily,ripple,card] = ["day","ripple","card"].map(k => `review-${k}-${d}`);
+  store.data.drafts = { [daily]:"a", [ripple]:"b", [card]:"c", "review-day-0":"old", plan:"mine" };
+  store.data.hints = { [daily]:1, [ripple]:2, [card]:3, "review-day-0":1 };
+  let rune, solve, result;
+  const app = { openRune: (r,done) => { rune = r; solve = done; } };
+  const open = id => openQuestion(app,questionById(TEMPLATES[0].id,3),r => { result = r; },{id});
+  open(ripple);
+  rune.practice.onClose();
+  await new Promise(r => setTimeout(r,5));
+  assert.deepEqual(result,{id:ripple,solved:false,hints:2,fails:0});
+  assert.deepEqual(store.data.drafts,{[daily]:"a",[ripple]:"b",[card]:"c",plan:"mine"});
+  open(card);
+  solve();
+  assert.equal(result.solved,true);
+  assert.equal(result.hints,3);
+  assert.deepEqual(store.data.drafts,{[daily]:"a",[ripple]:"b",plan:"mine"});
+  assert.deepEqual(store.data.hints,{[daily]:1,[ripple]:2});
+});
+test("Python starts again on the next run after a failed download", async () => {
+  const workers = [];
+  let blocked = false;
+  globalThis.window = { setTimeout: () => 0 };
+  globalThis.location = { href:"http://localhost/" };
+  globalThis.Worker = class {
+    constructor() {
+      if (blocked) throw new Error("worker blocked");
+      workers.push(this);
+    }
+    postMessage(m) { this.last = m; }
+    terminate() { this.stopped = true; }
+  };
+  const { PythonRunner } = await import("../src/python/runner.ts");
+  const runner = new PythonRunner();
+  const first = runner.run("print(1)",[]);
+  workers[0].onmessage({data:{type:"load-error",message:"offline"}});
+  await assert.rejects(first,/retry/);
+  assert.equal(runner.status.detail,"offline");
+  assert.equal(runner.isRunning,false);
+  blocked = true;
+  await assert.rejects(runner.run("print(1)",[]),/retry/);
+  assert.equal(runner.status.detail,"worker blocked");
+  assert.equal(runner.isRunning,false);
+  assert.equal(runner.status.state,"error");
+  blocked = false;
+  const second = runner.run("print(1)",[]);
+  assert.equal(workers.length,2);
+  assert.ok(workers[0].stopped);
+  workers[0].onmessage({data:{type:"load-error",message:"stale message"}});
+  assert.equal(runner.status.state,"loading");
+  workers[1].onmessage({data:{type:"ready",version:"",pythonVersion:"3.14"}});
+  await Promise.resolve();
+  assert.equal(runner.status.detail,undefined);
+  assert.equal(workers[1].last.type,"run");
+  workers[1].onmessage({data:{type:"done",id:workers[1].last.id,result:{status:"ok"}}});
+  assert.equal((await second).status,"ok");
+});
 test("showcase never reads, saves or restores a village", async () => {
   globalThis.location = {search:"?showcase"};
   let touches = 0;
