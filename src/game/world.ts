@@ -576,6 +576,20 @@ export class World {
   buildStage(id: string, n: number) {
     if (this.room || this.hold) return;
     this.showStages(id, n);
+    this.target = this.pendingInteract = null;
+    this.waypoints = [];
+    // A remote plan can be read from the empty lot itself. Don't build over the founder.
+    const siteArea = SITES[id];
+    if (n === 1 && Math.abs(this.player.position.x - siteArea.pos.x - siteArea.area.x) < siteArea.area.hw &&
+        Math.abs(this.player.position.z - siteArea.pos.z - siteArea.area.z) < siteArea.area.hd) {
+      const p = this.walkGrid.near(doors[id]);
+      if (p) this.teleport(p.x, p.z);
+    }
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      sfx.build();
+      this.anim.play("celebrate");
+      return;
+    }
     const building = this.sites.get(id);
     const st = building?.stages[n - 1];
     if (!st || !building) return;
@@ -1021,6 +1035,26 @@ export class World {
 
   private inReach(t: Node | Npc | Spot) {
     return t.pos.distanceTo(this.player.position.clone().setY(0)) < t.radius + 1.5;
+  }
+
+  /** Walk a collision-aware route. Steering by hand cancels the trip. */
+  walkTo(point: { x: number; z: number }, interact?: Node | Npc | Spot) {
+    if (this.paused || this.hold || this.cinematic || this.room) return false;
+    const path = this.walkGrid.route(this.player.position, point);
+    if (!path) return false;
+    this.keys.clear();
+    this.waypoints = path.map(q => new THREE.Vector3(q.x, 0, q.z));
+    this.target = this.waypoints.shift() ?? this.playerPos;
+    this.pendingInteract = interact ?? null;
+    this.pursuit = new Pursuit();
+    return true;
+  }
+
+  seek(kind: Resource | "rune") {
+    const targets = kind === "rune" ? this.npcs.filter(t => t.id === kind)
+      : this.nodes.filter(n => n.kind === kind && n.hp > 0)
+        .sort((a,b) => a.pos.distanceToSquared(this.player.position) - b.pos.distanceToSquared(this.player.position));
+    return targets.some(t => this.walkTo(t.pos, t));
   }
 
   interact() {

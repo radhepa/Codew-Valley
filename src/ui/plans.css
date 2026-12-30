@@ -1,0 +1,18 @@
+/* Two small actions on the founder's sign. The rest of the sign stays click-through. */
+#ui .plan-actions { display: flex; flex-wrap: wrap; gap: 0 16px; align-items: center; margin: 4px 0 -5px; }
+#ui .plan-actions button { display: inline-flex; align-items: center; gap: 6px; pointer-events: auto; min-height: 34px; }
+#ui .plan-actions .sprite { height: 25px; width: 25px; }
+.plan-cost { margin: 0 0 12px; }
+.bench .feedback.good .btn { min-height: 40px; font-size: 1rem; }
+@media (max-width: 720px), (max-height: 540px) {
+  #ui .plan-actions { gap: 0 8px; }
+  #ui .plan-actions button { font-size: .94rem; }
+}
+@media (max-width: 420px) {
+  #ui .plan-actions .sprite { display: none; }
+  #ui .plan-actions button { font-size: .9rem; }
+}
+@media (max-height: 460px) {
+  #ui .quest { padding-block: 8px 4px; }
+  #ui .quest .progress, #ui .quest .eyebrow b { display: none; }
+}

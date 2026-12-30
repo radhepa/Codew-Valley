@@ -28,6 +28,8 @@ if (SHOWCASE) {
 // Python starts loading straight away (in its worker) while the world builds.
 const runner = new PythonRunner();
 const app = new App(runner);
+window.addEventListener("pagehide", () => store.save());
+document.addEventListener("visibilitychange", () => { if (document.hidden) store.save(); });
 
 const world = new World(document.getElementById("scene") as HTMLCanvasElement, {
   gain: (k, x, y) => app.gain(k, x, y),

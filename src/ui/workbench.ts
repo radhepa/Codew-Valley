@@ -22,6 +22,9 @@ export interface BenchOptions {
   openCodex(page: string): void;
   /** Called when the checks pass and the player chooses to build. */
   build(): void;
+  /** Construction plans can be checked anywhere, even with an empty pack. */
+  gather?(kind: "wood" | "stone"): void;
+  indoors?: boolean;
   /** A village rune (src/life) rather than a building part. */
   village?: boolean;
   /** For a village rune: already solved before. */
@@ -59,7 +62,8 @@ export function workbench(o: BenchOptions): HTMLElement {
         <div class="bench-tools">
           <span class="file">rune.py</span>
           <button class="btn line run" title="Run your program (Ctrl+Enter)">${icon("play")} Run</button>
-          <button class="btn rune check" title="Check your program against the rune stone">${icon("check")} Check &amp; build</button>
+          <button class="btn rune check" title="Check your program against the rune stone">${icon("check")} Check code</button>
+          <button class="btn red stop" hidden>Stop</button>
           <span class="spacer"></span>
           <span class="py-status status-dot" role="status" tabindex="0"><span></span></span>
           <button class="btn quiet reset" title="Put the starter code back" aria-label="Reset to the starter code">${icon("reset")}</button>
@@ -84,7 +88,11 @@ export function workbench(o: BenchOptions): HTMLElement {
   const checkBtn = root.querySelector<HTMLButtonElement>(".check")!;
   const status = root.querySelector<HTMLElement>(".py-status")!;
   root.querySelector(".close")!.addEventListener("click", o.close);
-  const CHECK_LABEL = `${icon("check")} ${pr ? "Check" : "Check &amp; build"}`;
+  const CHECK_LABEL = `${icon("check")} ${pr ? "Check" : "Check code"}`;
+  const stopBtn = root.querySelector<HTMLButtonElement>(".stop")!;
+  const plan = !pr && !o.village && !store.isDone(c.id);
+  let disposed = false;
+  stopBtn.onclick = () => o.runner.stop();
   if (pr) checkBtn.innerHTML = CHECK_LABEL;
 
   let pipImg = "";
@@ -197,7 +205,12 @@ export function workbench(o: BenchOptions): HTMLElement {
         box.append(el(`<details class="file-view"><summary><code>${esc(name)}</code><small>${text.split("\n").filter(Boolean).length} lines</small></summary><pre class="dark">${esc(text)}</pre></details>`));
       body.append(box);
     }
-    body.append(el(`<div class="aside">${icon("rune")}<span>Write your program in the editor. <b>Run</b> shows what it does; <b>${pr ? "Check" : "Check &amp; build"}</b> asks the rune stone when you think it's right.</span></div>`));
+    if (plan) {
+      const parts = (["wood", "stone"] as const).filter(k => c.cost[k]).map(k =>
+        `<span class="${data[k] < c.cost[k] ? "short" : ""}">${itemSprite(k === "wood" ? "log_pile" : "rock_large")}${data[k]} / ${c.cost[k]} ${k}</span>`);
+      body.append(el(`<div class="cost plan-cost">${parts.join("")}</div>`));
+    }
+    body.append(el(`<div class="aside">${icon("rune")}<span><b>Run</b> shows what your program does. <b>${pr ? "Check" : "Check code"}</b> tests it.${plan ? " You only spend materials when you build." : ""}</span></div>`));
     const h = el(`<div class="hints"><div class="label">Stuck?</div><div class="list"></div></div>`);
     const list = h.querySelector<HTMLElement>(".list")!;
     const drawHints = () => {
@@ -228,16 +241,14 @@ export function workbench(o: BenchOptions): HTMLElement {
 
   // ---- editor and running ---------------------------------------------------
 
-  let saveTimer = 0;
   const editor = createEditor(
     root.querySelector<HTMLElement>(".editor-wrap")!,
     data.drafts[c.id] ?? c.starter,
     (code) => {
-      clearTimeout(saveTimer);
-      saveTimer = window.setTimeout(() => {
-        data.drafts[c.id] = code;
-        store.changed();
-      }, 400);
+      data.drafts[c.id] = code;
+      if (data.checked === c.id) delete data.checked;
+      hideFeedback();
+      store.changed();
     },
     () => void run(),
   );
@@ -252,9 +263,11 @@ export function workbench(o: BenchOptions): HTMLElement {
     status.classList.toggle("ready", s.state === "ready");
   });
   root.addEventListener("bench:destroy", () => {
+    disposed = true;
+    if (!stopBtn.hidden) o.runner.stop();
     unsub();
-    clearTimeout(saveTimer);
     data.drafts[c.id] = editor.get();
+    editor.view.destroy();
     store.changed();
     pr?.onClose?.();
   });
@@ -285,6 +298,10 @@ export function workbench(o: BenchOptions): HTMLElement {
   }
   function explainResult(res: RunResult, code: string): boolean {
     editor.markError(null);
+    if (res.status === "interrupted") {
+      showFeedback("retry", "Stopped", "Your code is still here. Edit it or run again when you’re ready.");
+      return true;
+    }
     if (res.status === "timeout") {
       showFeedback("retry", "That took too long", "Your program didn't finish in time. Is something repeating forever? Press Run to see what it prints.");
       return true;
@@ -320,7 +337,12 @@ export function workbench(o: BenchOptions): HTMLElement {
   function busy() {
     const held = document.activeElement as HTMLElement | null;
     runBtn.disabled = checkBtn.disabled = true;
+    stopBtn.hidden = false;
+    runBtn.hidden = true;
     return () => {
+      stopBtn.hidden = true;
+      runBtn.hidden = false;
+      if (disposed) return;
       runBtn.disabled = checkBtn.disabled = false;
       if ((held === runBtn || held === checkBtn) && [held, document.body].includes(document.activeElement as HTMLElement)) held.focus();
     };
@@ -344,6 +366,7 @@ export function workbench(o: BenchOptions): HTMLElement {
           consoleEl.scrollTop = consoleEl.scrollHeight;
         },
       });
+      if (disposed || code !== editor.get()) return;
       writeConsole(res, live);
       sfx.ran();
       explainResult(res, code);
@@ -352,6 +375,32 @@ export function workbench(o: BenchOptions): HTMLElement {
     } finally {
       free();
     }
+  }
+
+  function passed(already: boolean, focus: boolean) {
+    const missing = (["wood", "stone"] as const).filter(k => data[k] < c.cost[k]);
+    const need = missing.map(k => `${c.cost[k] - data[k]} ${k}`).join(" and ");
+    let act = pr ? pr.action : o.village ? `${icon("rune")} Wake the rune` : `${icon("hammer")} Build the ${esc(c.part.toLowerCase())}`;
+    let detail = pr ? "Your program works, every way it was tried." : o.village ? "Your program works. The rune is ready to wake." : "Your program works. The valley is ready to build.";
+    let accept = o.build;
+    if (already) {
+      act = "Close";
+      detail = "Still correct. Nicely done.";
+      accept = o.close;
+    } else if (plan && o.indoors) {
+      detail = "Plan saved. Head outside and open the chapter sign to build.";
+      act = "Keep my plan";
+      accept = o.close;
+    } else if (plan && missing.length) {
+      detail = `Plan saved. Bring ${need} to build.`;
+      act = `Find ${missing[0]} ${icon("arrow")}`;
+      accept = () => o.gather?.(missing[0]);
+    }
+    const b = el<HTMLButtonElement>(`<button class="btn gold">${act}</button>`);
+    const checked = editor.get();
+    b.onclick = () => { if (!disposed && editor.get() === checked) accept(); };
+    showFeedback("good", focus ? "The rune stone glows!" : "Your code passed", detail, b);
+    if (focus) b.focus();
   }
 
   async function check() {
@@ -364,6 +413,7 @@ export function workbench(o: BenchOptions): HTMLElement {
     checkBtn.textContent = "Checking…";
     try {
       const res = await o.runner.run(code, [], { timeoutMs: 6000, tests: checksFor(c), files: c.files });
+      if (disposed || code !== editor.get()) return;
       writeConsole(res, "");
       if (explainResult(res, code)) {
         sfx.fail();
@@ -378,15 +428,18 @@ export function workbench(o: BenchOptions): HTMLElement {
           sfx.solved();
           celebrate();
         }
-        const act = pr ? pr.action : o.village ? `${icon("rune")} Wake the rune` : `${icon("hammer")} Build the ${esc(c.part.toLowerCase())}`;
-        const b = el<HTMLButtonElement>(`<button class="btn gold">${already ? "Close" : act}</button>`);
-        b.addEventListener("click", () => (already ? o.close() : o.build()));
-        showFeedback("good", "The rune stone glows!", already ? "Still correct. Nicely done." : pr ? "Your program works, every way it was tried." : o.village ? "Your program works. The rune is ready to wake." : "Your program works. The valley is ready to build.", b);
-        b.focus();
+        if (plan) {
+          data.checked = c.id;
+          store.changed();
+        }
+        passed(already, true);
       } else {
+        if (data.checked === c.id) { delete data.checked; store.changed(); }
         sfx.fail();
         showFeedback("retry", "Not quite yet", res.grade?.feedback || "Something doesn't match the task yet. Read the task again.");
       }
+    } catch (err) {
+      if (!disposed) showFeedback("error", "Python couldn’t start", String(err));
     } finally {
       free();
       checkBtn.innerHTML = CHECK_LABEL;
@@ -396,6 +449,7 @@ export function workbench(o: BenchOptions): HTMLElement {
   checkBtn.addEventListener("click", () => void check());
 
   show(tab);
-  if (tab === "task") setTimeout(() => editor.focus(), 50);
+  if (plan && data.checked === c.id && data.drafts[c.id] !== undefined) passed(false, false);
+  else if (tab === "task") setTimeout(() => { if (root.isConnected) editor.focus(); }, 50);
   return root;
 }

@@ -5,6 +5,7 @@ import { sfx } from "../game/audio.ts";
 import { el, esc } from "./md.ts";
 import { icon } from "./icons.ts";
 import { buildPanel } from "./sound-panel.ts";
+import { version } from "../../package.json";
 
 function controls() {
   const panel = el(`<div class="bindings"></div>`);
@@ -12,6 +13,7 @@ function controls() {
     ["W A S D", "Move · or click to walk"],
     ["Shift", "Run while moving"],
     ["E", "Talk, gather or interact"],
+    ["V", "Current Python lesson"],
     // the tools hanging on the rail: only the ones unlocked so far
     ...Array.from(document.querySelectorAll<HTMLElement>(".hud-buttons .icon-btn:not([hidden])"), (b) => [b.dataset.key!, b.dataset.name!]).filter(([k]) => k !== "M" && k !== "Esc"),
     ["M", "Mute sound"],
@@ -123,6 +125,7 @@ export function showTitle(ui: HTMLElement, world: World, runner: PythonRunner, c
     </div>
     <div class="title-foot">
       <span class="status status-dot" role="status"></span>
+      <span class="version">Codew Valley · ${version}</span>
       <span><kbd>↑</kbd> <kbd>↓</kbd> Select &nbsp; <kbd>Enter</kbd> Confirm</span>
     </div>
   </div>`);

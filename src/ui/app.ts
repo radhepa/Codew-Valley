@@ -30,6 +30,7 @@ import { villageChat } from "../life/cooking/pantry.ts";
 import { wrenOffer } from "../life/review/index.ts";
 import { item } from "../life/items.ts";
 import { markRune, runeSolved } from "../life/save.ts";
+import "./plans.css";
 
 const ICON: Record<Resource, string> = { wood: itemSprite("log_pile"), stone: itemSprite("rock_large") };
 const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"];
@@ -135,6 +136,13 @@ export class App {
     installUiSounds(this.ui);
     soundscape.attach(world);
     this.promptEl.addEventListener("click", () => world.interact());
+    this.questEl.addEventListener("click", e => {
+      if (world.paused || world.hold) return;
+      const action = (e.target as HTMLElement).closest("button")?.dataset.action;
+      if (action === "lesson") this.lesson();
+      if (action === "wood" || action === "stone") this.findSupply(action);
+    });
+    this.hotkeys.set("v", () => this.lesson());
     this.ui.append(this.questEl, res, buttons, this.promptEl);
     store.on(() => this.drawHud());
     this.drawHud();
@@ -146,7 +154,8 @@ export class App {
         if (!e.repeat) sfx.toggleMute();
         return;
       }
-      if ((e.target as HTMLElement).closest?.("input, textarea, .cm-editor")) return;
+      if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key !== "Escape" && (e.target as HTMLElement).closest?.("input, textarea, .cm-editor, [contenteditable=true]")) return;
       if (world.hold && !this.modal && !this.dialogEl) return;
       if (e.key === "Escape") {
         if (this.modal) this.closeModal();
@@ -161,6 +170,18 @@ export class App {
 
   // ---- HUD ------------------------------------------------------------------
 
+  private lesson() {
+    const c = this.nextChallenge();
+    if (c) this.openBench(c);
+    else this.openRune();
+  }
+
+  private findSupply(kind: Resource) {
+    this.closeModal();
+    if (this.world.indoors) this.toast("Head outside to gather supplies.");
+    else if (!this.world.seek(kind)) this.toast(`The ${kind === "wood" ? "grove" : "quarry"} needs a moment to grow back.`);
+  }
+
   private drawHud() {
     const d = store.data;
     for (const k of ["wood", "stone"] as Resource[]) this.resEls[k].querySelector(".v")!.textContent = String(d[k]);
@@ -170,22 +191,30 @@ export class App {
     const bar = this.building.challenges.map((c, i) => `<i class="${store.isDone(c.id) ? "on" : i === done ? "next" : ""}"></i>`).join("");
     let goal: string;
     let sub: string;
+    const sealed = next && d.checked === next.id;
+    const missing = next ? (["wood", "stone"] as const).filter(k => d[k] < next.cost[k]) : [];
+    let action = "Review runes";
     if (!next) {
-      goal = `${esc(this.building.name)} is open`;
-      sub = `${this.building.villager ? `Talk to ${this.building.villager.name}. ` : ""}More of the valley is coming soon.`;
-    } else if (!store.canAfford(next.cost)) {
-      const need: string[] = [];
-      if (d.wood < next.cost.wood) need.push(`${next.cost.wood - d.wood} more wood`);
-      if (d.stone < next.cost.stone) need.push(`${next.cost.stone - d.stone} more stone`);
-      goal = `Gather ${need.join(" and ")}`;
-      sub = `For the ${next.part.toLowerCase()}. Trees grow in the west grove, rocks in the east quarry. ${hint("Press <kbd>E</kbd> next to one.", "Tap one to gather.")}`;
+      goal = "Willowmere lives again";
+      sub = "Every roof stands. Revisit your programs or read Ysolde’s Chronicle.";
+    } else if (sealed) {
+      goal = missing.length ? `Gather ${missing.map(k => `${next.cost[k] - d[k]} ${k}`).join(" and ")}` : `Build the ${esc(next.part.toLowerCase())}`;
+      sub = missing.length ? `Your code passed. ${hint("Hold <kbd>E</kbd> to gather.", "Tap the tree or rock to gather.")}` : "Your code passed and the supplies are here.";
+      action = missing.length ? "View plan" : "Build now";
     } else {
-      goal = `Speak to the rune stone`;
-      sub = `“${esc(next.title)}” builds the ${esc(next.part.toLowerCase())}. The glowing stone stands beside Pip.`;
+      goal = esc(next.title);
+      sub = `${esc(next.topic)} · ${esc(next.part)}`;
+      action = d.drafts[next.id] !== undefined ? "Resume code" : "Start lesson";
     }
     const chapter = ROMAN[BUILDINGS.indexOf(this.building)] ?? "";
-    this.questEl.innerHTML = `<div class="eyebrow"><span>Chapter ${chapter} · ${esc(this.building.name)}</span><b>${done} / ${total}</b></div><div class="goal">${goal}</div><div class="sub">${sub}</div><div class="progress">${bar}</div>`;
+    const track = missing[0] ? `<button data-action="${missing[0]}" class="link">${ICON[missing[0]]} Find ${missing[0]}</button>` : "";
+    const markup = `<div class="eyebrow"><span>Chapter ${chapter} · ${esc(this.building.name)}</span><b>${done} / ${total}</b></div><div class="goal">${goal}</div><div class="sub">${sub}</div><div class="plan-actions"><button data-action="lesson" class="link">${hint("<kbd>V</kbd>", "")} ${action}</button>${track}</div><div class="progress">${bar}</div>`;
+    if (markup !== this.lastGoal) {
+      this.questEl.innerHTML = markup;
+      this.lastGoal = markup;
+    }
   }
+  private lastGoal = "";
 
   prompt(label: string | null, x: number, y: number) {
     if (!label || this.modal || this.dialogEl) {
@@ -199,8 +228,11 @@ export class App {
   }
 
   gain(kind: Resource, x: number, y: number) {
-    store.add(kind, 1);
-    const f = el(`<div class="float">+1 ${ICON[kind]}</div>`);
+    const next = this.nextChallenge();
+    const short = next && !store.canAfford(next.cost);
+    const yieldPerHit = this.finished(BUILDINGS[5]) ? 5 : this.finished(BUILDINGS[0]) ? 3 : 2;
+    store.add(kind, yieldPerHit);
+    const f = el(`<div class="float">+${yieldPerHit} ${ICON[kind]}</div>`);
     f.style.left = `calc(${x}px / var(--ui))`;
     f.style.top = `calc(${y}px / var(--ui))`;
     this.ui.append(f);
@@ -210,8 +242,7 @@ export class App {
     void r.offsetWidth;
     r.classList.add("bump");
     setTimeout(() => sfx.pickup(), 120);
-    const next = this.nextChallenge();
-    if (next && store.canAfford(next.cost) && store.data[kind] === next.cost[kind] && next.cost[kind] > 0) this.toast(`Enough materials for the ${next.part.toLowerCase()}! Head to the rune stone.`);
+    if (short && store.canAfford(next.cost)) this.toast(`Enough for the **${next.part.toLowerCase()}**! Open the chapter sign or visit the rune stone.`);
   }
 
   /** A heart toast when a friendship grows a heart. */
@@ -477,7 +508,6 @@ export class App {
       slot.append(card);
     } else {
       const d = store.data;
-      const can = store.canAfford(next.cost);
       const cost = (["wood", "stone"] as Resource[])
         .filter((k) => next.cost[k] > 0)
         .map((k) => `<span class="${d[k] < next.cost[k] ? "short" : ""}" title="You have ${d[k]} ${k}">${ICON[k]} ${next.cost[k]} ${k}${d[k] < next.cost[k] ? ` · you have ${d[k]}` : ""}</span>`)
@@ -487,7 +517,8 @@ export class App {
         <h3>${esc(next.title)}</h3>
         <div class="cost">${cost || "<span>No materials needed</span>"}</div>
       </div>`);
-      const btn = el<HTMLButtonElement>(`<button class="btn ${can ? "rune" : ""}" ${can ? "" : "disabled"}>${can ? `Begin ${icon("arrow")}` : "Gather materials first"}</button>`);
+      const caption = d.checked === next.id ? "View plan" : d.drafts[next.id] !== undefined ? "Resume" : "Begin";
+      const btn = el<HTMLButtonElement>(`<button class="btn rune">${caption} ${icon("arrow")}</button>`);
       btn.addEventListener("click", () => this.openBench(next));
       card.append(btn);
       slot.append(card);
@@ -508,20 +539,22 @@ export class App {
         close: () => this.closeModal(),
         openCodex: (p) => this.openCodex(p),
         build: () => void this.build(c, stage),
+        gather: kind => this.findSupply(kind),
+        indoors: !!this.world.indoors,
       }),
     );
   }
 
   private async build(c: Challenge, stage: number) {
     const b = this.buildingOf(c);
+    if (this.world.indoors || this.world.hold || this.nextChallenge() !== c || store.data.checked !== c.id || !store.complete(c.id, c.cost)) return;
     this.closeModal();
-    store.complete(c.id, c.cost);
     this.world.paused = true;
     this.world.buildStage(b.id, stage);
     music.sting(this.finished(b) ? "finish" : "stage");
     const gains = [befriend("pip", GAIN.pipPart)];
     if (b.villager) gains.push(befriend(b.villager.model, GAIN.part + (this.finished(b) ? GAIN.finished : 0)));
-    await new Promise((r) => setTimeout(r, 3300));
+    await new Promise((r) => setTimeout(r, matchMedia("(prefers-reduced-motion: reduce)").matches ? 380 : 3300));
     const lines: Line[] = [toLine(c.done)];
     for (const g of gains) if (g) lines.push(...g.milestones.map((text) => ({ who: g.person.name, text })));
     gains.forEach((g) => this.heartToast(g));
@@ -530,7 +563,8 @@ export class App {
       await this.syncVillagers(true);
       lines.push(...toLines(b.finale));
       const after = BUILDINGS[BUILDINGS.indexOf(b) + 1];
-      if (!after || !after.challenges.length) lines.push({ who: "Pip", text: "That's the end of this chapter. More of the valley is coming soon. Practise any part again at the rune stone." });
+      if (b.id === "tavern") lines.push({ who: "Bram", text: "I put a new edge on your tools. Three pieces a swing now. Mind your thumbs." });
+      if (b.id === "forge") lines.push({ who: "Ingrid", text: "Forged a steel axe and pick for you. Five pieces a swing. Try them." });
       await this.say(lines);
       if (b.villager?.arrives === "end") this.world.residents.introduce(b.id, 8);
       if (b.chronicle) await this.openChronicle(b);
@@ -745,8 +779,8 @@ export class App {
       { who: "Pip", text: "Oh! A visitor! Hello hello. Welcome to the valley. I'm **Pip**." },
       { who: "Pip", text: "This deed says the valley is yours now. It's a bit... empty. But it's full of possibility. And trees. Mostly trees." },
       { who: "Pip", text: "The valley's magic answers to the Old Tongue, **Python**. Speak it to the glowing rune stone and it builds things for you." },
-      { who: "Pip", text: "Let's start with a tavern. Every village needs a warm place. First, gather some wood: walk with **WASD** (or click or tap), and press **E** next to a tree (or tap it)." },
-      { who: "Pip", text: "When you have enough, come back to the rune stone. And don't worry: I'll teach you every word of Python you need. Everything's in the **Codex** (press **C**)." },
+      { who: "Pip", text: "Let’s build a tavern. Choose **Start lesson** on the chapter sign or come to my stone. The first spell takes just one line." },
+      { who: "Pip", text: "You can write the spell before you find the wood. Walk with **WASD** and gather with **E**, or tap where you want to go. I’ll keep your code safe." },
     ]);
     store.data.introSeen = true;
     meet("pip");

@@ -6,6 +6,8 @@ const SAVE_KEY = "pyvillage.save.v1";
 export const SHOWCASE = typeof location !== "undefined" && new URLSearchParams(location.search).has("showcase");
 
 export interface SaveData {
+  /** Only the current construction plan can be sealed. Editing it breaks the seal. */
+  checked?: string;
   wood: number;
   stone: number;
   /** Ids of solved challenges, in the order they were solved. */
@@ -111,11 +113,13 @@ class Store {
   }
 
   complete(id: string, cost: Cost) {
-    if (this.isDone(id)) return;
+    if (this.isDone(id) || !this.canAfford(cost)) return false;
     this.data.wood -= cost.wood;
     this.data.stone -= cost.stone;
     this.data.done.push(id);
+    delete this.data.checked;
     this.changed();
+    return true;
   }
 }
 
