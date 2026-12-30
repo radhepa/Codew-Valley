@@ -1,0 +1,93 @@
+/* Catch Me Out shares the same two surfaces and code editor as a village lesson. */
+.catch-game.bench { --w: 1230px; height: min(813px,calc(var(--vh) - 74px)); }
+.catch-game .modal-head .guide-cover { width: 79px; margin: -16px 0 -7px -11px; }
+.catch-game .bench-body { grid-template-columns: minmax(385px, .91fr) minmax(410px, 1.09fr); }
+.catch-game .bench-left { padding: 20px 25px; }
+.catch-game h3 { margin: 20px 0 2px; font-size: 1.7rem; }
+.catch-game h4 { margin: 18px 0 4px; font: 800 1.22rem/1.15 var(--display); }
+.catch-game p { font-size: 1.07rem; margin: 12px 0; line-height: 1.32; }
+.catch-game .say { grid-template-columns: 72px minmax(0,1fr); padding-top: 8px; padding-bottom: 18px; }
+.catch-game .say img { width:72px; height:72px; }
+.catch-game .say p { margin: 2px 0 0; }
+.catch-phases { display: flex; align-items: center; gap: 6px; border-bottom: 2px solid var(--plate-line); }
+.catch-phases button, .catch-clue .hint {
+  display: flex; align-items:center; justify-content:center; gap: 6px;
+  font-weight: 800; color: var(--ink-3); line-height: 1;
+}
+.catch-phases button { padding: 9px 10px 11px; font-size: 1.08rem; background: none; border:0; }
+.catch-phases button[aria-pressed="true"] { color: var(--rune-deep); box-shadow: 0 3px var(--door); }
+.catch-phases button:enabled:hover { color: var(--ember); }
+.catch-phases span { margin-left: auto; font-weight:800; color: var(--rune-deep); white-space:nowrap; }
+.catch-phases .ico { height: 18px; width: 18px; }
+.catch-rule { display: block; margin-top: 6px; line-height: 1.32; color: var(--ink-2); }
+.catch-game code, .catch-form input { font: .98rem/1.4 var(--mono); }
+.catch-form { display:flex; flex-wrap:wrap; align-items:center; gap: 10px; margin: 15px 0 12px; }
+.catch-form > div { flex: 1; display:flex; align-items: center; gap: 6px; min-width: 215px; }
+.catch-form input {
+  width: 100%; min-width: 70px; padding: 8px; background: var(--cream); color: var(--ink);
+  border: 2px solid #b0814a; box-shadow: inset 0 3px 5px #8a5a3226; border-radius: 5px;
+}
+.catch-form input:focus { outline: 3px solid #105c4a; outline-offset: 1px; }
+.catch-clue { margin: 18px 0 12px; }
+.catch-clue .hint { min-height:32px; color: var(--rune-deep); }
+.catch-clue p { padding: 10px 14px; background: #f1b74445; border-left: 4px solid #aa6727; }
+.catch-call { display:block; overflow-wrap:anywhere; font-weight: 800; color: var(--rune-deep); margin-top: 9px; }
+.catch-pay {
+  border-top: 1px solid var(--plate-line); display:flex; gap: 7px; align-items:center;
+  font-weight:800; color:var(--rune-deep); padding-top:12px; margin-top:20px;
+}
+.catch-pay .sprite { width: 34px; height:34px; }
+.catch-game.bench .bench-tools .file { display:block; color:var(--cream); }
+.catch-game .editor-wrap { min-height: 100px; }
+.catch-output {
+  flex: none; background: var(--code-bg-2); height: clamp(177px, calc(var(--vh)*.28), 246px);
+  min-height: 0; padding: 15px 20px; line-height:1.28; overflow:auto; overflow-wrap:anywhere;
+  color: var(--cream); font-size: 1.09rem;
+}
+.catch-output.good { background: #0a5545c9; }
+.catch-output.bad { background: #6d271fc9; }
+.catch-output .btn { display: flex; margin-top:12px; }
+.catch-output > small { display:block; margin-top: 6px; }
+.catch-label { color: var(--gold); font: 800 1.29rem/1.12 var(--display); margin-bottom: 7px; }
+.catch-pair { display:grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 9px 0 0; }
+.catch-pair > div { padding: 7px 12px; min-width: 0; background:#55331d0f; border-left: 3px solid #ac6747; }
+.catch-pair > div + div { border-color: #397660; }
+.catch-pair small { display:block; font-size:.94rem; font-weight:800; margin-bottom: 3px; }
+.catch-pair code { word-break: break-word; overflow-wrap:anywhere; white-space: pre-wrap; }
+.catch-output .catch-pair > div { background:#01171959; border-color:#e0934b; }
+.catch-output .catch-pair > div + div { border-color:var(--rune); }
+@media (max-height: 780px), (max-width: 1160px) {
+  .catch-game .bench-left { padding: 12px 20px; }
+  .catch-game h3 { font-size: 1.48rem; margin: 12px 0 0; }
+  .catch-game h4 { margin-top: 13px; }
+  .catch-game .say { padding-bottom: 12px; grid-template-columns: 59px minmax(0,1fr); }
+  .catch-game .say img { width:59px; height:59px; }
+  .catch-game p { font-size: 1.02rem; }
+  .catch-game .file { font-size:.92rem; }
+  .catch-phases button { padding-inline: 6px; }
+  .catch-pay { margin-top: 10px; padding-top: 8px; }
+  .catch-output { padding: 11px 16px; }
+  .catch-output .btn { margin-top:9px; }
+}
+@media (max-height: 670px) {
+  .catch-game.bench { margin-top: 24px; }
+  .catch-game .say { grid-template-columns: 52px minmax(0,1fr); gap: 10px; padding-block: 4px 8px; }
+  .catch-game .say img { width:52px; height:52px; }
+  .catch-game h3 { margin-top: 9px; font-size: 1.34rem; }
+  .catch-game h4 { margin-top: 8px; font-size: 1.12rem; }
+  .catch-game p { margin:8px 0; font-size: 1rem; line-height:1.23; }
+  .catch-game .catch-pay { padding-top:5px; margin-top:5px; }
+  .catch-game .catch-pay .sprite { width:26px; height:26px; }
+  .catch-game .catch-output { height: 192px; }
+  .catch-game .catch-output .btn { margin-top: 6px; }
+  .catch-game .catch-output > small { margin-top: 4px; font-size:.9rem; }
+  .catch-game .catch-phases > button { padding-block: 5px 7px; }
+  .catch-game .bench-tools .btn { padding-inline:2px; font-size:.96rem; }
+  .catch-game .bench-tools .file { white-space:nowrap; font-size:.82rem; }
+  .catch-pair > div { padding: 4px 9px; }
+  .catch-game .bench-left { padding-top: 9px; }
+}
+@media (max-width: 1060px) {
+  .catch-game.bench .bench-tools .file { font-size: .8rem; }
+  .catch-game.bench .bench-tools:has(.verify:not([hidden])) .file { display: none; }
+}

@@ -10,6 +10,7 @@ import { adventures, findRoute, pinned, register, skills, type Home, type Route,
 import "./guide.css";
 
 interface Options {
+  resume: boolean;
   start(t: Task): void;
   codex(page: string): void;
   notes(): void;
@@ -19,9 +20,11 @@ interface Options {
 const crests: Record<Home,string> = {
   village: itemSprite("rune_stone"), trails: FOX_SIGN, tower: ORDER_SIGN,
   repairs: itemSprite("signpost"), walks: itemSprite("ui_heart"),
+  catches: `<img class="guide-cover" src="${picture}" alt="">`,
 };
 const activity: Record<Home,string> = {
   village:"Village", trails:"Trail", tower:"Duel", repairs:"Letter", walks:"Walk",
+  catches:"Catch",
 };
 const mark = `<img src="${picture}" alt="" class="guide-cover">`;
 
@@ -56,7 +59,7 @@ export function guide(o: Options) {
   const reg = register(store.data);
   const total = adventures.reduce((n,r) => n+r.tasks.length,0);
   const solved = adventures.reduce((n,r) => n+reg.count(r),0);
-  let route = pinned(store.data) ?? last ?? adventures.find(r => reg.next(r)) ?? adventures[0];
+  let route = (o.resume ? last : undefined) ?? pinned(store.data) ?? last ?? adventures.find(r => reg.next(r)) ?? adventures[0];
   let tab = skills.includes(route) ? skills : adventures;
 
   const root = el(`<div class="sheet modal guide" role="dialog" aria-label="Pip’s Logbook">

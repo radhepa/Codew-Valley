@@ -49,6 +49,7 @@ import { restored } from "../wilds/journal.ts";
 import { ASHA } from "../content/people/orchard_keeper.ts";
 import { bookTab, guide, pin, trackedGoal } from "../guide/book.ts";
 import { parts, pinned, register, type Task } from "../guide/routes.ts";
+import { catchMeOut } from "../guide/catch-game.ts";
 
 const ICON: Record<Resource, string> = { wood: itemSprite("log_pile"), stone: itemSprite("rock_large") };
 const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"];
@@ -490,8 +491,9 @@ export class App {
     if (!this.dialogEl) this.world.paused = false;
   }
 
-  private openGuide() {
+  private openGuide(resume = false) {
     this.openModal(guide({
+      resume,
       close: () => this.closeModal(), start: t => this.startTask(t), codex: p => this.openCodex(p),
       notes: () => this.openDesk(false), workshop: () => this.openWilds("workshop"),
     }));
@@ -502,12 +504,21 @@ export class App {
     switch (t.home) {
       case "village": return this.openBench(parts[t.index]);
       case "repairs": return this.openDesk(true,t.index);
+      case "catches": return this.openCatch(t.index);
       case "tower": return this.openOrder(false,false,t.index);
       case "trails": return this.openWilds(t.index);
       case "walks":
         this.closeModal();
         if (!this.visitFirst(t.index)) this.toast("Head outside with Pip to start this walk.");
     }
+  }
+
+  private openCatch(index:number) {
+    this.openModal(catchMeOut({
+      runner:this.runner, index, close:()=>this.closeModal(), book:()=>this.openGuide(true),
+      codex:page=>this.openCodex(page), next:i=>this.openCatch(i),
+      friend:()=>this.heartToast(befriend("pip",GAIN.pipPart)),
+    }));
   }
 
   openDesk(letters?: boolean, letter?: number) {

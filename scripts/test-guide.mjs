@@ -7,6 +7,7 @@ import { newLedger, validLedger } from "../src/order/progress.ts";
 import { TRIALS } from "../src/order/syllabus.ts";
 import { PATHS } from "../src/wilds/paths.ts";
 import { LETTERS } from "../src/content/mending.ts";
+import { CATCHES, emptyLog } from "../src/guide/catches.ts";
 
 const tasks = adventures.flatMap(a => a.tasks);
 const all = () => {
@@ -14,6 +15,7 @@ const all = () => {
   d.life = {
     desk:{pages:[{title:"x",source:"",input:""}],active:0,letter:0,mode:"notes",mended:[]},
     order:newLedger(),runes:{solved:[]},
+    catches:emptyLog(),
     lanternwild:{current:0,solved:[],best:{},witnessed:[]},
   };
   return d;
@@ -26,6 +28,12 @@ function finish(d,t) {
     case "tower": d.life.order.wins.push(TRIALS[t.index].id); break;
     case "walks": d.life.runes.solved.push(t.key); break;
     case "repairs": d.life.desk.mended.push(LETTERS[t.index].id); break;
+    case "catches": {
+      const id = CATCHES[t.index].id;
+      d.life.catches.evidence[id]={value:"0",expected:"1",actual:"0",printed:"",caught:true};
+      d.life.catches.fixed.push(id);
+      break;
+    }
   }
 }
 
@@ -44,7 +52,11 @@ test("A new founder can open every page without acquiring any progress",()=>{
     assert.equal(reg.count(r),0);
     assert.ok(reg.ready(reg.focus(r).play),r.id);
     assert.equal(new Set(r.tasks).size,r.tasks.length);
-    if (skills.includes(r)) assert.ok(new Set(r.tasks.map(t=>t.home)).size>=2,r.id);
+    if (skills.includes(r)) {
+      assert.ok(new Set(r.tasks.map(t=>t.home)).size>=2,r.id);
+      assert.ok(reg.next(r),r.id);
+      assert.equal(r.tasks.filter(t=>t.home==="catches").length,1);
+    }
   }
   assert.equal(JSON.stringify(d),before);
 });
@@ -97,6 +109,8 @@ test("A saved draft takes precedence, respects unlocks, and keeps its credits ac
   finish(d,task);
   assert.equal(register(d).count(findRoute("clock")),1);
   assert.equal(register(d).count(findRoute("repairs")),1);
+  assert.equal(register(d).focus(pinned(d)).play.key,"catch-clock");
+  finish(d,register(d).focus(pinned(d)).play);
   assert.equal(register(d).focus(pinned(d)).play.key,"tower-first-drop");
   d.life.logbook.pin="retired";
   assert.equal(pinned(d),undefined);

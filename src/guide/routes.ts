@@ -6,8 +6,9 @@ import { TRIALS } from "../order/syllabus.ts";
 import { canStudy, newLedger, recommend, trialKey, type Ledger } from "../order/progress.ts";
 import { PATHS, available, isGate, PER_REGION, regionOf } from "../wilds/paths.ts";
 import type { SaveData } from "../state.ts";
+import { CATCHES, type CatchLog, catchKey } from "./catches.ts";
 
-export type Home = "village" | "trails" | "tower" | "repairs" | "walks";
+export type Home = "village" | "trails" | "tower" | "repairs" | "walks" | "catches";
 export interface Task {
   home: Home;
   /** Index in the source activity, never an index in the selected practice list. */
@@ -27,6 +28,10 @@ export interface Route {
 
 export const parts = BUILDINGS.flatMap(b => b.challenges);
 const steps: Record<Home,Task[]> = {
+  catches: CATCHES.map((c,i) => ({
+    home: "catches", index:i, key:catchKey(c), title:c.name,
+    place:"Pip", topic:c.topic, page:c.page,
+  })),
   village: BUILDINGS.flatMap(b => b.challenges.map(c => ({
     home: "village" as const, index: parts.indexOf(c), key: c.id, title: c.title,
     place: b.name, topic: c.topic, page: c.codex[0],
@@ -57,6 +62,7 @@ export const adventures = [
   chapter("trails", "The Lanternwild", "Wick can smell a path in the dark. He just needs your instructions to follow it. Try the same code on different islands."),
   chapter("tower", "Order of the Venom", "I can tell what Fig is about to cast. Watch her hands. Write a function that can pick a reply for every turn."),
   chapter("repairs", "Repair letters", "Something’s gone wrong in Offby. Read the letter, try the code, then look for an input that spoils the answer."),
+  chapter("catches", "Catch Me Out", "I’ve written some Python. I’m absolutely certain it works. Almost. Can you find one example that proves me wrong?"),
   chapter("walks", "Pip’s Firsts", "Once we’ve built the Observatory, take me for a walk. I’ve seen six little lights from my stone. I wonder what they are."),
 ];
 
@@ -67,6 +73,8 @@ function path(id: string, title: string, note: string, ...keys: string[]): Route
     if (!item) throw new Error(`Unknown practice task ${key}`);
     return item;
   });
+  const probe = byKey.get("catch-" + id);
+  if (probe) tasks.splice(1,0,probe);
   return {id, title, note, tasks};
 }
 
@@ -119,6 +127,7 @@ export function register(data: SaveData) {
   const trails = wild?.solved ?? [];
   const order = (data.life.order as Ledger | undefined) ?? newLedger();
   const desk = data.life.desk as {letter:number; mended:string[]} | undefined;
+  const catches = data.life.catches as CatchLog | undefined;
   const runes = (data.life.runes as {solved:string[]} | undefined)?.solved ?? [];
   const built = new Set(data.done);
   const building = steps.village.find(t => !built.has(t.key));
@@ -129,6 +138,7 @@ export function register(data: SaveData) {
       case "tower": return order.wins.includes(TRIALS[t.index].id);
       case "repairs": return desk?.mended.includes(LETTERS[t.index].id) ?? false;
       case "walks": return runes.includes(t.key);
+      case "catches": return catches?.fixed.includes(CATCHES[t.index].id) ?? false;
     }
   }
   function open(t: Task) {
@@ -137,13 +147,15 @@ export function register(data: SaveData) {
       case "trails": return available(t.index,trails);
       case "tower": return canStudy(order,t.index);
       case "walks": return !building;
+      case "catches":
       case "repairs": return true;
     }
   }
   const count = (r: Route) => r.tasks.filter(done).length;
-  const draft = (t: Task) => !done(t) && Object.hasOwn(data.drafts,t.key);
+  const draft = (t: Task) => !done(t) && (Object.hasOwn(data.drafts,t.key) ||
+    (t.home === "catches" && !!catches?.evidence[CATCHES[t.index].id]));
   const ready = (t: Task) => !done(t) && open(t);
-  const resume = [steps.trails[wild?.current ?? 0],steps.tower[order.current],steps.repairs[desk?.letter ?? 0]]
+  const resume = [steps.trails[wild?.current ?? 0],steps.tower[order.current],steps.repairs[desk?.letter ?? 0],steps.catches[catches?.current ?? 0]]
     .filter(t => t && ready(t) && draft(t));
 
   function next(r: Route): Task | undefined {
@@ -157,7 +169,10 @@ export function register(data: SaveData) {
   function gate(t: Task): {reason:string; lead:Task} | undefined {
     if (open(t)) return;
     switch(t.home) {
-      case "village": return building && {reason:`Build the earlier parts of ${t.place.replace(/^The /,"the ")} first.`, lead:building};
+      case "village": return building && {
+        reason: t.place === building.place ? "Build the earlier parts first." : `Reach the ${t.place.replace(/^The /,"")} chapter first.`,
+        lead:building,
+      };
       case "walks": return building && {reason:"Finish the Observatory to travel with Pip.", lead:building};
       case "tower": {
         const m = masterOf(t.index);

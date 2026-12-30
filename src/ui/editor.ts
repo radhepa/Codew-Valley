@@ -61,7 +61,7 @@ export interface CodeEditor {
   focus(): void;
 }
 
-export function createEditor(parent: HTMLElement, doc: string, onChange: (code: string) => void, onRun: () => void, wrap = false): CodeEditor {
+export function createEditor(parent: HTMLElement, doc: string, onChange: (code: string) => void, onRun: () => void, wrap = false, readOnly = false): CodeEditor {
   const setStep = StateEffect.define<number | null>();
   const steps = StateField.define<DecorationSet>({
     create: () => Decoration.none,
@@ -83,6 +83,7 @@ export function createEditor(parent: HTMLElement, doc: string, onChange: (code: 
       doc,
       extensions: [
         lineNumbers(),
+        readOnly ? [EditorState.readOnly.of(true), EditorView.editable.of(false)] : [],
         wrap ? EditorView.lineWrapping : [],
         highlightActiveLine(),
         history(),
@@ -99,7 +100,7 @@ export function createEditor(parent: HTMLElement, doc: string, onChange: (code: 
           if (u.docChanged) onChange(u.state.doc.toString());
           if (u.docChanged || u.geometryChanged) edge(u.view);
         }),
-        EditorView.contentAttributes.of({ "aria-label": "Python code editor", spellcheck: "false", autocorrect: "off", autocapitalize: "off" }),
+        EditorView.contentAttributes.of({ "aria-label": readOnly ? "Python source, read only" : "Python code editor", spellcheck: "false", autocorrect: "off", autocapitalize: "off" }),
       ],
     }),
   });

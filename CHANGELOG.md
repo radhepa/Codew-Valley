@@ -2,6 +2,13 @@
 
 The first number changes for an expansion that changes how you play. The second changes for an individual mechanic or smaller update. The third changes for fixes and content patches. Save format versions are independent of game releases.
 
+## 3.2.0 · Catch Me Out
+
+- Every skill in Pip’s Logbook now has a puzzle you can play from day one. Open **N → By skill** or choose **Catch Me Out** for all 17.
+- Challenge one of Pip’s claims with a Python value. Compare the return value with the promised result, then edit his function and test the repair against your own example and fresh cases.
+- Trace the function with your example, step through its local variables and see the difference between printing an answer and returning it. Counterexamples and drafts travel with your save.
+- The first fix on each card earns three wood, three stone and friendship with Pip. All six adventures now contribute to a single total of 251 Python tasks.
+
 ## 3.1.0 · Pip’s Logbook
 
 - Press **N** or open the little book hanging from the village sign. Follow five adventures or pick one of 17 practice routes, from first instructions to search and recursion.
