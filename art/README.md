@@ -12,29 +12,34 @@ by the vertex colours, then applies daylight, weather and shadows.
 
 ## Order of the Venom
 
-The supplied draft scenes keep their file and bone names for compatibility. The
+The supplied draft scenes keep their file names for compatibility. The
 seven teachers, in floor order, are Fig (`briar`), Tonko (`flint`), Kite (`kite`),
 Skim (`maris`), Io (`nix`), Docket (`orrin`) and Noon (`solenne`).
 Their finished Blender files live in `blend/` and contain their own packed
-textures. These can be opened on their own. To repeat the fitting and painting
-steps from the unmodified source archive, run this from the project root.
+textures. You can open any of them on its own.
+
+![The seven teachers beside the player, baker and miller in the game's portrait renderer](screens/order-cast.jpg)
+
+To rebuild the set from the project root, first paint the atlases with Python,
+then export in Blender.
 
 ```sh
+python art/scripts/order_paint.py
 blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P art/scripts/order_refit.py -- /path/to/Order-of-the-Venom-Blender.zip
 npm run test:models
 ```
 
-Append one or more model keys to rebuild a subset. For a first look, add
-`--review` after the archive name. Review writes GLBs under `art/logs/venom/review/`
-and updates the corresponding PNGs without overwriting the finished scenes.
-The refit preserves the draft skeletons, fits the seams to the original skin
-weights and uses a separate set of meshes for the tower's distant view.
+Append one or more model keys such as `briar` or `nix` to rebuild a subset.
+Use `--review` after the archive name for GLBs under `art/logs/wizards/review/`
+without overwriting the finished scenes. The tower and its distant view
+use the two original tower scenes from the archive.
 
-The order paint script unrolls the robes, sleeves, mantles and crowns. Hair,
-leather and smaller carved pieces have separate swatches. An expression sheet
-is 512 × 640. Its top left corner is the face, with the gaze layers, blink strip
-and a clean patch for speech along the bottom edge. Keep the distinct
-`eye_dark` material so the expressions work in the game.
+`order_cast.py` builds each teacher using the same mesh and skeleton tools
+as the villagers. `order_tailor.py` provides shared garment and prop geometry.
+`order_paint.py` defines the proportions, eye placements, face details and
+cloth patterns. It registers them with the village atlas painter. Keep the
+material islands and nearest sampling intact when exporting. The expression
+rig uses the brow positions, blink strip and mouth placements in those sheets.
 
 ## Layout
 

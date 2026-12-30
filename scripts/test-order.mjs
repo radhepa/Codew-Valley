@@ -102,6 +102,9 @@ let played=0;
 for (const [i,t] of TRIALS.entries()){
   assert.ok(codexById.has(t.page),t.page);
   assert.equal(t.hints.length,3);
+  // The starter must fit beside the arena at 1280×720 with line numbers.
+  // Learners can still scroll horizontally in their own longer programs.
+  assert.ok(t.starter.split("\n").every(line=>line.length<=40),"wide starter in "+t.id);
   const bouts=boutsFor(i);
   assert.deepEqual(bouts,boutsFor(i));
   const first=run(t.starter,bouts);

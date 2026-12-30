@@ -31,5 +31,21 @@ export default defineConfig({
   // Pyodide loads its runtime files (copied to public/pyodide) at run time.
   optimizeDeps: { exclude: ["pyodide"] },
   worker: { format: "es" },
-  build: { target: "es2022", chunkSizeWarningLimit: 2000 },
+  build: {
+    target: "es2022",
+    chunkSizeWarningLimit: 2000,
+    // A new challenge or dialogue can ship without invalidating the browser's
+    // cached renderer and editor. These three groups have no game-state imports.
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            { name: "renderer", test: /node_modules[\\/]three[\\/]/ },
+            { name: "editor", test: /node_modules[\\/](@codemirror|@lezer|codemirror|crelt|style-mod|w3c-keyname)[\\/]/ },
+            { name: "course", test: /src[\\/]content[\\/]/ },
+          ],
+        },
+      },
+    },
+  },
 });

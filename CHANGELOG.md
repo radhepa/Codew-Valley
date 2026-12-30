@@ -2,6 +2,13 @@
 
 The first number changes for an expansion that changes how you play. The second changes for an individual mechanic or smaller update. The third changes for fixes and content patches. Save format versions are independent of game releases.
 
+## 3.3.1 · Faces of the Order
+
+- Fig, Tonko, Kite, Skim, Io, Docket and Noon now use the same character construction, skeleton and expression system as Offby’s residents. Each teacher has a distinct face, silhouette, prop and set of pixel-painted clothes.
+- Teachers gesture with their free hand so their props stay clear of their faces. The duel editor keeps indentation visible beside each line number. All 21 starter programs fit at 1280×720 and longer expressions scroll sideways.
+- When a model fails to load, requests for the same model share a brief cooldown. Later visits can bring back the missing model without restarting the game.
+- The packaged game keeps the course, editor and renderer in separate files so ordinary content updates can reuse the other files in the browser cache.
+
 ## 3.3.0 · One Idea at a Time
 
 - Every village lesson after the first links back to an earlier one. Miss a quick check and you can trace the example line by line, then try again with your own draft still in place.

@@ -11,7 +11,7 @@ import type { Turn } from "./rules.ts";
 
 const {sin,cos,PI,min,max}=Math;
 const {smoothstep}=T.MathUtils;
-const heights=[1.63,1.75,1.92,1.81,1.67,1.97,2.17];
+const heights=[1.62,1.6,1.75,1.73,1.59,1.9,2.04];
 const memories=["surprised","suspicious","thinking","bashful","sad","worried","content"] as const;
 type Actor={model:T.Object3D;anim:Animator;grip:T.Object3D;shade:T.Mesh};
 type Mode="hall"|"duel"|"story"|"ending";

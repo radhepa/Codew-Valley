@@ -26,13 +26,13 @@ const faces: Record<string, Features> = {
   captain:        { rest: "stern",    lip: 88,  brow: 1366, count: 112 },
   lord_vane:      { rest: "smug",     lip: 116, brow: 1410, count: 144 },
   orchard_keeper: { rest: "happy",    lip: 101, brow: 1259, count: 144 },
-  wizard_briar:   { rest: "happy",    lip: 102, brow: 1232, count: 96 },
-  wizard_flint:   { rest: "neutral",  lip: 106, brow: 1347, count: 96 },
-  wizard_kite:    { rest: "smug",     lip: 107, brow: 1377, count: 96 },
-  wizard_maris:   { rest: "content",  lip: 107, brow: 1317, count: 96 },
-  wizard_nix:     { rest: "thinking", lip: 99,  brow: 1197, count: 96 },
-  wizard_orrin:   { rest: "thinking", lip: 110, brow: 1406, count: 96 },
-  wizard_solenne: { rest: "neutral",  lip: 111, brow: 1468, count: 96 },
+  wizard_briar:   { rest: "happy",    lip: 102, brow: 1202, count: 144 },
+  wizard_flint:   { rest: "neutral",  lip: 110, brow: 1207, count: 144 },
+  wizard_kite:    { rest: "smug",     lip: 112, brow: 1388, count: 144 },
+  wizard_maris:   { rest: "content",  lip: 108, brow: 1287, count: 144 },
+  wizard_nix:     { rest: "thinking", lip: 100, brow: 1152, count: 144 },
+  wizard_orrin:   { rest: "thinking", lip: 113, brow: 1422, count: 144 },
+  wizard_solenne: { rest: "neutral",  lip: 111, brow: 1510, count: 144 },
 };
 
 export function expression(id: string, text: string): Mood {

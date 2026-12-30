@@ -101,10 +101,10 @@ const rests: Record<string, Partial<Record<"l" | "r", ArmPose>>> = {
   player:     { l: [319, 721, -20, 212, 641, 163, .2, -.33, -.4] },
   wizard_briar:   { l: [232, 669, 61, 145, 686, 203, .18, -.28, .2] },
   wizard_flint:   { l: [336, 707, -16, 199, 644, 147, .22, -.33, -.27] },
-  wizard_kite:    { l: [299, 743, -109, 197, 628, -61, .13, .11, -.16] },
+  wizard_kite:    { l: [300, 748, -20, 200, 668, 150, .2, -.33, -.4] },
   wizard_maris:   { l: [224, 731, 71, 28, 799, 237, -.24, -.33, .1] },
   wizard_nix:     { l: [249, 685, 42, 64, 670, 162, .14, -.08, .24] },
-  wizard_orrin:   { l: [269, 786, 92, 105, 936, 219, .22, -.45, .19] },
+  wizard_orrin:   { l: [262, 800, 60, 88, 826, 205, .22, -.45, .19] },
   wizard_solenne: { l: [240, 742, 61, 49, 720, 249, .23, -.55, .09] },
   innkeeper:  { r: [-382, 748, 45, -178, 670, 294, .22, .24, .25] },
   miller:     { l: [212, 740, 77, 33, 757, 240, .3, -.15, .22] },
@@ -884,12 +884,6 @@ export class HumanRig {
     const tail = free * max(0, drop - .2 * size) * (.13 * smoothstep(boot, .1, .68)
       + .55 * across * smoothstep(-knee, .08, .62) + .4 * crossing);
     l.trail.offset(this.swish.x * size + flare, drop * (1 - cos(back)) * (1 - .26 * free), -drop * sin(back) - tail);
-    // The Order's embroidered panels are already flared in the bind pose.
-    // Let the heel lift the fabric without stretching the inlaid border.
-    if (this.id.startsWith("wizard_")) {
-      l.hem.object.position.lerp(l.hem.origin, .31);
-      l.trail.object.position.lerp(l.trail.origin, .25);
-    }
   }
 }
 

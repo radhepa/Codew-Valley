@@ -85,7 +85,9 @@ export function duel({i,root,arena,runner,codex,advance}:Options) {
   const toggles=Array.from(paper.querySelectorAll<HTMLButtonElement>("[data-bout]"));
   const go=btn(".order-continue"),run=btn(".order-run"),start=btn(".order-play");
   const prev=btn(".order-prev"),step=btn(".order-step");
-  const editor=createEditor(find(".order-editor"),store.data.drafts[key]??trial.starter,edit,execute,true);
+  // Match the Workbench. Keep the first token on its numbered line, even
+  // when a deeply indented expression is wider than the editor.
+  const editor=createEditor(find(".order-editor"),store.data.drafts[key]??trial.starter,edit,execute);
   const battle=()=>bouts[bout],history=()=>fights[bout]?.turns??[];
   function message(title:string,body:string,tone=""){
     report.className="order-report "+tone;

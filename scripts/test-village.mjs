@@ -4,7 +4,9 @@ import { existsSync } from "node:fs";
 import { Group, Scene, Vector3 } from "three";
 import { cast, ids, readRoom, timeAt, village, villageSolids } from "./village-sim.mjs";
 import { installRodLesson } from "../src/life/fishing/lesson.ts";
-import { characterModel } from "../src/game/models.ts";
+import { characterModel, realModels } from "../src/game/models.ts";
+import { Animator } from "../src/game/anim.ts";
+import { COUNCIL, masterModel } from "../src/order/council.ts";
 import { steer } from "../src/game/rig.ts";
 import { DAY_S, weatherState } from "../src/game/weather-state.ts";
 import { BUILDINGS } from "../src/content/index.ts";
@@ -158,6 +160,27 @@ for (const id of ["placeholder", ...ids]) {
   });
 }
 
+test("the Order gestures with the free hand while holding a staff or book", () => {
+  for (const [i, teacher] of COUNCIL.entries()) {
+    const actor = new Group();
+    const left = new Group(), right = new Group();
+    left.name = "arm_l";
+    right.name = "arm_r";
+    actor.add(left, right);
+    const anim = new Animator(actor, masterModel(i));
+    // Still portraits settle on a conversational gesture. Check each possible
+    // pose as well as the first line of speech, so a random one cannot regress.
+    for (const gesture of [...anim.moves.says, ...anim.moves.hears]) {
+      const pose = gesture.pose(anim.build.wave);
+      assert(!pose.hand_r, teacher.name);
+      assert(Math.abs(pose.arm_r?.[0] ?? 0) * anim.build.gain.arm_r < .25, teacher.name);
+    }
+    anim.speak("happy", 0, false);
+    for (let n = 0; n < 18; n++) anim.update(.033);
+    assert(Math.abs(left.rotation.x) > .55, teacher.name);
+    assert(Math.abs(right.rotation.x) < .25, teacher.name);
+  }
+});
 
 test("a rejected character download still supplies an animated stand-in on resume", async t => {
   const fetch = t.mock.method(globalThis, "fetch", async () => { throw Error("offline"); });
@@ -167,6 +190,33 @@ test("a rejected character download still supplies an animated stand-in on resum
   assert.equal(fetch.mock.callCount(), 1);
   assert.notEqual(first, second);
   for (const obj of [first,second]) assert(obj.getObjectByName("head") && obj.getObjectByName("leg_l"));
+});
+
+test("a later visit retries an offline model once and keeps the recovered scene", async t => {
+  let now = Date.now();
+  t.mock.method(Date, "now", () => now);
+  t.mock.method(console, "warn", () => {});
+  // A minimal, textureless GLB can be decoded without a browser or GPU.
+  const json = JSON.stringify({asset:{version:"2.0"},scene:0,scenes:[{nodes:[0]}],nodes:[{name:"restored"}]});
+  const chunk = Buffer.from(json.padEnd(Math.ceil(json.length/4)*4));
+  const header = Buffer.alloc(20);
+  [0x46546c67,2,20+chunk.length,chunk.length,0x4e4f534a].forEach((n,i)=>header.writeUInt32LE(n,4*i));
+  let count = 0;
+  t.mock.method(globalThis, "fetch", async () => {
+    if (++count === 1) throw Error("offline");
+    return new Response(Buffer.concat([header,chunk]));
+  });
+  const id = "test_recovery";
+  assert.ok((await characterModel(id)).getObjectByName("head"));
+  assert.ok(!realModels.has(id));
+  now += 20_000;
+  const pair = await Promise.all([characterModel(id),characterModel(id)]);
+  assert.notEqual(...pair);
+  for (const scene of pair) assert.ok(scene.getObjectByName("restored"));
+  assert.ok(realModels.has(id));
+  now += 20_000;
+  assert.ok((await characterModel(id)).getObjectByName("restored"));
+  assert.equal(count,2);
 });
 
 test("a click on Daria from the empty mill plot works until construction begins", () => {

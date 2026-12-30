@@ -1,10 +1,13 @@
-"""Refit the supplied Order models in Blender background mode, preserving the rigs.
+"""Build the Order in Blender background mode: seven teachers from order_cast.py, and the spire from its supplied draft.
 
+python art/scripts/order_paint.py
 blender -b --factory-startup --disable-autoexec --python-exit-code 1 \
     -P art/scripts/order_refit.py -- path/to/Order-of-the-Venom-Blender.zip
-An optional list of short names after the archive limits the rebuild.
+An optional list of short names after the archive limits the rebuild. The archive is only read for the spire.
+--review writes the models to art/logs/wizards/review and leaves the game alone.
 """
 from pathlib import Path
+from types import SimpleNamespace
 import bpy
 import sys
 import tempfile
@@ -54,7 +57,7 @@ def export(name):
             assert all(v.groups for v in o.data.vertices), o.name
         o.data.update()
     bpy.context.view_layer.update()
-    dest = ART/"logs"/"venom"/"review" if review else ART.parent/"public"/"models"
+    dest = ART/"logs"/"wizards"/"review" if review else ART.parent/"public"/"models"
     dest.mkdir(parents=True, exist_ok=True)
     bpy.ops.export_scene.gltf(filepath=str(dest/(name+".glb")),
         export_format="GLB", export_vertex_color="ACTIVE", export_yup=True,
@@ -81,19 +84,20 @@ def export(name):
 
 def rebuild(root, names):
     for key in names:
-        assert key in ORDER, key
         name = "wizard_" + key
-        source = root/(name + ".blend")
-        if source.resolve() == (ART/"blend"/source.name).resolve():
-            raise ValueError("Choose the unmodified drafts as the source.")
-        bpy.ops.wm.open_mainfile(filepath=str(source), load_ui=False, use_scripts=False)
-        bpy.data.use_autopack = False
         if key.startswith("tower"):
+            source = root/(name + ".blend")
+            if source.resolve() == (ART/"blend"/source.name).resolve():
+                raise ValueError("Choose the unmodified drafts as the source.")
+            bpy.ops.wm.open_mainfile(filepath=str(source), load_ui=False, use_scripts=False)
+            bpy.data.use_autopack = False
             from order_spire import restore_tower
             restore_tower(key.endswith("_far"))
         else:
-            from order_tailor import Tailor
-            Tailor(key).refit()
+            from order_cast import build
+            from valley_mesh import assemble
+            bpy.ops.wm.read_factory_settings(use_empty=True)
+            assemble(SimpleNamespace(id=name), build(key), True)
         export(name)
 
 
@@ -104,11 +108,15 @@ if __name__ == "__main__":
     src = Path(args[0]).resolve()
     review = "--review" in args
     selected = [key for key in args[1:] if key!="--review"] or ORDER
-    if src.is_dir():
+    unknown = set(selected) - set(ORDER)
+    if unknown:
+        raise SystemExit("Unknown: " + ", ".join(sorted(unknown)))
+    towers = [key for key in selected if key.startswith("tower")]
+    if src.is_dir() or not towers:
         rebuild(src, selected)
     else:
         with tempfile.TemporaryDirectory() as temp, zipfile.ZipFile(src) as z:
-            for key in ORDER:
+            for key in towers:
                 f = "wizard_" + key + ".blend"
                 (Path(temp)/f).write_bytes(z.read("art/blend/" + f))
             rebuild(Path(temp), selected)

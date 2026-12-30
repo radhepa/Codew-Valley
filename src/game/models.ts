@@ -8,6 +8,27 @@ import { PLACEHOLDERS } from "./placeholders.ts";
 
 const loader = new GLTFLoader();
 const cache = new Map<string, Promise<THREE.Object3D | null>>();
+const retryAt = new Map<string, number>();
+
+// Share both the pending request and a short-lived failure. Several portraits
+// and actors can ask for the same asset as a save resumes. A later visit is a
+// chance to recover, without making every stand-in immediately retry.
+function load(name: string) {
+  if (Date.now() >= (retryAt.get(name) ?? Infinity)) {
+    retryAt.delete(name);
+    cache.delete(name);
+  }
+  let pending = cache.get(name);
+  if (!pending) {
+    pending = fetchGlb(name).then(scene => {
+      if (scene) realModels.add(name);
+      else retryAt.set(name, Date.now() + 10_000);
+      return scene;
+    });
+    cache.set(name, pending);
+  }
+  return pending;
+}
 
 async function fetchGlb(name: string): Promise<THREE.Object3D | null> {
   try {
@@ -56,8 +77,7 @@ export async function preload(names: string[], progress?: (fraction: number) => 
   let settled = 0;
   await Promise.all(
     names.map((n) => {
-      if (!cache.has(n)) cache.set(n, fetchGlb(n).then((o) => (o && realModels.add(n), o)));
-      const pending = cache.get(n)!;
+      const pending = load(n);
       return progress ? pending.then(() => progress(++settled / names.length)) : pending;
     }),
   );
@@ -68,13 +88,9 @@ export async function preload(names: string[], progress?: (fraction: number) => 
  * placeholder's shape and colours so repeated trees and rocks differ.
  */
 export async function model(name: string, seed = 1): Promise<THREE.Object3D> {
-  await preload([name]);
-  const real = await cache.get(name)!;
+  const real = await load(name);
   if (real) return real.getObjectByName("ValleyRig") ? cloneSkinned(real) : real.clone(true);
   const make = PLACEHOLDERS[name];
-  if (!make) {
-    cache.delete(name); // allow a new attempt after a network interruption
-    throw new Error(`no model or placeholder for ${name}`);
-  }
+  if (!make) throw new Error(`no model or placeholder for ${name}`);
   return make(seed);
 }

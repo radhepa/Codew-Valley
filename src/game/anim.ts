@@ -83,6 +83,9 @@ const _v = new THREE.Vector3();
 const _w = new THREE.Vector3();
 const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 
+/** The Order talks with the free hand, so that a staff never swings across a face. */
+const STAFF: Build = { ...PLAIN, gain: { arm_l: 1, arm_r: .25 }, wave: "arm_l" };
+
 export class Animator {
   /** What the character does, and how its body carries it. */
   readonly moves: MoveSet;
@@ -172,7 +175,7 @@ export class Animator {
 
   constructor(readonly root: THREE.Object3D, readonly id: string) {
     this.moves = MOVES[id] ?? FOUNDER;
-    this.build = BUILDS[id] ?? PLAIN;
+    this.build = BUILDS[id] ?? (id.startsWith("wizard_") ? STAFF : PLAIN);
     for (const p of PARTS) {
       const o = root.getObjectByName(p);
       if (o) this.joints[p] = { o, q: o.quaternion.clone(), p: o.position.clone() };
