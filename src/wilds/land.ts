@@ -233,14 +233,19 @@ export interface Trinket {
   solid:Joint;
   glow?:Joint;
 }
+/** Keep the distant banks when the player paints over one square. */
+export function banks(width:number,height:number,s:Season){
+  const g=new Sculpture();
+  orchard(g.body,s,dice(width*1031+height*103+63),(width-1)*step,(height-1)*step);
+  return g.finish();
+}
 export function carve(field: Field, s:Season){
   const height=field.rows.length, width=field.rows[0].length;
-  const d=dice(width*1031+height*103+field.rows.join("").charCodeAt(1));
   const g=new Sculpture();
   const j=g.body;
   const items:Trinket[]=[];
-  orchard(j,s,d,(width-1)*step,(height-1)*step);
   for(let z=0;z<height;z++) for(let x=0;x<width;x++){
+    const d=dice(1743+x*1031+z*71);
     const type=field.rows[z][x];
     const X=x*step,Z=z*step;
     if (type==="~") {

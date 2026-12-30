@@ -1,6 +1,6 @@
 import * as T from "three";
 import { Wick, Aravel } from "./creatures.ts";
-import { carve, clearing, SEASONS, TILE, dice } from "./land.ts";
+import { banks, carve, clearing, SEASONS, TILE, dice } from "./land.ts";
 import { DELTA, firstFrame, readTiles, type Field, type Footprint } from "./model.ts";
 
 const { sin, cos, PI, min, max, abs } = Math;
@@ -92,6 +92,26 @@ function compassPoint(){
   return g;
 }
 
+function paintCursor(){
+  const group=new T.Group();
+  // One dark keyline outside the cream bevel reads on all five landscapes.
+  const loop=(r:number)=>[
+    [r-.13,r],[-r+.13,r],[-r,r-.13],[-r,-r+.13],
+    [-r+.13,-r],[r-.13,-r],[r,-r+.13],[r,r-.13],
+  ].map(([x,y])=>new T.Vector2(x,y));
+  for(let i=0;i<2;i++) {
+    const shape=new T.Shape(loop(i?.712:.743));
+    shape.holes.push(new T.Path(loop(i?.654:.626).reverse()));
+    const ring=new T.Mesh(new T.ShapeGeometry(shape),
+      new T.MeshBasicMaterial({color:i?0xffeb83:0x503236,depthTest:false,depthWrite:false,transparent:true}));
+    ring.rotation.x=-PI/2;
+    ring.renderOrder=10+i;
+    group.add(ring);
+  }
+  group.visible=false;
+  return group;
+}
+
 function dust(){
   const g=new T.BufferGeometry();
   const pos=new T.Float32BufferAttribute(new Float32Array(3*90),3);
@@ -119,6 +139,8 @@ export class Theatre {
   private ground=shadow(.44,.29);
   private arrow=compassPoint();
   private map?:ReturnType<typeof carve>;
+  private shore?:T.Group;
+  private focus=paintCursor();
   private board?: Field;
   private season=-1;
   private wide=0;
@@ -159,7 +181,7 @@ export class Theatre {
     this.rim.position.set(-3,4,-7);
     this.renderer.domElement.setAttribute("aria-hidden","true");
     mount.append(this.renderer.domElement);
-    this.scene.add(this.water,this.sun,this.sun.target,this.rim,this.sky,this.fireflies,this.ground,this.arrow,this.wick.root);
+    this.scene.add(this.water,this.sun,this.sun.target,this.rim,this.sky,this.fireflies,this.ground,this.arrow,this.wick.root,this.focus);
     this.resize=new ResizeObserver(()=>this.fit());
     this.resize.observe(mount);
     const seed=dice(52);
@@ -181,6 +203,12 @@ export class Theatre {
     this.arrow.visible=true;
     if (this.board!==board || season!==this.season || !this.map?.group.visible) {
       if(this.map) release(this.map.group);
+      const w=board.rows[0].length,h=board.rows.length;
+      if(!this.shore?.visible || this.wide!==(w-1)*TILE || this.deep!==(h-1)*TILE || season!==this.season) {
+        if(this.shore) release(this.shore);
+        this.shore=banks(w,h,SEASONS[season]);
+        this.scene.add(this.shore);
+      }
       this.board=board;
       this.season=season;
       this.map=carve(board,SEASONS[season]);
@@ -199,6 +227,16 @@ export class Theatre {
     this.celebration=celebration;
     this.dirty=true;
   }
+  highlight(x?:number,z?:number) {
+    const before=this.focus.visible;
+    this.focus.visible=x!==undefined && z!==undefined;
+    if(x!==undefined && z!==undefined) {
+      const water=this.board?.rows[z]?.[x]==="~";
+      this.focus.position.set(x*TILE,water?-.365:.059,z*TILE);
+    }
+    if(before!==this.focus.visible)this.fit();
+    this.dirty=true;
+  }
   square(x:number,y:number) {
     if(this.story>=0 || !this.board) return;
     const box=this.canvas.getBoundingClientRect();
@@ -206,7 +244,16 @@ export class Theatre {
     const at=this.pointer.ray.intersectPlane(new T.Plane(v3(0,1,0)),this.probe);
     if(!at) return;
     const c=Math.round(at.x/TILE),r=Math.round(at.z/TILE);
-    if (!this.board.rows[r]?.[c]) return;
+    // The lake lies below the paving. Its near and far edges have a
+    // different screen position, especially on the one-row islands.
+    if(!this.board.rows[r]?.[c] || this.board.rows[r][c]==="~"){
+      const lake=this.pointer.ray.intersectPlane(new T.Plane(v3(0,1,0),.411),this.probe);
+      if(lake) {
+        const a=Math.round(lake.x/TILE),b=Math.round(lake.z/TILE);
+        if(this.board.rows[b]?.[a]==="~")return {x:a,z:b};
+      }
+      if(!this.board.rows[r]?.[c]) return;
+    }
     return {x:c,z:r};
   }
   private light() {
@@ -234,8 +281,8 @@ export class Theatre {
     }
     const story=this.story>=0;
     const wide=story?6:this.wide, deep=story?6:this.deep;
-    const yaw=story?.29:(deep? .067 : .16);
-    const pitch=story?.31:(deep===0?.615:deep<=3?.93:1.057);
+    const yaw=story?.29:this.focus.visible?0:(deep? .067 : .16);
+    const pitch=story?.31:this.focus.visible?1.17:(deep===0?.615:deep<=3?.93:1.057);
     const aspect=w/h;
     this.center.set(wide/2,story?2.81:.28,deep/2);
     this.bearing.set(sin(yaw)*cos(pitch),sin(pitch),cos(yaw)*cos(pitch));
@@ -274,6 +321,7 @@ export class Theatre {
     this.story=clamp(progress);
     if(opening) {
       if(this.map) this.map.group.visible=false;
+      if(this.shore) this.shore.visible=false;
       this.stage.visible=true;
       this.season=4;
       this.light();

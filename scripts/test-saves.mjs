@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { Store } from "../src/state.ts";
 import { fresh, readVillage, packVillage } from "../src/save-format.ts";
+import { newFolio, validFolio, revise, resizeBoard, receiveBoard, shareBoard } from "../src/wilds/blueprint.ts";
 
 const key = "pyvillage.save.v1";
 const original = {
@@ -36,6 +37,47 @@ test("Lanternwild progress, notebook hints and drafts survive export together", 
     const bad={ ...v, life:{lanternwild:{...lanternwild,...change}} };
     assert.throws(()=>readVillage(packVillage(bad,"2.0.0")));
   }
+});
+test("the Island Workshop survives save migration and rejects corrupt workbenches",()=>{
+  const workshop=newFolio();
+  workshop.slots[0].tested=true;
+  const v={...fresh(),life:{workshop},drafts:{"island-0":"step(2)\nlight()\nstep(2)"}};
+  assert.deepEqual(readVillage(packVillage(v,"2.1.0")),v);
+  assert.equal(validFolio({...workshop,active:6}),false);
+  assert.equal(validFolio({...workshop,slots:workshop.slots.slice(1)}),false);
+  for(const bad of [{name:"hi\nthere"},{season:5},{board:{rows:["^H","H."]}},
+      {board:{rows:[">H"],ribbon:"a".repeat(73)}},{tested:2}]){
+    const corrupt=structuredClone(v);
+    Object.assign(corrupt.life.workshop.slots[0],bad);
+    assert.throws(()=>readVillage(packVillage(corrupt,"2.1.0")));
+  }
+});
+test("island exchange shares only readable maps and normalizes line endings",()=>{
+  for(const slot of newFolio().slots){
+    const text=shareBoard({...slot,tested:true,source:"import time"});
+    assert.equal(text.includes("import time"),false);
+    const decoded=receiveBoard(text.replaceAll("\n","\r\n"));
+    assert.equal(shareBoard(decoded),text);
+    assert.equal(decoded.tested,false);
+  }
+  const head="Lanternwild 1\ngrove\nRiver\n\n";
+  for(const text of ["",head+"+>H",head+"#.\n>H..",head+"exec()\n>H....",head+"H",head+">H"+".".repeat(10),
+                     head+"a".repeat(512),head.replace("grove","bad")+">H"])assert.throws(()=>receiveBoard(text));
+});
+test("brushes keep unique endpoints and resize protects both of them",()=>{
+  const a=newFolio().slots[0].board;
+  const b=revise(a,4,0,"<");
+  assert.equal(a.rows[0],">.*.H");
+  assert.equal(b.rows[0],"H.*.<");
+  assert.deepEqual(revise(b,4,0,"H").rows[0],"<.*.H");
+  assert.equal(revise(a,0,0,"^").rows[0],"^.*.H");
+  assert.equal(revise(a,3,2,"v").rows[0],"..*.H");
+  assert.throws(()=>revise(a,4,0,"k"));
+  assert.throws(()=>revise(a,0,0,"~"));
+  assert.throws(()=>resizeBoard(a,4,3));
+  assert.throws(()=>resizeBoard(a,12,1));
+  assert.throws(()=>resizeBoard(a,5,11));
+  assert.deepEqual(resizeBoard(resizeBoard(a,11,10),5,3),a);
 });
 test("reject broken records and future formats before replacing anything", () => {
   for (const data of [[], null, { ...original, wood:-1 }, { ...original, done: "all" },

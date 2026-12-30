@@ -20,6 +20,7 @@ interface Lesson {
   codex:(page:string)=>void;
   next:()=>void;
   completed:()=>string;
+  edited?:()=>void;
 }
 
 const calls=[
@@ -96,6 +97,7 @@ export function lesson(o:Lesson){
   function changed(source:string){
     if(destroyed) return;
     store.data.drafts[key]=source;
+    o.edited?.();
     store.changed();
     if(busy){ticket++; runner.stop(); setBusy(false);}
     if(trips.length || won || info.classList.contains("error")){
@@ -257,7 +259,7 @@ export function lesson(o:Lesson){
       } else if(won){
         const reward=custom?null:stamp(index,trips);
         const gained=reward?.first;
-        const thanks=gained?o.completed():"";
+        const thanks=custom || gained?o.completed():"";
         const tag=hasMany?`All ${islands} islands passed`:"Arch reached";
         const qty=isGate(index)?5:2;
         const prize=gained?`+${qty} wood and +${qty} stone. `:"";

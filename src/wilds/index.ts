@@ -10,6 +10,8 @@ import { crest, FOX_SIGN } from "./emblems.ts";
 import { lesson } from "./lesson.ts";
 import { Theatre } from "./stage.ts";
 import "./wilds.css";
+import { folio, workshop } from "./workshop.ts";
+import { customKey, nameOf } from "./blueprint.ts";
 
 interface WildOptions {
   runner:PythonRunner;
@@ -32,6 +34,7 @@ export function lanternwild(o:WildOptions) {
     <div class="modal-head">
       <span class="mark">${FOX_SIGN}</span>
       <div class="titles"><h2></h2><div class="eyebrow"></div></div>
+      <button class="btn small gold wild-workshop">Workshop</button>
       <button class="btn small line wild-back" hidden>‹ Trails</button>
       <button class="close" aria-label="Close">${icon("close")}</button>
     </div>
@@ -58,6 +61,7 @@ export function lanternwild(o:WildOptions) {
     find(".titles .eyebrow").textContent=sub;
     find(".wild-body").scrollTop=0;
     back.hidden=view==="map";
+    find(".wild-workshop").hidden=view!=="map";
     back.textContent="‹ Trails";
     back.onclick=()=>map(region);
     plate.replaceChildren();
@@ -129,6 +133,29 @@ export function lanternwild(o:WildOptions) {
     });
   }
 
+  function craft(){
+    show("craft","Island workshop","Paint your own trail · Saved as you go");
+    leavePage=workshop(root,stage,testIsland);
+  }
+  function testIsland(){
+    const data=folio(),i=data.active,slot=data.slots[i];
+    const name=nameOf(slot),key=customKey(i);
+    show("code",name,`Island workshop · ${REGIONS[slot.season].name}`);
+    root.style.setProperty("--season",REGIONS[slot.season].color);
+    back.textContent="‹ Workshop";
+    back.onclick=craft;
+    leavePage=lesson({
+      stage,root,runner:o.runner,key,index:-1,region:slot.season,codex:o.codex,
+      path:{ id:key,name,subject:"Test your route",page:"functions",par:0,
+        task:"Light every bud and reach the arch. If a tile is out of reach, change the layout in the workshop.",
+        tip:"Open Commands to see what Wick can do. Use `ribbon()` to read your instructions.",
+        starter:"# Guide Wick to the arch\n",fields:[slot.board],hints:["","",""] },
+      completed:()=>{slot.tested=true;store.changed();return "";},
+      edited:()=>{slot.tested=false;},
+      next:craft,
+    });
+  }
+  find(".wild-workshop").onclick=craft;
   function scene(r:number){
     const ch=REGIONS[r], finale=r===REGIONS.length-1;
     show("story",finale?"The orchard in the sky":ch.name,ch.crest+" seal restored");

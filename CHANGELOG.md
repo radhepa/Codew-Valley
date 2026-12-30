@@ -2,6 +2,12 @@
 
 The first number changes for an expansion that changes how you play. The second changes for an individual mechanic or smaller update. The third changes for fixes and content patches. Save format versions are independent of game releases.
 
+## 2.1.0 · The Island Workshop
+
+- Open the Lanternwild with L and choose Workshop. Paint islands for Wick, write instructions on the ribbon and solve them in Python. Six workbenches remember your maps and code separately.
+- Choose five landscapes, place locks, buds and signs, rotate Wick and undo a paint stroke. Arrow keys and Space work when the board has focus.
+- Exchange a plain text map with a friend. Read and preview it before replacing a slot. The map leaves your code and village save behind.
+
 ## 2.0.1 · Between the ears
 
 - Wick trots the last few steps for a scratch between his ears. He settles under your hand and wags his tail before returning to the arch.

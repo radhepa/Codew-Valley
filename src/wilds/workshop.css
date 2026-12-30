@@ -1,0 +1,71 @@
+.wilds .wild-workshop { padding-inline: 14px; white-space: nowrap; }
+.wilds[data-mode=craft] .wild-page { gap: 12px; overflow: auto; }
+.wilds[data-mode=craft] .wild-stage canvas { cursor: crosshair; }
+.wilds[data-mode=craft] .wild-stage canvas:focus-visible { outline: 3px solid #ffce51; outline-offset: -5px; }
+.craft-status, .craft-top, .craft-row, .craft-seasons, .craft-bottom, .craft-links,
+.craft-top label, .craft-dimensions, .craft-dimensions div { display: flex; align-items: center; gap: 8px; justify-content: space-between; }
+.craft-seasons .btn { flex: 1; min-width: 0; padding-inline: 5px; }
+.wilds .titles { min-width: 0; }
+.wilds .titles h2 { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.craft-status { min-height: 64px; }
+.craft-status b { color: var(--door); }
+.craft-status-badge { font-size: .95em; color: var(--ink-3); }
+.craft-status-badge::before { content: " · "; }
+.craft-note { display: block; }
+.craft-status .btn { flex: none; font-size: 1rem; padding-inline: 10px; }
+.craft-top label { min-width: 0; flex: 1; }
+.craft-top .btn, .craft-links .btn, .craft-bottom .btn { padding-inline: 11px; }
+.craft-row, .craft-top label, .craft-dimensions { font-weight: 700; }
+.craft-row input, .craft-top select, .craft-text {
+  color: var(--ink); background: #fff6dc; border: 2px solid #895736;
+  box-shadow: inset 0 2px 3px #53201522; border-radius: 6px; padding: 6px 9px;
+  min-width: 0; flex: 1; font: 500 1.05rem var(--read);
+}
+.craft-row input::placeholder { color: var(--ink-3); }
+.craft-text { font: 1.02rem/1.45 var(--mono); white-space: pre; width: 100%; min-height: 200px; }
+.craft-dimensions { border-block: var(--fine); padding: 8px 0; }
+.craft-dimensions b { text-align: center; min-width: 21px; }
+.craft-dimensions button { display: grid; place-items: center; width: 33px; height: 32px; border: 1px solid var(--ink-3); border-radius: 5px; background: #fff0c6; color: var(--door); font: 800 1.3rem var(--read); }
+.craft-dimensions button:hover { background: #fbd076; }
+.craft-paints { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 5px; flex: 1; }
+.craft-paints button { display: grid; align-content: center; place-items: center; gap: 2px; background: transparent;
+  color: var(--ink); font: 700 1.01rem/1.05 var(--read); border: 0; border-image: var(--card); padding: 9px 2px; }
+.craft-paints svg { width: 36px; height: 36px; }
+.craft-paints button:hover { filter: brightness(1.07); }
+.craft-paints button[aria-pressed=true] { color: var(--rune-deep); border-image: var(--card-on); outline: 3px solid var(--door); outline-offset: -4px; border-radius: 8px; }
+.craft-result { margin-block: 14px; }
+.craft-bottom .craft-test { margin-left: auto; }
+.craft-status .error { color: var(--red); }
+.craft-links { flex-wrap: wrap; margin-top: 12px; }
+@media (max-width: 860px), (max-height: 500px) {
+  .wilds[data-mode=craft] .wild-body { grid-template-rows: clamp(226px,32vh,385px) auto max-content; }
+  .wilds[data-mode=craft] .wild-page { gap: 7px; overflow: visible; position: static; }
+  .wilds .craft-help { top: 30px; z-index: 3; }
+  .craft-paints { order: -2; }
+  .craft-bottom { order: -1; }
+  .craft-paints button { font-size: .92rem; min-height: 66px; }
+  .craft-paints svg { width: 28px; height: 28px; }
+  .craft-dimensions div, .craft-bottom, .craft-seasons { gap: 4px; }
+  .craft-dimensions div { font-size: .89rem; }
+  .craft-dimensions button { width: 28px; height: 30px; }
+  .craft-status { min-height: 50px; font-size: .97rem; }
+  .craft-status .btn { min-height: 34px; font-size: .92rem; padding-inline: 6px; }
+  .craft-status .craft-note:not(.error) { display: none; }
+  .craft-status-badge { display: block; font-size:.89rem; }
+  .craft-status-badge::before { content: none; }
+  .wilds[data-mode=craft] .titles .eyebrow { display: none; }
+  .craft-bottom .btn { padding-inline: 4px; font-size: .91rem; }
+  .wilds .wild-workshop { font-size: .92rem; padding-inline: 6px; }
+}
+@media (max-width: 480px) {
+  .wilds .modal-head .mark { display: none; }
+  .wilds[data-mode=map] .modal-head h2 { font-size: 1.04rem; }
+  .wilds[data-mode=map] .modal-head .eyebrow { font-size: .76rem; }
+  .craft-dimensions { gap: 5px; }
+  .craft-paints { gap: 3px; }
+  .craft-seasons .btn { padding-inline: 0; }
+  .craft-seasons .trail-crest { width: 21px; }
+  .craft-paints button { font-size: .87rem; }
+  .craft-dimensions div { display: grid; grid-template-columns: auto auto auto; text-align: center; }
+  .craft-dimensions span { grid-column: span 3; }
+}
