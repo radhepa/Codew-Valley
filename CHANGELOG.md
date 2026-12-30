@@ -2,6 +2,12 @@
 
 The first number changes for an expansion that changes how you play. The second changes for an individual mechanic or smaller update. The third changes for fixes and content patches. Save format versions are independent of game releases.
 
+## 1.6.0 · Pip’s Firsts
+
+- After the Observatory, follow six golden moths with Pip. Walk up to any one or press H to pick a place on the map. Each stop offers a new Python problem and a memory you can revisit.
+- Collect six enamel keepsakes on the scarf in any order. The moths change colour as you help Pip, from the pond bank to the north hill.
+- Marlo and Daria wait until you arrive at your destination before starting a conversation.
+
 ## 1.5.0 · A Shoulder for Pip
 
 - Light the Great Rune to set Pip free. He curls around your scarf for the next journey. His head and leaf-tipped tail move as you travel, work and fight.

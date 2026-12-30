@@ -4,6 +4,8 @@ import { RUNE_POS, SITES, doors } from "../game/layout.ts";
 import type { World } from "../game/world.ts";
 import { remaining, type Point } from "../game/navigation.ts";
 import { clock } from "../life/clock.ts";
+import { FIRSTS } from "../life/firsts/runes.ts";
+import { runeSolved } from "../life/save.ts";
 import { drawMap, mapPoint, FOLDED_MAP } from "./cartography.ts";
 import { esc, el } from "./md.ts";
 import { icon } from "./icons.ts";
@@ -14,6 +16,8 @@ import { LETTERS } from "../content/mending.ts";
 import "./wayfinder.css";
 
 interface MapOptions {
+  walks: boolean;
+  walk: (index: number) => boolean;
   world: World;
   current: Building;
   close(): void;
@@ -28,6 +32,8 @@ interface Destination {
   pin?: Point;
   mark?: string;
   person?: string;
+  keepsake?: string;
+  found?: boolean;
   description: string;
   action?: string;
   go?: () => boolean;
@@ -50,6 +56,14 @@ export function wayfinder(o: MapOptions) {
     { id: "water", name: "Bellwater Pond", point: { x:11, z:14 }, mark: "golden_koi", description: "Where the old bell slept. Marlo teaches fishing when the dock is ready." },
   ];
   const residents = w.residents.where();
+  const firsts: Destination[] = FIRSTS.map((r,i) => {
+    const done = runeSolved(r.id);
+    return {
+      id:r.id, name:r.place, point:r, keepsake:"#" + r.color.toString(16).padStart(6,"0"), found:done,
+      description:done ? `${r.part} · Keepsake found. Return to revisit the memory.` : `${r.part} · ${r.topic}. Find the golden light with Pip.`,
+      action:done ? "Revisit with Pip" : "Walk with Pip", go:() => o.walk(i),
+    };
+  });
   const people: Destination[] = [{
     id:"pip", name:"Pip", person:"pip", point:w.withPip ? me : w.pipPosition,
     description:w.withPip ? "Travelling with you, curled around your scarf." : "Keeper of the Old Tongue",
@@ -88,7 +102,7 @@ export function wayfinder(o: MapOptions) {
         </div>
       </div>
       <section class="map-guide">
-        <div class="map-switch"><button class="btn places">Places</button><button class="btn people">People</button></div>
+        <div class="map-switch"><button class="btn places">Places</button><button class="btn people">People</button>${w.withPip ? '<button class="btn firsts">Pip’s Firsts</button>' : ""}</div>
         <div class="map-choices"></div>
         <div class="map-detail" aria-live="polite"></div>
         <div class="map-links"><button class="link lesson">${icon("rune")} My lesson</button><button class="link letters">${icon("scroll")} Repairs · ${filedCount()}/${LETTERS.length}</button></div>
@@ -104,6 +118,7 @@ export function wayfinder(o: MapOptions) {
   const course = root.querySelector<SVGPathElement>(".map-course")!;
   const placesButton = root.querySelector<HTMLButtonElement>(".places")!;
   const peopleButton = root.querySelector<HTMLButtonElement>(".people")!;
+  const firstsButton = root.querySelector<HTMLButtonElement>(".firsts");
   const pins = new Map<Destination, HTMLButtonElement>();
   const names = new Map<Destination, HTMLButtonElement>();
   function select(d: Destination) {
@@ -132,13 +147,15 @@ export function wayfinder(o: MapOptions) {
     list.replaceChildren();
     paper.replaceChildren();
     const persons = rows === people;
-    placesButton.className = "btn places " + (persons ? "line" : "gold");
-    peopleButton.className = "btn people " + (persons ? "gold" : "line");
-    placesButton.setAttribute("aria-pressed",String(!persons));
-    peopleButton.setAttribute("aria-pressed",String(persons));
+    for (const [button, destinations] of [[placesButton,places],[peopleButton,people],[firstsButton,firsts]] as const) {
+      if (!button) continue;
+      button.classList.toggle("gold", rows === destinations);
+      button.classList.toggle("line", rows !== destinations);
+      button.setAttribute("aria-pressed", String(rows === destinations));
+    }
     const leaders = root.querySelector<SVGElement>(".map-leaders")!;
     leaders.replaceChildren();
-    const used: number[][] = [];
+    const used: number[][] = persons ? [mapPoint(me)] : [];
     for (const [i,d] of rows.entries()) {
       const pinPoint = d.pin ?? d.point;
       // Several residents can be sharing the same table. Keep every face tappable
@@ -155,7 +172,12 @@ export function wayfinder(o: MapOptions) {
         used.push([x,y]);
         if (x !== ox || y !== oy) leaders.insertAdjacentHTML("beforeend", `<path d="M${ox} ${oy} L${x} ${y}"/>`);
       }
-      const mark = d.person ? '<img alt="">' : d.mark ? itemSprite(d.mark) : `<b>${BUILDINGS.findIndex(b => b.id === d.id) + 1}</b>`;
+      const mark = d.keepsake ? `<svg viewBox="0 0 32 32" class="map-jewel" aria-hidden="true">
+        <path d="M16 1 28 15 16 31 4 15Z" fill="#f2ab42" stroke="#6f3c23" stroke-width="1.8"/>
+        <path d="M16 5 24 15 16 26 8 15Z" fill="${d.keepsake}" stroke="#8f522e"/>
+        <path d="M16 5 16 15 8 15Z" fill="#fff" opacity=".68"/>
+        ${d.found ? '<path d="m8 16 6 6L26 9" fill="none" stroke="#173d37" stroke-width="4"/><path d="m8 16 6 6L26 9" fill="none" stroke="#fff" stroke-width="2"/>' : ""}
+      </svg>` : d.person ? '<img alt="">' : d.mark ? itemSprite(d.mark) : `<b>${BUILDINGS.findIndex(b => b.id === d.id) + 1}</b>`;
       const pin = el<HTMLButtonElement>(`<button class="map-pin${persons ? " face" : ""}${d.mark ? " spot" : ""}" title="${esc(d.name)}" aria-label="${esc(d.name)}" style="left:${x/7.2}%;top:${y/6.1}%">${mark}</button>`);
       const name = el<HTMLButtonElement>(`<button class="map-name"><span>${mark}</span>${esc(d.name)}</button>`);
       paper.append(pin);
@@ -168,10 +190,11 @@ export function wayfinder(o: MapOptions) {
       });
       pin.style.zIndex = String(i + 1);
     }
-    select(rows[0]);
+    select(rows === firsts ? rows.find(d => !d.found) ?? rows[0] : rows[0]);
   }
   placesButton.onclick = () => draw(places);
   peopleButton.onclick = () => draw(people);
-  draw(places);
+  if (firstsButton) firstsButton.onclick = () => draw(firsts);
+  draw(w.withPip && o.walks ? firsts : places);
   return root;
 }

@@ -34,6 +34,11 @@
 .map-guide { display: flex; flex-direction: column; gap: 10px; min-height: 0; min-width: 0; padding: 16px 16px 10px; overflow: auto; }
 .map-switch, .map-links, .map-place { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .map-switch .btn { flex: 1; }
+.map-switch:has(.firsts) { gap: 4px; }
+.map-switch:has(.firsts) .btn { padding-inline: 5px; font-size: 1rem; white-space: nowrap; flex: auto; }
+.map-jewel { width: 84%; height: 84%; }
+.map-pin:has(.map-jewel) { --diameter: clamp(29px, 5.6cqw, 44px); }
+.quest .sub button[data-action="walks"] { font-weight: 800; margin-top: 2px; pointer-events: auto; }
 .map-choices { position: relative; flex: 1; min-height: 86px; overflow: auto; }
 .map-name { width: 100%; display: flex; text-align: left; font: 800 1.05rem var(--read); gap: 10px; border: 0; align-items: center; border-bottom: 1px solid var(--plate-line); background: none; padding: 6px 10px; }
 .map-name:focus-visible { outline-offset: -3px; }

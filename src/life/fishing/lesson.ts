@@ -7,7 +7,7 @@ export function installRodLesson({ world, app }: LifeCtx, hasRod: () => boolean,
     const marlo = world.villagerPos("dock");
     if (!marlo) return false;
     const p = world.playerPos;
-    if (!talking && (world.indoors || Math.hypot(p.x - 14, p.z - 4.4) > 5)) return false;
+    if (!talking && (world.indoors || world.enRoute || Math.hypot(p.x - 14, p.z - 4.4) > 5)) return false;
     if (marlo.distanceTo(p) >= 5) return false;
     give();
     return true;

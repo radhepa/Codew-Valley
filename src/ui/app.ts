@@ -22,6 +22,8 @@ import { answer, befriend, bond, chat, GAIN, hearts, meet, type Gain } from "../
 import { friendsBook, heartRow } from "./friendsbook.ts";
 import { chronicleSheet } from "./chronicle.ts";
 import { installLife } from "../life/index.ts";
+import { FIRSTS } from "../life/firsts/runes.ts";
+import { installFirsts } from "../life/firsts/index.ts";
 import type { LifeApp, LifeRune } from "../life/context.ts";
 import { itemSprite } from "./sprites.ts";
 import { hint } from "./touch.ts";
@@ -54,6 +56,7 @@ export class App {
   private hudButtons!: HTMLElement;
   private greetings = new Map<string, () => boolean>();
   private hotkeys = new Map<string, () => void>();
+  private visitFirst!: (index: number) => boolean;
 
   constructor(private runner: PythonRunner) {
     // Large screens draw the whole interface up to 16% bigger (style.css: zoom, --vw, --vh).
@@ -149,6 +152,7 @@ export class App {
       const action = (e.target as HTMLElement).closest("button")?.dataset.action;
       if (action === "lesson") this.lesson();
       if (action === "pip") this.talkPip();
+      if (action === "walks") this.openMap(true);
       if (action === "wood" || action === "stone") this.findSupply(action);
     });
     this.hotkeys.set("v", () => this.lesson());
@@ -157,11 +161,14 @@ export class App {
       if (world.withPip) this.talkPip();
       else if (!world.visit("pip")) this.toast("Pip is outside by the rune stone.");
     });
+    this.hotkeys.set("h", () => { if (world.withPip) this.openMap(true); });
     this.ui.append(this.questEl, res, buttons, this.promptEl);
     store.on(() => this.drawHud());
     this.drawHud();
     this.syncVillagers(true);
     installLife({ world, app: this.lifeApp() });
+    this.visitFirst = installFirsts({world, app: this.lifeApp()});
+    this.updateCharms();
     window.addEventListener("keydown", (e) => {
       if (e.key.toLowerCase() === "m" && !e.ctrlKey && !e.metaKey && !e.altKey &&
           !(e.target as HTMLElement).closest?.("input:not([type=range]), textarea, .cm-editor, [contenteditable=true]")) {
@@ -196,6 +203,10 @@ export class App {
     else if (!this.world.seek(kind)) this.toast(`The ${kind === "wood" ? "grove" : "quarry"} needs a moment to grow back.`);
   }
 
+  private updateCharms() {
+    if (this.world.withPip) this.world.pipKeepsakes(FIRSTS.map(r => runeSolved(r.id) ? r.color : null));
+  }
+
   private drawHud() {
     const d = store.data;
     for (const k of ["wood", "stone"] as Resource[]) this.resEls[k].querySelector(".v")!.textContent = String(d[k]);
@@ -209,8 +220,10 @@ export class App {
     const missing = next ? (["wood", "stone"] as const).filter(k => d[k] < next.cost[k]) : [];
     let action = "Review runes";
     if (!next) {
+      this.updateCharms();
+      const collected = FIRSTS.filter(r => runeSolved(r.id)).length;
       goal = "Willowmere lives again";
-      sub = "Every roof stands. Revisit your programs or read Ysolde’s Chronicle.";
+      sub = `<button data-action="walks" class="link">${hint("<kbd>H</kbd>", "")} Pip’s Firsts · ${collected}/${FIRSTS.length} keepsakes</button>`;
     } else if (sealed) {
       goal = missing.length ? `Gather ${missing.map(k => `${next.cost[k] - d[k]} ${k}`).join(" and ")}` : `Build the ${esc(next.part.toLowerCase())}`;
       sub = missing.length ? `Your code passed. ${hint("Hold <kbd>E</kbd> to gather.", "Tap the tree or rock to gather.")}` : "Your code passed and the supplies are here.";
@@ -448,9 +461,10 @@ export class App {
     this.openModal(fieldDesk({ runner: this.runner, close: () => this.closeModal(), codex: p => this.openCodex(p), letters }));
   }
 
-  openMap() {
+  openMap(walks = false) {
     this.openModal(wayfinder({
       world: this.world, current: this.building, close: () => this.closeModal(),
+      walks, walk: this.visitFirst,
       lesson: () => this.lesson(), desk: () => this.openDesk(true),
       toast: text => this.toast(text),
     }));

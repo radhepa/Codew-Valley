@@ -107,6 +107,9 @@ export class Traveller {
   private attention = 0;
   private mood: Mood = "neutral";
   private glance = 0;
+  private charms = new T.Group();
+  private jewels?: T.InstancedMesh;
+  private pattern = "";
 
   constructor(player: T.Object3D, pip: T.Object3D) {
     const chest = player.getObjectByName("chest");
@@ -141,7 +144,48 @@ export class Traveller {
     this.face.scale.setScalar(.83);
     this.head.add(this.face);
     this.eyes = Blinker.on(this.face);
+    this.root.add(this.charms);
     this.root.visible = false;
+  }
+
+  /** Each walk earns one enamel pendant. The order on the scarf always
+   * matches the page in the map, even if you reach the hill first. */
+  keepsakes(colors: (number | null)[]) {
+    const key = colors.join(",");
+    if (key === this.pattern) return;
+    this.pattern = key;
+    this.charms.visible = colors.some(c => c !== null);
+    if (!this.charms.visible) return;
+    this.jewels ??= new T.InstancedMesh(new T.OctahedronGeometry(1),
+      new T.MeshStandardMaterial({ roughness:.49, metalness:.14 }),colors.length * 6);
+    if (!this.jewels.parent) {
+      this.jewels.frustumCulled = false;
+      this.charms.add(this.jewels);
+    }
+    const m = this.jewels;
+    m.count = 0;
+    const pose = new T.Object3D();
+    function bead(color: number,x:number,y:number,z:number,size:number,turn:number,tall=1.3) {
+      pose.position.set(x,y,z);
+      pose.rotation.set(0,turn,0);
+      pose.scale.set(size,size * tall,size * .69);
+      pose.updateMatrix();
+      m.setMatrixAt(m.count,pose.matrix);
+      m.setColorAt(m.count++,new T.Color(color));
+    }
+    colors.forEach((color,i) => {
+      if (color === null) return;
+      const t = i - (colors.length-1)/2;
+      const x = -.048*t, y = .046 + t*t*.002, z = .231 - t*t*.003;
+      bead(0xda8d33,x,y+.035,z-.004,.011,x*4,2.9);
+      bead(0xffc04a,x,y,z,.024,x*4);
+      bead(color,x+x*.045,y,z+.009,.017,x*4);
+      // A second small clasp catches the light on the traveller's back.
+      bead(0xfdc44a,-x,.121+t*.013,-.258+t*t*.004,.022,x*4);
+      bead(color,-x-x*.05,.121+t*.013,-.268+t*t*.004,.015,x*4);
+    });
+    m.instanceMatrix.needsUpdate = true;
+    if (m.instanceColor) m.instanceColor.needsUpdate = true;
   }
 
   arrive(animated: boolean) {
@@ -180,6 +224,7 @@ export class Traveller {
       .19 + .22*sin(1.42*time) - .74*a + 1.78*turn, .088*sin(1.94*time) + .15*a, "YXZ");
     this.tail.rotation.x = sin(3.25*time-.5) * (.16 + p*.17);
     this.tail.rotation.z = sin(2.6*time-.8) * .22 + p * .28;
+    if (this.charms.visible) this.charms.rotation.z = p * .035 * sin(10*time);
     const smile = this.mood === "happy" || this.mood === "excited" || this.mood === "laughing";
     this.eyes?.update(dt, 0, smile ? a * smoothstep(sin(time*2.85),.7,1) : 0);
   }

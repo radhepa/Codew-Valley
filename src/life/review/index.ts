@@ -406,7 +406,7 @@ export const REVIEW: LifeSystem = {
       let delay = Math.max(end + 0.8, 3.4);
       const stop = world.onFrame(dt => {
         delay -= dt;
-        if (delay > 0 || world.paused || world.hold) return;
+        if (delay > 0 || world.paused || world.hold || world.enRoute) return;
         stop();
         const best = item(crops[0])?.name.toLowerCase() ?? "wheat";
         const lines = [pickLine(WREN_LINES.basket, d.day).replace("{n}", String(crops.length)).replace("{best}", best)];

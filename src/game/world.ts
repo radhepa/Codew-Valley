@@ -978,7 +978,7 @@ export class World {
               return;
             }
             const dir = this.player.position.clone().sub(thing.pos).setY(0).normalize();
-            this.target = this.room || ("use" in thing && thing.id.startsWith("enter-"))
+            this.target = this.room || ("use" in thing && (thing.id.startsWith("enter-") || thing.id.startsWith("pip-first-")))
               ? this.clickPath(thing.pos) : thing.pos.clone().addScaledVector(dir, thing.radius + 0.9);
             this.pendingInteract = thing;
           }
@@ -1045,6 +1045,9 @@ export class World {
     return t.pos.distanceTo(this.player.position.clone().setY(0)) < t.radius + 1.5;
   }
 
+  /** Proximity greetings should wait for the destination the player chose. */
+  get enRoute() { return this.target !== null; }
+
   /** Walk a collision-aware route. Steering by hand cancels the trip. */
   walkTo(point: { x: number; z: number }, interact?: Node | Npc | Spot) {
     if (this.paused || this.hold || this.cinematic || this.room) return false;
@@ -1093,6 +1096,7 @@ export class World {
   }
 
   pipGlance() { this.traveller?.lookBack(); }
+  pipKeepsakes(colors: (number | null)[]) { this.traveller?.keepsakes(colors); }
 
   /** Recheck a resident's location when leaving the map. They may have stepped inside. */
   visit(id: string) {
