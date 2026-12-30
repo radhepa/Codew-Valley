@@ -2,6 +2,11 @@
 
 The first number changes for an expansion that changes how you play. The second changes for an individual mechanic or smaller update. The third changes for fixes and content patches. Save format versions are independent of game releases.
 
+## 1.4.0 · The Wayfinder
+
+- Press G or read the sign at the crossroads for an illustrated map of the real roads, homes, work sites and landmarks. The map fills in as roofs go up.
+- Pick a destination for a route and walking distance. Walk there with one click, or steer to take over. The People tab checks where villagers are, including indoors.
+
 ## 1.3.0 · The Caravan Chest
 
 - Download the village as a versioned JSON file in Saves on the title or pause menu. Review progress before loading a file. Old local village records are still readable.

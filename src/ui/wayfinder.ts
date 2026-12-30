@@ -1,0 +1,174 @@
+import { BUILDINGS } from "../content/index.ts";
+import type { Building } from "../content/types.ts";
+import { RUNE_POS, SITES, doors } from "../game/layout.ts";
+import type { World } from "../game/world.ts";
+import { remaining, type Point } from "../game/navigation.ts";
+import { clock } from "../life/clock.ts";
+import { drawMap, mapPoint, FOLDED_MAP } from "./cartography.ts";
+import { esc, el } from "./md.ts";
+import { icon } from "./icons.ts";
+import { portrait } from "./portrait.ts";
+import { itemSprite } from "./sprites.ts";
+import { filedCount } from "./desk.ts";
+import { LETTERS } from "../content/mending.ts";
+import "./wayfinder.css";
+
+interface MapOptions {
+  world: World;
+  current: Building;
+  close(): void;
+  lesson(): void;
+  desk(): void;
+  toast(message: string): void;
+}
+interface Destination {
+  id: string;
+  name: string;
+  point: Point;
+  pin?: Point;
+  mark?: string;
+  person?: string;
+  description: string;
+  action?: string;
+  go?: () => boolean;
+}
+const pos = (point: Point) => {
+  const [x,y] = mapPoint(point);
+  return `left:${x / 7.2}%;top:${y / 6.1}%`;
+};
+
+export function wayfinder(o: MapOptions) {
+  const w = o.world;
+  const me = w.indoors ? doors[w.indoors] : w.playerPos;
+  const shown = (id: string) => w.stagesShown(id);
+  const minutes = Math.floor(clock.timeOfDay * 1440) % 1440;
+  const time = `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, "0")}`;
+  const places: Destination[] = [
+    { id: "rune", name: "Rune stone", point: RUNE_POS, mark: "rune_stone", description: "Speak Python to the stone. Start your next lesson or revisit an old plan.", go: () => w.seek("rune") },
+    { id: "grove", name: "West Grove", point: { x:-12, z:4.5 }, mark: "log_pile", description: "Oaks and pines with a view of the inn. Hold E at a trunk or tap it to chop.", action: "Find wood", go: () => w.seek("wood") },
+    { id: "quarry", name: "East Quarry", point: { x:15, z:-7.5 }, mark: "rock_large", description: "The exposed grey rock east of the green is good building stone.", action: "Find stone", go: () => w.seek("stone") },
+    { id: "water", name: "Bellwater Pond", point: { x:11, z:14 }, mark: "golden_koi", description: "Where the old bell slept. Marlo teaches fishing when the dock is ready." },
+  ];
+  const residents = w.residents.where();
+  const people: Destination[] = [{
+    id:"pip", name:"Pip", person:"pip", point:w.pipPosition, description:"Keeper of the Old Tongue", go: () => w.visit("pip"),
+  }];
+  for (const b of BUILDINGS) {
+    const n = shown(b.id);
+    if (!n && b !== o.current) continue;
+    const ready = n === b.challenges.length;
+    places.push({
+      id:b.id, name:b.name, point:doors[b.id], pin:SITES[b.id].pos,
+      description: ready ? b.blurb : `${n} / ${b.challenges.length} parts built · ${b.challenges[n]?.part ?? "Complete"}${b.villager ? " with " + b.villager.name : ""}`,
+    });
+    const resident = residents[b.id];
+    if (resident && b.villager) {
+      const room = resident.room;
+      const point = room ? doors[room] : resident.x !== undefined && resident.z !== undefined ? { x:resident.x, z:resident.z } : doors[b.id];
+      people.push({
+        id:b.id, person:b.villager.model, name:b.villager.name, point, description:resident.place,
+        action: room ? "Walk to the door" : "Go say hello", go: () => w.visit(b.id),
+      });
+    }
+  }
+  const root = el(`<div class="sheet modal wayfinder" role="dialog" aria-label="Valley map">
+    <div class="modal-head">
+      <span class="mark">${FOLDED_MAP}</span>
+      <div class="titles"><h2>Map of Willowmere</h2><div class="eyebrow">Day ${clock.day} · ${time} · ${clock.raining ? "Rain" : "Valley time"}</div></div>
+      <button class="close" aria-label="Close">${icon("close")}</button>
+    </div>
+    <div class="map-panels">
+      <div class="map-frame">
+        <div class="map-paper">
+          ${drawMap(shown)}
+          <div class="map-pins"></div>
+          <div class="you-pin" style="${pos(me)}" aria-label="You are here"></div>
+        </div>
+      </div>
+      <section class="map-guide">
+        <div class="map-switch"><button class="btn places">Places</button><button class="btn people">People</button></div>
+        <div class="map-choices"></div>
+        <div class="map-detail" aria-live="polite"></div>
+        <div class="map-links"><button class="link lesson">${icon("rune")} My lesson</button><button class="link letters">${icon("scroll")} Repairs · ${filedCount()}/${LETTERS.length}</button></div>
+      </section>
+    </div>
+  </div>`);
+  root.querySelector<HTMLButtonElement>(".close")!.onclick = o.close;
+  root.querySelector<HTMLButtonElement>(".lesson")!.onclick = o.lesson;
+  root.querySelector<HTMLButtonElement>(".letters")!.onclick = o.desk;
+  const paper = root.querySelector<HTMLElement>(".map-pins")!;
+  const list = root.querySelector<HTMLElement>(".map-choices")!;
+  const info = root.querySelector<HTMLElement>(".map-detail")!;
+  const course = root.querySelector<SVGPathElement>(".map-course")!;
+  const placesButton = root.querySelector<HTMLButtonElement>(".places")!;
+  const peopleButton = root.querySelector<HTMLButtonElement>(".people")!;
+  const pins = new Map<Destination, HTMLButtonElement>();
+  const names = new Map<Destination, HTMLButtonElement>();
+  function select(d: Destination) {
+    for (const [dest, button] of [...names, ...pins]) button.setAttribute("aria-pressed", String(d === dest));
+    const name = names.get(d)!;
+    if (name.offsetLeft < list.scrollLeft || name.offsetLeft + name.offsetWidth > list.scrollLeft + list.clientWidth)
+      list.scrollLeft = name.offsetLeft - 4;
+    if (name.offsetTop < list.scrollTop || name.offsetTop + name.offsetHeight > list.scrollTop + list.clientHeight)
+      list.scrollTop = name.offsetTop - 8;
+    const path = w.routeTo(d.point);
+    const distance = path ? Math.ceil(remaining(me, path)) : Math.ceil(Math.hypot(me.x-d.point.x,me.z-d.point.z));
+    course.setAttribute("d", `M${mapPoint(me)} L${(path?.length ? path : [d.point]).map(mapPoint).join(" ")}`);
+    info.innerHTML = `<div class="map-place"><h3>${esc(d.name)}</h3><b>${distance} m</b></div>
+      <p>${esc(d.description)}</p>
+      <button class="btn rune">${w.indoors ? "Go outside and walk" : d.action ?? "Walk there"} ${icon("arrow")}</button>`;
+    info.querySelector("button")!.onclick = async () => {
+      o.close();
+      if (w.indoors) await w.leave();
+      if (!(d.go ? d.go() : w.walkTo(d.point))) o.toast("The path is blocked for now. Try again in a moment.");
+    };
+  }
+  function draw(rows: Destination[]) {
+    pins.clear();
+    names.clear();
+    list.replaceChildren();
+    paper.replaceChildren();
+    const persons = rows === people;
+    placesButton.className = "btn places " + (persons ? "line" : "gold");
+    peopleButton.className = "btn people " + (persons ? "gold" : "line");
+    placesButton.setAttribute("aria-pressed",String(!persons));
+    peopleButton.setAttribute("aria-pressed",String(persons));
+    const leaders = root.querySelector<SVGElement>(".map-leaders")!;
+    leaders.replaceChildren();
+    const used: number[][] = [];
+    for (const [i,d] of rows.entries()) {
+      const pinPoint = d.pin ?? d.point;
+      // Several residents can be sharing the same table. Keep every face tappable
+      // while leaving a fine leader to its actual location.
+      const [ox, oy] = mapPoint(pinPoint);
+      let x = ox, y = oy;
+      const spacing = innerWidth <= 720 || innerHeight <= 590 ? 66 : 48;
+      if (persons) {
+        for (let j = 1; j < 90 && used.some(([mx,my]) => Math.hypot(x-mx,y-my) < spacing); ++j) {
+          const r = spacing * .45 * Math.sqrt(j);
+          x = Math.max(34, Math.min(686, ox + Math.cos(j * 2.4) * r));
+          y = Math.max(38, Math.min(570, oy + Math.sin(j * 2.4) * r));
+        }
+        used.push([x,y]);
+        if (x !== ox || y !== oy) leaders.insertAdjacentHTML("beforeend", `<path d="M${ox} ${oy} L${x} ${y}"/>`);
+      }
+      const mark = d.person ? '<img alt="">' : d.mark ? itemSprite(d.mark) : `<b>${BUILDINGS.findIndex(b => b.id === d.id) + 1}</b>`;
+      const pin = el<HTMLButtonElement>(`<button class="map-pin${persons ? " face" : ""}${d.mark ? " spot" : ""}" title="${esc(d.name)}" aria-label="${esc(d.name)}" style="left:${x/7.2}%;top:${y/6.1}%">${mark}</button>`);
+      const name = el<HTMLButtonElement>(`<button class="map-name"><span>${mark}</span>${esc(d.name)}</button>`);
+      paper.append(pin);
+      list.append(name);
+      pins.set(d, pin);
+      names.set(d, name);
+      pin.onclick = name.onclick = () => select(d);
+      if (d.person) void portrait(d.person).then(p => {
+        if (p) for (const img of [pin, name]) img.querySelector("img")!.src = p;
+      });
+      pin.style.zIndex = String(i + 1);
+    }
+    select(rows[0]);
+  }
+  placesButton.onclick = () => draw(places);
+  peopleButton.onclick = () => draw(people);
+  draw(places);
+  return root;
+}

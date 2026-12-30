@@ -37,6 +37,7 @@ const world = new World(document.getElementById("scene") as HTMLCanvasElement, {
   gain: (k, x, y) => app.gain(k, x, y),
   prompt: (l, x, y) => app.prompt(l, x, y),
   rune: () => app.openRune(),
+  map: () => app.openMap(),
   pip: () => app.talkPip(),
   villager: (id) => app.talkVillager(id),
 });

@@ -30,6 +30,7 @@ export interface WorldHooks {
   /** The interaction prompt changed (null hides it). */
   prompt(label: string | null, x: number, y: number): void;
   rune(): void;
+  map(): void;
   pip(): void;
   /** Talk to the villager of this building. */
   villager(buildingId: string): void;
@@ -534,6 +535,7 @@ export class World {
     this.scene.add(sign);
     this.addFade(sign, true);
     this.colliders.push({ x: sign.position.x, z: sign.position.z, r: 0.3 });
+    this.addSpot({ id: "map", obj: sign, pos: sign.position, radius: .46, label: () => "Read the valley map", use: this.hooks.map });
   }
 
   /** Parts built so far for a building. */
@@ -1055,6 +1057,20 @@ export class World {
       : this.nodes.filter(n => n.kind === kind && n.hp > 0)
         .sort((a,b) => a.pos.distanceToSquared(this.player.position) - b.pos.distanceToSquared(this.player.position));
     return targets.some(t => this.walkTo(t.pos, t));
+  }
+
+  routeTo(point: { x: number; z: number }) {
+    return this.room ? null : this.walkGrid.route(this.player.position, point);
+  }
+
+  get pipPosition() { return this.pip.position.clone(); }
+
+  /** Recheck a resident's location when leaving the map. They may have stepped inside. */
+  visit(id: string) {
+    const room = this.residents.where()[id]?.room;
+    if (room) return this.walkTo(doors[room], this.spots.get("enter-" + room));
+    const person = this.npcs.find(n => n.id === (id === "pip" ? id : "v:" + id));
+    return !!person && this.walkTo(person.pos, person);
   }
 
   interact() {

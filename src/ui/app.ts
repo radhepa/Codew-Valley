@@ -32,6 +32,8 @@ import { item } from "../life/items.ts";
 import { markRune, runeSolved } from "../life/save.ts";
 import "./plans.css";
 import { fieldDesk, copyToDesk } from "./desk.ts";
+import { FOLDED_MAP } from "./cartography.ts";
+import { wayfinder } from "./wayfinder.ts";
 
 const ICON: Record<Resource, string> = { wood: itemSprite("log_pile"), stone: itemSprite("rock_large") };
 const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"];
@@ -118,6 +120,7 @@ export class App {
       res.append(r);
     }
     const buttons = el(`<div class="hud-buttons">
+      <button class="icon-btn map-btn" data-key="G" data-name="Valley map" data-short="Map" aria-label="Valley map">${FOLDED_MAP}</button>
       <button class="icon-btn bag-btn" data-key="B" data-name="Bag" data-short="Bag" aria-label="Bag">${itemSprite("ui_bag")}</button>
       <button class="icon-btn friends-btn" data-key="F" data-name="Friends" data-short="Friends" aria-label="Friends">${itemSprite("ui_heart")}</button>
       <button class="icon-btn codex-btn" data-key="C" data-name="Codex" data-short="Codex" aria-label="Codex">${itemSprite("ui_book")}</button>
@@ -128,6 +131,8 @@ export class App {
       if (world.hold && !(e.target as Element).closest(".mute-btn")) e.stopPropagation();
     }, true);
     buttons.querySelector(".menu-btn")!.addEventListener("click", () => this.openMenu());
+    buttons.querySelector(".map-btn")!.addEventListener("click", () => this.openMap());
+    this.hotkeys.set("g", () => this.openMap());
     buttons.querySelector(".codex-btn")!.addEventListener("click", () => this.openCodex());
     buttons.querySelector(".friends-btn")!.addEventListener("click", () => this.openFriends());
     buttons.querySelector(".bag-btn")!.addEventListener("click", () => this.openBag());
@@ -432,6 +437,14 @@ export class App {
 
   openDesk(letters = false) {
     this.openModal(fieldDesk({ runner: this.runner, close: () => this.closeModal(), codex: p => this.openCodex(p), letters }));
+  }
+
+  openMap() {
+    this.openModal(wayfinder({
+      world: this.world, current: this.building, close: () => this.closeModal(),
+      lesson: () => this.lesson(), desk: () => this.openDesk(true),
+      toast: text => this.toast(text),
+    }));
   }
 
   openCodex(page?: string) {
