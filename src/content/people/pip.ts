@@ -242,7 +242,7 @@ export const PIP: Person = {
     { say: "Pip went all the way up the north hill today and sat by the Great Rune. Wasn't scared at all. Well. A little. Then not at all.", after: "observatory", min: 3 },
     { say: "Evenings, Pip sits on the terrace and watches the lens come up like a second moon. Then Pip goes and tells Bram about it. Bram pretends he hasn't heard it before.", when: "evening", after: "observatory", min: 3 },
     { say: "The children call Pip 'Teacher Pip' now. Emil made Pip a tiny pair of spectacles. They don't do anything. They're for authority.", after: "observatory", min: 5 },
-    { say: "Ysolde would have liked you. She'd have argued with you about everything and then made you supper. That's how she said 'I like you'.", after: "observatory", min: 5 },
+    { say: "Dot would have liked you. She'd have argued with you about everything and then made you supper. That's how she said 'I like you'.", after: "observatory", min: 5 },
     { say: "She asked Pip to wait for someone who would learn. Not borrow the words. Learn them, wrong and then right. Pip waited three hundred years, and would wait three hundred more for you.", after: "observatory", min: 8 },
   ],
 };

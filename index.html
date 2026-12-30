@@ -9,10 +9,18 @@
     <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png" />
     <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
     <title>Codew Valley</title>
+    <link rel="stylesheet" href="./src/ui/opening.css" />
   </head>
   <body>
     <canvas id="scene"></canvas>
     <div id="ui"></div>
-    <script type="module" src="/src/main.ts"></script>
+    <section id="waking" aria-label="Opening Codew Valley">
+      <img src="./src/ui/px/bedtime.svg" alt="Pip asleep on the Codex" width="372" height="238" fetchpriority="high" />
+      <span id="waking-caption" role="status">Waking Offby…</span>
+      <div class="dawn-track" role="progressbar" aria-label="Preparing the village" aria-valuenow="4"><div></div></div>
+      <button type="button" hidden>Try again</button>
+      <noscript>Enable JavaScript to enter the valley.</noscript>
+    </section>
+    <script type="module" src="/src/boot.ts"></script>
   </body>
 </html>

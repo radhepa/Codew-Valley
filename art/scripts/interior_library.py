@@ -109,7 +109,7 @@ def study(r):
 
 
 def vault(r):
-    # Ysolde's coiled serpent on the clasp of the chained primer.
+    # Dot's coiled serpent on the clasp of the chained primer.
     with r.at(.089,2.995,solid='primer'):
         r.section((0,0,0),[(0,.578,.44),(.173,.572,.43),(.301,.321,.263),
                             (.887,.289,.248),(1,.619,.456)],'wood_mid',8)

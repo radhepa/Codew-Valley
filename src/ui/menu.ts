@@ -7,6 +7,7 @@ import { el, esc } from "./md.ts";
 import { icon } from "./icons.ts";
 import { buildPanel } from "./sound-panel.ts";
 import { version } from "../../package.json";
+import "./welcome.css";
 
 function controls() {
   const panel = el(`<div class="bindings"></div>`);
@@ -144,16 +145,18 @@ export function showTitle(ui: HTMLElement, world: World, runner: PythonRunner, c
   const { fov, near } = camera;
   const pose = player.rotation.y;
   const start = world.playerPos;
+  const cast = world.titleCast();
   // A path lantern hangs right in front of this shot; clip it so it can't cover the crest.
   camera.near = 2;
   camera.updateProjectionMatrix();
   const frame = () => {
     const narrow = camera.aspect < 1.1;
     // Leave a band between the crest and the menu for the founder on phones.
-    const distance = narrow ? (innerHeight < 730 ? 7.2 : 5.8) : 3.7;
-    const offset = narrow ? 0 : Math.min(camera.aspect, 2) * .89;
-    camera.position.set(start.x - .94, 1.35, start.z + distance);
-    camera.lookAt(start.x - offset, narrow ? .58 : 1.08, start.z);
+    cast.frame(narrow);
+    const distance = narrow ? (innerHeight < 730 ? 7.2 : 5.8) : 4.14;
+    const offset = narrow ? 0 : Math.min(camera.aspect, 2.24) * .99;
+    camera.position.set(start.x - .93, 1.31, start.z + distance);
+    camera.lookAt(start.x - offset, narrow ? .58 : 1.02, start.z);
     player.rotation.y = -.46;
     const lens = narrow ? 42 : 40;
     if (camera.fov !== lens) {
@@ -165,6 +168,7 @@ export function showTitle(ui: HTMLElement, world: World, runner: PythonRunner, c
   const release = world.onFrame(frame);
   screen.querySelector(".title-center")!.append(menu(true, chapter, () => {
     release();
+    cast.release();
     unsubscribe();
     player.rotation.y = pose;
     camera.fov = fov;

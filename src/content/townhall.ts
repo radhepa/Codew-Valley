@@ -146,7 +146,7 @@ export const TOWNHALL: Building = {
     "Midsummer Eve. The whole valley squeezed into the new hall: forty borrowed chairs, a barrel of Bram's cider, and a duck nobody invited.",
     "Lord Chuck spoke first, for the Company. Forty pages, in triplicate. *No town, no charter; no charter, no valley.* Per regulation.",
     "Thistle: Ahem! The village calls its records. Citizen founder, the dossier, if you please.",
-    "The envoy read every page. The register, the minutes (even item six), the ledger, the census, the petition, the dossier... and last of all, Ysolde's old charter from the iron box under the tower.",
+    "The envoy read every page. The register, the minutes (even item six), the ledger, the census, the petition, the dossier... and last of all, Dot's old charter from the iron box under the tower.",
     "Then Lord Chuck asked to see the old charter. He read the names of its witnesses twice, very slowly. And he put down his pen.",
     "The Company's claim was withdrawn, for the record. Chuck said the records were in order. He said *impeccably*. He said it as if it surprised him how little he minded.",
     "And the envoy pressed the King's seal into the wax. *Thunk.* The most satisfying thunk in three hundred years. We are a **Town**!",
@@ -168,12 +168,12 @@ export const TOWNHALL: Building = {
     "Thistle: I keep looking at the north hill. Don't tell Pip. A mayor is meant to gaze at the horizon bravely. I'm only managing the gazing.",
   ],
   chronicle: {
-    title: "The Charter of Willowmere",
+    title: "The Charter of Offby",
     text: [
       "In our ninth summer a rider came over the east ridge with a leather satchel and the King's own question: *is this a town?* I told him a town is people who agree to keep something together. He told me a town is paperwork. We were both right, and we spent a long week proving it.",
       "We wrote it all down, in the Old Tongue and in plain ink: every household, every hearth, every coin in the chest, and every promise we made each other at the hall door. The stones kept the records, and the records kept us honest. The rider said he had never read a village so clearly.",
       "The charter was signed by every hand in the valley and witnessed by our seven speakers, the best of us at the Old Tongue. I was so proud of them that day. I did not yet see that seven was far too few.",
-      "I have sealed a copy in an iron box under the corner of the hall. If the paper is ever lost, let the stone remember: **Willowmere was a town, because its people said so, and wrote it down.**",
+      "I have sealed a copy in an iron box under the corner of the hall. If the paper is ever lost, let the stone remember: **Offby was a town, because its people said so, and wrote it down.**",
     ],
   },
   challenges: [
@@ -1462,7 +1462,7 @@ print(f"Most chickens: {best}")`],
       cost: { wood: 1, stone: 10 },
       intro: [
         "The cut stones in the corner have waited since the plinth went down. When Ingrid levered up the last one for the tower, there was an iron box underneath it.",
-        "Thistle: A parchment! *The Charter of Willowmere.* Signed... Ysolde. Ahem. Ahem. I don't have a speech for this.",
+        "Thistle: A parchment! *The Charter of Offby.* Signed... Dot Quine. Ahem. Ahem. I don't have a speech for this.",
         "...That's her hand. Pip would know it anywhere. Pip means, Pip has seen it carved on the millstone. That's all Pip means. Into the dossier it goes!",
         "Thistle: Quite right. But first, the Roll of Trades. I jotted everyone's trade in my notebook, *Name: trade*, and the envoy wants it as a proper CSV. `csv.writer` writes rows for you, quotes and all.",
       ],

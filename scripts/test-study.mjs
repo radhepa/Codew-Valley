@@ -43,6 +43,7 @@ console.log("Python trace passed • loops, calls, errors, snapshots, limits, fi
 const repairs = {
   supper: ["tables + seats", "tables * seats"],
   welcome: ["name.strip()", "name = name.strip()"],
+  postbag: ["len(names))", "len(names) + 1)"],
   sails: ["4 <", "4 <="],
   ferry: [">= 0", "> 0"],
   crates: ["= order", "= order[:]"],

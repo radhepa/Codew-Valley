@@ -37,7 +37,7 @@ format, the check helpers, the tone).
   run by the tests. Examples use other names and values than the task
   (CHALLENGES.md).
 - **Story.** Fill `villager`, `opening`, `finale`, `chatDuring`, `chatAfter`,
-  every challenge's `intro` and `done`, and the building's `chronicle` (Ysolde's
+  every challenge's `intro` and `done`, and the building's `chronicle` (Dot's
   page, 3–4 short paragraphs in her voice, see tavern.ts and mill.ts). Keep the
   story beats in STORY.md, and keep the villager consistent with their profile.
   Pip hints, never answers; Pip is dramatic, warm, and occasionally hisses an
@@ -80,7 +80,7 @@ when unsure.
 
 - **Villager:** Marlo (`fisher`), arrives at the start. Quiet, old, raised on
   his grandmother's stories of a bell under a lake.
-- **Beat:** building the pier, Marlo fishes up Willowmere's old bell; rehung
+- **Beat:** building the pier, Marlo fishes up Offby's old bell; rehung
   at the pier head (stage 12), it rings whenever a challenge is solved.
 - **Chronicle III:** *The Bell*: it rang every time a new speaker learned a
   rune.
@@ -119,7 +119,7 @@ when unsure.
   Aldous Chuck arrives with a writ: no royal charter by midsummer and the
   valley belongs to the Chuck Trading Company. **End of Act I**, and the rank
   becomes **Village** (4 buildings). Leave it on that cliffhanger, gently.
-- **Chronicle IV:** *The First Silence*: the stones dimming, in Ysolde's
+- **Chronicle IV:** *The First Silence*: the stones dimming, in Dot's
   worried hand.
 - **Codex pages:** `lists`, `list-index`, `list-methods`, `list-search`,
   `sorting`, `list-maths`, `list-slicing`, `lists-while`, `parallel-lists`.
@@ -219,7 +219,7 @@ when unsure.
 - **Villager:** Otto (`librarian`), arrives at the start. Absent-minded scholar
   with ink on everything; his book *A Gentle History of Forgotten Alphabets*,
   31 years in the making.
-- **Beat:** under the library, Ysolde's sealed vault and journal (the
+- **Beat:** under the library, Dot's sealed vault and journal (the
   `vault_hatch`, stage 3). **Midpoint reveal:** the Long Quiet happened
   because only a few spoke the Old Tongue, and when they left nobody could
   teach it. Say the theme once, gently: *a language lives only while it is
@@ -284,8 +284,8 @@ when unsure.
 - **Beat:** the charter hearing. Chuck against the village; you prepare the
   town's records as files and win. The village becomes a **Town**. **End of
   Act II**, with the Hush and Pip's fading as the cliffhanger.
-- **Chronicle IX:** *The Charter of Willowmere*: the old charter, signed by
-  Ysolde.
+- **Chronicle IX:** *The Charter of Offby*: the old charter, signed by
+  Dot.
 - **Codex pages:** `files-reading`, `files-lines`, `files-writing`, `with`,
   `csv-reading`, `csv-dicts`, `csv-writing`, `file-errors`.
 - **Plan** (14), with starting files from challenge 1:
@@ -314,7 +314,7 @@ when unsure.
   aren't broken yet.
 - **Beat:** Act III. The valley's clock stopped at the moment of the Long
   Quiet; restarting it brings back days, nights and seasons.
-- **Chronicle X:** *The Binding*: Ysolde bound her familiar to the last
+- **Chronicle X:** *The Binding*: Dot bound her familiar to the last
   stone, to wait for a new speaker. (A strong hint, not yet the reveal: the
   familiar is not named.)
 - **Codex pages:** `modules`, `math`, `random-lists`, `dates`, `timedelta`,
@@ -377,13 +377,13 @@ when unsure.
 
 ## 12 · The Observatory · the capstone
 
-- **Villager:** none new: Pip. The secret: Pip is Ysolde's familiar, bound to
+- **Villager:** none new: Pip. The secret: Pip is Dot's familiar, bound to
   the stone for 300 years to keep the Old Tongue alive. The Great Rune (the
   observatory lens) can be relit only by a program the founder writes alone.
   The valley lights up, the Hush lifts, and **Pip is free** to roam. Rank:
   **Rune Town**. Leave room for the epilogue (not written here).
 - **Chronicle XII:** *written by you*: the founder's own page. Write it as
-  Ysolde's last page handing the book over, plus an empty-feeling line
+  Dot's last page handing the book over, plus an empty-feeling line
   inviting the founder to write their own (a later system may fill it).
 - **Codex pages:** `searching`, `binary-search`, `sorting-algorithms`,
   `sort-keys`, `recursion`, `recursion-data`, `generators`,

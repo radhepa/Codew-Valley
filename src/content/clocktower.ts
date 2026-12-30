@@ -145,7 +145,7 @@ export const CLOCKTOWER: Building = {
   chronicle: {
     title: "The Binding",
     text: [
-      "The last of the speakers left in the spring. By the autumn the stones answered no one but me, and only in a whisper. On the twenty-first of September, at a quarter past four in the afternoon, the great stone on the green went dark, and every clock in Willowmere stopped with it, as if the valley had decided to hold its breath until somebody came back.",
+      "The last of the speakers left in the spring. By the autumn the stones answered no one but me, and only in a whisper. On the twenty-first of September, at a quarter past four in the afternoon, the great stone on the green went dark, and every clock in Offby stopped with it, as if the valley had decided to hold its breath until somebody came back.",
       "I am old now, and I cannot hold my breath that long. But a language does not die while one voice still keeps it. So I have asked the bravest small heart I know to keep it for me. With the last true rune I had, I bound my familiar to the last stone: to keep it warm, to keep the Old Tongue in it, and to wait for a new speaker, however long that takes.",
       "It argued, of course. It has never once in its life let me have the last word. I am told it will forget a great deal over so many years, and grow faint when no one speaks. Let it forget whatever it must. I do not think it will forget how to talk.",
       "Forgive me, little one. When they come, and they will come, teach them everything. Then let them set you free.",

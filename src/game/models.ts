@@ -52,11 +52,13 @@ export async function characterModel(name: string) {
 /** True once the real model for `name` has been found. */
 export const realModels = new Set<string>();
 
-export async function preload(names: string[]) {
+export async function preload(names: string[], progress?: (fraction: number) => void) {
+  let settled = 0;
   await Promise.all(
     names.map((n) => {
       if (!cache.has(n)) cache.set(n, fetchGlb(n).then((o) => (o && realModels.add(n), o)));
-      return cache.get(n);
+      const pending = cache.get(n)!;
+      return progress ? pending.then(() => progress(++settled / names.length)) : pending;
     }),
   );
 }
@@ -70,6 +72,9 @@ export async function model(name: string, seed = 1): Promise<THREE.Object3D> {
   const real = await cache.get(name)!;
   if (real) return real.getObjectByName("ValleyRig") ? cloneSkinned(real) : real.clone(true);
   const make = PLACEHOLDERS[name];
-  if (!make) throw new Error(`no model or placeholder for ${name}`);
+  if (!make) {
+    cache.delete(name); // allow a new attempt after a network interruption
+    throw new Error(`no model or placeholder for ${name}`);
+  }
   return make(seed);
 }

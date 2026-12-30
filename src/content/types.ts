@@ -162,15 +162,15 @@ export interface Building {
   chatDuring: string[];
   /** What the villager says once their building is finished. */
   chatAfter: string[];
-  /** Ysolde's Chronicle page, shown once the building is finished (STORY.md). */
+  /** Dot Quine's Chronicle page, shown once the building is finished (STORY.md). */
   chronicle?: Chronicle;
   challenges: Challenge[];
 }
 
-/** A page of Ysolde's Chronicle: one per building, numbered by building order. */
+/** A page of Dot Quine's Chronicle: one per building, numbered by building order. */
 export interface Chronicle {
   title: string;
-  /** Paragraphs in Ysolde's own voice. Supports **bold** and *italics*. */
+  /** Paragraphs in Dot Quine's own voice. Supports **bold** and *italics*. */
   text: string[];
 }
 

@@ -1,5 +1,5 @@
 """The Scribe's Library: a two-storey stone and timber library with tall arched windows, a
-little book turret, a reading bench outside and Ysolde's sealed vault (a carved stone hatch
+little book turret, a reading bench outside and Dot's sealed vault (a carved stone hatch
 whose runes glow), in 14 cumulative stages (stage_01 .. stage_14). See art/specs/library.md.
 
 Run headless:  powershell -File art/blender.ps1 art/scripts/library.py
@@ -47,7 +47,7 @@ TC = Vector((3.75, -3.05, 0.0))           # book turret centre (front-right corn
 TR0, TR1, TTOP, TROOM = 1.3, 1.2, 6.4, 7.7
 DZ, DR, DYC, DLEN = 7.0, 8.3, -2.045, 2.85  # front wall-dormer: wall top, ridge, ridge centre y, length
 DLS = 1.6 / math.cos(math.radians(45))
-VC = Vector((-4.5, -4.0, 0.0))            # Ysolde's vault hatch
+VC = Vector((-4.5, -4.0, 0.0))            # Dot's vault hatch
 HINGE = (VC.x, VC.y + 0.6, 0.03)
 
 STONES = ["stone", "stone", "stone_mid", "stone_light", "stone_warm"]
@@ -434,7 +434,7 @@ def stage_02(p, rnd, extra):
 
 
 def stage_03(p, rnd, extra):
-    """Ysolde's sealed vault turns up in the dig: a carved stone hatch whose runes still glow."""
+    """Dot's sealed vault turns up in the dig: a carved stone hatch whose runes still glow."""
     cx, cy = VC.x, VC.y
     p.box((1.5, 1.5, 0.03), (cx, cy, 0.03), "soil_dark")
     for k in range(4):

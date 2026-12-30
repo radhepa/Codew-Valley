@@ -5,7 +5,7 @@ Built by `art/scripts/townhall.py` (re-runnable, headless:
 Source `art/blend/townhall.blend`, previews `art/previews/townhall.png` and
 `townhall_stage_01.png` … `townhall_stage_14.png`.
 
-The grandest building in Willowmere, where Mayor Thistle holds the charter hearing.
+The grandest building in Offby, where Mayor Thistle holds the charter hearing.
 It has a coursed stone ground floor with arched windows and a great arched double door,
 and a jettied half-timbered upper floor. Above that sits a big terracotta-tiled gable
 roof with a front cross gable, two dormers and a chimney. A balcony over the door gives

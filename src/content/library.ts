@@ -4,7 +4,7 @@ import type { Building } from "./types.ts";
 // challenge adds one stage of library.glb (art/specs/library.md, stage_01 …
 // stage_14), so the building has exactly 14 challenges. Otto the librarian
 // arrives when the chapter opens and speaks lines that start with "Otto: ".
-// Stage 3 turns up Ysolde's sealed vault; the last challenge decodes her
+// Stage 3 turns up Dot's sealed vault; the last challenge decodes her
 // journal from it (the midpoint reveal).
 const r = String.raw;
 
@@ -75,7 +75,7 @@ export const LIBRARY: Building = {
   ],
   chatAfter: [
     "Otto: Come in, come in! Mind the rope round the vault. Footnote: the rope is mostly for me. I lean over it to look in, and I lean a great deal.",
-    "Otto: I've copied Ysolde's journal out in plain letters and left it on the bench by the door, so anyone can read it. That seemed rather the point.",
+    "Otto: I've copied Dot's journal out in plain letters and left it on the bench by the door, so anyone can read it. That seemed rather the point.",
     "Otto: Every book in here is filed under a key now. Except the ones I'm reading, which are filed under 'Otto, somewhere'.",
     "Otto: Some evenings I read aloud by the rune stone. Pip says it's for the stone's benefit. I think Pip just likes stories.",
   ],
@@ -267,7 +267,7 @@ print(yard)`],
     },
     {
       id: "l03-runes-in-the-dig",
-      part: "Ysolde's vault",
+      part: "Dot's vault",
       title: "Runes in the Dig",
       topic: "in and KeyError",
       cost: { wood: 2, stone: 4 },
@@ -1479,14 +1479,14 @@ print(cards[1]["name"], len(cards[0]))`,
         "`catalogue` is a list of cards. Every card has a `\"title\"`, an `\"author\"` and a `\"year\"`.",
         "Write `by_author(catalogue, author)`: a list of the titles that author wrote, in catalogue order.",
         "Write `oldest(catalogue)`: the title of the oldest book, the one with the earliest year. If two share the earliest year, the first in the catalogue wins. An empty catalogue gives back `None`.",
-        "Otto has a feeling one of his authors sounds familiar. Use your functions to print the titles by Ysolde, then the title of the oldest book he owns.",
+        "Otto has a feeling one of his authors sounds familiar. Use your functions to print the titles by Dot Quine, then the title of the oldest book he owns.",
       ],
       starter: r`catalogue = [
     {"title": "Rivers I Have Followed", "author": "Marta Reed", "year": 1021},
-    {"title": "Runes for Small Hands", "author": "Ysolde", "year": 712},
+    {"title": "Runes for Small Hands", "author": "Dot Quine", "year": 712},
     {"title": "Bells of the Old Lakes", "author": "Ansel Brook", "year": 640},
     {"title": "Tea, Considered", "author": "Marta Reed", "year": 1030},
-    {"title": "The Stone That Hummed", "author": "Ysolde", "year": 709},
+    {"title": "The Stone That Hummed", "author": "Dot Quine", "year": 709},
     {"title": "Ninety Kinds of Rain", "author": "Ansel Brook", "year": 990},
 ]
 
@@ -1514,12 +1514,12 @@ check(r == "Solo", "With only one card, that book is the oldest, but oldest gave
 r = call("oldest", [])
 check(r is None, "An empty catalogue has no oldest book, so oldest([]) should give back None, not " + repr(r) + ".")
 check(src.count("by_author(") >= 2 and src.count("oldest(") >= 2, "Use your two functions to find what Otto asked for: call them, and print what they give back.")
-check("Runes for Small Hands" in out and "The Stone That Hummed" in out, "Print the titles of the books Ysolde wrote.")
+check("Runes for Small Hands" in out and "The Stone That Hummed" in out, "Print the titles of the books Dot wrote.")
 check("Bells of the Old Lakes" in out, "Print the title of the oldest book in the catalogue.")
-check("Tea, Considered" not in out and "Ninety Kinds of Rain" not in out, "Print only what Otto asked for: Ysolde's titles and the oldest book.")
-vns, vl = again(('{"title": "Bells of the Old Lakes", "author": "Ansel Brook", "year": 640}', '{"title": "Bells of the Old Lakes", "author": "Ansel Brook", "year": 1040}'), ('{"title": "Runes for Small Hands", "author": "Ysolde", "year": 712}', '{"title": "Runes for Small Hands", "author": "Marta Reed", "year": 712}'))
+check("Tea, Considered" not in out and "Ninety Kinds of Rain" not in out, "Print only what Otto asked for: Dot's titles and the oldest book.")
+vns, vl = again(('{"title": "Bells of the Old Lakes", "author": "Ansel Brook", "year": 640}', '{"title": "Bells of the Old Lakes", "author": "Ansel Brook", "year": 1040}'), ('{"title": "Runes for Small Hands", "author": "Dot Quine", "year": 712}', '{"title": "Runes for Small Hands", "author": "Marta Reed", "year": 712}'))
 vout = " ".join(vl)
-check("The Stone That Hummed" in vout and "Runes for Small Hands" not in vout and "Bells of the Old Lakes" not in vout, "If the Bells book were newer and the primer were by someone else, Ysolde would have one book, and it would be the oldest. Print what your functions give back, so the lines change with the catalogue.")`,
+check("The Stone That Hummed" in vout and "Runes for Small Hands" not in vout and "Bells of the Old Lakes" not in vout, "If the Bells book were newer and the primer were by someone else, Dot would have one book, and it would be the oldest. Print what your functions give back, so the lines change with the catalogue.")`,
       hints: [
         "A card is a dictionary, and the catalogue is a list of them. So you loop over the list, and on each card you look up the key you need.",
         "`for card in deck:` gives you one dictionary at a time, and `card[\"suit\"]` reaches into it. Collect titles with `append`. For the earliest year keep a tracker, like the biggest subject in the turret, but hunting for smaller.",
@@ -1527,10 +1527,10 @@ check("The Stone That Hummed" in vout and "Runes for Small Hands" not in vout an
       ],
       solution: r`catalogue = [
     {"title": "Rivers I Have Followed", "author": "Marta Reed", "year": 1021},
-    {"title": "Runes for Small Hands", "author": "Ysolde", "year": 712},
+    {"title": "Runes for Small Hands", "author": "Dot Quine", "year": 712},
     {"title": "Bells of the Old Lakes", "author": "Ansel Brook", "year": 640},
     {"title": "Tea, Considered", "author": "Marta Reed", "year": 1030},
-    {"title": "The Stone That Hummed", "author": "Ysolde", "year": 709},
+    {"title": "The Stone That Hummed", "author": "Dot Quine", "year": 709},
     {"title": "Ninety Kinds of Rain", "author": "Ansel Brook", "year": 990},
 ]
 
@@ -1550,14 +1550,14 @@ def oldest(catalogue):
         return None
     return best["title"]
 
-print("Ysolde wrote:", by_author(catalogue, "Ysolde"))
+print("Dot wrote:", by_author(catalogue, "Dot Quine"))
 print("The oldest book is", oldest(catalogue))`,
       wrong: [r`catalogue = [
     {"title": "Rivers I Have Followed", "author": "Marta Reed", "year": 1021},
-    {"title": "Runes for Small Hands", "author": "Ysolde", "year": 712},
+    {"title": "Runes for Small Hands", "author": "Dot Quine", "year": 712},
     {"title": "Bells of the Old Lakes", "author": "Ansel Brook", "year": 640},
     {"title": "Tea, Considered", "author": "Marta Reed", "year": 1030},
-    {"title": "The Stone That Hummed", "author": "Ysolde", "year": 709},
+    {"title": "The Stone That Hummed", "author": "Dot Quine", "year": 709},
     {"title": "Ninety Kinds of Rain", "author": "Ansel Brook", "year": 990},
 ]
 
@@ -1577,13 +1577,13 @@ def oldest(catalogue):
         return None
     return best["title"]
 
-print("Ysolde wrote:", by_author(catalogue, "Ysolde"))
+print("Dot wrote:", by_author(catalogue, "Dot Quine"))
 print("The oldest book is", oldest(catalogue))`, r`catalogue = [
     {"title": "Rivers I Have Followed", "author": "Marta Reed", "year": 1021},
-    {"title": "Runes for Small Hands", "author": "Ysolde", "year": 712},
+    {"title": "Runes for Small Hands", "author": "Dot Quine", "year": 712},
     {"title": "Bells of the Old Lakes", "author": "Ansel Brook", "year": 640},
     {"title": "Tea, Considered", "author": "Marta Reed", "year": 1030},
-    {"title": "The Stone That Hummed", "author": "Ysolde", "year": 709},
+    {"title": "The Stone That Hummed", "author": "Dot Quine", "year": 709},
     {"title": "Ninety Kinds of Rain", "author": "Ansel Brook", "year": 990},
 ]
 
@@ -1603,13 +1603,13 @@ def oldest(catalogue):
         return None
     return best["title"]
 
-print("Ysolde wrote:", by_author(catalogue, "Ysolde"))
+print("Dot wrote:", by_author(catalogue, "Dot Quine"))
 print("The oldest book is", oldest(catalogue))`, r`catalogue = [
     {"title": "Rivers I Have Followed", "author": "Marta Reed", "year": 1021},
-    {"title": "Runes for Small Hands", "author": "Ysolde", "year": 712},
+    {"title": "Runes for Small Hands", "author": "Dot Quine", "year": 712},
     {"title": "Bells of the Old Lakes", "author": "Ansel Brook", "year": 640},
     {"title": "Tea, Considered", "author": "Marta Reed", "year": 1030},
-    {"title": "The Stone That Hummed", "author": "Ysolde", "year": 709},
+    {"title": "The Stone That Hummed", "author": "Dot Quine", "year": 709},
     {"title": "Ninety Kinds of Rain", "author": "Ansel Brook", "year": 990},
 ]
 
@@ -1626,13 +1626,13 @@ def oldest(catalogue):
         years.append(card["year"])
     return min(years)
 
-print("Ysolde wrote:", by_author(catalogue, "Ysolde"))
+print("Dot wrote:", by_author(catalogue, "Dot Quine"))
 print("The oldest book is", oldest(catalogue))`, r`catalogue = [
     {"title": "Rivers I Have Followed", "author": "Marta Reed", "year": 1021},
-    {"title": "Runes for Small Hands", "author": "Ysolde", "year": 712},
+    {"title": "Runes for Small Hands", "author": "Dot Quine", "year": 712},
     {"title": "Bells of the Old Lakes", "author": "Ansel Brook", "year": 640},
     {"title": "Tea, Considered", "author": "Marta Reed", "year": 1030},
-    {"title": "The Stone That Hummed", "author": "Ysolde", "year": 709},
+    {"title": "The Stone That Hummed", "author": "Dot Quine", "year": 709},
     {"title": "Ninety Kinds of Rain", "author": "Ansel Brook", "year": 990},
 ]
 
@@ -1650,13 +1650,13 @@ def oldest(catalogue):
             best = card
     return best["title"]
 
-print("Ysolde wrote:", by_author(catalogue, "Ysolde"))
+print("Dot wrote:", by_author(catalogue, "Dot Quine"))
 print("The oldest book is", oldest(catalogue))`, r`catalogue = [
     {"title": "Rivers I Have Followed", "author": "Marta Reed", "year": 1021},
-    {"title": "Runes for Small Hands", "author": "Ysolde", "year": 712},
+    {"title": "Runes for Small Hands", "author": "Dot Quine", "year": 712},
     {"title": "Bells of the Old Lakes", "author": "Ansel Brook", "year": 640},
     {"title": "Tea, Considered", "author": "Marta Reed", "year": 1030},
-    {"title": "The Stone That Hummed", "author": "Ysolde", "year": 709},
+    {"title": "The Stone That Hummed", "author": "Dot Quine", "year": 709},
     {"title": "Ninety Kinds of Rain", "author": "Ansel Brook", "year": 990},
 ]
 
@@ -1676,13 +1676,13 @@ def oldest(catalogue):
         return None
     return best["title"]
 
-print("Ysolde wrote:", by_author(catalogue, "Ysolde"))
+print("Dot wrote:", by_author(catalogue, "Dot Quine"))
 print("The oldest book is", oldest(catalogue))`, r`catalogue = [
     {"title": "Rivers I Have Followed", "author": "Marta Reed", "year": 1021},
-    {"title": "Runes for Small Hands", "author": "Ysolde", "year": 712},
+    {"title": "Runes for Small Hands", "author": "Dot Quine", "year": 712},
     {"title": "Bells of the Old Lakes", "author": "Ansel Brook", "year": 640},
     {"title": "Tea, Considered", "author": "Marta Reed", "year": 1030},
-    {"title": "The Stone That Hummed", "author": "Ysolde", "year": 709},
+    {"title": "The Stone That Hummed", "author": "Dot Quine", "year": 709},
     {"title": "Ninety Kinds of Rain", "author": "Ansel Brook", "year": 990},
 ]
 
@@ -1702,11 +1702,11 @@ def oldest(catalogue):
         return None
     return best["title"]
 
-ysolde = by_author(catalogue, "Ysolde")
+dot_books = by_author(catalogue, "Dot Quine")
 first = oldest(catalogue)
-print("Ysolde wrote: Runes for Small Hands, The Stone That Hummed")
+print("Dot wrote: Runes for Small Hands, The Stone That Hummed")
 print("The oldest book is Bells of the Old Lakes")`],
-      done: "Otto: Ysolde? *The* Ysolde, of the old stories? I've owned her little primer for twenty years! Half my rune-letters came out of it, and I never once read the name on the spine. Footnote: I need to sit down. On the new doorstep. Which is lovely, by the way.",
+      done: "Otto: Dot Quine? *The* Dot Quine, of the old stories? I've owned her little primer for twenty years! Half my rune-letters came out of it, and I never once read the name on the spine. Footnote: I need to sit down. On the new doorstep. Which is lovely, by the way.",
     },
     {
       id: "l11-footnotes-under-the-slates",
@@ -2488,12 +2488,12 @@ print("dragon:", pages_for(index, "dragon"))`],
     {
       id: "l14-ysoldes-journal",
       part: "Lanterns, sign and vault rope",
-      title: "Ysolde's Journal",
+      title: "Dot's Journal",
       topic: "putting it together",
       cost: { wood: 5, stone: 4 },
       intro: [
         "Evening. The runes on the vault hatch have grown brighter with every piece of the library, and tonight they're blazing. Ssso... I think it's ready. I think it was waiting for a library to sit beside.",
-        "Otto: It opens! It... oh. Wrapped in oilcloth, dry as a biscuit. A little book. Ysolde's journal! And every page is in her rune-letters, the ones from her primer. Footnote: her rune-letters have no capitals, so neither will the reading.",
+        "Otto: It opens! It... oh. Wrapped in oilcloth, dry as a biscuit. A little book. Dot's journal! And every page is in her rune-letters, the ones from her primer. Footnote: her rune-letters have no capitals, so neither will the reading.",
         "Otto: I have a card for every rune I've ever worked out. Thirty-one years of cards, oldest first. Each says a rune and the letter it stands for. Where two cards disagree, the newer one is right: I learned as I went.",
         "This uses the whole library: a list of dictionaries, building a dictionary, safe lookups, loops and strings. One function at a time, and Otto will hang the lanterns and rope off the vault while you read.",
       ],
@@ -2527,7 +2527,7 @@ print(word.strip())`,
     {"rune": "B", "letter": "q"}, {"rune": "O", "letter": "x"},
 ]
 
-journal = [   # Ysolde's journal, page by page
+journal = [   # Dot's journal, page by page
     "TGFV W UNI TU MK NPNE FNWEGNR ZT KJNWA ZT ZSN KZTGNK, WGR IN INEN JETMR TU QZ.",
     "ZNWYSQGL IWK KFTI. KT IN KZTJJNR ZNWYSQGL, WGR KJTAN UTE NPNEVTGN QGKZNWR.",
     "ZSNG ZSN TZSNEK INGZ WIWV ZT ZSN YQZQNK, WGR ZSN KZTGNK UNFF BMQNZ TGN CV TGN.",

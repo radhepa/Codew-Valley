@@ -84,7 +84,7 @@ export function installSpire(world:World,enter:(atDoor:boolean)=>void) {
       waiting=true;
       void world.stand("order_briar","wizard_briar",step,.73).then(actor=>{
         if(actor)world.addSpot({id:"order-briar",pos:step,radius:.45,obj:actor,height:1.91,
-          label:()=>"Meet Briar",use:()=>enter(false)});
+          label:()=>"Meet Fig",use:()=>enter(false)});
       });
     }
     const active=close && (!far || d<29**2)?close:far;

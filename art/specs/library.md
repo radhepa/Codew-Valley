@@ -5,7 +5,7 @@ arched double door, a **timber-framed upper floor** with a jetty and a front wal
 (another tall arched window), a steep blue-grey **slate roof** and a chimney, and a round
 **book turret** on the front-right corner with a timber book room and a tall slate cone.
 Outside: a reading bench with books, a crate of books, flower boxes and potted plants, and
-**Ysolde's sealed vault** in the front-left yard: a round carved stone hatch in a stone kerb,
+**Dot's sealed vault** in the front-left yard: a round carved stone hatch in a stone kerb,
 its rune ring and coiled-serpent sigil glowing.
 
 Same rules as the tavern and mill: top-level `stage_01` … `stage_14`, each holding only its
@@ -26,7 +26,7 @@ new pieces, each stage charming as the last visible one. Built by `art/scripts/l
 |---|---|
 | `stage_01` | Cleared dirt yard, survey stakes and string for the hall rectangle and the turret circle (centre peg + measuring string), the plan held down by pebbles, mallet and spare stakes |
 | `stage_02` | Stone plinth for the hall and the round turret, flagstone floor, two front steps, stones waiting on the left wall line |
-| `stage_03` | **Ysolde's vault turns up in the dig:** a stone kerb around a round carved hatch (`vault_hatch`) whose runes glow (`vault_runes`), moss, a heap of dug earth with a shovel, a pickaxe, lifted paving, a marker flag |
+| `stage_03` | **Dot's vault turns up in the dig:** a stone kerb around a round carved hatch (`vault_hatch`) whose runes glow (`vault_runes`), moss, a heap of dug earth with a shovel, a pickaxe, lifted paving, a marker flag |
 | `stage_04` | Ground-floor stone walls to 2 m with the door and window gaps, the lower turret, a stone pile and mortar tub at the back-left |
 | `stage_05` | Walls to 3.6 m: stone arches (voussoirs with keystones) and jamb stones round the tall windows and door, corner quoins, side string courses, the turret to match with its two lower arched windows |
 | `stage_06` | The book turret rises to 6.4 m with a third window and a corbelled stone crown |

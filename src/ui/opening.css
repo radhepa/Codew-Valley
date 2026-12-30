@@ -1,0 +1,72 @@
+/* This sheet loads with the document, before the village and WebGL. */
+#waking {
+  position: fixed;
+  inset: 0;
+  z-index: 110;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 12px;
+  text-align: center;
+  background:
+    radial-gradient(ellipse 51% 65% at 50% 48%, #24655d82, transparent 72%),
+    radial-gradient(ellipse at 50% 34%, #123944, #0c2535 69%, #0d1c30);
+  color: #ffe8af;
+  font: 800 clamp(21px, 2.4vh, 30px)/1.2 "Alegreya", Georgia, serif;
+  transition: opacity .39s ease-out;
+}
+#waking.awake { opacity: 0; pointer-events: none; }
+#waking::before, #waking::after {
+  content: "";
+  position: absolute;
+  inset: clamp(13px, 2.7vh, 32px);
+  pointer-events: none;
+  border: 1px solid #d8af5547;
+  border-radius: 7px;
+}
+#waking::after { margin: 5px; border-color: #eabb6133; border-radius: 4px; }
+#waking img {
+  width: min(360px, 55vh, 72vw);
+  height: auto;
+  filter: drop-shadow(0 4px 2px #07213066);
+}
+#waking-caption { max-width: min(82vw, 36ch); text-shadow: 0 2px #111929; }
+#waking .dawn-track {
+  --filled: .04;
+  margin-top: 3px;
+  width: min(253px, 62vw);
+  position: relative;
+  padding: 3px;
+  border: 1px solid #be874e;
+  border-radius: 9px;
+  background-color: #0a2030;
+  box-shadow: 0 2px #071f2a;
+}
+#waking .dawn-track::before, #waking .dawn-track::after {
+  content: ""; position: absolute; top: 1px; width: 7px; height: 7px;
+  transform: rotate(45deg);
+  background-color: #ffd26f;
+  border: 1px solid #9e5734;
+}
+#waking .dawn-track::before { left: -20px; }
+#waking .dawn-track::after { right: -20px; }
+#waking .dawn-track > div {
+  transform-origin: left center;
+  transform: scaleX(var(--filled));
+  transition: transform .19s ease-out;
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(#ffe98e, #f3ae44 51%, #db8a28);
+}
+#waking button {
+  padding: 9px 26px;
+  border-radius: 6px;
+  border: 2px solid #ffdc75;
+  font: inherit;
+  background: #1c5353;
+  color: inherit;
+  cursor: pointer;
+}
+@media (prefers-reduced-motion: reduce) {
+  #waking, #waking .dawn-track > div { transition: none; }
+}

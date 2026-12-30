@@ -1,5 +1,5 @@
 """Fisher's Dock: Marlo's thatched hut on the shore, a wooden pier on piles reaching ~7 m out over
-the pond (-Y), and Willowmere's old bronze bell rehung on a frame at the pier head. 12 cumulative
+the pond (-Y), and Offby's old bronze bell rehung on a frame at the pier head. 12 cumulative
 stages (stage_01 .. stage_12). See art/specs/dock.md.
 
 Run in Blender:  exec(compile(open(path).read(), path, "exec"), {"__file__": path, "RUN_MAIN": True})
@@ -717,7 +717,7 @@ def stage_11(p, rnd, extra):
 
 
 def stage_12(p, rnd, extra):
-    """Willowmere's old bronze bell on a timber frame at the pier head (`bell`, pivot on its axle, swings
+    """Offby's old bronze bell on a timber frame at the pier head (`bell`, pivot on its axle, swings
     around X), lanterns at the head's front corners (`glow`), and a carved fish sign at the landing."""
     by = BELL_Y
     for s in (-1, 1):

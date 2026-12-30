@@ -205,7 +205,7 @@ a slammed door, an apology at the oven. It plays from either villager's 8.
 
 1. **2 · Paperwork.** Chuck, alone at the market, files forms for fun. He's
    lonely.
-2. **4 · The Portrait.** A small painting of his grandfather, a Willowmere
+2. **4 · The Portrait.** A small painting of his grandfather, a Offby
    speaker who left.
 3. **6 · The Mill Ledger.** (Pairs with Daria's 6.) Chuck finds the Company's
    mistake in Daria's family debt and is ashamed. *Personal rune:* write the

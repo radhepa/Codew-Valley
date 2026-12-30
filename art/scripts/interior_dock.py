@@ -1,4 +1,4 @@
-"""Marlo's hut at Willowmere. Build with art/blender.ps1."""
+"""Marlo's hut at Offby. Build with art/blender.ps1."""
 from math import sin, cos, tau
 from pathlib import Path
 from random import Random

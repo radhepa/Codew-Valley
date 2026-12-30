@@ -60,7 +60,7 @@ export function wayfinder(o: MapOptions) {
     { id: "rune", name: "Rune stone", point: RUNE_POS, mark: "rune_stone", description: "Speak Python to the stone. Start your next lesson or revisit an old plan.", go: () => w.seek("rune") },
     { id: "grove", name: "West Grove", point: { x:-12, z:4.5 }, mark: "log_pile", description: "Oaks and pines with a view of the inn. Hold E at a trunk or tap it to chop.", action: "Find wood", go: () => w.seek("wood") },
     { id: "quarry", name: "East Quarry", point: { x:15, z:-7.5 }, mark: "rock_large", description: "The exposed grey rock east of the green is good building stone.", action: "Find stone", go: () => w.seek("stone") },
-    { id: "water", name: "Bellwater Pond", point: { x:11, z:14 }, mark: "golden_koi", description: "Where the old bell slept. Marlo teaches fishing when the dock is ready." },
+    { id: "water", name: "The Ladle", point: { x:11, z:14 }, mark: "golden_koi", description: "Where the old bell slept. Marlo teaches fishing when the dock is ready." },
   ];
   const residents = w.residents.where();
   const firsts: Destination[] = FIRSTS.map((r,i) => {
@@ -99,7 +99,7 @@ export function wayfinder(o: MapOptions) {
   const root = el(`<div class="sheet modal wayfinder" role="dialog" aria-label="Valley map">
     <div class="modal-head">
       <span class="mark">${FOLDED_MAP}</span>
-      <div class="titles"><h2>Map of Willowmere</h2><div class="eyebrow">Day ${clock.day} · ${time} · ${clock.raining ? "Rain" : "Valley time"}</div></div>
+      <div class="titles"><h2>Map of Offby</h2><div class="eyebrow">Day ${clock.day} · ${time} · ${clock.raining ? "Rain" : "Valley time"}</div></div>
       <button class="close" aria-label="Close">${icon("close")}</button>
     </div>
     <div class="map-panels">

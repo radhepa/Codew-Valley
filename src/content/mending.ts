@@ -182,7 +182,7 @@ print(patrol("quiet"))`,
   },
   {
     id: "nested_lights", from: "pip", title: "A sky within a sky", concept: "Recursion", page: "recursion-data",
-    note: "Ysolde folded her star chart into smaller and smaller skies. I can count the stars on the first fold. The rest get lost.",
+    note: "Dot folded her star chart into smaller and smaller skies. I can count the stars on the first fold. The rest get lost.",
     goal: "Each number is a cluster of stars. Lists can contain clusters or more lists. Return the sum of every number at any depth, including an empty chart or a single number.",
     starter: `def nested_lights(chart):
     if isinstance(chart, int):
@@ -196,6 +196,25 @@ print(nested_lights([[1, 3], [2]]))`,
     hints: ["One piece can itself be a whole chart. What already knows how to count a chart?", "Recursion calls the same function on a smaller problem until a simple case answers it.", "The integer case works. Replace `sum(piece)` with the call that also handles another fold."],
     cases: "[(([[1,3],[2]],),6), (([3,[],[4,[2]]],),9), (([],),0), (([0,[1],2],),3), ((7,),7), (([[[[[[6]]]]]],),6)]",
     reply: "That’s every last one. See the little curl in the corner? She made a constellation of me.",
+  },
+  {
+    id: "postbag", from: "pip", title: "Offby, one sack", concept: "Off-by-one errors", page: "range",
+    note: "The first census missed Dot. She was holding the pencil. Three hundred years later our postman has managed to leave the last name off every delivery sheet. Guess whose name comes last on mine.",
+    goal: "Return a list with one label per name in order, numbered from 1. For example, `[\"Dot\", \"Pip\"]` needs `[\"1. Dot\", \"2. Pip\"]`. An empty bag needs no labels.",
+    starter: `def postbag(names):
+    labels = []
+    for n in range(1, len(names)):
+        labels.append(f"{n}. {names[n - 1]}")
+    return labels
+
+print(postbag(["Dot", "Pip"]))`,
+    hints: [
+      "Trace a bag with just one name. Does the loop ever run?",
+      "The stop value in `range(start, stop)` is excluded. The last label needs the number `len(names)`.",
+      "Move the stop value up by one. Keep `names[n - 1]` because the first name is at index 0.",
+    ],
+    cases: `[((["Dot","Pip"],),["1. Dot","2. Pip"]), (([],),[]), ((["Fig"],),["1. Fig"]), ((["Io","Io","Kite"],),["1. Io","2. Io","3. Kite"]), ((["A","B","C","D"],),["1. A","2. B","3. C","4. D"])]`,
+    reply: "A parcel for Pip! A pencil. No return address. I’d recognise that handwriting anywhere.",
   },
 ];
 

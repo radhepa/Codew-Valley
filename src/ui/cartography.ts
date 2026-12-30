@@ -134,7 +134,7 @@ export function drawMap(built: (id: string) => number) {
     <g opacity=".72" fill="#754925" font-family="Alegreya" font-size="21" font-weight="800" text-anchor="middle">
       <text x="226" y="397" transform="rotate(-12 226 397)">West Grove</text>
       <text x="513" y="196" transform="rotate(16 513 196)">Quarry</text>
-      <text x="510" y="413" transform="rotate(-9 510 413)">Bellwater</text>
+      <text x="510" y="413" transform="rotate(-9 510 413)">The Ladle</text>
     </g>
     <rect x="9" y="9" width="702" height="592" stroke="#6a471e" stroke-width="2" fill="none"/>
     <rect x="14" y="14" width="692" height="582" stroke="#855932" stroke-dasharray="5 2" fill="none"/>

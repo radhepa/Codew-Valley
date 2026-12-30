@@ -2,13 +2,20 @@
 
 The first number changes for an expansion that changes how you play. The second changes for an individual mechanic or smaller update. The third changes for fixes and content patches. Save format versions are independent of game releases.
 
+## 3.0.1 · Postmarked Offby
+
+- Pip has a new Field Desk letter about the mistake that named the town. Repair the postman’s numbering loop and read Dot Quine’s account of the first census.
+- Meet Fig, Tonko, Kite, Skim, Io, Docket and Noon in the Order. The town map, journal, charter and lesson examples use the new names. Existing saves keep their original keys.
+- Pip joins the player on the title screen. After the Observatory is built, he rides on their shoulders and Wick comes along.
+- On a new game, later buildings load as their chapters open. Pip naps on the Codex while the game prepares the valley. A failed start offers a retry.
+
 ## 3.0.0 · Order of the Venom
 
-- Follow the road beyond the forge, find the tower on the map or press **O**. Briar and six other teachers have a small problem with tomorrow.
+- Follow the road beyond the forge, find the tower on the map or press **O**. Fig and six other teachers have a small problem with tomorrow.
 - Write the Python function `cast` for 21 duels. Meet fire with rain, read flags and tide charts, balance hearts against charge, then teach the sky clock to choose between possible futures.
 - Run a strategy against several bouts. Use **Inspect** to replay a turn, read the arguments and local variables, see printed output and jump to the exact return line. Open the spellbook, Codex or three levels of hints as needed.
 - Earn a drop for each teacher, plus wood and stone for first wins. A gold star marks a strategy that clears every bout without a miss or draw. Remix a solved strategy against new inputs after the first lesson.
-- Seven memories open a replayable meeting with Serein. Look for the light returning to the inlaid clock at the foot of the tower. Pip joins the player in the ring once Willowmere is rebuilt.
+- Seven memories open a replayable meeting with Old When. Look for the light returning to the inlaid clock at the foot of the tower. Pip joins the player in the ring once Offby is rebuilt.
 - Reworked the seven supplied teacher designs, their staff grips, clothing, headwear and the two tower models. The Order shares the valley’s lighting, weather, hand-painted fabric and stone.
 
 ## 2.1.0 · The Island Workshop
@@ -27,7 +34,7 @@ The first number changes for an expansion that changes how you play. The second 
 - Meet Asha and a small fox called Wick by the orchard arch. Pet Wick in the village, make friends with Asha and help her bring the light back to five regions. Press L or use the fox sign to play.
 - Write real Python to walk, turn, hop, gather keys and light flowers. There are 25 trails across 71 islands, from a first function call to a recursive search. Later trails need one program that works in several places.
 - Pause, rewind and step through the path with the source line, direction, variables, position and flower count in view. Inspect individual tiles or switch to a text description. Drafts, hints and personal records travel with your save.
-- Each new trail earns supplies and friendship. Gold leaves reward short solutions. Restore all five seals to wake Aravel and bring the orchard to life at home.
+- Each new trail earns supplies and friendship. Gold leaves reward short solutions. Restore all five seals to wake Switchback and bring the orchard to life at home.
 - The village pauses behind the trail editor to leave more time for Python and the island scene. Reduced motion starts at the result and leaves replay controls available.
 
 ## 1.6.0 · Pip’s Firsts

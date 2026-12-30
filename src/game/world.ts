@@ -216,6 +216,7 @@ export class World {
   private anim!: Animator;
   private animators = new Map<string, Animator>();
   private playerLoop = "idle";
+  private onCover = false;
   /** A swing that lands on this node at this time, in sync with the chop/mine animation. */
   private pendingHit: { node: Node; at: number } | null = null;
   /** A short step in to striking distance before the swing. */
@@ -246,6 +247,7 @@ export class World {
   private pipSeat: Collider = { x: PIP_POS.x, z: PIP_POS.z, r: .45 };
   private villagers = new Map<string, THREE.Object3D>();
   private sightTarget = new THREE.Vector3();
+  private loadingSites = new Map<string, Promise<void>>();
   private sites = new Map<string, {
     root: THREE.Object3D;
     stages: THREE.Object3D[];
@@ -317,16 +319,27 @@ export class World {
   // ---- setup ----------------------------------------------------------------
 
   /** progress: parts built per building id. */
-  async build(progress: Record<string, number>) {
-    await Promise.all([loadLandscape(), preload([...BUILDINGS.flatMap((b) => (b.villager ? [b.id, b.villager.model] : [b.id])), "tree_oak", "tree_pine", "tree_stump", "rock_large", "rock_small", "bush", "flowers", "grass_tuft", "fence", "log_pile", "stone_pile", "rune_stone", "signpost", "lantern_post", "player", "pip"])]);
+  async build(progress: Record<string, number>, opening = (_fraction: number) => {}) {
+    // A plot needs its footprint now, but its full set of meshes only when
+    // the chapter is in play. Keep the current chapter warm for first build.
+    const next = BUILDINGS.find(b => (progress[b.id] ?? 0) < b.challenges.length);
+    const ready = BUILDINGS.filter(b => progress[b.id] || b === next);
+    const assets = [...ready.flatMap(b => b.villager ? [b.id, b.villager.model] : [b.id]),
+      "tree_oak", "tree_pine", "tree_stump", "rock_large", "rock_small", "bush", "flowers",
+      "grass_tuft", "fence", "log_pile", "stone_pile", "rune_stone", "signpost", "lantern_post", "player", "pip"];
+    await Promise.all([loadLandscape(), preload(assets, f => opening(.12 + f * .43))]);
+    opening(.57);
     this.tickSky = createSky(this.scene);
     createHills(this.scene);
     this.lights();
     this.ground();
     this.water();
-    for (const b of BUILDINGS) await this.placeSite(b.id, progress[b.id] ?? 0);
+    for (const b of BUILDINGS) this.colliders.push(...siteCircles(b.id));
+    for (const b of ready) await this.placeSite(b.id, progress[b.id] ?? 0);
+    opening(.68);
     await this.placeVillage();
     await this.placeCharacters();
+    opening(.78);
     await this.placeResources();
     await this.placeDecor();
     this.villageLight = villageLights(this.scene, Object.entries(SITES).map(([id, site]) => ({
@@ -342,8 +355,17 @@ export class World {
       },
       this.camera,
     );
-    // cloud shadows and the rainbow on everything lit; collect the lanterns for dusk
-    this.scene.traverse((o) => {
+    opening(.88);
+    this.lightModels(this.scene);
+    this.bindInput();
+    this.cam.copy(this.player.position).add(this.camOffset());
+    this.camera.position.copy(this.cam);
+  }
+
+  // The same weather, nighttime windows and filtering for both the
+  // opening village and a chapter added many hours into a save.
+  private lightModels(root: THREE.Object3D) {
+    root.traverse((o) => {
       const m = o as THREE.Mesh;
       if (m.isMesh) for (const mt of [m.material].flat()) {
         // Distant shingle and timber lines stay steady while moving.
@@ -362,9 +384,6 @@ export class World {
         this.lamps.add(o as THREE.PointLight);
       }
     });
-    this.bindInput();
-    this.cam.copy(this.player.position).add(this.camOffset());
-    this.camera.position.copy(this.cam);
   }
 
   private lights() {
@@ -471,6 +490,17 @@ export class World {
     this.colliders.push({ x: POND.x, z: POND.z, r: POND.r - 0.3 });
   }
 
+  /** Join a download already in progress when a quick builder catches up. */
+  prepareSite(id: string) {
+    if (this.sites.has(id)) return Promise.resolve();
+    let task = this.loadingSites.get(id);
+    if (!task) {
+      task = this.placeSite(id, 0).finally(() => this.loadingSites.delete(id));
+      this.loadingSites.set(id, task);
+    }
+    return task;
+  }
+
   private async placeSite(id: string, stage: number) {
     const site = SITES[id];
     const root = await model(id);
@@ -526,8 +556,7 @@ export class World {
     revealPlayer(root, this.sightTarget, id === "market" ? 1.6 : .33);
     this.sites.set(id, { root, stages, shown: 0, lights, glow, panes, settle });
     this.showStages(id, stage);
-    // the plot turns solid once building starts (see the movement code)
-    this.colliders.push(...siteCircles(id));
+    if (this.weather) this.lightModels(root);
   }
 
   private async placeVillage() {
@@ -1412,7 +1441,8 @@ export class World {
     if (loop !== this.playerLoop) this.anim.setLoop((this.playerLoop = loop));
     const p = this.player.position;
     const tgt = this.talkTo ? this.npcs.find((n) => n.id === this.talkTo) : this.nearest;
-    this.anim.lookAt(this.talkTo === "pip" && this.withPip ? .86 :
+    if (this.onCover) this.anim.portrait(.17);
+    else this.anim.lookAt(this.talkTo === "pip" && this.withPip ? .86 :
       tgt ? Math.atan2(tgt.pos.x - p.x, tgt.pos.z - p.z) - this.player.rotation.y : null);
     this.anim.update(dt, speed, speed > 6);
     for (const [k, a] of this.animators) if (k.startsWith("dev:")) a.update(dt);
@@ -1740,6 +1770,45 @@ export class World {
   /** The player's root object (attach a fishing line to it, read its hand, ...). */
   get playerObject(): THREE.Object3D {
     return this.player;
+  }
+
+  /** Borrow the actual cast for the menu. Interaction points and collision
+   * stay put, and the borrowed actors return before the first input. */
+  titleCast() {
+    this.onCover = true;
+    const fox = this.spots.get("orchard-fox")?.obj;
+    const partner = this.withPip ? fox : this.pip;
+    const start = this.playerPos;
+    const screenProps = this.scene.children.filter(o =>
+      o.name === "lantern_post" && o.position.distanceToSquared(start) < 24);
+    if (fox && fox !== partner) screenProps.push(fox);
+    const saved = [...screenProps, ...(partner ? [partner] : [])].map(o =>
+      ({ o, visible:o.visible, position:o.position.clone(), yaw:o.rotation.y, scale:o.scale.clone() }));
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    return {
+      frame: (narrow: boolean) => {
+        for (const o of screenProps) o.visible = false;
+        if (still) {
+          this.anim.eyes?.openForStill();
+          this.pipEyes?.openForStill();
+        }
+        if (!partner) return;
+        const pip = partner === this.pip;
+        const step = narrow ? -.71 : pip ? -.92 : -1.07;
+        partner.position.set(start.x + step, 0, start.z + (pip ? .17 : -.09));
+        partner.rotation.y = pip ? .31 : .56;
+        partner.scale.setScalar(pip ? 1.45 : 1.08);
+      },
+      release: () => {
+        this.onCover = false;
+        for (const {o,visible,position,yaw,scale} of saved) {
+          o.position.copy(position);
+          o.rotation.y = yaw;
+          o.scale.copy(scale);
+          o.visible = visible;
+        }
+      },
+    };
   }
 
   /** Turn the player toward a point. */

@@ -10,7 +10,7 @@ export function codexBook(runner: PythonRunner, startPage: string | undefined, c
   const root = el(`<div class="sheet modal codex" role="dialog" aria-label="The Codex">
     <div class="modal-head">
       <span class="mark">${itemSprite("ui_book")}</span>
-      <div class="titles"><h2>The Codex</h2><div class="eyebrow">Ysolde's notes on the Old Tongue</div></div>
+      <div class="titles"><h2>The Codex</h2><div class="eyebrow">Dot Quine's notes on the Old Tongue</div></div>
       <button class="close" aria-label="Close">${icon("close")}</button>
     </div>
     <div class="codex-body">

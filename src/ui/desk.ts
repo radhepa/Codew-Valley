@@ -321,7 +321,7 @@ export function fieldDesk(o: Options) {
   button(".export").onclick = () => {
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([editor.get()], { type: "text/x-python;charset=utf-8" }));
-    a.download = ((mail() ? letter().id : note().title).replace(/[^\p{L}\p{N}_-]/gu, "_") || "willowmere") + ".py";
+    a.download = ((mail() ? letter().id : note().title).replace(/[^\p{L}\p{N}_-]/gu, "_") || "offby") + ".py";
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   };

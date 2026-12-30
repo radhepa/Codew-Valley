@@ -173,7 +173,7 @@ export const THISTLE: Person = {
     { say: "Morning, citizen! I've signed eleven things before breakfast. Two were documents. The rest were apologies to the duck for the early hour.", when: "morning", min: 2, max: 6 },
     { say: "Office hours! Door's open. Agenda's open. Humbug jar's open. That last one's the most popular.", when: "day", after: "townhall", min: 2, max: 6 },
     { say: "The balcony at sunset is the best seat in town. I've never made a speech from it at sunset. I just stand there. Mayors are allowed to stand.", when: "evening", after: "townhall", min: 2, max: 6 },
-    { say: "Late, citizen. I'm reading the old charter again. Ysolde's, signed by every hand in the valley. I'd like ours to look like that one day.", when: "night", after: "townhall", min: 2 },
+    { say: "Late, citizen. I'm reading the old charter again. Dot's, signed by every hand in the valley. I'd like ours to look like that one day.", when: "night", after: "townhall", min: 2 },
 
     // 5–7 hearts: under the bluster
     { say: "I've been mayor of something since I was thirty. A committee, a club, a turnip show. I don't know who I'd be if nobody needed a chair for a meeting.", min: 5 },
@@ -181,7 +181,7 @@ export const THISTLE: Person = {
     { say: "Seven of eight. Everyone says landslide. I lie awake over the eighth. Not cross. Curious. What did I fail to say?", min: 5 },
     { say: "Being mayor isn't speeches, citizen. It's being the one who stays behind to stack the chairs. I've stacked a great many chairs.", min: 5 },
     { say: "My father was a town crier. Loudest voice in three valleys. I got the voice. I never got the bell. I've been looking for a bell my whole life.", min: 5 },
-    { say: "Ysolde wrote: a town is people who agree to keep something together. Fifty years chairing meetings and I'd never heard it put better. It's framed. Above the duck.", after: "townhall", min: 5 },
+    { say: "Dot wrote: a town is people who agree to keep something together. Fifty years chairing meetings and I'd never heard it put better. It's framed. Above the duck.", after: "townhall", min: 5 },
     { say: "The old speakers kept the Old Tongue to themselves and the valley went quiet. A mayor who locks up the minutes is no mayor. Mine are on the board. Every one. Even six.", after: "townhall", min: 5 },
     { say: "When the grey came down after the hearing, I stood on the balcony and read the minutes aloud. All of them. Three hours. The lanterns came back up. The minutes have never been so useful.", after: "townhall", before: "observatory", min: 5 },
     { say: "Pip asked if Pip could be a citizen. I said Pip already is. The first, by a few hundred years. Pip went very quiet. I may have said something important by accident.", after: "townhall", before: "observatory", min: 6 },

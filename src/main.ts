@@ -17,6 +17,7 @@ import { soundscape } from "./game/soundscape.ts";
 import { allItems, bag } from "./life/items.ts";
 import { clock } from "./life/clock.ts";
 import { bond, hearts, PER_HEART } from "./friends.ts";
+import { opening } from "./ui/opening.ts";
 
 if (SHOWCASE) {
   store.data.introSeen = true;
@@ -28,6 +29,7 @@ if (SHOWCASE) {
 
 // Python starts loading straight away (in its worker) while the world builds.
 const runner = new PythonRunner();
+opening(.1);
 const app = new App(runner);
 storageNotice();
 window.addEventListener("pagehide", () => store.save());
@@ -42,8 +44,9 @@ const world = new World(document.getElementById("scene") as HTMLCanvasElement, {
   villager: (id) => app.talkVillager(id),
 });
 
-await world.build(app.progress());
+await world.build(app.progress(), opening);
 app.attach(world);
+opening(.94);
 world.start();
 if (SHOWCASE) {
   app.resume();
@@ -68,8 +71,9 @@ window.__pv = {
     store.add("stone", stone);
   },
   /** Mark the first n parts of a building solved (and every earlier building) and show them. */
-  stage(n: number, id = app.building.id) {
+  async stage(n: number, id = app.building.id) {
     const i = BUILDINGS.findIndex((b) => b.id === id);
+    await Promise.all(BUILDINGS.slice(0, i + 1).map(b => world.prepareSite(b.id)));
     store.data.done = [...BUILDINGS.slice(0, i).flatMap((b) => b.challenges.map((c) => c.id)), ...BUILDINGS[i].challenges.slice(0, n).map((c) => c.id)];
     store.changed();
     BUILDINGS.forEach((b, j) => world.showStages(b.id, j < i ? b.challenges.length : j === i ? Math.min(n, b.challenges.length) : 0));
@@ -78,7 +82,8 @@ window.__pv = {
   enter: (id: string) => world.enter(id),
   leave: () => world.leave(),
   where: () => world.residents.where(),
-  build(n: number, id = app.building.id) {
+  async build(n: number, id = app.building.id) {
+    await world.prepareSite(id);
     world.buildStage(id, n);
   },
   /** Animations (game/anim.ts): anim("chop"), anim("wave", "tavern"), anim("happy", "all"); "big" celebrates a finished building. */

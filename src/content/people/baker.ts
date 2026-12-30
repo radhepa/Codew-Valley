@@ -185,7 +185,7 @@ export const HAZEL: Person = {
     { say: "I'm told I'm hard to know. I'm not. I'm slow to rise. Like rye.", min: 5 },
     { say: "I used to think leaving was the brave thing and staying was the hard thing. Now I think it's the other way round. Or both. I haven't decided.", min: 6 },
     { say: "Myriam buys a honey cake from the market and eats it in my shop. To annoy me. It doesn't. I've started baking my own. They're better.", after: "market", min: 5 },
-    { say: "Otto read me a line of Ysolde's journal: 'it was so much quicker to say the line myself.' I've done that. With apprentices. With Bram. With everyone.", after: "library", min: 5 },
+    { say: "Otto read me a line of Dot's journal: 'it was so much quicker to say the line myself.' I've done that. With apprentices. With Bram. With everyone.", after: "library", min: 5 },
     { say: "If nobody learns a recipe, it dies with you. I've written all mine down. They're in the drawer under the oven. You know where the drawer is now.", after: "library", min: 6 },
     { say: "The grey came down to my step and the oven sulked. Couldn't get past fifty degrees all morning. I talked to it. Out loud. I'm told that's what you do now.", after: "apothecary", before: "observatory", min: 3 },
     { say: "We're a town. I'd like it noted that the envoy's book said 'Bread: excellent' before it said anything else.", after: "townhall" },
@@ -202,7 +202,7 @@ export const HAZEL: Person = {
     { say: "Daria and I wave across the valley at four every morning. Two lamps in the dark. We've never discussed it. We never will. It's perfect.", after: "mill", min: 5 },
     { say: "Found Mum's old recipe tin in my trunk. Bram's name is scratched on the lid, under mine. He did it when he was seven. I haven't polished it out.", after: "bakery", min: 5 },
     { say: "Marlo's pie needed a crust that wouldn't go soggy, so I made him one. He said 'good'. I've had longer reviews. None better.", after: "dock", min: 5 },
-    { say: "I used to bake alone because it was quicker. That's exactly how a recipe dies, Ysolde would say. Now I let the children knead. It's slower. It's better.", after: "library", min: 6 },
+    { say: "I used to bake alone because it was quicker. That's exactly how a recipe dies, Dot would say. Now I let the children knead. It's slower. It's better.", after: "library", min: 6 },
     { say: "Afternoon lull. Next batch wants folding. Stay and fold if you like. Twenty-two times. I'll count out loud. You'll hate it.", when: "day", after: "bakery", min: 5 },
     { say: "Clear and cold. The crust will crackle all the way to the market. You can hear good bread coming before you see it.", when: "clear", min: 5 },
 

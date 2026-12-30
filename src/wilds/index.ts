@@ -173,7 +173,7 @@ export function lanternwild(o:WildOptions) {
        "We can tell them what we saw up here. Or we can take them up the hill at dusk and let them see it."][r]
       :"";
     const family=finale?"The keeper wakes":ch.crest+" seal";
-    const copy=finale?"You can visit Aravel again from The Crown Above.":"Next · "+REGIONS[r+1].name;
+    const copy=finale?"You can visit Switchback again from Antler Row.":"Next · "+REGIONS[r+1].name;
     plate.innerHTML=`<div class="wild-cinema"><button class="btn small line wild-skip">Skip</button></div>`;
     watch.innerHTML=`<div class="wild-quote"><div><span class="wild-kicker">Asha</span><p>${esc(ch.restored)}</p>
       ${line?`<p><b>Pip</b> · ${esc(line)}</p>`:""}</div></div>`;

@@ -113,6 +113,7 @@ export class App {
 
   /** Villagers who have arrived: at the start of their chapter, or once their building is done. */
   syncVillagers(welcome = false, finale = false) {
+    void this.world.prepareSite(this.building.id).catch(err => console.warn("Chapter assets pending", err));
     if (!finale) this.world.travelWithPip(!this.nextChallenge());
     const arrived = new Set<string>();
     if (store.data.introSeen) meet("pip");
@@ -236,7 +237,7 @@ export class App {
     if (!next) {
       this.updateCharms();
       const collected = FIRSTS.filter(r => runeSolved(r.id)).length;
-      goal = "Willowmere lives again";
+      goal = "Offby lives again";
       sub = `<button data-action="walks" class="link">${hint("<kbd>H</kbd>", "")} Pip’s Firsts · ${collected}/${FIRSTS.length} keepsakes</button>`;
     } else if (sealed) {
       goal = missing.length ? `Gather ${missing.map(k => `${next.cost[k] - d[k]} ${k}`).join(" and ")}` : `Build the ${esc(next.part.toLowerCase())}`;
@@ -654,6 +655,13 @@ export class App {
 
   private async build(c: Challenge, stage: number) {
     const b = this.buildingOf(c);
+    const sheet = this.modal;
+    try { await this.world.prepareSite(b.id); }
+    catch {
+      this.toast("The building could not load. Your plan and materials are safe. Try Build again.");
+      return;
+    }
+    if (sheet !== this.modal) return;
     if (this.world.indoors || this.world.hold || this.nextChallenge() !== c || store.data.checked !== c.id || !store.complete(c.id, c.cost)) return;
     this.closeModal();
     this.world.paused = true;
@@ -692,7 +700,7 @@ export class App {
     await this.say(lines);
   }
 
-  /** Ysolde's Chronicle page for a finished building; resolves when it is closed. */
+  /** Dot's Chronicle page for a finished building; resolves when it is closed. */
   openChronicle(b: Building) {
     return new Promise<void>((done) => {
       const sheet = chronicleSheet(b.chronicle!, ROMAN[BUILDINGS.indexOf(b)], () => this.closeModal());

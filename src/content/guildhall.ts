@@ -689,14 +689,14 @@ export const GUILDHALL: Building = {
     "Ssso, it can do better than ledgers! In Python you can invent your **own kinds of things**: a **class** for guild members, and one **object** for every person in it. Let's build the Guild Hall!",
   ],
   finale: [
-    "Rook: That's the hall. Banners up, yard swept, lookout manned, and a kettle that actually boils. Guild of Willowmere: fall in!",
+    "Rook: That's the hall. Banners up, yard swept, lookout manned, and a kettle that actually boils. Guild of Offby: fall in!",
     "And they do. Bram with a ladle, Daria with a shovel, Marlo with rope, Ingrid with the new picks, Luciana with her bag, Emil with something that whirs, and Lord Chuck with a clipboard.",
     "All day the guild works up the north hill road: fallen trees sawn and stacked, boulders rolled aside, old waymarkers stood back up. By evening there's a road all the way to the top, where the storm hangs low over a ring of very old stones.",
     "Chuck: Founder. A word, for the record. My grandfather, eleven greats back, was one of the speakers who left this valley. He took the Old Tongue to the cities and kept it in a drawer.",
     "Chuck: I can't bring him back to teach it. But I can carry shovels for the people who will. I find that's a very great deal better than nothing.",
     "Rook: Well said, recruit. Even for a lord.",
     "That ring at the top... Pip knows those stones. Pip doesn't know *how* Pip knows them. But they're waiting. Whatever's under that storm, it's been waiting a very long time.",
-    "The road is open. Willowmere has a **Guild Hall**, a guild to fill it, and one building left to raise.",
+    "The road is open. Offby has a **Guild Hall**, a guild to fill it, and one building left to raise.",
   ],
   chatDuring: [
     "Rook: Rule nine of the road: label your packs. Rule two I still can't remember. Nine's the useful one anyway.",
@@ -717,7 +717,7 @@ export const GUILDHALL: Building = {
       "They left the way snow leaves: not all at once, but a little more gone every morning. One spring there were fourteen of us who could speak to the stones. By the autumn there were three.",
       "Edric Chuck went last of all. He kept our ledgers in the finest hand I have ever seen, and he could make a stone sing a column of numbers. I asked him to stay and teach the children. He said the city would listen to him as the valley never could, and that he would come back when he had made something of himself. I do not think he was wicked. I think he was young, and afraid of being ordinary, and the city paid well.",
       "The ones who stayed could not speak to the stones, but they stayed anyway: the miller's family, a fisher and her children, a cook who fed whoever was left. They listened to me kindly. But I had waited too long to teach them, and now the stones answered more slowly every day.",
-      "So I am the last speaker in Willowmere, and I am writing that down plainly, because it is true and I am tired of softer words. My small companion sits on the stone beside me as I write, and will not leave it. If you are reading this, someone has learned to speak again, and I was wrong to call myself the last. I have never been so glad to be wrong.",
+      "So I am the last speaker in Offby, and I am writing that down plainly, because it is true and I am tired of softer words. My small companion sits on the stone beside me as I write, and will not leave it. If you are reading this, someone has learned to speak again, and I was wrong to call myself the last. I have never been so glad to be wrong.",
     ],
   },
   challenges: [

@@ -73,7 +73,7 @@ export const DOCK: Building = {
     "Marlo: Gran said it rang for anyone learning something new. ...I thought that was a story for children.",
     "Bram: I heard that from the kitchen! Dropped a whole ladle of stew. Worth it.",
     "Daria: I heard it from the top of the mill! Is it going to do that every time?",
-    "It is! From now on, every time a rune comes right, Willowmere's old bell will ring. Home again, after all this time.",
+    "It is! From now on, every time a rune comes right, Offby's old bell will ring. Home again, after all this time.",
     "Marlo: ...Here. A spare rod. It was Gran's. Casts a bit to the left. So did she. The fish in this pond have had it easy for a long while. Let's see how they like company.",
   ],
   chatDuring: [

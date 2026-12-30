@@ -198,7 +198,7 @@ export const BRAM: Person = {
     { say: "Folk think I'm loud because I like noise. I'm loud because a quiet kitchen reminds me of that winter. You're the first I've told.", min: 5 },
     { say: "Watched you show Daria a bit of your Python by the well. You told it like a recipe: this, then this, then that. That's how I'd want to learn it.", after: "mill", min: 5 },
     { say: "So the old speakers kept the Old Tongue to themselves, and it died when they left. Same with recipes. A cook who won't share one is just making sure it's buried with him.", after: "library", min: 2 },
-    { say: "Otto left Ysolde's journal out on the bench, copied plain. I read a page a night with my cocoa. She wrote like a good cook. Plain words, right order, nothing wasted.", after: "library", min: 5 },
+    { say: "Otto left Dot's journal out on the bench, copied plain. I read a page a night with my cocoa. She wrote like a good cook. Plain words, right order, nothing wasted.", after: "library", min: 5 },
     { say: "I've started writing my recipes down. Properly, in order, for whoever cooks here after me. Your doing, friend. I'm a bit cross about it. It's a lot of writing.", after: "library", min: 6 },
     { say: "Hazel's taken to saying 'too much salt' every time she passes my door. Doesn't come in. Just says it at the door. ...I've cut back on the salt.", after: "bakery", min: 5 },
     { say: "Mum's festival braid, at the envoy's feast. Three strands, left over the middle first. I hadn't seen one in ten years. Had to go and check on a pot for a good while.", after: "bakery", min: 5 },

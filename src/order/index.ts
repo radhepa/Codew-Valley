@@ -103,7 +103,7 @@ export function order(o:OrderOptions) {
       }).join("")}</div>
       <div class="order-footer">
         ${got?'<button class="btn line small order-tale">Memory</button>':`<span>${open?`${score(log,index)} / 3 won`:"Floor locked"}</span>`}
-        ${finale?`<button class="btn rune order-finale">${log.finale?"Replay the dawn":"Call Serein"} ›</button>`:
+        ${finale?`<button class="btn rune order-finale">${log.finale?"Replay the dawn":"Call Old When"} ›</button>`:
           nextTeacher>=0&&nextTeacher!==guide?`<button class="btn rune order-recommend">Go to ${COUNCIL[nextTeacher].name} ›</button>`:
           next!==-1?`<button class="btn rune order-recommend">${log.wins.length?"Next duel":"First duel"} ›</button>`:""}
       </div>`;
@@ -145,7 +145,7 @@ export function order(o:OrderOptions) {
       <h3>${m.art} drop</h3>
       <p>${esc(m.parting)}</p></div>
       <div class="order-path">${COUNCIL.map((_,i)=>`<span class="${restoredDrop(log,i)?"found":""}">${pin(i,true)}</span>`).join("")}</div>
-      <button class="btn rune order-next">${guide===last?"Call Serein":`Meet ${COUNCIL[guide+1].name}`} ›</button>`;
+      <button class="btn rune order-next">${guide===last?"Call Old When":`Meet ${COUNCIL[guide+1].name}`} ›</button>`;
     find(".order-next").onclick=()=>guide===last?ending():hall(guide+1);
   }
   function ending(){
@@ -156,9 +156,9 @@ export function order(o:OrderOptions) {
     let u=matchMedia("(prefers-reduced-motion: reduce)").matches?1:0;
     glass.innerHTML=`<div class="order-the-end"><span>The hands move again</span><b>Tomorrow</b></div>
       <button class="btn line small order-skip">Skip ›</button>`;
-    caption.innerHTML=`<div class="order-speaker"><b>${o.keepsakes?"Pip":"Solenne"}</b><span>First light</span></div><p class="order-line"></p>`;
+    caption.innerHTML=`<div class="order-speaker"><b>${o.keepsakes?"Pip":"Noon"}</b><span>First light</span></div><p class="order-line"></p>`;
     leaf.innerHTML=`<button class="btn small line order-rewatch">Watch again</button>
-      <button class="btn rune order-return">Back to Willowmere</button>`;
+      <button class="btn rune order-return">Back to Offby</button>`;
     function draw(){
       arena.dawn(u);
       const finished=u>=1;
@@ -166,9 +166,9 @@ export function order(o:OrderOptions) {
       find(".order-skip").hidden=finished;
       find(".order-rewatch").hidden=!finished;
       find(".order-line").textContent=o.keepsakes?
-        u<.34?"Wait. That sound. I know that sound.":u<.74?"Serein! She’s carrying seven whole mornings on her back!":
+        u<.34?"Wait. That sound. I know that sound.":u<.74?"Old When! She’s carrying seven whole mornings on her back!":
         "I was thinking we might go for a walk tomorrow. Just because we can.":
-        u<.34?"Listen. One turn of the wheel.":u<.74?"There she is. Serein, mother of the little hours.":
+        u<.34?"Listen. One turn of the wheel.":u<.74?"There she is. Old When, mother of the little hours.":
         "That’s the morning bell. I haven’t heard the second note in a very long time.";
     }
     find(".order-skip").onclick=()=>{u=1;draw();};

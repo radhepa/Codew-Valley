@@ -277,11 +277,11 @@ const S07 = r`stars = [
     {"name": "Flame", "constellation": "Lantern", "glow": 10},
 ]
 
-def ysolde_key(star):
+def chart_key(star):
     return (star["constellation"], -star["glow"], star["name"])
 
 def window_order(stars):
-    return [star["name"] for star in sorted(stars, key=ysolde_key)]
+    return [star["name"] for star in sorted(stars, key=chart_key)]
 
 for name in window_order(stars):
     print(name)`;
@@ -501,7 +501,7 @@ print(f"{len(round_trip)} stones on the round.")
 print("Relighting their own: " + ", ".join(left))`;
 
 const RUNES = [
-  "# Ysolde's runes: each rune, then the runes it is built on.",
+  "# Dot's runes: each rune, then the runes it is built on.",
   "# (A rune built on nothing doesn't always get a line of its own.)",
   "",
   "loops: if, variables",
@@ -562,7 +562,7 @@ export const OBSERVATORY: Building = {
     "Rook: Road's clear, recruit, right to the top of the north hill. Took the whole guild and most of a week, and the Hush sat up there watching us the entire time, like a cat on a fence.",
     "Rook: Funny thing at the summit. A ring of old survey stakes, still standing, and a flat stone with a drawing on it, held down by four pebbles. The pebbles were warm.",
     "...Warm. Yes. They would be.",
-    "That's Ysolde's observatory. The plan for it, anyway. She drew it the spring before the Long Quiet, and she never got to build it. The Hush came down off that hill first.",
+    "That's Dot's observatory. The plan for it, anyway. She drew it the spring before the Long Quiet, and she never got to build it. The Hush came down off that hill first.",
     "I can't come up with you. I never could. Don't ask why, not yet. I'll tell you before the end, I promise. Ssso. Before the end.",
     "We'll build it the way we've built everything: you speak, the stone builds, and I sit here being supportive. Very supportive. Maximum support.",
     "This last building needs the last of the Old Tongue: how to **search**, how to **sort**, functions that call **themselves**, and **generators** that hand things out one at a time. And then a program bigger than any we've written. Let's build The Observatory.",
@@ -576,7 +576,7 @@ export const OBSERVATORY: Building = {
     "Rook: Steady, all of you. Give the serpent a moment. Three hundred years is a long time to sit still.",
     "She bound me to wait for a speaker. Not one who borrowed the words, but one who learned them, out loud, wrong and then right, and passed them on. That's you. Every one of those years was worth it.",
     "Thistle: By the powers vested in me by eight voters and one serpent, I declare this valley... Pip, you say it. You've earned it.",
-    "Willowmere has its voice back. This is **Rune Town**! And now, if nobody minds, I have a valley to see. All of it. All at once. May I borrow your shoulder?",
+    "Offby has its voice back. I can hear them all the way up here! And now, if nobody minds, I have a valley to see. All of it. All at once. May I borrow your shoulder?",
   ],
   chatDuring: [
     "Is it tall yet? Describe it. No, use more words. Use all the words.",
@@ -602,11 +602,11 @@ export const OBSERVATORY: Building = {
     {
       id: "o01-survey-ring",
       part: "Survey ring and plan",
-      title: "Ysolde's Survey Ring",
+      title: "Dot's Survey Ring",
       topic: "linear search",
       cost: { wood: 6, stone: 2 },
       intro: [
-        "Rook was right: a ring of survey stakes at the top of the hill, and under four warm pebbles, Ysolde's plan. A round tower, a dome, and stars. So many stars.",
+        "Rook was right: a ring of survey stakes at the top of the hill, and under four warm pebbles, Dot's plan. A round tower, a dome, and stars. So many stars.",
         "Every stake has a star's name painted on it, in order round the ring. Her note says the centre peg lines up with the **Heron** stake. But which stake is the Heron? Some names turn up twice, and some stars on her plan never got a stake at all.",
         "Looking through a list one item at a time until you find the one you want is a **linear search**, the oldest search there is. She always drew the stars first, you know. I mean. I'd imagine she did.",
       ],
@@ -626,7 +626,7 @@ print(has_ash(["oak", "ash"]))`,
       },
       task: [
         "Write a function `find_stake(stakes, name)` that gives back the **position** of the first stake with that name. Positions count from 0, like list indexes.",
-        "If no stake has that name, give back -1. Ysolde used -1 for \"not on the ring\", because no real position is ever -1.",
+        "If no stake has that name, give back -1. Dot used -1 for \"not on the ring\", because no real position is ever -1.",
         "Do the looking yourself, one stake at a time. (`.index()` would do it for you, but this whole building is about how searching works.)",
         "Then use it to report where the Heron stake stands, and whether the Comet from her plan is on the ring at all.",
       ],
@@ -669,7 +669,7 @@ check(any("Comet" in l for l in lines), "Print a line about the Comet too: is it
         mistake(S01, ["    for i, stake in enumerate(stakes):\n        if stake == name:\n            return i\n    return -1", "    count = 1\n    for stake in stakes:\n        if stake == name:\n            return count\n        count += 1\n    return -1"]),
         mistake(S01, ["            return i\n    return -1", "            print(i)\n            return\n    print(-1)"]),
       ],
-      done: "The centre peg is in, lined up with the Heron, just as she drew it. Ysolde always said a good search knows when to stop. Said. Would have said. Probably.",
+      done: "The centre peg is in, lined up with the Heron, just as she drew it. Dot always said a good search knows when to stop. Said. Would have said. Probably.",
     },
     {
       id: "o02-first-clear-star",
@@ -699,7 +699,7 @@ print(first_long(["fog", "mist"]))`,
         "Each star in the sky list is a tuple: its name, how brightly it glows, and `True` if the Hush is in front of it. The list is in the order the stars rise.",
         "Write `first_clear(sky, limit)`: give back the **name** of the first star that glows more brightly than `limit` and isn't hidden.",
         "If no star fits, give back `None`. (Not -1: there's no position here, just no star.)",
-        "Ysolde's plan wants a glow above 6. Print which star the terrace is laid by.",
+        "Dot's plan wants a glow above 6. Print which star the terrace is laid by.",
       ],
       starter: r`# Tonight's sky, in the order the stars rise: (name, glow, hidden by the Hush?)
 sky = [("Kettle", 4, False), ("Heron", 9, True), ("Lantern", 6, False),
@@ -725,7 +725,7 @@ check(got != -1, "No star fits, and first_clear gave back -1. -1 is for \"no pos
 check(got is None, "No star in that sky fits, so first_clear should give back None, not " + _short(got) + ".")
 got = call("first_clear", [], 6)
 check(got is None, "An empty sky has no stars, so first_clear([], 6) should give back None, not " + _short(got) + ".")
-check("Thimble" in out, "Print which star the terrace is laid by: ask first_clear, with Ysolde's limit of 6.")`,
+check("Thimble" in out, "Print which star the terrace is laid by: ask first_clear, with Dot's limit of 6.")`,
       hints: [
         "For each star, ask two questions at once: is it bright enough, and can we see it? You want the first star where both answers are yes. What should the function say when it has looked at every star and none passed?",
         "Unpack each tuple right in the `for` line: `for fruit, weight, bruised in basket:`. Two tests that must both be true join with `and`, and `not` flips True and False. A `return` inside the loop stops at the first match.",
@@ -745,11 +745,11 @@ check("Thimble" in out, "Print which star the terrace is laid by: ask first_clea
     {
       id: "o03-catalogue",
       part: "Plinth and floor",
-      title: "Ysolde's Catalogue",
+      title: "Dot's Catalogue",
       topic: "binary search",
       cost: { wood: 1, stone: 8 },
       intro: [
-        "Digging for the plinth, the stone struck something: a lead box, and inside it Ysolde's star catalogue. A thousand stars, each with a number, written out from the smallest number to the largest.",
+        "Digging for the plinth, the stone struck something: a lead box, and inside it Dot's star catalogue. A thousand stars, each with a number, written out from the smallest number to the largest.",
         "One star at a time, that's all night. But the catalogue is **in order**, and that changes everything: open it in the middle. If your star's number is bigger than the middle one, it can't be anywhere in the first half. Throw that half away, and do it again with what's left.",
         "That's a **binary search**. Every look throws away half of what's left, so a thousand stars take about ten looks. Ten! The rune counts your looks this time, so no reading every page.",
       ],
@@ -765,13 +765,13 @@ print(mid)`,
         why: "9 // 2 is 4: floor division drops the half. That's handy, because a position in a list must be a whole number.",
       },
       task: [
-        "Write `find_number(catalogue, number)`: give back the position of `number` in the catalogue, or -1 if Ysolde never catalogued it.",
+        "Write `find_number(catalogue, number)`: give back the position of `number` in the catalogue, or -1 if Dot never catalogued it.",
         "The catalogue is always in order, smallest first. Use that: every look should rule out half of the stars still in play.",
         "The rune will hand it a thousand-star catalogue and count every look. A couple of dozen is plenty; walking the list from the front isn't allowed.",
         "Then print where each star in `tonight` is in the catalogue, or say that it isn't there.",
       ],
       starter: r`import random
-random.seed(1300)      # Ysolde's catalogue: the same thousand stars every time
+random.seed(1300)      # Dot's catalogue: the same thousand stars every time
 catalogue = sorted(random.sample(range(1, 10000), 1000))
 
 tonight = [6562, 4001, 9990, 6]   # stars to look up tonight
@@ -825,7 +825,7 @@ check(any(4001 in _nums(l) for l in lines), "Print a line for star 4001 from ton
         mistake(S03, ["            high = mid - 1\n    return -1", "            high = mid - 1"]),
         mistake(S03, ["    low = 0\n", "    if number not in catalogue:\n        return -1\n    low = 0\n"]),
       ],
-      done: "A thousand stars, and every one found in ten looks or so. Floor's down, plinth's in. Ysolde would have... well. She'd have been pleased. Mind the lead box. It's heavy, and it's hers.",
+      done: "A thousand stars, and every one found in ten looks or so. Floor's down, plinth's in. Dot would have... well. She'd have been pleased. Mind the lead box. It's heavy, and it's hers.",
     },
     {
       id: "o04-counting-looks",
@@ -857,7 +857,7 @@ print(looks)`,
         "Race them on every star in `tonight`: print each star's two counts side by side, then how many looks halving saved, all of tonight's stars together.",
       ],
       starter: r`import random
-random.seed(1300)      # Ysolde's catalogue again
+random.seed(1300)      # Dot's catalogue again
 catalogue = sorted(random.sample(range(1, 10000), 1000))
 
 tonight = [6, 5246, 9990, 4002, 1334]
@@ -998,7 +998,7 @@ check(lines and lines[-1].find("64") < lines[-1].find("29"), "Print the stones a
       topic: "insertion sort",
       cost: { wood: 7, stone: 2 },
       intro: [
-        "Ingrid has hung the door: night-blue planks, iron straps and a brass star. And people keep pushing star cards under it. Half the town is copying Ysolde's charts, and the cards arrive one at a time, almost in order, but not quite.",
+        "Ingrid has hung the door: night-blue planks, iron straps and a brass star. And people keep pushing star cards under it. Half the town is copying Dot's charts, and the cards arrive one at a time, almost in order, but not quite.",
         "When things arrive one by one, there's a better way: keep the cards you already have in order, and slide each new card into its place. Usually it hardly moves. That's an **insertion sort**, and it's how most people sort a hand of cards without thinking about it.",
         "The trick is to slide each new card in from the **back**, because that's where an almost-in-order card belongs.",
       ],
@@ -1101,7 +1101,7 @@ check(any("12" in l and "33" in l and l.find("14") < l.find("15") for l in lines
       topic: "sort keys",
       cost: { wood: 4, stone: 6 },
       intro: [
-        "Six tall windows with leaded glass, and Ysolde wanted every one to face a constellation. Otto copied her window list from the charts, and it's jumbled.",
+        "Six tall windows with leaded glass, and Dot wanted every one to face a constellation. Otto copied her window list from the charts, and it's jumbled.",
         "Her rule, in the margin: *by constellation, A to Z; within one constellation, the brightest star first; and if two glow the same, by name.* That's sorting by three things at once!",
         "`sorted` can do it if you give it a **key**: a function that turns each item into the thing to compare. If the key gives back a tuple, Python compares the first parts, and only looks at the next part when those are equal.",
       ],
@@ -1115,7 +1115,7 @@ check(any("12" in l and "33" in l and l.find("14") < l.find("15") for l in lines
       },
       task: [
         "Each star in the list is a dictionary with a `name`, a `constellation` and a `glow`.",
-        "Write `window_order(stars)`: give back a list of just the star **names**, in Ysolde's order (her rule is above). Don't change the list you're given.",
+        "Write `window_order(stars)`: give back a list of just the star **names**, in Dot's order (her rule is above). Don't change the list you're given.",
         "Print the window order for the starter's stars, one name per line.",
       ],
       starter: r`stars = [
@@ -1130,7 +1130,7 @@ check(any("12" in l and "33" in l and l.find("14") < l.find("15") for l in lines
     {"name": "Flame", "constellation": "Lantern", "glow": 10},
 ]
 
-# window_order(stars): the names, in Ysolde's window order.
+# window_order(stars): the names, in Dot's window order.
 
 
 # Print the window order.
@@ -1148,28 +1148,28 @@ check(got != ["Bell", "Moss", "Pike", "Daria", "Crest", "Ash"], "The constellati
 check(got[:2] != ["Daria", "Crest"] and got[0] in ["Moss", "Bell"], "The constellations go A to Z: Anvil, then Comb, then Heron. window_order gave back " + _short(got) + ".")
 check(got[:2] != ["Bell", "Moss"], "Within the Anvil, Moss (glow 7) is brighter than Bell (glow 3), so Moss goes first: brightest first.")
 check(got[-2:] != ["Daria", "Ash"], "Ash and Daria both glow 5, so the rule's last part decides: by name, A to Z.")
-check(got == want, "For that chart, window_order gave back " + _short(got) + ", but Ysolde's rule gives " + _short(want) + ".")
+check(got == want, "For that chart, window_order gave back " + _short(got) + ", but Dot's rule gives " + _short(want) + ".")
 chart = [S("Tarn", "Ox", 2), S("Hob", "Lute", 8), S("Fen", "Ox", 2), S("Dart", "Lute", 9), S("Gale", "Ox", 6)]
 got = call("window_order", chart)
-check(got == ["Dart", "Hob", "Gale", "Fen", "Tarn"], "For another chart, window_order gave back " + _short(got) + ", which doesn't follow Ysolde's rule.")
+check(got == ["Dart", "Hob", "Gale", "Fen", "Tarn"], "For another chart, window_order gave back " + _short(got) + ", which doesn't follow Dot's rule.")
 order = ["Crest", "Arch", "Beak", "Spout", "Handle", "Lid", "Flame", "Glass", "Wick"]
 spots = [out.find(n) for n in order]
 check(all(s >= 0 for s in spots) and spots == sorted(spots), "Print the starter's stars in window order, one name per line.")`,
       hints: [
-        "Say Ysolde's rule out loud for any two stars: which goes first, and which part of the rule decided it? The rule has three parts, and each one only matters when the parts before it are tied.",
+        "Say Dot's rule out loud for any two stars: which goes first, and which part of the rule decided it? The rule has three parts, and each one only matters when the parts before it are tied.",
         "A key function can give back a tuple: `def by_shelf(book): return (book[\"shelf\"], book[\"title\"])`. To flip the order of one **number** inside the tuple, give back its negative: then the biggest sorts first.",
-        "`def ysolde_key(star): return (star[\"constellation\"], ___, star[\"name\"])`, then a list comprehension over `sorted(stars, key=ysolde_key)` that keeps each star's name.",
+        "`def chart_key(star): return (star[\"constellation\"], ___, star[\"name\"])`, then a list comprehension over `sorted(stars, key=chart_key)` that keeps each star's name.",
       ],
       solution: S07,
       wrong: [
         mistake(S07, ["    return (star[\"constellation\"], -star[\"glow\"], star[\"name\"])", "    return star[\"constellation\"]"]),
-        mistake(S07, ["    return (star[\"constellation\"], -star[\"glow\"], star[\"name\"])", "    return (star[\"constellation\"], star[\"glow\"], star[\"name\"])"], ["sorted(stars, key=ysolde_key)", "sorted(stars, key=ysolde_key, reverse=True)"]),
+        mistake(S07, ["    return (star[\"constellation\"], -star[\"glow\"], star[\"name\"])", "    return (star[\"constellation\"], star[\"glow\"], star[\"name\"])"], ["sorted(stars, key=chart_key)", "sorted(stars, key=chart_key, reverse=True)"]),
         mistake(S07, ["    return (star[\"constellation\"], -star[\"glow\"], star[\"name\"])", "    return (star[\"constellation\"], star[\"glow\"], star[\"name\"])"]),
-        mistake(S07, ["    return [star[\"name\"] for star in sorted(stars, key=ysolde_key)]", "    return sorted(stars, key=ysolde_key)"], ["for name in window_order(stars):\n    print(name)", "for star in window_order(stars):\n    print(star[\"name\"])"]),
-        mistake(S07, ["    return [star[\"name\"] for star in sorted(stars, key=ysolde_key)]", "    stars.sort(key=ysolde_key)\n    return [star[\"name\"] for star in stars]"]),
+        mistake(S07, ["    return [star[\"name\"] for star in sorted(stars, key=chart_key)]", "    return sorted(stars, key=chart_key)"], ["for name in window_order(stars):\n    print(name)", "for star in window_order(stars):\n    print(star[\"name\"])"]),
+        mistake(S07, ["    return [star[\"name\"] for star in sorted(stars, key=chart_key)]", "    stars.sort(key=chart_key)\n    return [star[\"name\"] for star in stars]"]),
         mistake(S07, ["    return (star[\"constellation\"], -star[\"glow\"], star[\"name\"])", "    return (star[\"constellation\"], -star[\"glow\"])"]),
       ],
-      done: "Six lancet windows, four buttresses, and every window facing exactly the right patch of sky. Ysolde would have cried. She cried at windows. Allegedly. I've heard. From the windows.",
+      done: "Six lancet windows, four buttresses, and every window facing exactly the right patch of sky. Dot would have cried. She cried at windows. Allegedly. I've heard. From the windows.",
     },
     {
       id: "o08-railing",
@@ -1178,7 +1178,7 @@ check(all(s >= 0 for s in spots) and spots == sorted(spots), "Print the starter'
       topic: "recursion",
       cost: { wood: 9, stone: 1 },
       intro: [
-        "The stargazing gallery wraps round the top of the tower, and Emil is fitting the railing. Emil has found something odd in Ysolde's notes.",
+        "The stargazing gallery wraps round the top of the tower, and Emil is fitting the railing. Emil has found something odd in Dot's notes.",
         "Emil: She describes the railing like this: *a railing of n rings is one ring of n posts on top of a railing of n − 1 rings.* She explains the railing... using the railing! Delightful. Possibly broken. I love it.",
         "That's **recursion**: a function that calls itself on a smaller version of the same problem. It needs a **base case**, a problem so small you can answer it straight away, or it calls itself forever.",
         "From up on that gallery you can see the whole valley, you know. The pond, the roofs, the smoke from Bram's chimney. I mean. I imagine you can. One imagines.",
@@ -1199,7 +1199,7 @@ print(down(3))`,
       task: [
         "The railing's top ring has 1 post, the ring below it 2, the next 3, and so on. Write `posts(rings)`: how many posts a railing with that many rings needs altogether. A railing of 0 rings needs none.",
         "Write `echo(word, times)`: the dome echoes a word back, so `echo` gives back the word that many times with one space between each, and an empty string for 0 times.",
-        "Both must work by calling **themselves** on a smaller problem, the way Ysolde describes. The rune listens for the echo.",
+        "Both must work by calling **themselves** on a smaller problem, the way Dot describes. The rune listens for the echo.",
         "Print how many posts a 12-ring gallery needs, and the dome's echo of `hello`, twice. (Pip's favourite.)",
       ],
       starter: r`# posts(rings): every post in a railing of that many rings.
@@ -1217,7 +1217,7 @@ got, inner = self_calls("posts", 4)
 check(got == 10, "posts(4) should be 10 (rings of 1, 2, 3 and 4 posts), but it gave back " + _short(got) + ".")
 got, inner = self_calls("posts", 30)
 check(got == 465, "posts(30) should be 465, but it gave back " + _short(got) + ".")
-check(inner >= 29, "posts gives the right answers, but it never calls itself. Solve it Ysolde's way: a railing of n rings is n posts on top of a railing of n - 1 rings.")
+check(inner >= 29, "posts gives the right answers, but it never calls itself. Solve it Dot's way: a railing of n rings is n posts on top of a railing of n - 1 rings.")
 got, inner = self_calls("echo", "hush", 3)
 check(got is not None, "echo gave back None. Does every path through it end in a return?")
 check(not (isinstance(got, str) and got.endswith(" ")), "echo(\"hush\", 3) gave back " + _short(got) + ", with a space dangling at the end. Spaces go between the words only.")
@@ -1255,7 +1255,7 @@ check("hello hello" in out, "Print the dome's echo of hello, twice (ask echo).")
       topic: "recursion over a list",
       cost: { wood: 10, stone: 1 },
       intro: [
-        "The dome's frame: a timber ring, and curved ribs meeting at the crown. Emil has measured every rib, and Ysolde's note says how to check them. Recursively, of course.",
+        "The dome's frame: a timber ring, and curved ribs meeting at the crown. Emil has measured every rib, and Dot's note says how to check them. Recursively, of course.",
         "Emil: *The timber in a frame is the first rib, plus the timber in all the other ribs.* And the longest rib is either the first one, or the longest of the rest. She explained everything with itself! I'd have liked her enormously.",
         "Lists are made for recursion: a list is its first item, plus the rest of the list. `ribs[1:]` is the rest, a new list one shorter. Keep handing over the rest and you always end up at the smallest list of all.",
       ],
@@ -1294,7 +1294,7 @@ ribs = list(range(1, 21))
 got, inner = self_calls("timber", ribs)
 check(ribs == list(range(1, 21)), "timber changed the list it was given. Hand the rest over as a slice, which makes a new list, instead of removing ribs.")
 check(got == 210, "timber of the ribs 1 to 20 should be 210, but gave back " + _short(got) + ".")
-check(inner >= 19, "timber adds up correctly, but it doesn't call itself on the rest of the list. The rune wants Ysolde's way: the first rib, plus the timber of all the others.")
+check(inner >= 19, "timber adds up correctly, but it doesn't call itself on the rest of the list. The rune wants Dot's way: the first rib, plus the timber of all the others.")
 got, inner = self_calls("longest", [6])
 check(got == 6, "longest([6]) should be 6: with one rib, it's the longest. It gave back " + _short(got) + ".")
 for ribs, want in [([2, 9, 4], 9), ([9, 2, 4], 9), ([3, 1, 8], 8)]:
@@ -1305,7 +1305,7 @@ for ribs, want in [([2, 9, 4], 9), ([9, 2, 4], 9), ([3, 1, 8], 8)]:
 ribs = [5, 12, 3, 17, 8, 1, 14, 6, 11, 2, 9, 4, 16, 7, 10]
 got, inner = self_calls("longest", ribs[:])
 check(got == 17, "longest of a 15-rib frame should be 17, but gave back " + _short(got) + ".")
-check(inner >= 14, "longest finds the right rib, but it doesn't call itself on the rest of the list. The rune wants Ysolde's way: the first rib, or the longest of the rest, whichever is longer.")
+check(inner >= 14, "longest finds the right rib, but it doesn't call itself on the rest of the list. The rune wants Dot's way: the first rib, or the longest of the rest, whichever is longer.")
 check(3267 in _nums(out), "Print the frame's total timber (ask timber).")
 check(421 in _nums(out), "Print the frame's longest rib (ask longest).")`,
       hints: [
@@ -1332,7 +1332,7 @@ check(421 in _nums(out), "Print the frame's longest rib (ask longest).")`,
       cost: { wood: 2, stone: 9 },
       intro: [
         "The copper skin goes on the dome, and the Hush is pressing down off the summit as if it doesn't like it one bit. And my scales are... glowing? They do that sometimes. Ignore it. Look at the stars.",
-        "Ysolde's charts are nested. The Great Heron is a constellation, its wing is a constellation inside it, and the wing's tip is a constellation inside *that*. Some charts go three deep, some go ten. You never know how deep.",
+        "Dot's charts are nested. The Great Heron is a constellation, its wing is a constellation inside it, and the wing's tip is a constellation inside *that*. Some charts go three deep, some go ten. You never know how deep.",
         "A loop inside a loop handles two levels. For any number of levels, let the function call itself on each smaller constellation inside, and let each of those do the same. This is where recursion really shines.",
       ],
       codex: ["recursion-data", "recursion"],
@@ -1589,7 +1589,7 @@ check(49 in nums, "Print how many of the first 100 readings of sweep(0) glow abo
       cost: { wood: 0, stone: 10 },
       intro: [
         "Sit down. No, closer. I want to say this right, and I've had three hundred years to practise, and I still don't know how it starts.",
-        "I'm not just a serpent who happened to stay. I'm Ysolde's familiar. Hers. The night the Hush came down off that hill, the last speakers had gone, and nobody was left who could teach the Old Tongue. So she bound me to the last rune stone, to keep the words alive until a new speaker came.",
+        "I'm not just a serpent who happened to stay. I'm Dot's familiar. Hers. The night the Hush came down off that hill, the last speakers had gone, and nobody was left who could teach the Old Tongue. So she bound me to the last rune stone, to keep the words alive until a new speaker came.",
         "And she hid the Great Rune, the lens, inside this stone. Under me. You all thought I was keeping the stone warm. I was keeping *it* warm. For three hundred years.",
         "Up on the terrace, the rune circle is going in, with its four standing stones. That's her binding, carved round the ring and cut into numbered pieces across the four stones. I've never been able to read it. Not allowed. But you can.",
         "A big job like this is three small jobs in a long coat: pull the pieces out of one carving, put pieces in order, put the whole verse together. Give each job its own function, test each one on its own, then let one function use the others.",
@@ -1730,15 +1730,15 @@ check([x["keeper"] for x in recs] == ["Juno", "Ada", "Bo"], "The keepers should 
 check(recs[0] == {"stone": "Barn", "keeper": "Juno", "glow": 12, "walk": 3}, "The first record should be stone Barn, keeper Juno, glow 12, walk 3, but load_stones gave " + _short(recs[0]) + ".")
 check(smudged != 2, "load_stones counted 2 smudged lines, but one of those is just a blank line, a gap, not a smudge.")
 check(smudged == 1, "That register has 1 smudged line, but load_stones counted " + _short(smudged) + ".")
-pile = [{"stone": "Barn", "keeper": "Juno", "glow": 12, "walk": 3}, {"stone": "Gate", "keeper": "Ada", "glow": 30, "walk": 5}, {"stone": "Shed", "keeper": "Bo", "glow": 12, "walk": 1}, {"stone": "Mere", "keeper": "Cy", "glow": 7, "walk": 9}]
+pile = [{"stone": "Barn", "keeper": "Juno", "glow": 12, "walk": 3}, {"stone": "Gate", "keeper": "Ada", "glow": 30, "walk": 5}, {"stone": "Shed", "keeper": "Bo", "glow": 12, "walk": 1}, {"stone": "Kiln", "keeper": "Cy", "glow": 7, "walk": 9}]
 before = [dict(x) for x in pile]
 got = call("dimmest_first", pile)
 check(pile == before, "dimmest_first changed the list it was given. Give back a new, sorted list instead.")
 check(isinstance(got, list) and len(got) == 4, "dimmest_first should give back a list of all the records, but gave back " + _short(got) + ".")
 order = [x["stone"] for x in got]
-check(order[0] == "Mere", "dimmest_first should put the dimmest stone first (Mere, glow 7), but the order was " + _short(order) + ".")
-check(order != ["Mere", "Barn", "Shed", "Gate"], "Barn and Shed both glow 12, so the shorter walk goes first: Shed (1 minute) before Barn (3).")
-check(order == ["Mere", "Shed", "Barn", "Gate"], "dimmest_first gave the order " + _short(order) + ", but dimmest first, then shorter walk, is Mere, Shed, Barn, Gate.")
+check(order[0] == "Kiln", "dimmest_first should put the dimmest stone first (Kiln, glow 7), but the order was " + _short(order) + ".")
+check(order != ["Kiln", "Barn", "Shed", "Gate"], "Barn and Shed both glow 12, so the shorter walk goes first: Shed (1 minute) before Barn (3).")
+check(order == ["Kiln", "Shed", "Barn", "Gate"], "dimmest_first gave the order " + _short(order) + ", but dimmest first, then shorter walk, is Kiln, Shed, Barn, Gate.")
 nums = _nums(out)
 check(9 in nums, "Print how many stones were read from stones.csv.")
 check(2 in nums, "Print how many lines of stones.csv the Hush smudged.")
@@ -1769,7 +1769,7 @@ check("Luciana" in out and "Emil" in out and "Marlo" in out, "Print the keeper b
       topic: "planning with your program",
       cost: { wood: 7, stone: 5 },
       intro: [
-        "Otto carried up Ysolde's brass orrery, Luciana potted herbs by the door, and somebody left a blanket and a stack of books on the bench. Bram, I suspect. It looks as if someone lives up there now.",
+        "Otto carried up Dot's brass orrery, Luciana potted herbs by the door, and somebody left a blanket and a stack of books on the bench. Bram, I suspect. It looks as if someone lives up there now.",
         "Tonight's the night. At nine o'clock you walk the round from the hill, relighting the dimmest stones first, and you must be back by eleven, when the Heron stands over the dome. Each stone is a trip there, five minutes to relight, and the walk back. Any stone you can't fit in, its keeper relights.",
         "I copied your loader and sorter from the lanterns' rune into this one, so you can build on them. Big programs grow like that: one tested piece on top of another.",
       ],
@@ -1867,7 +1867,7 @@ check("Bram" in out and "Myriam" in out, "Print which keepers relight their own 
       intro: [
         "It's time. Lift me up a little. There. Underneath. That's it: the Great Rune. It's warm, isn't it? I kept it warm.",
         "Carry it up the hill and set it in the telescope. Every stone in the valley is lit, the keepers are at their posts, the whole town is holding its breath, and Rook is pretending not to.",
-        "And then the program. Yours. The verse said *written by their own hand*, and it meant it: I can't help with this one. Not one word. Ysolde left three notes in the margin of her last page. If you're stuck, I'll read you those, and nothing else.",
+        "And then the program. Yours. The verse said *written by their own hand*, and it meant it: I can't help with this one. Not one word. Dot left three notes in the margin of her last page. If you're stuck, I'll read you those, and nothing else.",
         "Her page says the Great Rune is a lens for the Old Tongue itself. To wake, it has to hear how the Tongue is *taught*: every rune, each one only after the runes it's built on. A language lives while it is taught. Teach it to the lens.",
       ],
       codex: ["big-programs", "recursion-data", "recursion"],
@@ -1881,10 +1881,10 @@ print(len(kept))`,
         why: "The empty string counts as False, so it's dropped, and the note starting with # is dropped too. Only the line about tea is kept.",
       },
       task: [
-        "Ysolde's `runes.txt` names each rune of the Old Tongue and, after a colon, the runes it is built on. Lines starting with `#` are her notes; blank lines are gaps. A rune built on nothing may have no line of its own, or a line with nothing after its colon.",
+        "Dot's `runes.txt` names each rune of the Old Tongue and, after a colon, the runes it is built on. Lines starting with `#` are her notes; blank lines are gaps. A rune built on nothing may have no line of its own, or a line with nothing after its colon.",
         "Teach the lens: write every rune into a new file, `great_rune.txt`, one per line, each rune exactly once, and never before a rune it is built on. Any order that keeps that rule will do.",
         "Then tell the lens how deep the great rune lies (a rune built on nothing is 1 deep; any other rune is one deeper than the deepest rune it is built on), and print it.",
-        "The lens will test your program on other copies of Ysolde's runes, so it must work for any runes she might have written down this way.",
+        "The lens will test your program on other copies of Dot's runes, so it must work for any runes she might have written down this way.",
       ],
       files: { "runes.txt": RUNES },
       starter: r`# The Great Rune.
@@ -1911,10 +1911,10 @@ def _depth(needs, rune):
 def _judge(order, text, where, printed):
     needs = _needs(text)
     notes = [o for o in order if o.startswith("#")]
-    check(not notes, "One of Ysolde's notes ended up in the teaching order" + where + ": " + _short(notes[0] if notes else "") + ". Lines starting with # are notes, not runes.")
+    check(not notes, "One of Dot's notes ended up in the teaching order" + where + ": " + _short(notes[0] if notes else "") + ". Lines starting with # are notes, not runes.")
     seen = []
     for rune in order:
-        check(rune in needs, _short(rune) + " is in great_rune.txt" + where + ", but it isn't one of Ysolde's runes. Write just the rune names, one per line.")
+        check(rune in needs, _short(rune) + " is in great_rune.txt" + where + ", but it isn't one of Dot's runes. Write just the rune names, one per line.")
         check(rune not in seen, rune + " is taught twice" + where + ". Teach each rune once: if a rune has already been taught, skip it.")
         for base in needs[rune]:
             check(base in seen, rune + " is taught before " + base + where + ", but " + rune + " is built on " + base + ". A rune can only be taught once everything it's built on has been.")
@@ -1926,14 +1926,14 @@ def _judge(order, text, where, printed):
 _judge(_order(), files["runes.txt"], "", out)
 ALT1 = "# An early draft.\ngreat rune: weaving, singing\nweaving: threads\nsinging:   breath ,  threads\n\nthreads: breath\n"
 vns, vlines = with_files({"runes.txt": ALT1})
-_judge(_order(), ALT1, " (with another copy of Ysolde's runes)", "\n".join(vlines))
+_judge(_order(), ALT1, " (with another copy of Dot's runes)", "\n".join(vlines))
 ALT2 = "great rune: tide, ember\nember: spark, kindling\nkindling: spark\n# the oldest runes last\nspark: dawn\ntide: moon, dawn\nmoon:\ndawn:\n"
 vns, vlines = with_files({"runes.txt": ALT2})
 _judge(_order(), ALT2, " (with a third copy, where some runes have nothing after their colon)", "\n".join(vlines))`,
       hints: [
-        "*Ysolde, in the margin:* Before you teach a rune, teach what it is built on. Before those, teach what *they* are built on. Where have you met a problem that holds smaller copies of itself? And whatever order you choose, how will you avoid teaching a rune twice?",
-        "*Ysolde:* First read the runes into a dictionary: each rune, and the list of runes it is built on (an empty list when it's built on nothing). Keep a list of what has been taught. To teach a rune: if it's already taught, stop; otherwise teach each rune it's built on, then write it down. The depth has the same shape: one more than the deepest rune beneath, or 1 when there's nothing beneath.",
-        "*Ysolde:* `def teach(rune):` / `    if rune in taught: return` / `    for base in needs.get(rune, []):` / `        ___` / `    taught.append(rune)`. Call it for every rune in the dictionary, then write `taught` into the file, one rune per line.",
+        "*Dot, in the margin:* Before you teach a rune, teach what it is built on. Before those, teach what *they* are built on. Where have you met a problem that holds smaller copies of itself? And whatever order you choose, how will you avoid teaching a rune twice?",
+        "*Dot:* First read the runes into a dictionary: each rune, and the list of runes it is built on (an empty list when it's built on nothing). Keep a list of what has been taught. To teach a rune: if it's already taught, stop; otherwise teach each rune it's built on, then write it down. The depth has the same shape: one more than the deepest rune beneath, or 1 when there's nothing beneath.",
+        "*Dot:* `def teach(rune):` / `    if rune in taught: return` / `    for base in needs.get(rune, []):` / `        ___` / `    taught.append(rune)`. Call it for every rune in the dictionary, then write `taught` into the file, one rune per line.",
       ],
       solution: S16,
       wrong: [

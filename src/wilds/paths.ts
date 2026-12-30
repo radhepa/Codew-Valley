@@ -10,20 +10,20 @@ export interface Region {
   color: string;
 }
 export const REGIONS: Region[] = [
-  { id:"grove", name:"Candlewood", crest:"Root", subject:"Calls & sequence", color:"#226a51",
+  { id:"grove", name:"The Matchbox", crest:"Root", subject:"Calls & sequence", color:"#226a51",
     introduction:"A fox stole the last light in my orchard. I followed his muddy little feet here. See those buds? Each one used to hold a whole summer evening.",
     restored:"A green shoot. I’d almost forgotten how loud a seed can be when it splits. Behind us, a path of warm little prints leads back to the valley." },
-  { id:"water", name:"Kingfisher Reach", crest:"River", subject:"Loops & patterns", color:"#28607a",
+  { id:"water", name:"Three or Seven", crest:"River", subject:"Loops & patterns", color:"#28607a",
     introduction:"The ford is all wrong. Some days it’s three stones across, some days seven. The old ferryman wrote one set of directions for every crossing.",
     restored:"The ford remembers its banks. Under the water, something very large turned over in its sleep. I think Wick knows what it is." },
-  { id:"amber", name:"Saffron Steps", crest:"Sun", subject:"Decisions & state", color:"#944323",
+  { id:"amber", name:"The Long Shortcut", crest:"Sun", subject:"Decisions & state", color:"#944323",
     introduction:"The orchard keepers put up brass signs for a traveller who came down from the mountain only once a year. His antlers blotted out the sun.",
-    restored:"My grandmother called him Aravel. Birds built whole villages in his crown. They say he could carry an orchard through a hundred winters." },
-  { id:"dusk", name:"Mothlight Fen", crest:"Moon", subject:"Functions & data", color:"#574277",
+    restored:"My grandmother called him Switchback. Birds built whole villages in his crown. They say he could carry an orchard through a hundred winters." },
+  { id:"dusk", name:"Loose Ends", crest:"Moon", subject:"Functions & data", color:"#574277",
     introduction:"A ribbon at the gate! Gran used these to send directions into the fog. Someone’s been tying fresh ones, though. Look at that knot. It’s made by teeth.",
     restored:"Wick is no thief. He’s been bringing our lights here, one by one, to wake the last grove keeper. We’ve carried half his load for him." },
-  { id:"stars", name:"The Crown Above", crest:"Star", subject:"Memory & search", color:"#20536b",
-    introduction:"We’re walking on the tips of Aravel’s antlers. Every branch is a choice. If you reach a dead end, remember the way back.",
+  { id:"stars", name:"Antler Row", crest:"Star", subject:"Memory & search", color:"#20536b",
+    introduction:"We’re walking on the tips of Switchback’s antlers. Every branch is a choice. If you reach a dead end, remember the way back.",
     restored:"I used to think the keeper made the orchard grow. But every light in that crown came from a different hand. Even the smallest one, carried here between a little fox’s teeth." },
 ];
 

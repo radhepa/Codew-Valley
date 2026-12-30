@@ -338,6 +338,13 @@ export class Animator {
     this.lookGoal = yaw === null ? null : clamp(wrap(yaw), -0.85, 0.85);
   }
 
+  /** Keep the idle breathing and weight shift, without starting a long
+   * gesture while the character is sitting for the title portrait. */
+  portrait(yaw: number) {
+    this.idleT = 0;
+    this.lookAt(yaw);
+  }
+
   stop() {
     if (!this.action) return;
     this.blend(this.action.clip.fadeOut ?? 0.25);

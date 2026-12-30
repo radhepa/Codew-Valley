@@ -69,11 +69,11 @@ is unlocked by one Python challenge later. Write `art/specs/<id>.md` with:
 
 | id | Building | Stages | Footprint (w × d) | Must include |
 |---|---|---|---|---|
-| `dock` | Fisher's Dock | 12 | ~10 × 12, pier reaching ~7 m toward the front (-Y) over water | Fisher's hut on the shore at the origin, a wooden pier on posts, a frame holding Willowmere's old bronze bell (mesh `bell`, pivot at its top, swings around X), nets, rods, crates, a little rowboat |
+| `dock` | Fisher's Dock | 12 | ~10 × 12, pier reaching ~7 m toward the front (-Y) over water | Fisher's hut on the shore at the origin, a wooden pier on posts, a frame holding Offby's old bronze bell (mesh `bell`, pivot at its top, swings around X), nets, rods, crates, a little rowboat |
 | `market` | Market Square | 14 | ~14 × 12 | Cobbled square, 4–5 stalls with striped cloth awnings (cloth meshes `awning*` sway), a central stone well, crates and baskets of goods, bunting strings, a notice post |
 | `bakery` | The Hearth Bakery | 14 | ~9 × 8 | Cottage with a big domed brick oven (glowing mouth in `glow`), chimney with a `smoke` empty, bread display window, flower boxes, a bench, sacks of flour |
 | `forge` | The Forge | 15 | ~10 × 8 | Stone smithy with an open front, anvil, glowing hearth (`glow`), bellows, quench trough, tool racks, chimney with a `smoke` empty |
-| `library` | The Scribe's Library | 14 | ~10 × 9, peak ~10 m | Two-storey stone and timber library, tall arched windows, a little book turret, reading bench outside, and Ysolde's sealed vault: a carved stone hatch whose runes glow (`glow`) |
+| `library` | The Scribe's Library | 14 | ~10 × 9, peak ~10 m | Two-storey stone and timber library, tall arched windows, a little book turret, reading bench outside, and Dot's sealed vault: a carved stone hatch whose runes glow (`glow`) |
 | `apothecary` | Apothecary and herb garden | 14 | ~12 × 9 | Crooked cottage with a glass lean-to greenhouse, raised herb beds (plants `herb*` sway), drying herbs, softly glowing potion bottles (`glow`) |
 | `townhall` | Town Hall | 14 | ~14 × 10, peak ~12 m | The grandest building: stone ground floor, timber upper floor, a small tower with a flag (`flag` sways, pivot at the pole), wide steps, a notice board, banners |
 | `clocktower` | The Clock Tower | 14 | ~7 × 7, ~14 m tall | Slim stone tower with a big clock face on the front, hands `hand_hour` and `hand_minute` (pivot at the clock centre, rotating around the front axis), a tinker's workshop at the base with gears |

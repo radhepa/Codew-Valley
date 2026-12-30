@@ -1395,7 +1395,7 @@ print(pot_up(bench, "mint", 0))`,
       intro: [
         "Luciana: Spades out! Three raised beds, a herb spiral and a wattle fence. I wrote the planting list last night, and look at it now. The fog's been at it like a slug at a lettuce.",
         "Luciana: Oh! My spade's hit something. A clay pot, very old, with runes scratched round the rim. And there's a card inside, rolled up tight.",
-        "That's... Willowmere writing. Keep it safe, Luciana. Keep it dry. We'll read it once the garden's planted.",
+        "That's... Offby writing. Keep it safe, Luciana. Keep it dry. We'll read it once the garden's planted.",
         "For the list, the stone must **try** each line, keep the good ones and count the bad ones, instead of giving up at the first smudge. Remember: unpacking the wrong number of pieces is a `ValueError` too.",
       ],
       codex: ["try-except", "unpacking", "parsing"],

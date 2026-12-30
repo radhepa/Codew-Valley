@@ -1,0 +1,18 @@
+/* Give the cast the right half of the title shot, including a short laptop window. */
+.title-foot { gap: 1.5rem; }
+@media (min-aspect-ratio: 11/10) and (max-height: 560px) {
+  .title-screen .title-center {
+    grid-template-columns: minmax(0,1fr);
+    width: min(55vw, 670px);
+    gap: 12px;
+    padding: 8px 0 26px 3vw;
+  }
+  .title-screen .title-center .logo { width: min(76%, 49vh); }
+  .title-screen .title-menu { width: min(275px, 41vw); padding-bottom: 28px; gap: 1px; }
+  .title-screen .sign { min-height: 37px; font-size: 1.14rem; }
+  .title-screen .title-center:has(.menu-page:not([hidden])) { width: 100%; padding: 6px 0; }
+}
+@media (min-aspect-ratio: 11/10) and (max-height: 420px) {
+  .title-screen .title-center { padding-block: 4px; gap: 8px; }
+  .title-screen .title-center .logo { width: 41vh; }
+}

@@ -116,7 +116,7 @@ export const MARKET: Building = {
   chronicle: {
     title: "The First Silence",
     text: [
-      "Traders came over the ridge in our fifth summer, with salt and cloth and news, and we laid a square of cobbles round the old well so that they would stay. They stayed. Willowmere grew loud with haggling, and I loved every bit of the noise.",
+      "Traders came over the ridge in our fifth summer, with salt and cloth and news, and we laid a square of cobbles round the old well so that they would stay. They stayed. Offby grew loud with haggling, and I loved every bit of the noise.",
       "So it was strange, on a market morning in our ninth year, when I asked the well-stone for water and it did not answer. Not an error. Not a grumble. Nothing at all, for the space of three breaths. Then the bucket rose as it always had, the square went on with its business, and nobody noticed but me.",
       "I have been counting. When I came here, everyone spoke to the stones. Now most of the village asks one of the few who speak well, and the few are busy, and the asking is quicker than the learning. I do not know yet whether the two things are joined. I am afraid that they are.",
       "I have carved a rune into the well's keystone, facing the square, so that everyone who comes for water will see one and wonder what it says. It is a small thing. It is what I can think of.",

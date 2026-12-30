@@ -38,7 +38,8 @@ export const TAVERN: Building = {
       "I came over the east ridge in the spring of my thirtieth year with a lame mule, a sack of barley and a stone that hummed when I spoke to it. The valley was empty. Willows on the water, wind in the grass, and not one roof.",
       "The stone did not understand my words. It understood only the Old Tongue: plain lines, said one after another, exactly. *print* to speak, a name and an *=* to remember. I made a great many mistakes. The stone told me about every one of them, and never once grew tired of telling me.",
       "The first thing we built was a hall with a fire, because a valley becomes a home on the first night someone can sit by a fire in it. We called it the Sleepy Serpent, after my small companion, who still insists the name was their idea. It was not.",
-      "I am writing this down because someday someone will need to know how it began.",
+      "The first postman asked how many of us there were. I counted nine. I’d left out the one holding the pencil.",
+      "“Off by one,” said Pip. The postman wrote **OFFBY, ONE SACK** on the label. Our letters still come that way.",
     ],
   },
   challenges: [

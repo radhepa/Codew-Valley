@@ -709,7 +709,7 @@ print("Lintel straps: 10")`],
       cost: { wood: 0, stone: 8 },
       intro: [
         "Ingrid: Found this digging the hearth pit. A horseshoe. Old. Older than old. Somebody's marks stamped in it.",
-        "Those are runes! Willowmere had a smith once. Right here, where your hearth goes. Pip has goosebumps. Pip didn't know serpents could get goosebumps.",
+        "Those are runes! Offby had a smith once. Right here, where your hearth goes. Pip has goosebumps. Pip didn't know serpents could get goosebumps.",
         "Ingrid: Hm. Then we'd best do the place proud. Fire eats coal: two scoops to light it, three for every hour it burns. My scuttle holds what it holds.",
         "A returned value is just a value. Store it, do sums with it, drop it in an f-string, ask an `if` about it, or call the function again and again in a loop.",
       ],

@@ -1,7 +1,7 @@
 # `dock.glb`: Fisher's Dock (building 3)
 
 Marlo's thatched fisher's hut on the shore, a wooden pier on piles reaching about 7 m out
-over the pond, and Willowmere's old bronze bell rehung on a timber frame at the pier head.
+over the pond, and Offby's old bronze bell rehung on a timber frame at the pier head.
 Built by `art/scripts/dock.py` (12 cumulative stages; previews `art/previews/dock_stage_01..12.png`
 and `dock.png`).
 
@@ -35,7 +35,7 @@ and `dock.png`).
 | `stage_09` | Pier fittings: a rail along the right side, bollards and rope fenders on the left, a ladder down into the water at the head, a rope coil |
 | `stage_10` | Marlo's rowboat `boat` tied up along the left of the pier, with oars and a heap of net, and two mooring lines |
 | `stage_11` | Fishing gear: net rack with `net_01`, `net_02` over the pier rail, three rods by the door, a rod in a holder at the head with its line and float, crates (one full of fish), two barrels, two lobster pots, floats on the wall, rope coils |
-| `stage_12` | The bell frame at the pier head with Willowmere's old bronze `bell` (verdigris, a glowing rune band), two lanterns on posts (`glow`), a carved fish sign on a post at the landing |
+| `stage_12` | The bell frame at the pier head with Offby's old bronze `bell` (verdigris, a glowing rune band), two lanterns on posts (`glow`), a carved fish sign on a post at the landing |
 
 ## Special nodes
 

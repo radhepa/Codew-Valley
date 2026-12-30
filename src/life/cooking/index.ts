@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import type { LifeCtx, LifeLine, LifeSystem } from "../context.ts";
-import { store } from "../../state.ts";
+import { SHOWCASE, store } from "../../state.ts";
 import { hearts, bond } from "../../friends.ts";
 import { el, esc } from "../../ui/md.ts";
 import { itemIcon } from "../bagbook.ts";
@@ -460,6 +460,14 @@ export const COOKING: LifeSystem = {
         use: () => void useMill(),
       });
 
+    // The finished demo enters with every building unlocked at once.
+    // File the recipes directly instead of queuing a letter for each one.
+    if (SHOWCASE) {
+      for (const r of RECIPES) {
+        const t = r.teach;
+        if (t && !t.intro && !t.hearts && !knows(r.id)) learn(r.id, t.who);
+      }
+    }
     window.setInterval(teachWatch, 1500);
     // dev: __pv.cook = { learnAll(), book() }
     (window as unknown as { __cook: unknown }).__cook = {
