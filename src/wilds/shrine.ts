@@ -5,6 +5,8 @@ import { store } from "../state.ts";
 import { Wick } from "./creatures.ts";
 import { arch, dice } from "./land.ts";
 import { restored } from "./journal.ts";
+import { pet } from "./greeting.ts";
+import { weatherState } from "../game/weather-state.ts";
 
 const V=(x:number,y:number,z:number)=>new T.Vector3(x,y,z);
 export const ORCHARD_GATE=V(-4.9,0,8.14);
@@ -33,11 +35,18 @@ function gate(){
   const g=new Sculpture(), j=g.body;
   arch(j);
   const rnd=dice(5432);
-  for(let i=0;i<7;i++){
-    const x=i%2===0?119:-112, z=77+i*93;
-    j.rings(i%2===0?0x947977:0xb99773,[
-      [-87,297,152,z,x],[6+rnd()*11,250,141,z,x],[14+rnd()*6,230,110,z,x],
-    ],"rock",7);
+  for(let i=0;i<4;i++){
+    for(const side of [-1,1]) {
+      const x=side*(162+17*rnd()), z=35+i*214+side*16;
+      const y=25+12*rnd();
+      j.rings([0xb39b77,0xb69b86,0xc8ad83,0xa7917e][(2*i+(side>0?1:0))%4],[
+        [-83,157,102,z,x],[y-11,163,101,z,x],[y,143,91,z,x],
+      ],"rock",7);
+      for (let k=0;k<5;k++){
+        const px=x+240*side+(68+35*k)*side,zp=z+rnd()*190;
+        j.tuft(k%2?0x659a29:0xaac33e,[px,-17,zp],[px+72*side,39+66*rnd(),zp-49],27,17,"leaf");
+      }
+    }
   }
   for(const side of [-1,1]) {
     for(let i=0;i<8;i++){
@@ -85,12 +94,10 @@ export function installShrine(world:World,enter:()=>void,chat:()=>void){
   shade.scale.y=.73;
   shade.position.y=.014;
   wick.root.add(shade);
-  let hello=0;
+  let petting=false;
   world.addSpot({id:"orchard-fox",pos:den,radius:.37,obj:wick.root,height:1.06,
     label:()=>"Pet Wick", use:()=>{
-      if(hello>0)return;
-      hello=1.7;
-      world.fx.sparkles(den.clone().add(V(0,.49,0)),12,.43);
+      if(!petting) petting=pet(world,wick,den);
     },
   });
   void world.stand("orchard_keeper","orchard_keeper",ASHA_PLACE,.67).then(actor=>{
@@ -105,8 +112,25 @@ export function installShrine(world:World,enter:()=>void,chat:()=>void){
   store.on(update);
   update();
   let through=false, last=0;
+  const light = new T.MeshBasicMaterial({color:0xffd472});
+  const lamps = new T.InstancedMesh(new T.SphereGeometry(1,6,4),light,2);
+  for(const side of [-1,1]) {
+    lamps.setMatrixAt(side<0?0:1,new T.Matrix4().makeScale(.07,.09,.072)
+      .setPosition(.308*side,.832,.06));
+  }
+  g.add(lamps);
+  const reduced=matchMedia("(prefers-reduced-motion: reduce)");
+  let flicker=1;
   world.onFrame((dt,t)=>{
     if(world.indoors) return;
+    const night=Math.abs(.5-weatherState.timeOfDay)>.255;
+    lamps.visible=night && g.body.material.opacity>.94;
+    if(night&&!reduced.matches&&(flicker-=dt)<0) {
+      flicker=.83+Math.random()*1.85;
+      world.fx.sparkles(ORCHARD_GATE.clone().add(V(Math.random()-.5,1.21,0)),4,.24);
+    }
+    if(petting && world.hold)return;
+    petting=false;
     const p=world.playerPos;
     const near=p.distanceToSquared(den)<15;
     const inside=Math.abs(p.x-ORCHARD_GATE.x)<.48 && Math.abs(p.z-ORCHARD_GATE.z)<.32;
@@ -117,10 +141,6 @@ export function installShrine(world:World,enter:()=>void,chat:()=>void){
     const target=near?Math.atan2(p.x-den.x,p.z-den.z):.42+sin(t*.79)*.65;
     const angle=target-wick.root.rotation.y;
     wick.root.rotation.y+=Math.atan2(sin(angle),cos(angle))*Math.min(1,dt*(near?5:3));
-    hello=Math.max(0,hello-dt);
-    const lift=hello>1?Math.max(0,sin((hello-1)*PI/.7)):0;
-    wick.root.position.y=lift*.23;
-    shade.position.y=.014-wick.root.position.y;
-    wick.update(t,0,lift,Math.min(1,hello*2));
+    wick.update(t,0,0,0);
   });
 }

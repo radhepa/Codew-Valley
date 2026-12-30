@@ -917,7 +917,7 @@ export class World {
       let target = 1;
       if (f.bounds.containsPoint(ray.origin)) target = 0;
       else if (!this.cinematic && f.obj.visible && ray.intersectBox(f.bounds, this.sightHit)
-        && ray.origin.distanceToSquared(this.sightHit) < distanceSq) target = f.post ? .08 : .19;
+        && ray.origin.distanceToSquared(this.sightHit) < distanceSq) target = f.post ? 0 : .19;
       if (Math.abs(f.opacity - target) < 0.01) continue;
       f.opacity = THREE.MathUtils.lerp(f.opacity, target, Math.min(1, dt * 8));
       if (Math.abs(f.opacity - target) < 0.01) f.opacity = target;
@@ -928,6 +928,8 @@ export class World {
         }
         m.depthWrite = f.opacity >= 1;
         m.opacity = f.opacity;
+        // Emissive lantern glass can still bloom through a nearly invisible post.
+        m.visible = f.opacity > .025;
       }
     }
   }

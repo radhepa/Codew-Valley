@@ -132,7 +132,7 @@ export class Wick {
     this.update(0, 0, 0, 0);
   }
 
-  update(t: number, stride: number, jump: number, light: number) {
+  update(t: number, stride: number, jump: number, light: number, affection=0) {
     const walk = stride * (1 - jump), idle = (1 - stride) * (1 - jump) * (1 - light);
     const phase = t * 16, bob = 4 * sin(t * 3.9) + (10 * cos(phase * 2) - 7) * walk - 19 * light;
     for (const leg of this.legs) leg(phase, walk, jump, bob);
@@ -142,13 +142,15 @@ export class Wick {
       idle * (0.23 * sin(t * 1.6) + 0.12 * sin(t * 2.2)),
       0.1 * idle * sin(t * 1.73) + 0.13 * light,
     );
-    this.eyes.scale.y = max(0.07, 1 - 1.5 * pulse(t + 1.2, 3.67, 0.17) - 0.18 * light);
+    this.head.rotation.x-=affection*(.12+.065*sin(t*6));
+    this.head.rotation.z+=affection*.12;
+    this.eyes.scale.y = max(0.07, 1 - 1.5 * pulse(t + 1.2, 3.67, 0.17) - 0.18 * light - affection*.94);
     for (const [i, s] of sides.entries()) {
       const flick = pulse(t + 1.6 * i + 0.8, 3.4 + 0.7 * i, 0.26);
       this.ears[i].rotation.set(-0.35 * walk - 0.54 * jump - 0.21 * flick, 0, -s * (0.35 * flick + 0.09 * light));
     }
     this.tail.rotation.set(0.085 * sin(t * 3.1) + 0.11 * walk * sin(phase) - 0.47 * jump + 0.19 * light,
-      0.34 * sin(t * 3.4) + 0.17 * walk * sin(phase), 0);
+      0.34 * sin(t * 3.4) + 0.17 * walk * sin(phase) + affection*.48*sin(14*t), 0);
     this.tip.rotation.y = 0.22 * sin(t * 3.4 - 0.8);
     this.scarf.rotation.x = 0.11 * sin(5.4 * t) + 0.36 * jump + walk * (0.19 + 0.12 * sin(phase));
     this.bell.rotation.z = 0.1 * sin(t * 4.5) + 0.45 * walk * cos(phase);

@@ -2,6 +2,11 @@
 
 The first number changes for an expansion that changes how you play. The second changes for an individual mechanic or smaller update. The third changes for fixes and content patches. Save format versions are independent of game releases.
 
+## 2.0.1 · Between the ears
+
+- Wick trots the last few steps for a scratch between his ears. He settles under your hand and wags his tail before returning to the arch.
+- The orchard path has separate paving stones and little lights after dusk. Foreground lanterns fade all the way out when they obscure you.
+
 ## 2.0.0 · The Lanternwild
 
 - Meet Asha and a small fox called Wick by the orchard arch. Pet Wick in the village, make friends with Asha and help her bring the light back to five regions. Press L or use the fox sign to play.
