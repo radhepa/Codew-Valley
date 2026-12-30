@@ -348,6 +348,22 @@ export const FOUNDER: MoveSet = {
 const villager = ({ wave = CLIPS.wave, ...o }: Partial<Omit<MoveSet, "clips">> & { wave?: Clip }): MoveSet =>
   ({ ...FOUNDER, breath: 1.7, every: [3.7, 8.1], ...o, clips: { ...CLIPS, wave } });
 
+// Outside the tower the teachers also greet passers-by and fidget. Their
+// right hands must keep hold of their props, even between conversations.
+export const TEACHER = villager({
+  wave: waving("arm_l", [390, 1110, 170], 2.6, .8, 1.8),
+  idles: [
+    // Check the clock overhead, then the way back to town.
+    touch(2.75, "thinking", { head: [.06, -.18] },
+      { head: [-.34, -.39, .06], body: [-.055, -.14] },
+      { head: [-.05, .38], body: [.02, .13] }),
+    // Trace a small arc over the sundial.
+    touch(2.25, "content", { head: [.14, .22], hand_l: [158, 765, 245, .2] },
+      { head: [.23, .37], hand_l: [360, 810, 328, .33], body: [.06, .1] },
+      { head: [.11, .05], hand_l: [125, 741, 305, .26] }),
+  ],
+});
+
 /** Swings back and forth hz times a second between a and b. */
 const beat = (t: number, hz: number, a: number, b: number, f = 0.2) => sin((t - a) * tau * hz) * env(t, a, b, f);
 

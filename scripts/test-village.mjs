@@ -168,6 +168,10 @@ test("the Order gestures with the free hand while holding a staff or book", () =
     right.name = "arm_r";
     actor.add(left, right);
     const anim = new Animator(actor, masterModel(i));
+    assert(anim.moves.clips.wave.parts.includes("hand_l"), teacher.name);
+    for (const clip of [anim.moves.clips.wave, ...anim.moves.idles]) {
+      assert(!clip.parts.includes("hand_r") && !clip.parts.includes("arm_r"), teacher.name);
+    }
     // Still portraits settle on a conversational gesture. Check each possible
     // pose as well as the first line of speech, so a random one cannot regress.
     for (const gesture of [...anim.moves.says, ...anim.moves.hears]) {

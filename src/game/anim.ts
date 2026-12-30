@@ -5,7 +5,7 @@ import { weatherState } from "./weather-state.ts";
 import { DELIVERY, REPLIES, WORK } from "./gestures.ts";
 import { Blinker } from "./blink.ts";
 import { HumanRig, Motion, Spring } from "./rig.ts";
-import { BUILDS, FOUNDER, MOVES, PLAIN, STANCE, type Build } from "./cast.ts";
+import { BUILDS, FOUNDER, MOVES, PLAIN, STANCE, TEACHER, type Build } from "./cast.ts";
 import { ease, keyed, Pose, PARTS, type Clip, type Gesture, type MoveSet, type PartName } from "./pose.ts";
 
 export * from "./pose.ts";
@@ -174,8 +174,9 @@ export class Animator {
   private readonly rig?: HumanRig;
 
   constructor(readonly root: THREE.Object3D, readonly id: string) {
-    this.moves = MOVES[id] ?? FOUNDER;
-    this.build = BUILDS[id] ?? (id.startsWith("wizard_") ? STAFF : PLAIN);
+    const teacher = id.startsWith("wizard_");
+    this.moves = MOVES[id] ?? (teacher ? TEACHER : FOUNDER);
+    this.build = BUILDS[id] ?? (teacher ? STAFF : PLAIN);
     for (const p of PARTS) {
       const o = root.getObjectByName(p);
       if (o) this.joints[p] = { o, q: o.quaternion.clone(), p: o.position.clone() };

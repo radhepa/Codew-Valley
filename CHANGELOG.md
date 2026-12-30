@@ -5,7 +5,8 @@ The first number changes for an expansion that changes how you play. The second 
 ## 3.3.1 · Faces of the Order
 
 - Fig, Tonko, Kite, Skim, Io, Docket and Noon now use the same character construction, skeleton and expression system as Offby’s residents. Each teacher has a distinct face, silhouette, prop and set of pixel-painted clothes.
-- Teachers gesture with their free hand so their props stay clear of their faces. The duel editor keeps indentation visible beside each line number. All 21 starter programs fit at 1280×720 and longer expressions scroll sideways.
+- Teachers gesture with their free hand so their props stay clear of their faces. At the tower gate, Fig waves to passers-by and traces the path of the sun over the dial. Kite keeps a hand clear of his satchel.
+- The duel editor keeps indentation visible beside each line number. All 21 starter programs fit at 1280×720 and longer expressions scroll sideways.
 - When a model fails to load, requests for the same model share a brief cooldown. Later visits can bring back the missing model without restarting the game.
 - The packaged game keeps the course, editor and renderer in separate files so ordinary content updates can reuse the other files in the browser cache.
 

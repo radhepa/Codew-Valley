@@ -18,6 +18,10 @@ Skim (`maris`), Io (`nix`), Docket (`orrin`) and Noon (`solenne`).
 Their finished Blender files live in `blend/` and contain their own packed
 textures. You can open any of them on its own.
 
+The [full-body comparison](screens/order-redesign.jpg) shows the previous
+teachers on the top row, the new cast in the middle and villagers below.
+Check that each teacher reads clearly beside a villager at the same scale.
+
 ![The seven teachers beside the player, baker and miller in the game's portrait renderer](screens/order-cast.jpg)
 
 To rebuild the set from the project root, first paint the atlases with Python,
