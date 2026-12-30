@@ -1,3 +1,11 @@
+/* Keep the first sheet's frames resident, even if the player opens it on the
+   first frame after the title. All are shared between books and workbenches. */
+#ui::before {
+  content: ""; pointer-events: none; position: absolute; width: 1px; height: 1px; opacity: 0;
+  background-image: url("./kit/beam.webp"), url("./kit/wall.webp"), url("./kit/card_on.webp"),
+    url("./kit/btn_green.webp"), url("./kit/btn_pale.webp"), url("./kit/btn_red.webp"),
+    url("./kit/btn_gold.webp"), url("./kit/btn.webp"), url("./kit/strip.webp"), url("./kit/tablet.webp");
+}
 /* Two small actions on the founder's sign. The rest of the sign stays click-through. */
 #ui .plan-actions { display: flex; flex-wrap: wrap; gap: 0 16px; align-items: center; margin: 4px 0 -5px; }
 #ui .plan-actions button { display: inline-flex; align-items: center; gap: 6px; pointer-events: auto; min-height: 34px; }

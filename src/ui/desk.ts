@@ -83,11 +83,13 @@ interface Options {
   close(): void;
   codex(id?: string): void;
   letters?: boolean;
+  letter?: number;
 }
 
 export function fieldDesk(o: Options) {
   const data = desk();
-  if (o.letters) data.mode = "letters";
+  if (o.letters !== undefined) data.mode = o.letters ? "letters" : "notes";
+  if (o.letter !== undefined && LETTERS[o.letter]) data.letter = o.letter;
   const root = el(`<div class="sheet modal bench field-desk" role="dialog" aria-label="The Field Desk">
     <div class="modal-head">
       <span class="mark">${itemSprite("ui_book")}</span>

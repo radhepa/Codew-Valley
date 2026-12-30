@@ -16,6 +16,10 @@ function controls() {
     ["Shift", "Run while moving"],
     ["E", "Talk, gather or interact"],
     ["V", "Current Python lesson"],
+    ["N", "Pip’s Logbook · adventures and skills"],
+    ["Q", "Find or talk to Pip"],
+    ["H", "Pip’s Firsts · after the Observatory"],
+    ["O", "Order of the Venom"],
     ["P", "Field Desk · code and repairs"],
     // the tools hanging on the rail: only the ones unlocked so far
     ...Array.from(document.querySelectorAll<HTMLElement>(".hud-buttons .icon-btn:not([hidden])"), (b) => [b.dataset.key!, b.dataset.name!]).filter(([k]) => k !== "M" && k !== "Esc"),
@@ -30,7 +34,7 @@ function controls() {
 }
 
 /** The title and in-game menus share settings, keyboard navigation and a safe return path. */
-function menu(title: boolean, chapter: string, enter: () => void, desk?: () => void) {
+function menu(title: boolean, chapter: string, enter: () => void, desk?: () => void, guide?: () => void) {
   const root = el(`<div class="village-menu" role="dialog" aria-label="${title ? "Main menu" : "Village menu"}">
     <nav class="title-menu" aria-label="Game menu"></nav>
     <section class="menu-page plate" hidden>
@@ -77,6 +81,7 @@ function menu(title: boolean, chapter: string, enter: () => void, desk?: () => v
   }
   const first = action(title ? store.hasSave ? "Continue" : "Begin" : "Resume", enter, title && store.hasSave ? chapter : "");
   select(first);
+  if (guide) action("Pip’s Logbook", guide, "Adventures & Python skills");
   if (desk) action("Field Desk", desk, "Python notebook & repairs");
   action("Controls", () => show("Controls", controls()));
   action("Sound", () => show("Sound", buildPanel()));
@@ -118,8 +123,8 @@ function menu(title: boolean, chapter: string, enter: () => void, desk?: () => v
   return root;
 }
 
-export function villageMenu(close: () => void, desk: () => void) {
-  return menu(false, "", close, desk);
+export function villageMenu(close: () => void, desk: () => void, guide: () => void) {
+  return menu(false, "", close, desk, guide);
 }
 
 export function showTitle(ui: HTMLElement, world: World, runner: PythonRunner, chapter: string, onStart: () => void) {

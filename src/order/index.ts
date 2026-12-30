@@ -18,6 +18,7 @@ export interface OrderOptions {
   codex(id:string):void;
   keepsakes:(number|null)[]|null;
   briar?:boolean;
+  trial?:number;
 }
 const short=(i:number)=>["I","II","III"][i];
 const last=COUNCIL.length-1;
@@ -190,6 +191,7 @@ export function order(o:OrderOptions) {
     cleanup?.();
     arena.destroy();
   },{once:true});
-  hall(guide);
+  if(o.trial!==undefined && canStudy(log,o.trial))openTrial(o.trial);
+  else hall(guide);
   return root;
 }

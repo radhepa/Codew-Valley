@@ -19,6 +19,7 @@ interface WildOptions {
   codex:(page:string)=>void;
   onSolve:(index:number)=>string;
   withPip:boolean;
+  trail?:number|"workshop";
 }
 
 const cards=[
@@ -205,6 +206,8 @@ export function lanternwild(o:WildOptions) {
     leavePage?.();
     stage.destroy();
   },{once:true});
-  map(region);
+  if(o.trail==="workshop")craft();
+  else if(o.trail!==undefined && available(o.trail,book.solved)) open(o.trail);
+  else map(region);
   return root;
 }

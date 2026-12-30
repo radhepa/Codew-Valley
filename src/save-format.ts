@@ -42,6 +42,7 @@ const desk: Test = x => object(x) && (x.mode === "notes" || x.mode === "letters"
   && count(x.active) && x.active < x.pages.length && count(x.letter) && x.letter < LETTERS.length
   && list(id => LETTERS.some(l => l.id === id))(x.mended);
 const life: Record<string, Test> = {
+  logbook: fields({ pin: string }),
   desk,
   workshop:validFolio,
   order:validLedger,

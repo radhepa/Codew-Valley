@@ -47,6 +47,8 @@ import { order } from "../order/index.ts";
 import { ledger } from "../order/journal.ts";
 import { restored } from "../wilds/journal.ts";
 import { ASHA } from "../content/people/orchard_keeper.ts";
+import { bookTab, guide, pin, trackedGoal } from "../guide/book.ts";
+import { parts, pinned, register, type Task } from "../guide/routes.ts";
 
 const ICON: Record<Resource, string> = { wood: itemSprite("log_pile"), stone: itemSprite("rock_large") };
 const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"];
@@ -164,9 +166,18 @@ export class App {
       if (action === "lesson") this.lesson();
       if (action === "pip") this.talkPip();
       if (action === "walks") this.openMap(true);
+      if (action === "logbook") this.openGuide();
+      if (action === "unpin") pin();
+      if (action === "follow") {
+        const route = pinned(store.data);
+        const task = route && register(store.data).focus(route).play;
+        if (task) this.startTask(task);
+        else this.openGuide();
+      }
       if (action === "wood" || action === "stone") this.findSupply(action);
     });
     this.hotkeys.set("v", () => this.lesson());
+    this.hotkeys.set("n", () => this.openGuide());
     this.hotkeys.set("p", () => this.openDesk());
     this.hotkeys.set("q", () => {
       if (world.withPip) this.talkPip();
@@ -191,6 +202,7 @@ export class App {
         return;
       }
       if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.repeat && e.key.toLowerCase() === "n") return;
       if (e.key !== "Escape" && (e.target as HTMLElement).closest?.("input, textarea, .cm-editor, [contenteditable=true]")) return;
       if (world.hold && !this.modal && !this.dialogEl) return;
       if (e.key === "Escape") {
@@ -251,7 +263,9 @@ export class App {
     const chapter = ROMAN[BUILDINGS.indexOf(this.building)] ?? "";
     const track = !next ? `<button data-action="pip" class="link">${hint("<kbd>Q</kbd>", "")} Talk to Pip</button>`
       : missing[0] ? `<button data-action="${missing[0]}" class="link">${ICON[missing[0]]} Find ${missing[0]}</button>` : "";
-    const markup = `<div class="eyebrow"><span>Chapter ${chapter} · ${esc(this.building.name)}</span><b>${done} / ${total}</b></div><div class="goal">${goal}</div><div class="sub">${sub}</div><div class="plan-actions"><button data-action="lesson" class="link">${hint("<kbd>V</kbd>", "")} ${action}</button>${track}</div><div class="progress">${bar}</div>`;
+    const route = pinned(d);
+    const markup = bookTab + (route && route.id !== "village" ? trackedGoal(route) :
+      `<div class="eyebrow"><span>Chapter ${chapter} · ${esc(this.building.name)}</span><b>${done} / ${total}</b></div><div class="goal">${goal}</div><div class="sub">${sub}</div><div class="plan-actions"><button data-action="lesson" class="link">${hint("<kbd>V</kbd>", "")} ${action}</button>${track}</div><div class="progress">${bar}</div>`);
     if (markup !== this.lastGoal) {
       this.questEl.innerHTML = markup;
       this.lastGoal = markup;
@@ -432,7 +446,7 @@ export class App {
 
   private openMenu() {
     if (this.world.paused || this.world.hold || this.modal || this.dialogEl) return;
-    this.openModal(villageMenu(() => this.closeModal(), () => this.openDesk()));
+    this.openModal(villageMenu(() => this.closeModal(), () => this.openDesk(), () => this.openGuide()));
   }
 
   /** The top sheet takes the keyboard; whatever lies under it goes inert. */
@@ -459,7 +473,7 @@ export class App {
     this.ui.append(back);
     this.modal = back;
     this.world.studying = content.classList.contains("wilds") || content.classList.contains("bench")
-      || content.classList.contains("desk") || content.classList.contains("order");
+      || content.classList.contains("desk") || content.classList.contains("order") || content.classList.contains("guide");
     this.promptEl.hidden = true;
     this.settle(content);
   }
@@ -476,15 +490,35 @@ export class App {
     if (!this.dialogEl) this.world.paused = false;
   }
 
-  openDesk(letters = false) {
-    this.openModal(fieldDesk({ runner: this.runner, close: () => this.closeModal(), codex: p => this.openCodex(p), letters }));
+  private openGuide() {
+    this.openModal(guide({
+      close: () => this.closeModal(), start: t => this.startTask(t), codex: p => this.openCodex(p),
+      notes: () => this.openDesk(false), workshop: () => this.openWilds("workshop"),
+    }));
   }
 
-  openOrder(atDoor=false,briar=false) {
+  private startTask(t: Task) {
+    if (!register(store.data).open(t)) return;
+    switch (t.home) {
+      case "village": return this.openBench(parts[t.index]);
+      case "repairs": return this.openDesk(true,t.index);
+      case "tower": return this.openOrder(false,false,t.index);
+      case "trails": return this.openWilds(t.index);
+      case "walks":
+        this.closeModal();
+        if (!this.visitFirst(t.index)) this.toast("Head outside with Pip to start this walk.");
+    }
+  }
+
+  openDesk(letters?: boolean, letter?: number) {
+    this.openModal(fieldDesk({ runner: this.runner, close: () => this.closeModal(), codex: p => this.openCodex(p), letters, letter }));
+  }
+
+  openOrder(atDoor=false,briar=false,trial?:number) {
     const enter=()=>{
       if(atDoor){ledger().arrived=true;store.changed();}
       this.openModal(order({
-        runner:this.runner,close:()=>this.closeModal(),codex:p=>this.openCodex(p),briar,
+        runner:this.runner,close:()=>this.closeModal(),codex:p=>this.openCodex(p),briar,trial,
         keepsakes:this.world.withPip?FIRSTS.map(r=>runeSolved(r.id)?r.color:null):null,
       }));
     };
@@ -493,11 +527,11 @@ export class App {
     else enter();
   }
 
-  openWilds() {
+  openWilds(trail?:number|"workshop") {
     meet(ASHA.id);
     this.openModal(lanternwild({
       runner:this.runner, close:()=>this.closeModal(), codex:p=>this.openCodex(p),
-      withPip:this.world.withPip,
+      withPip:this.world.withPip, trail,
       onSolve:i=>{
         const g=befriend(ASHA.id,isGate(i)?65:20);
         this.heartToast(g);
@@ -773,7 +807,11 @@ export class App {
         const b = el<HTMLButtonElement>(`<button class="icon-btn" data-key="${esc(o.key?.toUpperCase() ?? "")}" data-name="${esc(o.title)}" data-short="${esc(o.short ?? o.title.split(" ")[0])}" aria-label="${esc(o.title)}">${o.key === "j" ? itemSprite("golden_koi") : o.key === "k" ? itemSprite("wheat") : o.key === "r" ? itemSprite("bram_stew") : o.icon}</button>`);
         b.addEventListener("click", o.onClick);
         this.hudButtons.insertBefore(b, this.hudButtons.querySelector(".codex-btn"));
-        if (o.key) this.hotkeys.set(o.key.toLowerCase(), o.onClick);
+        if (o.key) {
+          const key = o.key.toLowerCase();
+          if (this.hotkeys.has(key)) throw new Error(`Duplicate shortcut ${key} for ${o.title}`);
+          this.hotkeys.set(key, o.onClick);
+        }
         return b;
       },
       befriend: (id, points) => this.heartToast(befriend(id, points)),

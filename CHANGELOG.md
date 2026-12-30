@@ -2,6 +2,13 @@
 
 The first number changes for an expansion that changes how you play. The second changes for an individual mechanic or smaller update. The third changes for fixes and content patches. Save format versions are independent of game releases.
 
+## 3.1.0 · Pip’s Logbook
+
+- Press **N** or open the little book hanging from the village sign. Follow five adventures or pick one of 17 practice routes, from first instructions to search and recursion.
+- Pin a route for a live objective. Its next lesson follows your progress across the village, the Order, Wick’s trails, repairs and Pip’s walks. Earlier saves already count.
+- Open any of 234 activities or its Codex page directly. A locked row explains the prerequisite and leads to a playable step. The fish journal still opens with **J**.
+- Added notebook and island workshop shortcuts, expanded the Controls page and prepared shared wooden frames before the first lesson opens.
+
 ## 3.0.2 · Seven Coats
 
 - All seven teachers have new pixel-painted clothing, hair, tools, trim, boots and gloves. Each hem carries the wearer’s own mark. The skin keeps its smooth shading.
