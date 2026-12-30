@@ -6,7 +6,7 @@ then cut new pieces around those exact shoulders. Millimetres, -Y forward.
 from math import sin, cos, tau, pi, radians
 from functools import lru_cache
 import bpy
-from order_paint import swatches,surface
+from order_paint import dress
 from mathutils import Vector as V
 from mathutils.bvhtree import BVHTree
 from mathutils.kdtree import KDTree
@@ -23,13 +23,23 @@ LIVERIES = {
     "orrin":   "226476 213759 984733 d7a14e da5641 fde0a5 152744",
     "solenne": "35458c 25295b f9df95 f8bc4b 6de1f1 fff5c9 191e47",
 }
+# Oiled calfskin, with a lighter rubbed toe. The sole stays dark on all seven.
+LEATHER = {
+    "briar":   ("703632","a35031"),
+    "flint":   ("522832","893929"),
+    "kite":    ("71372b","a94a25"),
+    "maris":   ("472c49","77415a"),
+    "nix":     ("492342","863a56"),
+    "orrin":   ("512b37","874032"),
+    "solenne": ("563344","8c5543"),
+}
 # Height, lean, brim width, upturn, width of the hat tip, hem lift, outer hem.
 CUTS = {
     "briar":   (.78, -74, 1.24, 32, .87, 4, 1.18),
     "flint":   (.68, -52, 1.09, 55, .94, 131, 1.03),
     "kite":    (1.05, 152, 1.04, 38, .81, 151, 1.08),
     "maris":   (.95, -52, 1.27, -26, 1.14, 5, 1.14),
-    "nix":     (.87, -461, 1.17, 14, 1.13, 53, 1.19),
+    "nix":     (1.0,   0, 1.17, 14, 1.0, 53, 1.19),
     "orrin":   (1.04, -91, .99, 8, .97, 42, 1.02),
     "solenne": (1.31, -124, 1.23, 61, .81, 0, 1.22),
 }
@@ -142,6 +152,29 @@ class Tailor:
         y += (92 if self.key=="kite" else 31)*u
         return V((x,y,z))
 
+    def moon(self,cap,first):
+        # Io's cone hooks back to the left. Turn cross-sections around the
+        # curve rather than shearing them. The narrow end turns down at the
+        # last two stations, leaving space for the pendant to hang freely.
+        def sweep(index,count,sections):
+            for row,(x,y,z,w,d,angle) in enumerate(sections):
+                right=V((cos(angle),0,sin(angle)))
+                for i in range(count):
+                    a=tau*i/count
+                    p=V((x,y-d*cos(a),z))+right*w*sin(a)
+                    cap.vertices[first+index+row*count+i].co=p*(.001*self.s)
+        sweep(260,20,[
+            (-6,0,1648,182,177,.10),(-41,6,1747,137,132,.39),
+            (-96,13,1828,95,94,.72),(-169,17,1871,62,56,1.08),
+            (-226,18,1885,24,23,1.37),
+        ])
+        sweep(360,9,[
+            (-106,14,1829,74,74,.83),(-175,17,1862,61,56,1.14),
+            (-236,18,1871,38,37,1.58),(-291,16,1850,23,22,2.21),
+            (-332,11,1794,3,4,2.74),
+        ])
+        return V((-332,11,1794))
+
     def hat(self):
         # The body/head meshes were built in independent connected islands.
         # First vertex of the 18x20 crown is after the individual hair tufts.
@@ -170,11 +203,37 @@ class Tailor:
         # Let the little crystal hang vertically even under a bent hat.
         chain = len(cap.vertices)-54
         peg = max((v.co for v in cap.vertices[chain:]), key=lambda p:p.z).copy()*(1000/self.s)
+        stars = [v.co.copy() for v in cap.vertices[chain-120:chain]]
         for v in cap.vertices[first:chain]:
             v.co=self.bent(v.co*(1000/self.s))*(.001*self.s)
-        delta=(self.bent(peg)-peg)*(.001*self.s)
+        end = self.moon(cap,first) if self.key=="nix" else self.bent(peg)
+        delta=(end-peg)*(.001*self.s)
         for v in cap.vertices[chain:]:
             v.co+=delta
+        # The draft's three stars were drawn on a straight cone. Seat each
+        # one on the bent crown, with its stone just above the points.
+        panels = [tuple(f.vertices) for f in cap.polygons
+                  if first+240 <= min(f.vertices) and max(f.vertices)<first+360]
+        crown = BVHTree.FromPolygons([v.co for v in cap.vertices],panels)
+        for index in range(chain-120,chain,40):
+            facets = cap.vertices[index:index+24]
+            centre = sum((v.co for v in facets),V())/len(facets)
+            offset = index-chain+120
+            base = sum(stars[offset:offset+24],V())/24
+            if self.key=="nix":
+                sites = [(-99,-154,1683),(33,-105,1737),(-141,-84,1816)]
+                centre = V(sites[offset//40])*(.001*self.s)
+            at,normal,_,_ = crown.find_nearest(centre)
+            if normal.y>0: normal.negate()
+            right = V((0,0,1)).cross(normal).normalized()
+            up = normal.cross(right)
+            for k,v in enumerate(cap.vertices[index:index+40]):
+                d=stars[offset+k]-base
+                point=at+right*d.x+up*d.z
+                site,n,_,_=crown.find_nearest(point)
+                if n.dot(normal)<0: n.negate()
+                raised=0 if k<24 else .0045*self.s-d.y
+                v.co=site+n*(.0035*self.s+raised)
         cap.update()
         return first
 
@@ -190,20 +249,18 @@ class Tailor:
             x,y,z = face.center*(1000/self.s)
             color = channel.data[i0].color_srgb
             r,g,b = color[:3]
-            if hat_start is not None and index<hat_start+405 and b>r:
-                surface(geom,face,2,270,self.s)
-            if obj==self.body and index<240:
-                surface(geom,face,0,294,self.s)
-            if obj==self.body and 978<=index<1118:
-                surface(geom,face,1,268,self.s)
-            if obj.name.startswith("arm"):
-                surface(geom,face,0 if index<90 else 3,230,self.s)
-            if obj.name.startswith("leg"):
-                surface(geom,face,3,207,self.s)
             # Match pigment by hue. Preserve painted corner occlusion and folds.
             pigment=None
             paint=None
-            if r > g*1.08 and g>b*1.85 and r>.47:
+            leather,tip=LEATHER[self.key]
+            if obj.name.startswith("leg") and 36<=min(face.vertices)<116:
+                first=min(face.vertices)
+                pigment="382030" if first<46 else tip if first<66 else leather
+                paint=.2
+            elif obj.name.startswith("arm") and 90<=min(face.vertices)<len(geom.vertices)-16:
+                pigment=leather
+                paint=.211
+            elif r > g*1.08 and g>b*1.85 and r>.47:
                 pigment=gold
                 if obj==self.body and 978<=index<1118:
                     pigment=mantle
@@ -267,11 +324,13 @@ class Tailor:
         self.sew("skull")
         self.satchel()
         self.sew("spine")
+        self.shoes()
         self.tools()
         self.sew("grip_r")
+        return hat_start
 
     def refit(self):
-        self.tailoring()
+        hat_start=self.tailoring()
         m=self.buttons
         # Draft atlases use the 128px village fabric sheet at bottom left,
         # with the rest of the 512x640 canvas reserved for eyes and mouth.
@@ -298,7 +357,17 @@ class Tailor:
                 groups[key]=m.obj.vertex_groups.new(name=key)
             return groups[key]
         for start,end,bone in self.groups:
-            if bone=="cloth":
+            if bone.startswith("welt_"):
+                # A foot can flex at the toe, so copy the nearest boot ring's
+                # weights onto its edging. Do this in the same posed space.
+                leg=bpy.data.objects["leg_"+bone[-1]]
+                ring=leg.data.vertices[36:116]
+                for i in range(start,end):
+                    p=m.obj.data.vertices[i].co
+                    v=min(ring,key=lambda v:(v.co-p).length_squared)
+                    for g in v.groups:
+                        group(leg.vertex_groups[g.group].name).add([i],g.weight,'REPLACE')
+            elif bone=="cloth":
                 for i in range(start,end):
                     _,index,_=nearest.find(m.obj.data.vertices[i].co)
                     for g in self.body.data.vertices[index].groups:
@@ -306,10 +375,7 @@ class Tailor:
             else:
                 group(bone).add(list(range(start,end)),1.0,'REPLACE')
         m.obj.data.update()
-        for face,tag in zip(m.obj.data.polygons,m.tiles):
-            if tag in ("cloth","hide","robe"):
-                surface(m.obj.data,face,{"hide":3,"robe":2,"cloth":4}[tag],251,self.s)
-        swatches(bpy.data.images["wizard_"+self.key+".png"])
+        dress(self.key,self.s,hat_start,m.tiles)
 
     def costume(self):
         m=self.buttons
@@ -416,16 +482,24 @@ class Tailor:
                 charm(m,*pt(172,-164,992),26,accent)
         # Signature collar pins stay above the line of the central stamp.
         c=accent if self.key not in ("briar","kite") else light
-        m.tube([
-              (-100,-95,1113,6),(-66,-130,1104,6),(0,-151,1094,6),
-              (66,-130,1104,6),(100,-95,1113,6)],gold,"iron",5)
-        charm(m,0,-153,1079,18,c,gold)
+        garment=self.body.data
+        collar=BVHTree.FromPolygons([v.co*(1000/self.s) for v in garment.vertices],
+            [tuple(f.vertices) for f in garment.polygons if 978<=min(f.vertices) and max(f.vertices)<1174])
+        def throat(x,z):
+            hit,_,_,_=collar.ray_cast(V((x,-410,z)),V((0,1,0)))
+            return hit.y-6 if hit is not None else -160
+        m.tube([(x,throat(x,z),z,5) for x,z in [
+            (-106,1113),(-72,1104),(-39,1096),(0,1093),(39,1096),(72,1104),(106,1113)
+        ]],gold,"iron",5)
+        charm(m,0,throat(0,1079)-3,1079,18,c,gold)
         # A personal tool carrier, not a uniform row of tiny decorative buckles.
         if self.key in ("orrin","flint","briar"):
-            ribbon(m,[((170*w,-134,1032),(207*w,-121,1046)),
-                      ((70*w,-188,934),(108*w,-178,954)),
-                      ((-39,-157,840),(3,-166,856)),
-                      ((-129*w,-92,748),(-91*w,-125,758))],
+            depth=162*w**.86
+            ribbon(m,[((-104*w,-.69*depth,946),(-74*w,-.8*depth,959)),
+                      ((-63*w,-.96*depth,893),(-28*w,-depth,909)),
+                      ((-12,-depth,835),(24,-depth,856)),
+                      ((56*w,-depth,786),(87*w,-.99*depth,805)),
+                      ((116*w,-138,728),(149*w,-131,758))],
                       "6e3a2c" if self.key!="orrin" else "442841",gold,3,"hide")
         if self.key=="kite":
             # A fluttering wind ribbon behind the left shoulder.
@@ -570,6 +644,25 @@ class Tailor:
                     plume(m,at(101*side,-185,1541),at((310-54*j)*side,-90,1605+j*87),
                           22,gold,light,side*15)
                 charm(m,*at(143*side,-191,1552),24,accent,gold)
+
+    def shoes(self):
+        # A burnished welt and two short rows of saddle stitches. Trace the
+        # actual shape of the asymmetric last, including the toes turned out.
+        m=self.buttons
+        for side in ("l","r"):
+            leg=bpy.data.objects["leg_"+side].data
+            ring=[v.co*(1000/self.s) for v in leg.vertices[46:56]]
+            centre=sum(ring,V())/10
+            rows=[]
+            for lift,size in [(-5,1.008),(-2,1.045),(4,1.032),(8,.998)]:
+                rows.append([centre+(v-centre)*size+V((0,0,lift)) for v in ring])
+            m.rings(rows,lambda i,j:("512639","b16331","77362b")[j],"hide",close=False)
+            edge=[v.co*(1000/self.s) for v in leg.vertices[56:66]]
+            for i in (-2,-1,0,1):
+                a,b=edge[i],edge[i+1]
+                a,b=a.lerp(b,.23),a.lerp(b,.71)
+                m.tube([(*(q+V((0,-2,2))),2.6) for q in (a,b)],"e49752","iron",4)
+            self.sew("welt_"+side)
 
     def tools(self):
         # Small additions to the original rosewood, kiln, tuning fork,

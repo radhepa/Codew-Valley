@@ -47,7 +47,7 @@ function foxLeg(root: Sculpture, s: number, front: boolean) {
 }
 
 export class Wick {
-  readonly root = new Sculpture([0, 304, 0]);
+  readonly root = new Sculpture([0, 304, 0]).villageDyes();
   private readonly head = this.root.body.joint("head", [0, 487, 176]);
   private readonly eyes = this.head.joint("eyes", [0, 566, 348]);
   private readonly ears = sides.map(s => this.head.joint("ear" + s, [s * 110, 630, 174]));
@@ -289,7 +289,7 @@ function sunDisc(sun: Joint) {
 }
 
 export class Aravel {
-  readonly root = new Sculpture([0, 2210, 0]);
+  readonly root = new Sculpture([0, 2210, 0]).villageDyes();
   private readonly neck = this.root.body.joint("neck", [0, 2570, 751]);
   private readonly head = this.neck.joint("head", [0, 4100, 1610]);
   private readonly eyes = this.head.joint("eyes", [0, 4065, 2180]);
@@ -305,7 +305,7 @@ export class Aravel {
 
   constructor() {
     const { root, neck, head, eyes, tail, beard, sun } = this;
-    root.name = "Aravel";
+    root.name = "Switchback";
     const back = root.body, legs = new Joint("legs", [0, 0, 0], root);
     back.sweep(spruce, [0, 2240, -1540], [0, 2240, 1300], [
       [0, 310, 352], [0.13, 616, 645], [0.33, 566, 529], [0.56, 611, 605],

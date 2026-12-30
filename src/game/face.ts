@@ -26,6 +26,13 @@ const faces: Record<string, Features> = {
   captain:        { rest: "stern",    lip: 88,  brow: 1366, count: 112 },
   lord_vane:      { rest: "smug",     lip: 116, brow: 1410, count: 144 },
   orchard_keeper: { rest: "happy",    lip: 101, brow: 1259, count: 144 },
+  wizard_briar:   { rest: "happy",    lip: 102, brow: 1232, count: 96 },
+  wizard_flint:   { rest: "neutral",  lip: 106, brow: 1347, count: 96 },
+  wizard_kite:    { rest: "smug",     lip: 107, brow: 1377, count: 96 },
+  wizard_maris:   { rest: "content",  lip: 107, brow: 1317, count: 96 },
+  wizard_nix:     { rest: "thinking", lip: 99,  brow: 1197, count: 96 },
+  wizard_orrin:   { rest: "thinking", lip: 110, brow: 1406, count: 96 },
+  wizard_solenne: { rest: "neutral",  lip: 111, brow: 1468, count: 96 },
 };
 
 export function expression(id: string, text: string): Mood {
@@ -86,6 +93,10 @@ const manner: Record<string, [number, number, number]> = {
   smith: [1, .94, .94], librarian: [-1, .84, .86], herbalist: [-1, 1, .94],
   mayor: [1, .85, .88], tinker: [-1, .83, 1.12], captain: [1, .96, .84],
   lord_vane: [-1, 1.04, .91], orchard_keeper: [1, .88, 1.08],
+  wizard_briar: [-1, 1.02, 1.04], wizard_flint: [1, .88, 1.12],
+  wizard_kite: [1, 1.08, 1.15], wizard_maris: [-1, .85, .97],
+  wizard_nix: [-1, .91, 1.03], wizard_orrin: [1, .7, .88],
+  wizard_solenne: [-1, .77, .93],
 };
 
 // Each person keeps three sets of channels, so even an interrupted

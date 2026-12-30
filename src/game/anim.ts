@@ -254,13 +254,13 @@ export class Animator {
   }
 
   /** Only the current speaker articulates. Keep the expression through the reading pause. */
-  speak(mood: Mood | null, duration = 0) {
+  speak(mood: Mood | null, duration = 0, gesture = true) {
     if (this.loop === "idle" && !!mood !== !!this.speech) this.blend(.32);
     this.speech = mood;
     this.speaking = duration;
     this.voiceTime = 0;
     if (this.action && REPLIES[this.action.name]) this.stop();
-    if (!mood) return;
+    if (!mood || !gesture) return;
     if (this.queued && (this.queued.name === "wave" || REPLIES[this.queued.name])) this.queued = null;
     if (this.action?.name === "fidget" || this.action?.name === "wave" || this.action?.name === "work") this.stop();
     if (this.action) return;

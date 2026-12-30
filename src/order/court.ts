@@ -159,6 +159,68 @@ function bridge(j:Joint) {
   }
 }
 
+
+/** The same green slate, white infill, red half-timber and little gold
+ * weathercocks as the occupied roofs you see from the village paths. */
+function lanternTower(j:Joint,x:number,y:number,z:number,roof:number){
+  const oak=0x773c30;
+  j.rings(cream,[[-2200,721,721,z,x],[y+1460,642,642,z,x]],"rock",8);
+  for(const base of [y+100,y+1055,y+1376]){
+    j.rings(oak,[[base,710,710,z,x],[base+91,692,692,z,x]],"bark",8);
+  }
+  for(let k=-2;k<=2;k++){
+    const a=k*PI/4;
+    j.rod(oak,at(a+PI/8,672,y+128,x,z),at(a+PI/8,648,y+1426,x,z),49,56,"bark",5);
+    const atWindow=(u:number,v:number)=>at(a,642+v,y+u,x,z);
+    j.rod(0x43304c,atWindow(350,0),atWindow(825,0),141,158,"rock",6);
+    j.rod(0xffcb5b,atWindow(391,58),atWindow(796,58),110,107,"steel",6);
+    j.oval(0xffdc76,atWindow(802,53),106,108,106,"steel",6);
+  }
+  j.rings(oak,[[y+1380,932,932,z,x],[y+1470,918,918,z,x]],"bark",8);
+  j.rings(roof,[[y+1450,955,955,z,x],[y+1554,937,937,z,x],
+    [y+1810,673,673,z,x],[y+2520,267,267,z,x],[y+3020,79,79,z,x]],"wrap",8);
+  for (const [h,w] of [[1840,701],[2230,456],[2600,249]]){
+    j.rings(roof,[[y+h,w,w,z,x],[y+h+58,w-38,w-38,z,x]],"wrap",8);
+  }
+  j.rod(gilt,[x,y+2810,z],[x,y+3500,z],43,33,"steel");
+  j.oval(amber,[x,y+3360,z],121,147,121,"steel");
+  j.tuft(0xb42c37,[x,y+3264,z],[x+877,y+3033,z+31],131,39,"wrap");
+  j.tuft(0xe05036,[x,y+3170,z],[x+697,y+2841,z+72],97,37,"wrap");
+}
+
+/** The mill's four trailing canvas sails are one rotating draw call. */
+function distantMill(j:Joint) {
+  const x=4358,y=1983,z=-12055,oak=0x783833;
+  j.rings(cream,[[-2154,963,953,z,x],[y+164,661,661,z,x]],"rock",10);
+  j.rings(oak,[[y-944,958,942,z,x],[y-926,1022,1022,z,x],[y-805,1019,1019,z,x]],"bark",10);
+  j.rings(oak,[[y-105,812,812,z,x],[y+246,837,837,z,x]],"bark",10);
+  j.rings(0xac4330,[[y+203,1078,1078,z,x],[y+339,1057,1057,z,x],
+    [y+664,730,730,z,x],[y+1112,113,114,z,x]],"wrap",10);
+  j.rod(gilt,[x,y+880,z],[x,y+1380,z],44,38,"steel");
+  j.oval(amber,[x,y+1320,z],108,137,108,"steel",7);
+  for(let k=-2;k<=2;k++){
+    const a=k*PI/5;
+    j.rod(oak,at(a,822,y-825,x,z),at(a,656,y+107,x,z),65,54,"bark",5);
+    j.rod(blue,at(a+.3,735,y-690,x,z),at(a+.3,709,y-382,x,z),110,137,"rock",5);
+  }
+  j.rod(oak,[x,y,z+490],[x,y,z+1389],175,145,"bark",8);
+  const hub=z+1390;
+  const wheel=j.joint("distant_sails",[x,y,hub]);
+  for(let i=0;i<4;i++){
+    const a=i*PI/2;
+    const point=(r:number,s:number,t=0)=>V(x+r*cos(a)-s*sin(a),y+r*sin(a)+s*cos(a),hub+t);
+    wheel.rod(oak,point(0,0,62),point(1984,0,62),61,41,"bark",5);
+    wheel.rod(oak,point(704,-221),point(1985,-286),203,259,"bark",4);
+    wheel.rod(0xffe0a3,point(720,-212,84),point(1950,-281,84),177,236,"wrap",4);
+    for(let k=0;k<4;k++){
+      const r=752+k*400;
+      wheel.rod(oak,point(r,12,181),point(r,-376-k*37,180),24,25,"bark",4);
+    }
+  }
+  wheel.oval(gilt,[x,y,hub+166],208,208,202,"steel",8);
+  return wheel;
+}
+
 /** Beyond the gallery the valley drops away to three layers of mountain,
  * each drawn with the same broad, flat planes as the village's skyline. */
 function hills(j:Joint) {
@@ -167,7 +229,7 @@ function hills(j:Joint) {
     for(let i=-11;i<=11;i++){
       const x=i*(2900+1130*k)+d()*800,z=-(13020+8550*k+d()*2600);
       const h=(d()+.13)*(1542+2230*k),w=2642+2011*d()+611*k;
-      const c=[0x50858b,0x647ea9,0x777ca8][k];
+      const c=[0x477e82,0x626899,0x7b7ba1][k];
       const dx=x+(d()-.5)*2300;
       j.rings(c,[[-11300,w*1.52,w*.77,z,x],[-930,w*.91,w*.58,z,x],
         [h*.49,w*.76,w*.36,z,dx],[h*.96,w*.15,w*.21,z,dx],[h,w*.07,w*.08,z,dx]],"rock",6);
@@ -182,33 +244,35 @@ function hills(j:Joint) {
     for(let i=-7;i<=7;i++){
       const x=i*2750+d()*1500,z=-13800+row*2270-d()*370;
       const y=170+450*cos(i*1.47+row)+d()*380-row*1170;
-      const color=[0x426c78,0x2a6669,0x1b4a5c][row];
+      const color=[0x457473,0x25666b,0x184457][row];
       j.rings(color,[[-11900,4030,4350,z,x],[y-1950,3120,3080,z,x],
         [y-612,2530,2040,z,x+384],[y,1124,918,z,x+504]],"rock",8);
       for(let k=-2;k<=2;k++){
         const tx=x+k*620+267*d(),tz=z-95+d()*949,top=y-622+d()*1475,w=386+520*d();
         j.rod(0x544252,[tx,top-3530,tz],[tx,top,tz],108,59,"bark",6);
-        const green=(row? [0x185663,0x30756e,0x245968]:[0x518574,0x397170,0x387d78])[Math.floor(d()*3)];
+        const green=(row? [0x165661,0x458657,0x24604f]:[0x719450,0x397869,0x438576])[Math.floor(d()*3)];
         if(d()<.5){
           for(let n=0;n<3;n++){
-            const a=top+n*512,h=w*(1.11-n*.217);
-            j.rings(green,[[a-980,h,h,tz,tx],[a+385,h*.046,h*.046,tz,tx]],"leaf",6);
+            const a=top+n*557,h=w*(1.11-n*.22);
+            const hue=n===2?(row?0x3f8656:0x809f51):green;
+            j.rings(hue,[[a-910,h,h,tz,tx],[a-674,h*.72,h*.72,tz,tx],
+              [a+303,h*.046,h*.046,tz,tx-27]],"leaf",7);
           }
         }else{
-          j.oval(green,[tx,top-542,tz],w,1052,w,"leaf",7);
-          j.oval(green,[tx+312,top-579,tz+219],w*.83,699,w*.9,"leaf",6);
+          const fruit=(i*5+k*3+row)%11===0;
+          j.oval(fruit?0xb35432:green,[tx,top-542,tz],w,883,w,"leaf",7);
+          j.oval(fruit?0xe98a34:green,[tx+419,top-579,tz+219],w*.79,614,w*.83,"leaf",6);
+          j.oval(fruit?0xf4b042:row?0x518f46:0x87a452,
+            [tx-182,top+37,tz-19],w*.86,w*.8,w*.89,"leaf",6);
         }
       }
     }
   }
-  // A few inhabited roofs high above the trees.
-  for(const [x,y,z] of [[-8480,1200,-15310],[-5960,812,-14121],[6630,826,-13172],[9010,1890,-16384]]){
-    j.rings(cream,[[-1640,633,646,z,x],[y+1476,652,652,z,x]],"rock",8);
-    j.rings(0x643f40,[[y+1010,673,670,z,x],[y+1398,704,697,z,x]],"bark",8);
-    j.rings(0x385c81,[[y+1400,920,906,z,x],[y+1630,740,751,z,x],[y+3000,99,99,z,x]],"wrap",8);
-    j.rod(gilt,[x,y+2710,z],[x,y+3298,z],39,29,"steel");
-    j.oval(amber,[x,y+3341,z],86,138,86,"steel");
-  }
+  lanternTower(j,-8480,1200,-15310,0x245276);
+  lanternTower(j,-5960,812,-14121,0x176870);
+  lanternTower(j,7510,576,-14443,0x246570);
+  lanternTower(j,9570,1590,-16384,0x354674);
+  return distantMill(j);
 }
 function firmament(){
   const mat=new T.ShaderMaterial({
@@ -241,10 +305,11 @@ export function observatory(){
   const g=new Sculpture(),vista=new Sculpture();
   mosaic(g.body);
   bridge(g.body);
-  hills(vista.body);
+  const wheel=hills(vista.body);
   const sky=firmament();
   hall.add(sky,g.finish(),vista.finish());
   vista.position.z=-4.87;
   vista.body.castShadow=vista.body.receiveShadow=false;
-  return {root:hall,deck:g,dawn:sky.material.uniforms.dawn};
+  wheel.castShadow=wheel.receiveShadow=false;
+  return {root:hall,deck:g,dawn:sky.material.uniforms.dawn,wheel};
 }

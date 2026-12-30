@@ -2,6 +2,14 @@
 
 The first number changes for an expansion that changes how you play. The second changes for an individual mechanic or smaller update. The third changes for fixes and content patches. Save format versions are independent of game releases.
 
+## 3.0.2 · Seven Coats
+
+- All seven teachers have new pixel-painted clothing, hair, tools, trim, boots and gloves. Each hem carries the wearer’s own mark. The skin keeps its smooth shading.
+- The Order now uses the villagers’ expression system. Teachers glance around, smile and speak during introductions and memories. Reduced motion keeps the portraits still.
+- Wick and Switchback wear the village’s richer dyes. Old When has a moving coat of overlapping scales.
+- Look out across the gallery to see the mill sails turn and the flags flying over Offby.
+- Blender exports retain the original file names and skeletons. Run `npm run test:models` to check the exported characters and both versions of the spire.
+
 ## 3.0.1 · Postmarked Offby
 
 - Pip has a new Field Desk letter about the mistake that named the town. Repair the postman’s numbering loop and read Dot Quine’s account of the first census.

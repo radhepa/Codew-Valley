@@ -260,6 +260,16 @@ export class Sculpture extends T.Group {
     this.body = new Joint("body", hip, this);
   }
 
+  /** Match the sRGB paint used by the village GLBs. Shared facets still
+   * carry their original lighting and unpainted eyes stay white. */
+  villageDyes() {
+    const map = this.material.map!;
+    map.colorSpace = T.SRGBColorSpace;
+    map.needsUpdate = true;
+    this.material.color.setScalar(1.13);
+    return this;
+  }
+
   finish() {
     this.traverse((o) => {
       if (o instanceof Joint) o.finish();

@@ -1,5 +1,6 @@
 import * as T from "three";
 import { Animator } from "../game/anim.ts";
+import { expression } from "../game/face.ts";
 import { characterModel, model } from "../game/models.ts";
 import { Traveller } from "../game/traveller.ts";
 import { observatory } from "./court.ts";
@@ -10,7 +11,8 @@ import type { Turn } from "./rules.ts";
 
 const {sin,cos,PI,min,max}=Math;
 const {smoothstep}=T.MathUtils;
-const heights=[1.63,1.75,1.92,1.81,1.61,1.97,2.17];
+const heights=[1.63,1.75,1.92,1.81,1.67,1.97,2.17];
+const memories=["surprised","suspicious","thinking","bashful","sad","worried","content"] as const;
 type Actor={model:T.Object3D;anim:Animator;grip:T.Object3D;shade:T.Mesh};
 type Mode="hall"|"duel"|"story"|"ending";
 function shade(width:number){
@@ -122,7 +124,7 @@ export class Arena {
     if(!this.cancelled)this.scene.add(body,base);
     return {model:body,anim,grip:hand,shade:base};
   }
-  async show(index:number,mode:Mode){
+  async show(index:number,mode:Mode,words=""){
     const id=++this.ticket;
     this.ready=false;
     this.turn=undefined;
@@ -137,6 +139,7 @@ export class Arena {
     const moved=this.guide!==npc || this.mode!==mode;
     for(const m of [this.guide,this.visitor]){
       if(!m)continue;
+      m.anim.speak(null);
       m.model.visible=m.shade.visible=false;
     }
     this.master=index;
@@ -152,7 +155,7 @@ export class Arena {
     if(this.serein)this.serein.root.visible=ending;
     this.hall.deck.visible=npc.model.visible=npc.shade.visible=!ending;
     this.hall.dawn.value=0;
-    this.mist.density=ending?.027:.036;
+    this.mist.density=ending?.021:.029;
     this.camera.fov=30;
     this.sun.castShadow=!ending;
     this.rim.color.setHex(COUNCIL[index].light).lerp(new T.Color(0xffecd7),.51);
@@ -164,6 +167,11 @@ export class Arena {
     }else{
       relax(npc.anim);npc.anim.lookAt(.19);
       npc.anim.setLoop("idle");
+    }
+    if(words){
+      const mood=mode==="story"?memories[index]:expression(masterModel(index),words);
+      const still=this.reduced.matches;
+      npc.anim.speak(mood,still?0:Math.min(6.4,words.length*.047),!still);
     }
     if(moved){
       // Settle arm spring and ground contact before revealing a new actor.
@@ -206,6 +214,7 @@ export class Arena {
     this.dirty=true;
   }
   private look(dt:number){
+    this.hall.wheel.rotation.z=.53-this.time*.244;
     const u=this.fraction,wide=this.mode==="duel";
     if(this.mode==="ending"){
       this.hall.dawn.value=smoothstep(u,.23,.87);
@@ -219,9 +228,9 @@ export class Arena {
     const impact=turn&&wide&&!this.reduced.matches?sin(PI*smoothstep(u,.71,.923)):0;
     const push=turn&&wide&&!this.reduced.matches?sin(u*PI):0;
     const height=wide?max(2.83,6.28/this.camera.aspect):
-      max(actor*(story?1.12:1.31),2.04/this.camera.aspect);
+      story?max(actor*.735,1.56/this.camera.aspect):max(actor*1.31,2.04/this.camera.aspect);
     const distance=(height+drift*.305-.13*push)/(.5359);
-    const aim=wide?1.035:story?actor*.592:actor*.497;
+    const aim=wide?1.035:story?actor*.721:actor*.497;
     const angle=wide?.17:story?.085:.097;
     this.camera.position.set(wide?.11+push*.174:.22+drift*.72,
        aim+distance*sin(angle)+.039*impact,distance*cos(angle));

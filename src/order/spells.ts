@@ -33,7 +33,7 @@ const mentorPose=keyed([
 for(const master of [true,false]){
   registerClip(master?"order_master":"order_challenger",{
     dur:86400,parts:master?["body","head","arm_l","hand_l"]:["body","head","arm_l","hand_l","arm_r","hand_r","leg_l","leg_r"],
-    fadeIn:.12,fadeOut:.18,
+    fadeIn:.12,fadeOut:.18,mood:"stern",
     pose(t,p,a){
       const f=movement.get(a);
       (master?mentorPose:playerPose)(f?.motion??0,p,a.size);

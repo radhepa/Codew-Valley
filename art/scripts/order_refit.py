@@ -16,12 +16,16 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 ART = HERE.parent
 ORDER = ["briar", "flint", "kite", "maris", "nix", "orrin", "solenne", "tower", "tower_far"]
+CAST = dict(zip(ORDER, ["Fig","Tonko","Kite","Skim","Io","Docket","Noon"]))
 
 
 def export(name):
     path = ART / "blend" / (name + ".blend")
     scene = bpy.context.scene
     scene["collection"] = "The Order of the Venom"
+    key = name.removeprefix("wizard_")
+    if key in CAST:
+        scene["character"] = CAST[key]
     scene["source"] = "Order-of-the-Venom-Blender.zip"
     scene["refit"] = "order_refit.py"
     # Never save a placeholder for a missing packed atlas.

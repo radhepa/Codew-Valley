@@ -65,7 +65,7 @@ function head(){
   j.tuft(deep,[0,346,779],[0,997,187],151,102,"steel");
   j.tuft(0x6fffc7,[0,402,780],[0,900,307],115,106,"steel");
   j.oval(honey,[0,1173,-38],74,79,73,"steel");
-  g.finish();
+  g.villageDyes().finish();
   return {root:g,eyes};
 }
 function vertebra(kind:number) {
@@ -83,7 +83,7 @@ function vertebra(kind:number) {
     }
   }
   j.tuft(kind?gold:0x226574,[0,466,208],[0,kind?965:761,-492],145,117,"steel");
-  return g.finish();
+  return g.villageDyes().finish();
 }
 
 /** The clock comes alive one escapement at a time. Its seven jewels use
@@ -119,9 +119,38 @@ const links=48;
 
 /** A rotation from the resting axis keeps each scale banked to the path
  * even on the vertical turns. The whole tail should never roll with a nod. */
-const sides=16;
+const sides=16,ringSize=sides+1;
+
+/** A wrap of overlapping scales down the back. Offset alternating rows by
+ * half a scale. The belly has broad scutes following the animated rings. */
+function scaleMap(){
+  const w=96,h=64;
+  const data=new Uint8Array(w*h*4);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+    const belly=x>=36&&x<60;
+    const u=(x+(y&8?6:0))%12;
+    const edge=min(u,11-u)>>1;
+    const row=(y%8)-edge;
+    const ridge=(row+8)%8;
+    const glint=ridge===1&&u>2&&u<8;
+    let value=ridge===0?148:glint?255:ridge===7?177:ridge===1?237:213;
+    if(belly)value=y%8===7?163:y%8===0?250:228;
+    const p=(x+w*y)*4;
+    data[p]=value;
+    data[p+1]=min(255,value+(belly?0:5));
+    data[p+2]=min(255,value+(belly?0:13));
+    data[p+3]=255;
+  }
+  const map=new T.DataTexture(data,w,h);
+  map.wrapS=map.wrapT=T.RepeatWrapping;
+  map.colorSpace=T.SRGBColorSpace;
+  map.magFilter=T.NearestFilter;
+  map.minFilter=T.NearestMipmapLinearFilter;
+  map.generateMipmaps=map.needsUpdate=true;
+  return map;
+}
 class Mantle {
-  private position=new T.BufferAttribute(new Float32Array((links+1)*sides*3),3).setUsage(T.DynamicDrawUsage);
+  private position=new T.BufferAttribute(new Float32Array((links+1)*ringSize*3),3).setUsage(T.DynamicDrawUsage);
   private normal=v(0,1,0);
   private side=v(1,0,0);
   private heading=v();
@@ -134,21 +163,25 @@ class Mantle {
   readonly jewels:T.InstancedMesh;
   constructor(){
     const g=new T.BufferGeometry();
-    const index:number[]=[],color:number[]=[];
+    const index:number[]=[],color:number[]=[],uv:number[]=[];
     const tone=new T.Color();
+    const palette=[jade,sea,0x27a989,0x14857c,deep,0x216273,0xffc356,pearl,0xfff2c5];
     for(let k=0;k<=links;k++){
-      for(let i=0;i<sides;i++){
-        const f=k*sides+i,n=k*sides+(i+1)%sides;
-        const palette=[jade,sea,0x27a989,0x14857c,deep,0x216273,0xffc356,pearl,0xfff2c5];
-        tone.setHex(palette[min(i,sides-i)]).multiplyScalar(k%2?.89:1.033);
+      // The duplicated seam has u=1. Reusing u=0 would mirror an entire
+      // row of scales along one thin facet of the spine.
+      for(let i=0;i<=sides;i++){
+        const f=k*ringSize+i,n=f+1;
+        tone.setHex(palette[min(i,sides-i)]).multiplyScalar(k%2?1.22:1.35);
         color.push(tone.r,tone.g,tone.b);
-        if(k<links)index.push(f,n,f+sides,f+sides,n,n+sides);
+        uv.push(i/sides,k*.25);
+        if(k<links&&i<sides)index.push(f,n,f+ringSize,f+ringSize,n,n+ringSize);
       }
     }
     g.setIndex(index);
     g.setAttribute("position",this.position);
     g.setAttribute("color",new T.Float32BufferAttribute(color,3));
-    this.skin=new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.81}));
+    g.setAttribute("uv",new T.Float32BufferAttribute(uv,2));
+    this.skin=new T.Mesh(g,new T.MeshStandardMaterial({map:scaleMap(),vertexColors:true,flatShading:true,roughness:.81}));
     this.skin.frustumCulled=false;
     this.jewels=new T.InstancedMesh(new T.OctahedronGeometry(.133),new T.MeshBasicMaterial(),14);
     this.jewels.frustumCulled=false;
@@ -184,11 +217,11 @@ class Mantle {
     this.bank.setFromUnitVectors(this.forward,dir);
     this.side.set(1,0,0).applyQuaternion(this.bank);
     this.normal.set(0,1,0).applyQuaternion(this.bank);
-    for(let i=0;i<sides;i++){
-      const axis=this.axes[i],p=this.tip.copy(center);
+    for(let i=0;i<=sides;i++){
+      const axis=this.axes[i%sides],p=this.tip.copy(center);
       p.addScaledVector(this.side,axis.x*w*.62).addScaledVector(this.normal,axis.y*w*.631);
       p.addScaledVector(dir,i%2?-.092*w:.026*w);
-      this.position.setXYZ(k*sides+i,p.x,p.y,p.z);
+      this.position.setXYZ(k*ringSize+i,p.x,p.y,p.z);
     }
   }
 }
@@ -261,9 +294,9 @@ export class Serein {
     this.circle.scale.setScalar(.43+.57*bell);
     const adjust=max(0,1.52/camera.aspect-1);
     const sweep=sin(PI*smoothstep(u,.07,.871));
-    camera.position.set(-1.6+1.74*aim,3.07+1.23*aim,7.03-4.26*aim+adjust*2.67);
+    camera.position.set(-1.6+1.74*aim,3.07+1.23*aim,7.03-3.39*aim+adjust*2.67);
     camera.fov=35.8+6.85*sin(PI*aim)+min(17,adjust*12);
-    camera.lookAt(-1.11+.88*aim,2.84+1.17*sweep+.467*aim,-7.16+1.95*aim);
+    camera.lookAt(-1.11+.88*aim,2.84+1.17*sweep+.735*aim,-7.16+1.95*aim);
     camera.updateProjectionMatrix();
   }
 }

@@ -63,7 +63,8 @@ export function order(o:OrderOptions) {
     glass.replaceChildren();
     back.hidden=view==="hall";
     back.onclick=()=>hall(guide);
-    void arena.show(guide,view).catch(err=>{
+    const words=view==="story"?m.secret:view==="hall"?(restoredDrop(log,guide)?m.parting:m.intro):"";
+    void arena.show(guide,view,words).catch(err=>{
       if(retired)return;
       console.warn("Could not prepare the tower gallery",err);
       find(".order-arena").classList.remove("casting");
