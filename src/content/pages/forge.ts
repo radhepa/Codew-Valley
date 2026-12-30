@@ -428,6 +428,10 @@ if result is None:
 else:
     print(f"Score: {result}")`, out: "No score?\nScore: 0" },
       { p: "The first `if` got it wrong: a score of 0 is a real score. The second one asked properly." },
+      { p: "A guard can also include only the real answers. Here a recorded zero still belongs in the result." },
+      { code: r`for reading in [None, 0, 3]:
+    if reading is not None:
+        print(reading)`, out: "0\n3" },
       { tip: "Don't invent a fake answer for \"none\", like -1 or the text `\"None\"`. -1 is a perfectly good list index in Python (the last item), and text is not the value None." },
     ],
   },

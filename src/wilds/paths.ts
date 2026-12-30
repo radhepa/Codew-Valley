@@ -213,7 +213,7 @@ export const PATHS: Path[] = [
     fields:maps(">...*/~~~~./H.*..", "~~..*/~~.~./>*.~H", ">*H", "~~H~~/~~.~~/>..##"),
   },
   {
-    id:"bearings", name:"Names of the wind", subject:"Coordinates", page:"tuples", par:4,
+    id:"bearings", name:"Names of the wind", subject:"Compass letters", page:"indexing", par:4,
     task:"Read a compass ribbon. Each letter N, E, S or W is one step in that direction. Wick may start facing any way. Light every bud.",
     tip:"`heading()` gives a full word such as `\"north\"`. Match the first letter in uppercase to the ribbon. Turn right until the heading matches the next letter.",
     starter:"# The top of the map is north.\n",
@@ -221,7 +221,7 @@ export const PATHS: Path[] = [
     fields:marks(["<.*~/~~.~/~~.H","EESSE"], ["~.H/~*~/~v~","NNE"],["~.v/H*~","WSW"],["^*./~~H","EES"]),
   },
   {
-    id:"forks", name:"Leave a stone", subject:"Memory & sets", page:"sets", par:7,
+    id:"forks", name:"Leave a stone", subject:"Reusing a turn", page:"calling-functions", par:7,
     task:"Light the bud in every side pocket and reach the arch on the eastern bank. Side pockets are one tile deep. Each crossing starts facing east.",
     tip:"Survey the left and right at each step. A pocket you already lit changes from `\"bud\"` to `\"lit\"`. Try a function that leaves Wick facing the same direction as before.",
     starter:"# Visit the north and south pockets before moving on.\n",
@@ -229,7 +229,7 @@ export const PATHS: Path[] = [
     fields:maps("~*~*~~/>....H/~~**~~","~~*~~/>...H/~~*~~", "~~~~~*~/>.....H/~**~~~~"),
   },
   {
-    id:"maze", name:"Rooms without walls", subject:"Search", page:"recursion", par:8,
+    id:"maze", name:"Rooms without walls", subject:"Following a wall", page:"while", par:8,
     task:"Find the arch in each branching maze. There are no flowers this time. Use the same rule in all three.",
     tip:"Try a wall follower. With these islands, always take an open right turn first. Otherwise keep straight if possible. If neither works, look left or turn around.",
     starter:"# Check the right side before each step.\n",

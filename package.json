@@ -1,7 +1,7 @@
 {
   "name": "codew-valley",
   "private": true,
-  "version": "3.2.0",
+  "version": "3.3.0",
   "type": "module",
   "scripts": {
     "predev": "node scripts/copy-pyodide.mjs",
@@ -15,6 +15,7 @@
     "test:order": "node scripts/test-order.mjs",
     "test:models": "node scripts/test-models.mjs",
     "test:guide": "node --test scripts/test-guide.mjs",
+    "test:course": "node scripts/test-course.mjs",
     "test:catches": "node scripts/test-catches.mjs",
     "test:saves": "node --test scripts/test-saves.mjs",
     "test:village": "node --experimental-transform-types --test scripts/test-village.mjs scripts/test-village-doors.mjs scripts/test-village-supper.mjs",

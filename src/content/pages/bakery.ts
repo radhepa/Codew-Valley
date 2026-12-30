@@ -21,6 +21,12 @@ for thing in basket:
     print("Label the", jar)
     print("Shelve the", jar)
 print("Wipe the table.")`, out: "Label the plum\nShelve the plum\nLabel the pear\nShelve the pear\nWipe the table." },
+      { h: "Visit the latest item first" },
+      { p: "Use `reversed` in a loop to read a sequence from the end. It leaves the sequence in its original order." },
+      { code: r`birds = ["wren", "jay"]
+for bird in reversed(birds):
+    print(bird)
+print(birds[0])`, out: "jay\nwren\nwren" },
       { h: "for and while" },
       { p: "At the market you walked lists with `while` and an index. A `for` loop does the same walk and keeps the place for you, so there's no index to forget to add 1 to. These two loops print the same thing:" },
       { code: r`hens = ["Bess", "Dot"]

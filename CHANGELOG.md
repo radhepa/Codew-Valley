@@ -2,6 +2,14 @@
 
 The first number changes for an expansion that changes how you play. The second changes for an individual mechanic or smaller update. The third changes for fixes and content patches. Save format versions are independent of game releases.
 
+## 3.3.0 · One Idea at a Time
+
+- Every village lesson after the first links back to an earlier one. Miss a quick check and you can trace the example line by line, then try again with your own draft still in place.
+- Code displays keep each operator visible as typed, including `==`, `!=`, `<=` and `>=`.
+- There are 54 short lessons for the trails, duels, repair letters, catches, walks and village activities. Predict what a small Python program will print and learn why. A lesson you have completed in one place carries over to the others.
+- **N → By skill** gives priority to unfinished work and exercises you already have the tools for. Use **Lesson** to revisit an idea at any time. Going straight to the task leaves skipped ideas unmarked.
+- The Codex has working examples of finding text, prefix checks, identity checks and both ways to reverse a list. The course checks compare program features with the lessons available at that point, including the generated questions from Daria and the kitchen and fishing activities.
+
 ## 3.2.0 · Catch Me Out
 
 - Every skill in Pip’s Logbook now has a puzzle you can play from day one. Open **N → By skill** or choose **Catch Me Out** for all 17.

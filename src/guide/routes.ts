@@ -1,4 +1,5 @@
 import { BUILDINGS } from "../content/index.ts";
+import { foundation, remaining } from "./course.ts";
 import { LETTERS } from "../content/mending.ts";
 import { FIRSTS } from "../life/firsts/runes.ts";
 import { COUNCIL, masterOf, PER_MASTER } from "../order/council.ts";
@@ -130,6 +131,8 @@ export function register(data: SaveData) {
   const catches = data.life.catches as CatchLog | undefined;
   const runes = (data.life.runes as {solved:string[]} | undefined)?.solved ?? [];
   const built = new Set(data.done);
+  const learned = foundation(data);
+  const needed = (t: Task) => draft(t) || done(t) ? 0 : remaining(t.key,learned).length;
   const building = steps.village.find(t => !built.has(t.key));
   function done(t: Task) {
     switch(t.home) {
@@ -162,6 +165,9 @@ export function register(data: SaveData) {
     const started = resume.find(t => r.tasks.includes(t));
     if (started) return started;
     if (r.id === "tower") return steps.tower[recommend(order)];
+    // When practising a skill, prefer an application of a known idea. Keep
+    // author order for ties and the narrative order for the six adventures.
+    if (skills.includes(r)) return r.tasks.filter(ready).sort((a,b) => needed(a)-needed(b))[0];
     return r.tasks.find(ready);
   }
 
@@ -205,5 +211,5 @@ export function register(data: SaveData) {
     const lock = target && gate(target);
     return {target,lock,play:lock?.lead ?? target};
   }
-  return {done,open,ready,draft,count,next,gate,focus};
+  return {done,open,ready,draft,count,next,gate,focus,needed};
 }

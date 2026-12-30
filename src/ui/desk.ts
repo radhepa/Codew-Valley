@@ -1,4 +1,5 @@
 import { LETTERS, letterChecks, type Letter } from "../content/mending.ts";
+import { warmup } from "../guide/warmup.ts";
 import { codexById } from "../content/codex.ts";
 import { personById } from "../content/people/index.ts";
 import { store } from "../state.ts";
@@ -230,7 +231,10 @@ export function fieldDesk(o: Options) {
     else notebook();
     paper.scrollTop = 0;
   }
+  let leaveLesson: (() => void) | undefined;
   function load() {
+    leaveLesson?.();
+    leaveLesson = undefined;
     ticket++;
     if (busy) o.runner.stop();
     if (editor) editor.view.destroy();
@@ -244,6 +248,8 @@ export function fieldDesk(o: Options) {
       store.changed();
     }, () => void run("run"));
     draw();
+    if (mail()) leaveLesson = warmup({root,key,codex:o.codex,
+      fresh:!data.mended.includes(letter().id) && !Object.hasOwn(store.data.drafts,key)});
     output(mail() ? "Repair bench" : "Python console", mail() ? "Run the sample. Trace the bug. Test your fix." : "Try a program here. Ctrl+Enter runs it.", "dim");
     store.changed();
   }
@@ -328,6 +334,7 @@ export function fieldDesk(o: Options) {
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   };
   root.addEventListener("bench:destroy", () => {
+    leaveLesson?.();
     destroyed = true;
     ticket++;
     if (busy) o.runner.stop();

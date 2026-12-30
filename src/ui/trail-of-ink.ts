@@ -5,7 +5,7 @@ import { icon } from "./icons.ts";
 import "./study.css";
 
 /** Scrub a finished run. Stepping never runs the code (or its side effects) again. */
-export function tracePanel(result: RunResult, editor: CodeEditor, back: () => void) {
+export function tracePanel(result: RunResult, editor: Pick<CodeEditor, "get" | "markStep">, back: () => void) {
   const steps = result.steps!;
   const root = el(`<section class="ink-trace" aria-label="Python trace">
     <header><h3>Follow the ink</h3><button class="link" type="button">Done</button></header>

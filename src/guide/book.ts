@@ -155,7 +155,7 @@ export function guide(o: Options) {
       const complete = reg.done(t);
       const active = t === target;
       const status = block ? "Locked" : t.home === "walks" ? complete ? "Remember" : "Walk"
-        : complete ? "Review" : reg.draft(t) ? "Resume" : "Start";
+        : complete ? "Review" : reg.draft(t) ? "Resume" : reg.needed(t) ? "Learn" : "Start";
       return `<div class="guide-entry${active?" upcoming":""}${complete?" solved":""}${block?" blocked":""}">
         <button class="guide-go" data-i="${i}" data-key="${esc(t.key)}" ${block ? `aria-expanded="false" aria-label="${esc(t.title)} · Show how to unlock"` : ""}>
           <span class="guide-number">${complete ? icon("check") : block ? icon("lock") : i+1}</span>
@@ -166,10 +166,11 @@ export function guide(o: Options) {
         <button class="guide-read" title="Read the Codex · ${esc(t.topic)}" aria-label="Read the Codex · ${esc(t.topic)}">${itemSprite("ui_book")}</button>
       </div>`;
     }).join("");
-    const action = (t:Task) => t.home === "walks" ? "Go for a walk" : reg.draft(t) ? "Resume" : "Start";
+    const action = (t:Task) => t.home === "walks" ? "Go for a walk" : reg.draft(t) ? "Resume" : reg.needed(t) ? "Learn" : "Start";
     function offer(b = lock, task = play) {
       if (b) task = b.lead;
-      const note = b ? b.reason : task ? "Next up" : "Every task complete";
+      const n = task && reg.needed(task);
+      const note = b ? b.reason : n ? `Before the task · ${n} short lesson${n===1?"":"s"}` : task ? "Next up" : "Every task complete";
       footer.innerHTML = `<div><small>${esc(note)}</small><strong>${esc(task ? task.title : "Pick a row to revisit it.")}</strong></div>
         ${task ? `<button class="btn rune">${action(task)} ${icon("arrow")}</button>` : icon("spark")}`;
       const start = footer.querySelector("button");

@@ -1,4 +1,5 @@
 import { createEditor } from "../ui/editor.ts";
+import { warmup } from "../guide/warmup.ts";
 import { friendlyError } from "../ui/errors.ts";
 import { esc, md } from "../ui/md.ts";
 import type { PythonRunner } from "../python/runner.ts";
@@ -383,7 +384,11 @@ export function lesson(o:Lesson){
   message(index===0?"Take your first step":"Ready when you are",index===0
     ?"Run the starter code. Watch where Wick stops, then change the program."
     :hasMany?"Select an island above to inspect it. Run once to check all of them.":"Run your code to follow Wick. Select any tile to read its name.");
+  const log=store.data.life.lanternwild as {solved:string[]}|undefined;
+  const leaveLesson=warmup({root,key,codex:o.codex,pause,
+    fresh:!custom&&!log?.solved.includes(path.id)&&!Object.hasOwn(store.data.drafts,key)});
   return ()=>{
+    leaveLesson();
     destroyed=true;
     ticket++;
     if(busy) runner.stop();

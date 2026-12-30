@@ -1,4 +1,5 @@
 import { createEditor } from "../ui/editor.ts";
+import { warmup } from "../guide/warmup.ts";
 import { esc, md } from "../ui/md.ts";
 import { friendlyError } from "../ui/errors.ts";
 import { sfx, play } from "../game/audio.ts";
@@ -350,7 +351,9 @@ export function duel({i,root,arena,runner,codex,advance}:Options) {
     if(time>=history().length)pause();
   };
   select(0);
+  const leaveLesson=warmup({root,key,codex,pause,fresh:!repeat&&!Object.hasOwn(store.data.drafts,key)});
   return ()=>{
+    leaveLesson();
     retired=true;
     root.removeEventListener("keydown",keydown);
     if(busy)runner.stop();

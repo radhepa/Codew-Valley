@@ -209,7 +209,7 @@ word = word.upper()
 print(word)`, out: "stew\nSTEW" },
       { p: "You can chain methods, left to right:" },
       { code: r`print("  hello  ".strip().title())`, out: "Hello" },
-      { tip: "Other useful ones: `.startswith(\"x\")`, `.endswith(\"x\")`, `.count(\"x\")`, `.find(\"x\")`. Methods need the parentheses even when empty: `sign.upper()`, not `sign.upper`." },
+      { tip: "A method needs its parentheses, even when empty. `sign.upper()` calls it. You’ll meet more methods when you start looking up positions and testing conditions." },
     ],
   },
   {
@@ -230,6 +230,12 @@ print(word[1])`, out: "S\nT" },
 print(word[-1])`, out: "W" },
       { p: "Asking for a position that does not exist gives an `IndexError`:" },
       { code: r`print("STEW"[10])`, err: "IndexError" },
+      { h: "Finding a position" },
+      { p: "`.find` gives the first position where the text appears. Its special answer for a missing match is `-1`. Check for that before using the answer as an index, since a negative index can name a real character." },
+      { code: r`word = "TOOT"
+print(word.find("T"))
+print(word.find("OO"))
+print(word.find("B"))`, out: "0\n1\n-1" },
       { h: "Slicing" },
       { p: "`word[start:stop]` takes characters from `start` up to **but not including** `stop`. Leave a side empty to go from the beginning or to the end." },
       { code: r`word = "LANTERN"
@@ -254,6 +260,12 @@ print(6 >= 6)`, out: "True\nFalse\nTrue\nFalse\nTrue" },
       { code: r`oil = 7
 enough = oil >= 5
 print(enough)`, out: "True" },
+      { h: "Checking the ends of a word" },
+      { p: "`startswith` and `endswith` ask yes-or-no questions. Capitals matter. `count` tells you how many times a piece occurs, even in the middle." },
+      { code: r`label = "Peppers"
+print(label.startswith("Pe"))
+print(label.endswith("S"))
+print(label.count("p"))`, out: "True\nFalse\n2" },
       { h: "and, or, not" },
       { p: "`and` is `True` only when both sides are. `or` is `True` when at least one side is. `not` flips a boolean." },
       { code: r`night = True

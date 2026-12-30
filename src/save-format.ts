@@ -3,6 +3,7 @@ import { PATHS, REGIONS, available } from "./wilds/paths.ts";
 import { validFolio } from "./wilds/blueprint.ts";
 import { validLedger } from "./order/progress.ts";
 import { validCatches } from "./guide/catches.ts";
+import { validStudy } from "./guide/course.ts";
 import type { SaveData } from "./state.ts";
 
 export const MAX_SAVE_BYTES = 8 * 1024 * 1024;
@@ -45,6 +46,7 @@ const desk: Test = x => object(x) && (x.mode === "notes" || x.mode === "letters"
 const life: Record<string, Test> = {
   logbook: fields({ pin: string }),
   catches: validCatches,
+  study: validStudy,
   desk,
   workshop:validFolio,
   order:validLedger,

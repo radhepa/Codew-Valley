@@ -1,4 +1,5 @@
 import { lifeSave } from "../life/save.ts";
+import { warmup } from "./warmup.ts";
 import { store } from "../state.ts";
 import { sfx, play } from "../game/audio.ts";
 import type { PythonRunner } from "../python/runner.ts";
@@ -249,5 +250,8 @@ export function catchMeOut(o: Options) {
     editor.view.destroy();
   },{once:true});
   change(fixing);
+  const leaveLesson = warmup({root,key,codex:o.codex,
+    fresh:!fixing && !Object.hasOwn(log.inputs,c.id) && !evidence()});
+  root.addEventListener("bench:destroy",leaveLesson,{once:true});
   return root;
 }

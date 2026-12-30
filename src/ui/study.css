@@ -1,3 +1,8 @@
+/* Keep the exact keys a learner has to type visible, especially !=, <= and ==. */
+#ui :is(code, pre, .cm-content, .cm-line, .console, .opt, .ink-trace dl) {
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0, "calt" 0;
+}
 .cm-study-line { background: #eeb73e32 !important; box-shadow: inset 4px 0 #ffd257; }
 .ink-trace h3 { margin: .25rem 0; font-size: 1.45rem; }
 .ink-trace header, .ink-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; }

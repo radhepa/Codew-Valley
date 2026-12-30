@@ -248,6 +248,12 @@ c = a[:]
 c.append("elm")
 print(a)
 print(c)`, out: "['oak', 'ash']\n['oak', 'ash', 'elm']" },
+      { h: "Turning a list around" },
+      { p: "`.reverse()` changes the list in place. It swaps the ends without sorting anything. If two names refer to the same list, both see the new order." },
+      { code: r`line = [3, 1, 9]
+other = line
+line.reverse()
+print(other)`, out: "[9, 1, 3]" },
     ],
   },
   {

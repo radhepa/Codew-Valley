@@ -7,6 +7,8 @@ import { sfx } from "../game/audio.ts";
 import { renderBlocks } from "./blocks.ts";
 import { createEditor } from "./editor.ts";
 import { tracePanel } from "./trail-of-ink.ts";
+import { level, priorLesson } from "../guide/course.ts";
+import { warmup } from "../guide/warmup.ts";
 import { friendlyError } from "./errors.ts";
 import { esc, md, el } from "./md.ts";
 import { icon } from "./icons.ts";
@@ -152,7 +154,15 @@ export function workbench(o: BenchOptions): HTMLElement {
   }
   function learn() {
     const page = codexById.get(c.codex[0])!;
-    body.append(el(`<div class="eyebrow">Lesson</div>`), el(`<h3 class="lesson-title">${esc(page.title)}</h3>`));
+    const villageCourse = !pr && !o.village;
+    body.append(el(`<div class="eyebrow">${villageCourse ? level(c) : "Lesson"}</div>`), el(`<h3 class="lesson-title">${esc(page.title)}</h3>`));
+    const earlier = villageCourse && priorLesson(c);
+    if (earlier) {
+      const reuse = codexById.get(earlier.codex[0])!;
+      const link = el(`<button class="link recap">${itemSprite("ui_book")} <span>${reuse === page ? "Revisit" : "Build on"} · ${esc(reuse.title)}</span></button>`);
+      link.onclick = () => o.openCodex(reuse.id);
+      body.append(link);
+    }
     body.append(renderBlocks(page.blocks, o.runner));
     if (c.codex.length > 1) {
       const more = el(`<p class="also">Also useful: </p>`);
@@ -170,6 +180,41 @@ export function workbench(o: BenchOptions): HTMLElement {
     const wrap = el(`<div class="quiz"><div class="eyebrow">Quick check</div><p class="q">${md(q.question)}</p><pre class="code">${esc(q.code)}</pre><div class="opts"></div><div class="why-slot"></div></div>`);
     const opts = wrap.querySelector<HTMLElement>(".opts")!;
     const slot = wrap.querySelector<HTMLElement>(".why-slot")!;
+    const example = wrap.querySelector<HTMLElement>("pre")!;
+    const tried = new Set<number>();
+    // Scrub the actual example independently of the learner's work on the right.
+    async function traceExample(button: HTMLButtonElement) {
+      if (o.runner.isRunning || disposed) return;
+      const free = busy();
+      button.disabled = true;
+      try {
+        const res = await o.runner.run(q.code, [], { trace:true, files:c.files, timeoutMs:4500 });
+        if (disposed || !button.isConnected) return;
+        if (!res.steps?.length) {
+          slot.innerHTML = `<div class="why">${md(q.why)}</div>`;
+          return;
+        }
+        const lines = q.code.split("\n").map(s => el(`<span>${esc(s)}</span>`));
+        example.replaceChildren(...lines.flatMap((line,i) => i ? ["\n",line] : [line]));
+        const trace = tracePanel(res, {
+          get: () => q.code,
+          markStep: n => lines.forEach((line,i) => line.classList.toggle("quiz-line",i+1 === n)),
+        }, () => {
+          trace.remove();
+          opts.hidden = slot.hidden = false;
+          button.focus();
+        });
+        opts.hidden = slot.hidden = true;
+        wrap.append(trace);
+        trace.querySelector<HTMLButtonElement>(".after")?.focus({preventScroll:true});
+        root.querySelector(".bench-left")!.scrollTop = 0;
+      } catch {
+        if (!disposed && button.isConnected) slot.innerHTML = `<div class="why">${md(q.why)}</div>`;
+      } finally {
+        button.disabled = false;
+        free();
+      }
+    }
     // stable shuffle per challenge so the answer isn't always first
     const order = q.options.map((_, i) => i).sort((a, b) => ((a * 7 + c.id.length) % 5) - ((b * 7 + c.id.length) % 5));
     for (const i of order) {
@@ -177,6 +222,7 @@ export function workbench(o: BenchOptions): HTMLElement {
       b.addEventListener("click", () => {
         if (i === q.answer) {
           b.classList.add("right");
+          opts.querySelectorAll("button").forEach(option => option.disabled = true);
           sfx.right();
           data.quiz[c.id] = true;
           store.changed();
@@ -189,7 +235,14 @@ export function workbench(o: BenchOptions): HTMLElement {
           b.classList.add("wrong");
           sfx.wrong();
           slot.innerHTML = "";
-          slot.append(el(`<div class="why">Not quite. Read it line by line, the way Python does, and try another answer. The examples in the lesson have a <b>Try it</b> button.</div>`));
+          tried.add(i);
+          const hint = tried.size > 1 ? md(q.why) : "Trace the example and watch what changes after each line. Then make another prediction.";
+          const retry = el(`<div class="why"><b>Try again.</b> ${hint}<div class="quiz-help"><button class="btn small line">Trace example</button><button class="link">Read lesson</button></div></div>`);
+          const trace = retry.querySelector<HTMLButtonElement>(".btn")!;
+          trace.onclick = () => void traceExample(trace);
+          retry.querySelector<HTMLButtonElement>(".link")!.onclick = () => o.openCodex(c.codex[0]);
+          slot.append(retry);
+          retry.scrollIntoView({block:"nearest"});
         }
       });
       opts.append(b);
@@ -464,7 +517,11 @@ export function workbench(o: BenchOptions): HTMLElement {
   checkBtn.addEventListener("click", () => void check());
 
   show(tab);
+  if (o.village && !pr) {
+    const leaveLesson = warmup({root,key:c.id,codex:o.openCodex,fresh:!o.solved && !Object.hasOwn(data.drafts,c.id)});
+    root.addEventListener("bench:destroy",leaveLesson,{once:true});
+  }
   if (plan && data.checked === c.id && data.drafts[c.id] !== undefined) passed(false, false);
-  else if (tab === "task") setTimeout(() => { if (root.isConnected) editor.focus(); }, 50);
+  else if (tab === "task") setTimeout(() => { if (root.isConnected && !root.classList.contains("learning")) editor.focus(); }, 50);
   return root;
 }
