@@ -60,12 +60,14 @@ class _PgTraceEnd(BaseException):
 class _PgTrailHalt(BaseException):
     pass
 
-def _pg_exec(source, ns):
+def _pg_exec(source, ns, after=None):
     result = {"status": "ok", "type": None, "message": None, "line": None, "traceback": ""}
     try:
         _pg_fresh_folder()
         code = compile(source, "main.py", "exec")
         exec(code, ns)
+        if after is not None:
+            after(ns)
     except SystemExit as e:
         if e.code is not None and not isinstance(e.code, int):
             sys.stderr.write(str(e.code) + chr(10))

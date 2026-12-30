@@ -1,0 +1,19 @@
+#ui.order-view > :not(.order-film) { visibility: hidden; }
+.order-film {
+  position: absolute; inset: 0; z-index: 50; pointer-events: auto;
+  background: linear-gradient(to top,#101428e8, #13162e33 30%, transparent 50%, #1709381c);
+  border-block: clamp(15px,4vh,50px) solid #130e1c;
+  animation: order-arrival .45s ease-out both;
+}
+.order-film > div {
+  position: absolute; left: 7%; bottom: 9%; display: grid; grid-template-columns: auto 1fr;
+  column-gap: 18px; align-items: center; color: #fff3cc; text-shadow: 0 3px 2px #2f191c,0 0 9px #1f1527;
+  transition: opacity 1.3s, transform 1.4s;
+}
+.order-film.arriving > div { opacity: 0; transform: translateY(14px); }
+.order-film.arriving { background: linear-gradient(to top,#10142852,transparent 35%); }
+.order-film .order-sign { grid-row: span 2; width: min(15vw,112px); filter: drop-shadow(0 3px 3px #120e25ba); }
+.order-film span { font: 700 clamp(.88rem,1.5vw,1.48rem) var(--read); letter-spacing: .075em; }
+.order-film b { font: 800 clamp(1.54rem,3.95vw,4.3rem)/1.03 var(--display); }
+.order-film .btn { position: absolute; right: 3%; top: 4%; pointer-events: auto; }
+@keyframes order-arrival { from { background-color: #171121; } to { background-color: transparent; } }

@@ -1,6 +1,7 @@
 // Messages exchanged between the main thread (PythonRunner) and the Pyodide
 // worker. Kept in one place so both sides agree on the shape.
 import type { Field, Journey } from "../wilds/model.ts";
+import type { Bout, Fight } from "../order/rules.ts";
 
 /** One piece of a program's console transcript, in the order it happened. */
 export interface Segment {
@@ -43,6 +44,7 @@ export interface TraceStep {
 }
 
 export interface RunResult {
+  fights?: Fight[];
   trips?: Journey[];
   steps?: TraceStep[];
   limited?: boolean;
@@ -65,6 +67,7 @@ export interface RunResult {
 }
 
 export interface RunRequest {
+  duels?: Bout[];
   trails?: Field[];
   trace?: boolean;
   type: "run";

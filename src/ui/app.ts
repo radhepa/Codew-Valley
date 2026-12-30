@@ -41,6 +41,10 @@ import { lanternwild } from "../wilds/index.ts";
 import { FOX_SIGN } from "../wilds/emblems.ts";
 import { isGate } from "../wilds/paths.ts";
 import { installShrine } from "../wilds/shrine.ts";
+import { installSpire } from "../order/spire.ts";
+import { arrival } from "../order/arrival.ts";
+import { order } from "../order/index.ts";
+import { ledger } from "../order/journal.ts";
 import { restored } from "../wilds/journal.ts";
 import { ASHA } from "../content/people/orchard_keeper.ts";
 
@@ -173,6 +177,8 @@ export class App {
     this.drawHud();
     this.syncVillagers(true);
     installShrine(world,()=>this.openWilds(),()=>this.talkAsha());
+    installSpire(world,atDoor=>this.openOrder(atDoor,!atDoor));
+    this.hotkeys.set("o",()=>this.openOrder());
     this.lifeApp().hudButton({ key:"l", title:"The Lanternwild", short:"Trails", icon:FOX_SIGN, onClick:()=>this.openWilds() });
     installLife({ world, app: this.lifeApp() });
     this.visitFirst = installFirsts({world, app: this.lifeApp()});
@@ -452,7 +458,7 @@ export class App {
     this.ui.append(back);
     this.modal = back;
     this.world.studying = content.classList.contains("wilds") || content.classList.contains("bench")
-      || content.classList.contains("desk");
+      || content.classList.contains("desk") || content.classList.contains("order");
     this.promptEl.hidden = true;
     this.settle(content);
   }
@@ -471,6 +477,19 @@ export class App {
 
   openDesk(letters = false) {
     this.openModal(fieldDesk({ runner: this.runner, close: () => this.closeModal(), codex: p => this.openCodex(p), letters }));
+  }
+
+  openOrder(atDoor=false,briar=false) {
+    const enter=()=>{
+      if(atDoor){ledger().arrived=true;store.changed();}
+      this.openModal(order({
+        runner:this.runner,close:()=>this.closeModal(),codex:p=>this.openCodex(p),briar,
+        keepsakes:this.world.withPip?FIRSTS.map(r=>runeSolved(r.id)?r.color:null):null,
+      }));
+    };
+    if(atDoor&&!ledger().arrived&&!matchMedia("(prefers-reduced-motion: reduce)").matches)
+      arrival(this.world,this.ui,enter);
+    else enter();
   }
 
   openWilds() {

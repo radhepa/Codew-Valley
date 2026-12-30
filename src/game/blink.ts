@@ -63,6 +63,13 @@ export class Blinker {
     this.t = 0;
   }
 
+  /** A paused portrait should never hold an incidental half-blink. */
+  openForStill() {
+    this.t = -1;
+    this.next = Math.max(.45, this.next);
+    this.update(0);
+  }
+
   /** shut: eyes closed (0-1); happy: closed into ^ ^ (0-1). */
   update(dt: number, shut = 0, happy = 0, squint = 0, cheek = 0) {
     this.since += dt;

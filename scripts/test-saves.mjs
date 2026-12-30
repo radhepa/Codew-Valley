@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import { Store } from "../src/state.ts";
 import { fresh, readVillage, packVillage } from "../src/save-format.ts";
 import { newFolio, validFolio, revise, resizeBoard, receiveBoard, shareBoard } from "../src/wilds/blueprint.ts";
+import { canStudy, drops, newLedger, recommend, restoredDrop, validLedger } from "../src/order/progress.ts";
+import { TRIALS } from "../src/order/syllabus.ts";
 
 const key = "pyvillage.save.v1";
 const original = {
@@ -78,6 +80,35 @@ test("brushes keep unique endpoints and resize protects both of them",()=>{
   assert.throws(()=>resizeBoard(a,12,1));
   assert.throws(()=>resizeBoard(a,5,11));
   assert.deepEqual(resizeBoard(resizeBoard(a,11,10),5,3),a);
+});
+test("the Order opens two more lessons after the first and the next floor after two wins",()=>{
+  const order=newLedger();
+  assert.equal(canStudy(order,0),true);
+  assert.equal(canStudy(order,1),false);
+  for(let n=0;n<7;n++){
+    const i=n*3;
+    assert.equal(recommend(order),i);
+    order.wins.push(TRIALS[i].id);
+    assert.equal(canStudy(order,i+2),true);
+    assert.equal(canStudy(order,i+3),false);
+    order.wins.push(TRIALS[i+1].id);
+    if(n===6){
+      assert.equal(restoredDrop(order,n),false);
+      order.wins.push(TRIALS[i+2].id);
+    }
+    assert.equal(restoredDrop(order,n),true);
+    assert.equal(validLedger(order),true);
+  }
+  assert.equal(drops(order),7);
+  assert.equal(recommend(order),2);
+  order.current=20;
+  order.finale=true;
+  const v={...fresh(),life:{order},drafts:{"tower-dawn":"def cast(sign): pass"}};
+  assert.deepEqual(readVillage(packVillage(v,"3.0.0")),v);
+  for(const corrupt of [{current:-1},{current:21},{perfect:["missing"]},{wins:["garland"]},
+    {wins:["first-drop","first-drop"]},{tales:["unseen"]},{finale:true}]){
+    assert.throws(()=>readVillage(packVillage({...fresh(),life:{order:{...newLedger(),...corrupt}}},"3.0.0")));
+  }
 });
 test("reject broken records and future formats before replacing anything", () => {
   for (const data of [[], null, { ...original, wood:-1 }, { ...original, done: "all" },

@@ -1,6 +1,7 @@
 import { LETTERS } from "./content/mending.ts";
 import { PATHS, REGIONS, available } from "./wilds/paths.ts";
 import { validFolio } from "./wilds/blueprint.ts";
+import { validLedger } from "./order/progress.ts";
 import type { SaveData } from "./state.ts";
 
 export const MAX_SAVE_BYTES = 8 * 1024 * 1024;
@@ -43,6 +44,7 @@ const desk: Test = x => object(x) && (x.mode === "notes" || x.mode === "letters"
 const life: Record<string, Test> = {
   desk,
   workshop:validFolio,
+  order:validLedger,
   lanternwild: x => object(x) && count(x.current) && x.current < PATHS.length
     && Array.isArray(x.solved) && new Set(x.solved).size === x.solved.length
     && x.solved.every(id => PATHS.some(p => p.id === id))

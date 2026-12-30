@@ -141,7 +141,10 @@ export function revealPlayer(root: THREE.Object3D, target: THREE.Vector3, minHei
             vec2 delta = focus.xy + vViewPosition.xy * (-focus.z / max(vViewPosition.z, .001));
             float radius = dot(delta, delta);
             float threshold = mod(gl_FragCoord.x + gl_FragCoord.y * 2., 4.) * .25;
-            if (radius < 2.75 + threshold * 1.65) discard;
+            // At arm's length from the lens, even a single brick can fill the
+            // screen. Ease the aperture outwards while the camera climbs.
+            float proximity = 1.0 - smoothstep(1.4, 4.2, vViewPosition.z);
+            if (radius < 2.75 + threshold * 1.65 + proximity * 46.0) discard;
           }`);
     };
   }

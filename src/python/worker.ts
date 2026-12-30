@@ -6,6 +6,7 @@ import type { FromWorker, RunRequest, RunResult, Segment, ToWorker } from "./pro
 import { HELPER } from "./helper";
 import { TRACE } from "./trace";
 import { TRAILS } from "./trails";
+import { DUELS, runDuels, type DuelFn } from "./duels";
 
 const ctx = self as unknown as {
   postMessage(msg: FromWorker): void;
@@ -42,6 +43,7 @@ type RunFn = (code: string, payload: unknown) => PyResult;
 let runFn: RunFn | null = null;
 let traceFn: RunFn | null = null;
 let trailFn: RunFn | null = null;
+let duelFn: DuelFn | null = null;
 let gradeFn: ((code: string, tests: string, files: unknown) => PyResult) | null = null;
 let restoreFn: (() => void) | null = null;
 let interruptBuffer: Uint8Array | null = null;
@@ -181,6 +183,8 @@ async function init(msg: Extract<ToWorker, { type: "init" }>) {
     py.runPython(HELPER, { filename: "<village>" });
     py.runPython(TRACE, { filename: "<field desk>" });
     py.runPython(TRAILS, { filename: "<lanternwild>" });
+    py.runPython(DUELS, { filename: "<tower>" });
+    duelFn = py.globals.get("_pg_duel");
     runFn = py.globals.get("_pg_run");
     traceFn = py.globals.get("_pg_trace");
     trailFn = py.globals.get("_pg_trails");
@@ -222,16 +226,19 @@ function execute(req: RunRequest) {
 
   let info: Record<string, unknown>;
   try {
-    const input = req.trails ?? (req.files && Object.keys(req.files).length ? req.files : null);
-    const payload = input ? pyodide!.toPy(input) : null;
-    let proxy: PyResult | undefined;
-    try {
-      proxy = req.trails ? trailFn!(req.code, payload) :
-        req.tests != null ? gradeFn!(req.code, req.tests, payload) : (req.trace ? traceFn : runFn)!(req.code, payload);
-      info = proxy.toJs({ dict_converter: Object.fromEntries }) as Record<string, unknown>;
-    } finally {
-      (payload as { destroy?: () => void } | null)?.destroy?.();
-      proxy?.destroy();
+    if(req.duels) info=runDuels(duelFn!,req.code,req.duels);
+    else {
+      const input = req.trails ?? (req.files && Object.keys(req.files).length ? req.files : null);
+      const payload = input ? pyodide!.toPy(input) : null;
+      let proxy: PyResult | undefined;
+      try {
+        proxy = req.trails ? trailFn!(req.code, payload) :
+          req.tests != null ? gradeFn!(req.code, req.tests, payload) : (req.trace ? traceFn : runFn)!(req.code, payload);
+        info = proxy.toJs({ dict_converter: Object.fromEntries }) as Record<string, unknown>;
+      } finally {
+        (payload as { destroy?: () => void } | null)?.destroy?.();
+        proxy?.destroy();
+      }
     }
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
@@ -266,6 +273,7 @@ function execute(req: RunRequest) {
   const result: RunResult = {
     status,
     trips: info.trips as RunResult["trips"],
+    fights: info.fights as RunResult["fights"],
     steps: info.steps as RunResult["steps"],
     limited: info.limited === true,
     error:

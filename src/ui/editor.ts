@@ -57,11 +57,11 @@ export interface CodeEditor {
   get(): string;
   set(code: string): void;
   markError(line: number | null): void;
-  markStep(line: number | null): void;
+  markStep(line: number | null, localScroll?: boolean): void;
   focus(): void;
 }
 
-export function createEditor(parent: HTMLElement, doc: string, onChange: (code: string) => void, onRun: () => void): CodeEditor {
+export function createEditor(parent: HTMLElement, doc: string, onChange: (code: string) => void, onRun: () => void, wrap = false): CodeEditor {
   const setStep = StateEffect.define<number | null>();
   const steps = StateField.define<DecorationSet>({
     create: () => Decoration.none,
@@ -83,6 +83,7 @@ export function createEditor(parent: HTMLElement, doc: string, onChange: (code: 
       doc,
       extensions: [
         lineNumbers(),
+        wrap ? EditorView.lineWrapping : [],
         highlightActiveLine(),
         history(),
         bracketMatching(),
@@ -108,9 +109,31 @@ export function createEditor(parent: HTMLElement, doc: string, onChange: (code: 
     get: () => view.state.doc.toString(),
     set: (code) => view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: code } }),
     markError: (line) => view.dispatch({ effects: setError.of(line) }),
-    markStep(line) {
-      const offset = line && line <= view.state.doc.lines ? view.state.doc.line(line).from : null;
-      view.dispatch({ effects: offset === null ? setStep.of(null) : [setStep.of(line), EditorView.scrollIntoView(offset, { y: "nearest" })] });
+    markStep(line, localScroll = false) {
+      const offset = line && line > 0 && line <= view.state.doc.lines ? view.state.doc.line(line).from : null;
+      if (offset === null) { view.dispatch({ effects: setStep.of(null) }); return; }
+      if (!localScroll) {
+        view.dispatch({ effects: [setStep.of(line), EditorView.scrollIntoView(offset, { y: "nearest" })] });
+        return;
+      }
+      // During a replay on a phone, bringing the entire editor into view
+      // would push the action off the top of the sheet on every turn.
+      view.dispatch({ effects: setStep.of(line) });
+      const doc = view.state.doc;
+      view.requestMeasure({
+        key: setStep,
+        read(v) {
+          if (v.state.doc !== doc) return null;
+          const { top, bottom } = v.lineBlockAt(offset);
+          const { scrollTop, clientHeight } = v.scrollDOM;
+          const start = top + v.documentPadding.top;
+          const end = bottom + v.documentPadding.top;
+          if (start < scrollTop) return start;
+          if (end > scrollTop + clientHeight) return Math.min(start, end - clientHeight);
+          return null;
+        },
+        write(y, v) { if (y !== null) v.scrollDOM.scrollTop = y; },
+      });
     },
     focus: () => view.focus(),
   };

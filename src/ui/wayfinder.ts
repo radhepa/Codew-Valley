@@ -1,6 +1,7 @@
 import { BUILDINGS } from "../content/index.ts";
 import type { Building } from "../content/types.ts";
-import { RUNE_POS, SITES, doors } from "../game/layout.ts";
+import { RUNE_POS, SITES, SPIRE, SPIRE_DOOR, doors } from "../game/layout.ts";
+import { ORDER_SIGN } from "../order/emblems.ts";
 import type { World } from "../game/world.ts";
 import { remaining, type Point } from "../game/navigation.ts";
 import { clock } from "../life/clock.ts";
@@ -52,6 +53,8 @@ export function wayfinder(o: MapOptions) {
   const minutes = Math.floor(clock.timeOfDay * 1440) % 1440;
   const time = `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, "0")}`;
   const places: Destination[] = [
+    { id:"order-door",name:"Order of the Venom",mark:"spire",point:SPIRE_DOOR,pin:SPIRE,
+      description:"A blue spire beyond the forge. Write a Python function to duel the seven teachers.",action:"Walk to the tower",go:()=>w.visit("order-door") },
     { id:"orchard-gate",name:"The Lanternwild",mark:"fox",point:ORCHARD_GATE,
       description:"Follow Wick through five regions. Write Python to bring the orchard lights home.",action:"Walk to the arch",go:()=>w.visit("orchard-gate") },
     { id: "rune", name: "Rune stone", point: RUNE_POS, mark: "rune_stone", description: "Speak Python to the stone. Start your next lesson or revisit an old plan.", go: () => w.seek("rune") },
@@ -183,7 +186,7 @@ export function wayfinder(o: MapOptions) {
         <path d="M16 5 24 15 16 26 8 15Z" fill="${d.keepsake}" stroke="#8f522e"/>
         <path d="M16 5 16 15 8 15Z" fill="#fff" opacity=".68"/>
         ${d.found ? '<path d="m8 16 6 6L26 9" fill="none" stroke="#173d37" stroke-width="4"/><path d="m8 16 6 6L26 9" fill="none" stroke="#fff" stroke-width="2"/>' : ""}
-      </svg>` : d.person ? '<img alt="">' : d.mark==="fox" ? FOX_SIGN : d.mark ? itemSprite(d.mark) : `<b>${BUILDINGS.findIndex(b => b.id === d.id) + 1}</b>`;
+      </svg>` : d.person ? '<img alt="">' : d.mark==="fox" ? FOX_SIGN : d.mark==="spire" ? ORDER_SIGN : d.mark ? itemSprite(d.mark) : `<b>${BUILDINGS.findIndex(b => b.id === d.id) + 1}</b>`;
       const pin = el<HTMLButtonElement>(`<button class="map-pin${persons ? " face" : ""}${d.mark ? " spot" : ""}" title="${esc(d.name)}" aria-label="${esc(d.name)}" style="left:${x/7.2}%;top:${y/6.1}%">${mark}</button>`);
       const name = el<HTMLButtonElement>(`<button class="map-name"><span>${mark}</span>${esc(d.name)}</button>`);
       paper.append(pin);

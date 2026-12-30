@@ -1083,6 +1083,7 @@ export class World {
   }
 
   get withPip() { return !!this.traveller?.root.visible; }
+  get lampStrength() { return this.weather.lamps; }
   get pipPosition() { return this.withPip ? this.playerPos : this.pip.position.clone(); }
 
   travelWithPip(free: boolean, welcome = false) {
@@ -1203,7 +1204,8 @@ export class World {
 
   /** From the player to the camera: low and close by default, higher the farther out it zooms. */
   private camOffset(lift = this.lift) {
-    const pitch = THREE.MathUtils.lerp(THREE.MathUtils.lerp(0.35, 0.6, (this.zoom - 0.6) / 1.4), 1.2, lift);
+    const pitch = THREE.MathUtils.lerp(THREE.MathUtils.lerp(0.35, 0.6, (this.zoom - 0.6) / 1.4), 1.2, lift)
+      + .202 * THREE.MathUtils.smoothstep(lift,.85,1);
     // a narrow phone screen needs more distance to show the same width
     const distance = 11.8 * this.zoom * (1 + 0.3 * lift) * (this.camera.aspect < 1 ? 1.35 : 1);
     return new THREE.Vector3(0, 1 + Math.sin(pitch) * distance, Math.cos(pitch) * distance);
@@ -1225,9 +1227,17 @@ export class World {
       const to = this.camOffset(lift);
       let clear = true;
       // the eaves right above the player are left to the round window in the roof
-      for (let d = 1.2; clear && d < to.z + 1; d += 0.5) {
+      for (let d = 1.2; clear && d < to.z + 1.35; d += 0.5) {
         const y = 1 + (to.y - 1) * Math.min(1, d / to.z);
-        clear = !roofs.some((at) => [-1.5, 0, 1.5].some((side) => at(x + side, z + d) > y - 0.2));
+        // A chimney can sit between broad samples right against the lens.
+        // Give it room on both sides while the player crosses the roofline.
+        const margin=d>to.z-3.5?1.24:.22;
+        for(const at of roofs) {
+          for(let side=-1.5;side<=1.5;side+=.5){
+            if(at(x+side,z+d)>y-margin){clear=false;break;}
+          }
+          if(!clear)break;
+        }
       }
       if (clear) return lift;
     }

@@ -2,6 +2,15 @@
 
 The first number changes for an expansion that changes how you play. The second changes for an individual mechanic or smaller update. The third changes for fixes and content patches. Save format versions are independent of game releases.
 
+## 3.0.0 · Order of the Venom
+
+- Follow the road beyond the forge, find the tower on the map or press **O**. Briar and six other teachers have a small problem with tomorrow.
+- Write the Python function `cast` for 21 duels. Meet fire with rain, read flags and tide charts, balance hearts against charge, then teach the sky clock to choose between possible futures.
+- Run a strategy against several bouts. Use **Inspect** to replay a turn, read the arguments and local variables, see printed output and jump to the exact return line. Open the spellbook, Codex or three levels of hints as needed.
+- Earn a drop for each teacher, plus wood and stone for first wins. A gold star marks a strategy that clears every bout without a miss or draw. Remix a solved strategy against new inputs after the first lesson.
+- Seven memories open a replayable meeting with Serein. Look for the light returning to the inlaid clock at the foot of the tower. Pip joins the player in the ring once Willowmere is rebuilt.
+- Reworked the seven supplied teacher designs, their staff grips, clothing, headwear and the two tower models. The Order shares the valley’s lighting, weather, hand-painted fabric and stone.
+
 ## 2.1.0 · The Island Workshop
 
 - Open the Lanternwild with L and choose Workshop. Paint islands for Wick, write instructions on the ribbon and solve them in Python. Six workbenches remember your maps and code separately.

@@ -23,6 +23,8 @@ export const RUNE_POS = new THREE.Vector3(6.2, 0, -1.6);
 export const PIP_POS = new THREE.Vector3(7.4, 0, -0.9);
 const MILL_POS = new THREE.Vector3(-9, 0, -19);
 export const SPAWN = new THREE.Vector3(0, 0, 9);
+export const SPIRE = new THREE.Vector3(30.5,0,-27.15);
+export const SPIRE_DOOR = new THREE.Vector3(SPIRE.x,0,SPIRE.z+4.32);
 /** The pond: centre and radius on the ground. */
 export const POND = { x: 13, z: 9, r: 4.2 };
 /** Bram's outdoor hearth, against the east wall of the tavern. */
@@ -130,6 +132,9 @@ export const PATHS: [number, number][][] = [
   [[14.5, 29.3], [13, 28], [12.75, 27.4]],
   [[-29, 10], [-31, 9.78]],
   [[0, 32.7], [0, 30.4]],
+  // A fork in the old quarry road meets the cloister walk behind the forge.
+  [[13,-19],[18.7,-17.65],[24,-16.38],[28.45,-18.38],[30.5,-21.31],[SPIRE.x,SPIRE_DOOR.z]],
+  [[21.05,-2.73],[22.15,-6.91],[21.77,-11.55],[24,-16.38]],
 ];
 
 interface Rect {
@@ -217,6 +222,7 @@ export const posts = [
   [-7.75, 20.1, Math.PI], [7.73, 27.29, 0], [-10.85,-11.7,0],
   [10.52,-13.8,Math.PI], [23.8,-3.73,1.5], [-24.5,-10.8,-1.5],
   [-24.42,8.74,Math.PI], [26.25,14.74,0], [-3.68,-27.7,0],
+  [20.25,-13.31,.2],[25.07,-14.28,Math.PI],[34.4,-21.67,-1.49],
 ];
 
 /** Landing at the foot of each set of steps. The click target sits on the door itself. */

@@ -99,6 +99,13 @@ type ArmPose = [number, number, number, number, number, number, number?, number?
 const rests: Record<string, Partial<Record<"l" | "r", ArmPose>>> = {
   // Palm against the belt, free hand just behind the stride.
   player:     { l: [319, 721, -20, 212, 641, 163, .2, -.33, -.4] },
+  wizard_briar:   { l: [232, 669, 61, 145, 686, 203, .18, -.28, .2] },
+  wizard_flint:   { l: [336, 707, -16, 199, 644, 147, .22, -.33, -.27] },
+  wizard_kite:    { l: [299, 743, -109, 197, 628, -61, .13, .11, -.16] },
+  wizard_maris:   { l: [224, 731, 71, 28, 799, 237, -.24, -.33, .1] },
+  wizard_nix:     { l: [249, 685, 42, 64, 670, 162, .14, -.08, .24] },
+  wizard_orrin:   { l: [269, 786, 92, 105, 936, 219, .22, -.45, .19] },
+  wizard_solenne: { l: [240, 742, 61, 49, 720, 249, .23, -.55, .09] },
   innkeeper:  { r: [-382, 748, 45, -178, 670, 294, .22, .24, .25] },
   miller:     { l: [212, 740, 77, 33, 757, 240, .3, -.15, .22] },
   fisher:     { r: [-252, 707, 27, -279, 589, 209, -.33, .12, .24] },
@@ -624,10 +631,11 @@ export class HumanRig {
     const strike = m.armed && m.grab > .001 && this.id === "player";
     if (l.prop) l.prop.visible = !(aimed > .001 || (side === "r" ? tool || m.tool : m.grab > .001));
     const rod = this.id === "fisher" && side === "r" && !tool;
-    const cane = this.id === "mayor" && side === "r" && !tool;
+    const order = this.id.startsWith("wizard_");
+    const cane = (this.id === "mayor" || order) && side === "r" && !tool;
     const book = this.id === "lord_vane" && side === "l";
     const tackle = this.id === "fisher" && side === "l";
-    const carry = book || this.id === "fisher" || (side === "r" && (this.id === "smith" || this.id === "baker"));
+    const carry = book || this.id === "fisher" || (side === "r" && (order || this.id === "smith" || this.id === "baker"));
     const level = cane || book || tackle;
     // A tool has to land on time, so a swinging arm follows its pose closely. When the character
     // pulls up or sets off, free arms are left behind and swing past before they hang still.
@@ -654,7 +662,7 @@ export class HumanRig {
     l.collar.rotate(0, .03 * pump * moving, shrug);
     l.upper.offset(a[3], a[4], a[5]);
     // Keep the book and tackle box outside the coat when the arm settles.
-    const margin = this.id === "innkeeper" || this.id === "captain" || this.id === "mayor" ? .15 :
+    const margin = order && side === "r" ? .19 : this.id === "innkeeper" || this.id === "captain" || this.id === "mayor" ? .15 :
       this.id === "smith" && side === "r" ? .135 : this.id === "orchard_keeper" && side === "r" ? .22 : .077;
     const separation = this.id === "baker"
       ? max(margin * (1 - raised), .18 * smoothstep(ax, .15, .64), .33 * smoothstep(-b[4], .01, .065))
@@ -876,6 +884,12 @@ export class HumanRig {
     const tail = free * max(0, drop - .2 * size) * (.13 * smoothstep(boot, .1, .68)
       + .55 * across * smoothstep(-knee, .08, .62) + .4 * crossing);
     l.trail.offset(this.swish.x * size + flare, drop * (1 - cos(back)) * (1 - .26 * free), -drop * sin(back) - tail);
+    // The Order's embroidered panels are already flared in the bind pose.
+    // Let the heel lift the fabric without stretching the inlaid border.
+    if (this.id.startsWith("wizard_")) {
+      l.hem.object.position.lerp(l.hem.origin, .31);
+      l.trail.object.position.lerp(l.trail.origin, .25);
+    }
   }
 }
 
