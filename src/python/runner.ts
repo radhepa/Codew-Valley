@@ -11,6 +11,8 @@ export interface PythonStatus {
 export type StreamKind = "out" | "err" | "input" | "notice";
 
 export interface RunOptions {
+  /** Record the first 320 learner steps for the Field Desk. */
+  trace?: boolean;
   /** Stream console output while the program runs. */
   onStream?: (kind: StreamKind, text: string) => void;
   /** Stop the program automatically after this many milliseconds. */
@@ -112,7 +114,7 @@ export class PythonRunner {
       };
       this.active = run;
       if (opts.timeoutMs) run.timers.push(window.setTimeout(() => this.stop("timeout"), opts.timeoutMs));
-      this.send({ type: "run", id: run.id, code, inputs, stream: Boolean(opts.onStream), tests: opts.tests, files: opts.files });
+      this.send({ type: "run", id: run.id, code, inputs, stream: Boolean(opts.onStream), tests: opts.tests, files: opts.files, trace: opts.trace });
     });
   }
 

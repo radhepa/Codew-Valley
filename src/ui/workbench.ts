@@ -6,6 +6,7 @@ import { store } from "../state.ts";
 import { sfx } from "../game/audio.ts";
 import { renderBlocks } from "./blocks.ts";
 import { createEditor } from "./editor.ts";
+import { tracePanel } from "./trail-of-ink.ts";
 import { friendlyError } from "./errors.ts";
 import { esc, md, el } from "./md.ts";
 import { icon } from "./icons.ts";
@@ -62,6 +63,7 @@ export function workbench(o: BenchOptions): HTMLElement {
         <div class="bench-tools">
           <span class="file">rune.py</span>
           <button class="btn line run" title="Run your program (Ctrl+Enter)">${icon("play")} Run</button>
+          <button class="btn line trace" title="See each line and its variables">Trace</button>
           <button class="btn rune check" title="Check your program against the rune stone">${icon("check")} Check code</button>
           <button class="btn red stop" hidden>Stop</button>
           <span class="spacer"></span>
@@ -85,6 +87,7 @@ export function workbench(o: BenchOptions): HTMLElement {
   const consoleEl = root.querySelector<HTMLElement>(".console")!;
   const feedback = root.querySelector<HTMLElement>(".feedback")!;
   const runBtn = root.querySelector<HTMLButtonElement>(".run")!;
+  const traceBtn = root.querySelector<HTMLButtonElement>(".trace")!;
   const checkBtn = root.querySelector<HTMLButtonElement>(".check")!;
   const status = root.querySelector<HTMLElement>(".py-status")!;
   root.querySelector(".close")!.addEventListener("click", o.close);
@@ -118,6 +121,7 @@ export function workbench(o: BenchOptions): HTMLElement {
     return held;
   }
   function show(t: Tab) {
+    if (body.querySelector(".ink-trace")) editor.markStep(null);
     tab = t;
     root.dataset.stage = t;
     // one green button at a time: moving on, or, on the task, Check
@@ -248,6 +252,7 @@ export function workbench(o: BenchOptions): HTMLElement {
       data.drafts[c.id] = code;
       if (data.checked === c.id) delete data.checked;
       hideFeedback();
+      if (body.querySelector(".ink-trace")) queueMicrotask(() => { if (!disposed) show(tab); });
       store.changed();
     },
     () => void run(),
@@ -336,20 +341,21 @@ export function workbench(o: BenchOptions): HTMLElement {
   /** Python has the floor: both buttons wait, and the one that was pressed gets the keyboard back. */
   function busy() {
     const held = document.activeElement as HTMLElement | null;
-    runBtn.disabled = checkBtn.disabled = true;
+    runBtn.disabled = checkBtn.disabled = traceBtn.disabled = true;
     stopBtn.hidden = false;
     runBtn.hidden = true;
     return () => {
       stopBtn.hidden = true;
       runBtn.hidden = false;
       if (disposed) return;
-      runBtn.disabled = checkBtn.disabled = false;
+      runBtn.disabled = checkBtn.disabled = traceBtn.disabled = false;
       if ((held === runBtn || held === checkBtn) && [held, document.body].includes(document.activeElement as HTMLElement)) held.focus();
     };
   }
 
-  async function run() {
+  async function run(trace = false) {
     if (o.runner.isRunning) return;
+    if (body.querySelector(".ink-trace")) show(tab);
     hideFeedback();
     const code = editor.get();
     const free = busy();
@@ -357,6 +363,7 @@ export function workbench(o: BenchOptions): HTMLElement {
     let live = "";
     try {
       const res = await o.runner.run(code, [], {
+        trace,
         timeoutMs: 5000,
         files: c.files,
         onStream: (kind, text) => {
@@ -370,6 +377,12 @@ export function workbench(o: BenchOptions): HTMLElement {
       writeConsole(res, live);
       sfx.ran();
       explainResult(res, code);
+      if (res.steps?.length) {
+        body.replaceChildren(tracePanel(res, editor, () => show(tab)));
+        root.querySelector(".bench-left")!.scrollTop = 0;
+      } else if (trace && res.status === "ok") {
+        showFeedback("retry", "Nothing to trace", "Add a line of Python. Comments don’t run.");
+      }
     } catch (err) {
       consoleEl.textContent = String(err instanceof Error ? err.message : err);
     } finally {
@@ -405,6 +418,7 @@ export function workbench(o: BenchOptions): HTMLElement {
 
   async function check() {
     if (o.runner.isRunning) return;
+    if (body.querySelector(".ink-trace")) show(tab);
     hideFeedback();
     const code = editor.get();
     data.drafts[c.id] = code;
@@ -446,6 +460,7 @@ export function workbench(o: BenchOptions): HTMLElement {
     }
   }
   runBtn.addEventListener("click", () => void run());
+  traceBtn.addEventListener("click", () => void run(true));
   checkBtn.addEventListener("click", () => void check());
 
   show(tab);

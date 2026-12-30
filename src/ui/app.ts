@@ -31,6 +31,7 @@ import { wrenOffer } from "../life/review/index.ts";
 import { item } from "../life/items.ts";
 import { markRune, runeSolved } from "../life/save.ts";
 import "./plans.css";
+import { fieldDesk, copyToDesk } from "./desk.ts";
 
 const ICON: Record<Resource, string> = { wood: itemSprite("log_pile"), stone: itemSprite("rock_large") };
 const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"];
@@ -143,6 +144,7 @@ export class App {
       if (action === "wood" || action === "stone") this.findSupply(action);
     });
     this.hotkeys.set("v", () => this.lesson());
+    this.hotkeys.set("p", () => this.openDesk());
     this.ui.append(this.questEl, res, buttons, this.promptEl);
     store.on(() => this.drawHud());
     this.drawHud();
@@ -388,7 +390,7 @@ export class App {
 
   private openMenu() {
     if (this.world.paused || this.world.hold || this.modal || this.dialogEl) return;
-    this.openModal(villageMenu(() => this.closeModal()));
+    this.openModal(villageMenu(() => this.closeModal(), () => this.openDesk()));
   }
 
   /** The top sheet takes the keyboard; whatever lies under it goes inert. */
@@ -428,11 +430,20 @@ export class App {
     if (!this.dialogEl) this.world.paused = false;
   }
 
+  openDesk(letters = false) {
+    this.openModal(fieldDesk({ runner: this.runner, close: () => this.closeModal(), codex: p => this.openCodex(p), letters }));
+  }
+
   openCodex(page?: string) {
     // The Codex opens on top of the workbench without closing it.
     const layer = el(`<div class="modal-back" style="z-index:40"></div>`);
     const opener = document.activeElement as HTMLElement | null;
-    const book = codexBook(this.runner, page, () => close());
+    const book = codexBook(this.runner, page, () => close(), (title, code) => {
+      if (!copyToDesk(title, code)) return false;
+      close();
+      this.openDesk();
+      return true;
+    });
     const close = () => {
       layer.remove();
       this.settle();

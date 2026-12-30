@@ -6,7 +6,7 @@ import { icon } from "./icons.ts";
 import { itemSprite } from "./sprites.ts";
 
 /** The Codex book: every page, searchable, with runnable examples. */
-export function codexBook(runner: PythonRunner, startPage: string | undefined, close: () => void): HTMLElement {
+export function codexBook(runner: PythonRunner, startPage: string | undefined, close: () => void, copy: (title: string, code: string) => boolean): HTMLElement {
   const root = el(`<div class="sheet modal codex" role="dialog" aria-label="The Codex">
     <div class="modal-head">
       <span class="mark">${itemSprite("ui_book")}</span>
@@ -47,7 +47,7 @@ export function codexBook(runner: PythonRunner, startPage: string | undefined, c
     const p = codexById.get(id)!;
     main.innerHTML = "";
     const page = el(`<article class="page"><h2>${esc(p.title)}</h2><div class="eyebrow">Page ${CODEX.indexOf(p) + 1} of ${CODEX.length}</div><p class="summary">${md(p.summary)}</p></article>`);
-    page.append(renderBlocks(p.blocks, runner));
+    page.append(renderBlocks(p.blocks, runner, code => copy(p.title, code)));
     main.append(page);
     main.scrollTop = 0;
     drawList();

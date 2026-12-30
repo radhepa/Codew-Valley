@@ -2,6 +2,12 @@
 
 The first number changes for an expansion that changes how you play. The second changes for an individual mechanic or smaller update. The third changes for fixes and content patches. Save format versions are independent of game releases.
 
+## 1.2.0 · The Field Desk
+
+- Open the Field Desk from the menu or with P. Keep up to 18 independent Python notebooks with input lines, try a snapshot of your real inventory, and download any program as a Python file. Open a copy of a Codex example for editing.
+- Trace notebooks and campaign lessons one line at a time. Inspect changing variables, calls, return values and printed text. Step either way through up to 320 events without rerunning the code.
+- Repair twelve faulty programs sent by villagers. Each letter has a different bug, three hints and multiple test cases. Earn four wood and four stone on the first successful repair of each.
+
 ## 1.1.0 · Open Stone
 
 - Start or resume the current Python lesson from the chapter sign with V. The rune stone still holds every building’s plans.

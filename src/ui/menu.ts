@@ -14,6 +14,7 @@ function controls() {
     ["Shift", "Run while moving"],
     ["E", "Talk, gather or interact"],
     ["V", "Current Python lesson"],
+    ["P", "Field Desk · code and repairs"],
     // the tools hanging on the rail: only the ones unlocked so far
     ...Array.from(document.querySelectorAll<HTMLElement>(".hud-buttons .icon-btn:not([hidden])"), (b) => [b.dataset.key!, b.dataset.name!]).filter(([k]) => k !== "M" && k !== "Esc"),
     ["M", "Mute sound"],
@@ -27,7 +28,7 @@ function controls() {
 }
 
 /** The title and in-game menus share settings, keyboard navigation and a safe return path. */
-function menu(title: boolean, chapter: string, enter: () => void) {
+function menu(title: boolean, chapter: string, enter: () => void, desk?: () => void) {
   const root = el(`<div class="village-menu" role="dialog" aria-label="${title ? "Main menu" : "Village menu"}">
     <nav class="title-menu" aria-label="Game menu"></nav>
     <section class="menu-page plate" hidden>
@@ -74,6 +75,7 @@ function menu(title: boolean, chapter: string, enter: () => void) {
   }
   const first = action(title ? store.hasSave ? "Continue" : "Begin" : "Resume", enter, title && store.hasSave ? chapter : "");
   select(first);
+  if (desk) action("Field Desk", desk, "Python notebook & repairs");
   action("Controls", () => show("Controls", controls()));
   action("Sound", () => show("Sound", buildPanel()));
   if (title && store.hasSave) {
@@ -113,8 +115,8 @@ function menu(title: boolean, chapter: string, enter: () => void) {
   return root;
 }
 
-export function villageMenu(close: () => void) {
-  return menu(false, "", close);
+export function villageMenu(close: () => void, desk: () => void) {
+  return menu(false, "", close, desk);
 }
 
 export function showTitle(ui: HTMLElement, world: World, runner: PythonRunner, chapter: string, onStart: () => void) {

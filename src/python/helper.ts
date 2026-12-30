@@ -54,6 +54,9 @@ def _pg_new_ns(source):
     linecache.cache["main.py"] = (len(source), None, source.splitlines(True), "main.py")
     return {"__name__": "__main__", "__builtins__": builtins, "__file__": "main.py"}
 
+class _PgTraceEnd(BaseException):
+    pass
+
 def _pg_exec(source, ns):
     result = {"status": "ok", "type": None, "message": None, "line": None, "traceback": ""}
     try:
@@ -65,6 +68,8 @@ def _pg_exec(source, ns):
             sys.stderr.write(str(e.code) + chr(10))
     except KeyboardInterrupt:
         result["status"] = "interrupted"
+    except _PgTraceEnd:
+        result["limited"] = True
     except BaseException as e:
         result["status"] = "error"
         result["type"] = type(e).__name__

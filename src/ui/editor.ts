@@ -57,10 +57,24 @@ export interface CodeEditor {
   get(): string;
   set(code: string): void;
   markError(line: number | null): void;
+  markStep(line: number | null): void;
   focus(): void;
 }
 
 export function createEditor(parent: HTMLElement, doc: string, onChange: (code: string) => void, onRun: () => void): CodeEditor {
+  const setStep = StateEffect.define<number | null>();
+  const steps = StateField.define<DecorationSet>({
+    create: () => Decoration.none,
+    update(deco, tr) {
+      if (tr.docChanged) return Decoration.none;
+      for (const e of tr.effects) if (e.is(setStep)) {
+        if (!e.value || e.value > tr.state.doc.lines) return Decoration.none;
+        return Decoration.set([Decoration.line({ class: "cm-study-line" }).range(tr.state.doc.line(e.value).from)]);
+      }
+      return deco;
+    },
+    provide: f => EditorView.decorations.from(f),
+  });
   // the stone's edge casts a shadow while a line runs on beneath it
   const edge = ({ scrollDOM: s }: EditorView) => parent.classList.toggle("more", s.scrollWidth - s.clientWidth - s.scrollLeft > 2);
   const view = new EditorView({
@@ -78,6 +92,7 @@ export function createEditor(parent: HTMLElement, doc: string, onChange: (code: 
         theme,
         syntaxHighlighting(highlight),
         errorField,
+        steps,
         keymap.of([{ key: "Mod-Enter", run: () => (onRun(), true) }, indentWithTab, ...defaultKeymap, ...historyKeymap]),
         EditorView.updateListener.of((u) => {
           if (u.docChanged) onChange(u.state.doc.toString());
@@ -93,6 +108,10 @@ export function createEditor(parent: HTMLElement, doc: string, onChange: (code: 
     get: () => view.state.doc.toString(),
     set: (code) => view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: code } }),
     markError: (line) => view.dispatch({ effects: setError.of(line) }),
+    markStep(line) {
+      const offset = line && line <= view.state.doc.lines ? view.state.doc.line(line).from : null;
+      view.dispatch({ effects: offset === null ? setStep.of(null) : [setStep.of(line), EditorView.scrollIntoView(offset, { y: "nearest" })] });
+    },
     focus: () => view.focus(),
   };
 }

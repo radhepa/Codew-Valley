@@ -6,7 +6,7 @@ import { icon } from "./icons.ts";
 const TRY = `${icon("play")} Try it`;
 
 /** Render Codex blocks. Each example gets a "Try it" button that runs it for real. */
-export function renderBlocks(blocks: CodexBlock[], runner: PythonRunner): HTMLElement {
+export function renderBlocks(blocks: CodexBlock[], runner: PythonRunner, copy?: (source: string) => boolean): HTMLElement {
   const root = el(`<div class="codex-page"></div>`);
   for (const b of blocks) {
     if ("h" in b) root.append(el(`<h3>${md(b.h)}</h3>`));
@@ -20,6 +20,13 @@ export function renderBlocks(blocks: CodexBlock[], runner: PythonRunner): HTMLEl
       const label = el(`<div class="out-label">${b.err ? "Example result" : "Example output"}</div>`);
       const out = el(`<pre class="out${b.err ? " err-out" : ""}">${esc(b.err ? `${b.err} (an error)` : (b.out ?? ""))}</pre>`);
       if (b.out !== undefined || b.err) root.append(label, out);
+      if (copy) {
+        const edit = el<HTMLButtonElement>(`<button class="link copy-example">${icon("scroll")} Edit at the Field Desk</button>`);
+        edit.onclick = () => {
+          if (!copy(b.code)) edit.textContent = "Notebook full. Free a page at the Field Desk first.";
+        };
+        root.append(edit);
+      }
       btn.addEventListener("click", async () => {
         if (runner.isRunning) return;
         btn.textContent = "Running…";

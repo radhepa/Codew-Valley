@@ -4,6 +4,7 @@
 import { loadPyodide, type PyodideInterface } from "pyodide";
 import type { FromWorker, RunRequest, RunResult, Segment, ToWorker } from "./protocol";
 import { HELPER } from "./helper";
+import { TRACE } from "./trace";
 
 const ctx = self as unknown as {
   postMessage(msg: FromWorker): void;
@@ -37,6 +38,7 @@ interface RunState {
 let pyodide: PyodideInterface | null = null;
 type PyResult = { toJs(opts: object): unknown; destroy(): void };
 let runFn: ((code: string, files: unknown) => PyResult) | null = null;
+let traceFn: typeof runFn;
 let gradeFn: ((code: string, tests: string, files: unknown) => PyResult) | null = null;
 let restoreFn: (() => void) | null = null;
 let interruptBuffer: Uint8Array | null = null;
@@ -174,7 +176,9 @@ async function init(msg: Extract<ToWorker, { type: "init" }>) {
     py.setStdin({ stdin: onStdin, autoEOF: true });
     if (interruptBuffer) py.setInterruptBuffer(interruptBuffer);
     py.runPython(HELPER, { filename: "<village>" });
+    py.runPython(TRACE, { filename: "<field desk>" });
     runFn = py.globals.get("_pg_run");
+    traceFn = py.globals.get("_pg_trace");
     gradeFn = py.globals.get("_pg_grade");
     restoreFn = py.globals.get("_pg_restore");
     const pythonVersion = String(py.runPython("import sys; sys.version.split()[0]"));
@@ -214,7 +218,7 @@ function execute(req: RunRequest) {
   let info: Record<string, unknown>;
   try {
     const files = req.files && Object.keys(req.files).length ? pyodide!.toPy(req.files) : null;
-    const proxy = req.tests != null ? gradeFn!(req.code, req.tests, files) : runFn!(req.code, files);
+    const proxy = req.tests != null ? gradeFn!(req.code, req.tests, files) : (req.trace ? traceFn : runFn)!(req.code, files);
     (files as { destroy?: () => void } | null)?.destroy?.();
     info = proxy.toJs({ dict_converter: Object.fromEntries }) as Record<string, unknown>;
     proxy.destroy();
@@ -250,6 +254,8 @@ function execute(req: RunRequest) {
   const status = info.status as RunResult["status"];
   const result: RunResult = {
     status,
+    steps: info.steps as RunResult["steps"],
+    limited: info.limited === true,
     error:
       status === "error"
         ? {

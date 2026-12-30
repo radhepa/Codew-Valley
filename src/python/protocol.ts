@@ -31,7 +31,19 @@ export interface GradeResult {
   feedback: string;
 }
 
+/** The values at a source line, before Python executes it, or at a return/exception. */
+export interface TraceStep {
+  line: number;
+  scope: string;
+  event: "line" | "return" | "exception";
+  detail: string;
+  variables: Record<string, string>;
+  printed: number;
+}
+
 export interface RunResult {
+  steps?: TraceStep[];
+  limited?: boolean;
   status: RunStatus;
   error: PyErrorInfo | null;
   /** Set when the run was a challenge check (RunRequest.tests). */
@@ -51,6 +63,7 @@ export interface RunResult {
 }
 
 export interface RunRequest {
+  trace?: boolean;
   type: "run";
   id: number;
   code: string;
