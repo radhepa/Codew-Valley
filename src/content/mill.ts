@@ -789,7 +789,7 @@ else:
 has_shingles = "shingles" in cart
 has_tar = "tar" in cart
 print("Pip, fetch the tar!")`],
-      done: "Ssso heavy, that tar pot. Pip has no arms, you know. Pip rolled it. Anyway, the cap is on and it's very handsome.",
+      done: "Ssso heavy, that tar pot. Pip has no arms, you know, so Pip shouted encouragement. Anyway, the cap is on and it's very handsome.",
     },
     {
       id: "m09-windshaft",
@@ -1151,7 +1151,7 @@ print(f"Good for sowing: {good_temp}")`],
       cost: { wood: 3, stone: 2 },
       intro: [
         "Daria: It's a millstone. An old one, older than any mill I've heard of. And Pip, look: it's carved with the same runes as your stone.",
-        "Ah. Yesss. That's an Offby stone. Grey granite from the east bank, the spiral cut by the Founder's own guild, three hundred years old if it's a day.",
+        "Ah. Yesss. That's an Offby stone. Grey granite from the east bank, the spiral cut by the Founder's own hand, three hundred years old if it's a day.",
         "Daria: Offby? Pip, how do you know all that?",
         "Lucky guess! Oh look, the wheat is up! Daria, your measuring stick! Quickly, before it grows!",
         "Python has built-in helpers for deciding with numbers: `min()` and `max()` pick the smallest and biggest, `abs()` drops the minus sign, and `round()` tidies decimals.",

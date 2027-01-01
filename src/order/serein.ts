@@ -234,9 +234,9 @@ export class Serein {
   private spine:T.InstancedMesh[];
   private path=new T.CatmullRomCurve3([
     v(-23,-6,-10),v(-10,-2.9,-11),v(-7.3,2.23,-11.23),v(-3.3,5.54,-10.76),
-    v(1.21,6.1,-10.43),v(5.36,4.53,-9.68),v(5.48,2.24,-9.04),
-    v(3.43,1.66,-8.63),v(-2.19,1.77,-8.07),v(-4.89,3.05,-7.51),
-    v(-4.03,5.36,-6.85),v(-1.63,5.66,-6.19),v(.68,4.55,-5.73),v(.88,3.84,-4.36)
+    v(1.22,6.32,-10.73),v(5.27,4.35,-10.04),v(5.33,2.33,-9.05),
+    v(3.45,1.22,-8.46),v(-2.26,1.78,-8.07),v(-4.29,3.07,-7.51),
+    v(-4.06,5.22,-6.85),v(-1.63,5.66,-6.19),v(.68,4.55,-5.73),v(.88,3.84,-4.36)
   ]);
   private distance=this.path.getLength();
   private here=v();
@@ -272,8 +272,9 @@ export class Serein {
     this.point(s,t,skull.position);
     this.point(s-.54,t,this.prev);
     this.prev.sub(skull.position).negate().normalize();
-    this.prev.lerp(this.here.set(-.295+.038*sin(t),-.068+.024*cos(1.2*t),1),meet);
-    skull.lookAt(this.prev.add(skull.position));
+    this.prev.lerp(this.here.set(-.295+.038*sin(t),-.068+.024*cos(1.2*t),1),meet).normalize();
+    // Bank like the mantle. lookAt() flips over where the neck climbs straight up.
+    skull.quaternion.setFromUnitVectors(this.here.set(0,0,1),this.prev);
     skull.rotateZ(.137*sin(t*.91)+.102*meet);
     const blink=1-.962*sin(PI*smoothstep(u,.713,.739));
     for(const eye of this.mask.eyes)eye.scale.y=blink;

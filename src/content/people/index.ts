@@ -13,8 +13,9 @@ import { THISTLE } from "./mayor.ts";
 import { EMIL } from "./tinker.ts";
 import { ROOK } from "./captain.ts";
 import { ASHA } from "./orchard_keeper.ts";
+import { WIZARDS } from "./order.ts";
 
 /** Everyone you can befriend, in the order they arrive (STORY.md). */
-export const PEOPLE: Person[] = [PIP, ASHA, BRAM, DARIA, MARLO, MYRIAM, CRISPIN, HAZEL, INGRID, OTTO, LUCIANA, THISTLE, EMIL, ROOK];
+export const PEOPLE: Person[] = [PIP, ASHA, BRAM, DARIA, MARLO, MYRIAM, CRISPIN, HAZEL, INGRID, OTTO, LUCIANA, THISTLE, EMIL, ROOK, ...WIZARDS];
 
 export const personById = new Map(PEOPLE.map((p) => [p.id, p]));

@@ -2,15 +2,22 @@ import * as T from "three";
 import { Sculpture, type Joint } from "../combat/sculpt.ts";
 import { reserveArea, type World, type Spot } from "../game/world.ts";
 import { store } from "../state.ts";
+import { wildsOpen, orchardLit } from "../acts.ts";
+import { ashaHome, asleep, ASHA_HOME, DOORSIDE } from "./home.ts";
 import { Wick } from "./creatures.ts";
 import { arch, dice } from "./land.ts";
 import { restored } from "./journal.ts";
 import { pet } from "./greeting.ts";
 import { weatherState } from "../game/weather-state.ts";
+import { veer } from "../game/villagers.ts";
 
 const V=(x:number,y:number,z:number)=>new T.Vector3(x,y,z);
 export const ORCHARD_GATE=V(-4.9,0,8.14);
-export const ASHA_PLACE=V(-6.01,0,9.35);
+const ASHA_PLACE=V(-6.01,0,9.35);
+/** By the arch until she has a home, then at her door, and indoors at night. */
+export const ashaAt=()=>!orchardLit(store.data)?{pos:ASHA_PLACE,rot:.67,inside:false}:asleep()?{pos:ASHA_HOME,rot:0,inside:true}:{...DOORSIDE,inside:false};
+/** Her way in from beside the door, round the flower pots. */
+const PORCH=[V(.9,0,3.2),V(0,0,3)].map(p=>p.applyAxisAngle(V(0,1,0),DOORSIDE.rot).add(ASHA_HOME));
 const den=V(-3.59,0,8.97);
 reserveArea({x:-4.9,z:8.68,hw:2.43,hd:1.46});
 
@@ -72,21 +79,21 @@ function gate(){
   return {g,stages};
 }
 
-export function installShrine(world:World,enter:()=>void,chat:()=>void){
+export function installShrine(world:World,enter:()=>void,chat:()=>void,shut:()=>void){
   const {g,stages}=gate();
   world.addProp(g,0,.35);
   world.block(ORCHARD_GATE.x-.83,ORCHARD_GATE.z,.31);
   world.block(ORCHARD_GATE.x+.83,ORCHARD_GATE.z,.31);
   const archSpot:Spot={
     id:"orchard-gate",pos:ORCHARD_GATE,radius:.93,height:2.48,obj:g,
-    label:()=>"Enter the Lanternwild",use:enter,
+    label:()=>wildsOpen(store.data)?"Enter the Lanternwild":"Look through the old arch",
+    use:()=>wildsOpen(store.data)?enter():shut(),
   };
   world.addSpot(archSpot);
 
   const wick=new Wick();
   wick.root.position.copy(den);
   wick.root.rotation.y=.51;
-  world.addProp(wick.root,.27);
   const shade=new T.Mesh(new T.CircleGeometry(.35,13),new T.MeshBasicMaterial({
     color:0x33212b,opacity:.34,transparent:true,depthWrite:false,
   }));
@@ -95,22 +102,84 @@ export function installShrine(world:World,enter:()=>void,chat:()=>void){
   shade.position.y=.014;
   wick.root.add(shade);
   let petting=false;
-  world.addSpot({id:"orchard-fox",pos:den,radius:.37,obj:wick.root,height:1.06,
-    label:()=>"Pet Wick", use:()=>{
-      if(!petting) petting=pet(world,wick,den);
-    },
-  });
-  void world.stand("orchard_keeper","orchard_keeper",ASHA_PLACE,.67).then(actor=>{
-    if(actor) world.addSpot({id:"orchard-asha",pos:ASHA_PLACE,obj:actor,radius:.51,
-      label:()=>"Talk to Asha",use:chat});
-  });
+  // Asha and Wick only turn up once the town they were looking for exists.
+  let here=false,home=false;
+  const seen=(p:T.Vector3)=>world.sees(p);
+  /** Wick's own way in, a few steps ahead of her. */
+  const chase:T.Vector3[]=[];
+  function arrive(loading:boolean){
+    here=true;
+    const trail=loading||orchardLit(store.data)?[]:world.wayIn(ASHA_PLACE);
+    if(trail.length) {
+      chase.push(...trail.slice(1,-1),den);
+      wick.root.position.copy(trail[0]);
+    }
+    world.addProp(wick.root,.27);
+    world.addSpot({id:"orchard-fox",pos:den,radius:.37,obj:wick.root,height:1.06,
+      label:()=>chase.length?null:"Pet Wick", use:()=>{
+        if(!petting) petting=pet(world,wick,den);
+      },
+    });
+    let now=ashaAt();
+    void world.stand("orchard_keeper","orchard_keeper",now.pos,now.rot).then(actor=>{
+      if(!actor)return;
+      actor.visible=!now.inside;
+      let coming=trail.length>0;
+      world.addSpot({id:"orchard-asha",pos:actor.position,obj:actor,radius:.51,
+        label:()=>now.inside||coming?null:"Talk to Asha",use:chat});
+      const houseOpen=()=>seen(ASHA_HOME)&&world.seesInto(ASHA_HOME);
+      // Nobody should see her come or go. If they keep watching, she walks.
+      let watched=0;
+      const route=trail.slice(1);
+      if(coming)actor.position.copy(trail[0]);
+      world.onFrame(dt=>{
+        actor.userData.pace=0;
+        // Her first scene plays while she is on her way.
+        if((world.hold||world.paused)&&!coming||!dt)return;
+        const to=route[0];
+        if(to) {
+          const p=actor.position, d=p.distanceTo(to);
+          const step=1.3*dt*veer(actor,Math.atan2(to.x-p.x,to.z-p.z),dt);
+          if(d>step) {
+            actor.userData.pace=Math.max(.01,step/dt);
+            p.lerp(to,step/d);
+            return;
+          }
+          p.copy(to);
+          if(to===ASHA_HOME&&houseOpen())return;
+          route.shift();
+          if(route.length)return;
+          coming=false;
+          actor.visible=!now.inside;
+          actor.userData.rot=now.rot;
+          return;
+        }
+        const next=ashaAt();
+        if(next.pos.equals(now.pos))return;
+        const inView=(!now.inside&&seen(now.pos))||(!next.inside&&seen(next.pos));
+        if(inView && ((watched+=dt)<8 || ((now.inside||next.inside)&&houseOpen())))return;
+        watched=0;
+        const from=now.pos, yaw=actor.rotation.y;
+        world.relocate("orchard_keeper",next.pos,next.rot);
+        actor.visible=inView||!next.inside;
+        if(inView) {
+          route.push(...next.inside?PORCH:now.inside?[...PORCH].reverse():[],next.pos);
+          actor.position.copy(from);
+          actor.rotation.y=actor.userData.heading.x=yaw;
+        }
+        now=next;
+      });
+    });
+  }
 
-  function update(){
+  function update(loading=false){
     const n=restored();
     stages.forEach((s,i)=>s.visible=i<n);
+    if(!here && wildsOpen(store.data))arrive(loading);
+    if(!home && orchardLit(store.data)){home=true;ashaHome(world);}
   }
-  store.on(update);
-  update();
+  store.on(()=>update());
+  update(true);
   let through=false, last=0;
   const light = new T.MeshBasicMaterial({color:0xffd472});
   const lamps = new T.InstancedMesh(new T.SphereGeometry(1,6,4),light,2);
@@ -124,7 +193,7 @@ export function installShrine(world:World,enter:()=>void,chat:()=>void){
   world.onFrame((dt,t)=>{
     if(world.indoors) return;
     const night=Math.abs(.5-weatherState.timeOfDay)>.255;
-    lamps.visible=night && g.body.material.opacity>.94;
+    lamps.visible=here && night && g.body.material.opacity>.94;
     if(night&&!reduced.matches&&(flicker-=dt)<0) {
       flicker=.83+Math.random()*1.85;
       world.fx.sparkles(ORCHARD_GATE.clone().add(V(Math.random()-.5,1.21,0)),4,.24);
@@ -134,8 +203,17 @@ export function installShrine(world:World,enter:()=>void,chat:()=>void){
     const p=world.playerPos;
     const near=p.distanceToSquared(den)<15;
     const inside=Math.abs(p.x-ORCHARD_GATE.x)<.48 && Math.abs(p.z-ORCHARD_GATE.z)<.32;
-    if(inside && !through && !world.enRoute && !world.hold && !world.paused)enter();
+    if(here && inside && !through && !world.enRoute && !world.hold && !world.paused)enter();
     through=inside;
+    const lead=chase[0], fox=wick.root.position;
+    if(lead) {
+      const d=fox.distanceTo(lead), step=2.1*dt, turn=Math.atan2(lead.x-fox.x,lead.z-fox.z)-wick.root.rotation.y;
+      wick.root.rotation.y+=Math.atan2(sin(turn),cos(turn))*Math.min(1,dt*9);
+      if(d>step)fox.lerp(lead,step/d);
+      else fox.copy(chase.shift()!);
+      wick.update(t,1,0,0);
+      return;
+    }
     if(!near && t-last<.08)return;
     last=t;
     const target=near?Math.atan2(p.x-den.x,p.z-den.z):.42+sin(t*.79)*.65;

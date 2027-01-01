@@ -62,6 +62,13 @@ export interface CodeEditor {
 }
 
 export function createEditor(parent: HTMLElement, doc: string, onChange: (code: string) => void, onRun: () => void, wrap = false, readOnly = false): CodeEditor {
+  // el() builds in a template's own document. The browser keeps CodeMirror's observer if it starts
+  // there, even once disconnected, and with it the whole sheet. Move the sheet to the page first.
+  if (parent.ownerDocument !== document) {
+    let top: Element = parent;
+    while (top.parentElement) top = top.parentElement;
+    document.adoptNode(top);
+  }
   const setStep = StateEffect.define<number | null>();
   const steps = StateField.define<DecorationSet>({
     create: () => Decoration.none,

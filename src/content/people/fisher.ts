@@ -30,7 +30,6 @@ export const MARLO: Person = {
       "Mended my net last night and caught myself humming. Haven't done that since I was a boy.",
     ],
     [
-      "Gran's old float has a mark carved on it. Never knew what it meant. Lately... it looks a lot like your runes.",
       "When I'm too old for the boat, I'd like to sit on this dock and watch you teach the young ones. That'd be enough.",
       "You're good company. Quiet when it counts. That's the best thing I know how to say about anyone.",
       "Gran would've sat you down and told you every story she had. I'm trying to do it for her. Slowly. ...Very slowly.",
@@ -111,8 +110,9 @@ export const MARLO: Person = {
     "Brought out Gran's old tackle box. Haven't opened it in years. Thought you'd like to see inside.",
     "Made you a float. Carved it myself. It's a bit crooked. So am I. ...It floats, though.",
     "Told the bell about you this morning. Daft, I know. Gran used to talk to the water. Runs in the family.",
-    "Gran always said the right people find you the way fish find a lantern: slowly, then all at once. ...I waited a long time for this valley. For you. Worth every minute.",
+    "Took Gran's float to show Pip. Got a mark on it, like one of your runes. He read it out before it was all the way out of my pocket. 'Ama,' he said. ...Taught the bell to ring, Ama did. Went away one autumn. Promised she'd come back. ...Sixty years I thought Gran was telling me stories. She was giving me directions. ...So. We're back. Bit late.",
   ],
+  milestoneAfter: { 10: "forge" },
   sayings: [
     { say: "Lord Chuck. ...Chuck's what you do with the small ones.", after: "market" },
     // 0–1 hearts: the water first, words second
@@ -180,6 +180,8 @@ export const MARLO: Person = {
     { say: "Saved you the good crate. Out of the wind. ...Don't tell Myriam it's the good crate. Myriam'll charge you for it.", min: 5 },
     { say: "You've got a fisher's patience now. ...Didn't have it when you came. Nobody does. The water gives it you a drop at a time.", after: "dock", min: 5 },
     { say: "Gran used to say the water keeps what you lose. ...Sometimes it gives it back. Took sixty years with the bell.", after: "dock", min: 5 },
+    { say: "Gran's old float has a mark carved on it. Never knew what it meant. Lately... it looks a lot like your runes.", min: 8, max: 9 },
+    { say: "Gran always said the right people find you the way fish find a lantern: slowly, then all at once. ...I waited a long time for this valley. For you. Worth every minute.", min: 10 },
     { say: "Dot wrote that old Ama taught the bell to ring. ...Nice name. Sounds like someone who told long stories badly. Gran told them that way too.", after: "forge", min: 5 },
     { say: "Otto says the speakers took the Old Tongue away and never taught it. ...Gran taught me everything she knew. Took her forty years. I wasn't quick.", after: "library", min: 5 },
     { say: "Luciana asked if fish feel the Hush. ...Told her they swim deeper when it's near. She wrote it down. First time I've been a footnote.", after: "apothecary", min: 3 },
@@ -233,5 +235,6 @@ export const MARLO: Person = {
     { say: "Light's going gold. Stay a minute. ...Nothing to do. That's the point.", when: "evening", min: 8 },
     { say: "Lantern's still lit. ...Gran said it means someone's still here. Lately it means two.", when: "night", min: 8 },
     { say: "Rain. Good day for nothing. ...Let's do nothing together. Properly.", when: "rain", min: 8 },
+    { say: "Skim sat on the pier with me this morning. Two hours. ...I said 'mm'. Might have been too much.", after: "order", min: 2 },
   ],
 };

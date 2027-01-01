@@ -1,5 +1,8 @@
 import { BUILDINGS } from "../content/index.ts";
 import type { Building } from "../content/types.ts";
+import { towerOpen } from "../order/journal.ts";
+import { store } from "../state.ts";
+import { orchardLit, wildsOpen } from "../acts.ts";
 import { RUNE_POS, SITES, SPIRE, SPIRE_DOOR, doors } from "../game/layout.ts";
 import { ORDER_SIGN } from "../order/emblems.ts";
 import type { World } from "../game/world.ts";
@@ -7,6 +10,8 @@ import { remaining, type Point } from "../game/navigation.ts";
 import { clock } from "../life/clock.ts";
 import { FIRSTS } from "../life/firsts/runes.ts";
 import { runeSolved } from "../life/save.ts";
+import { PROJECTS } from "../life/projects/runes.ts";
+import { placeById } from "../life/projects/places.ts";
 import { drawMap, mapPoint, FOLDED_MAP } from "./cartography.ts";
 import { esc, el } from "./md.ts";
 import { icon } from "./icons.ts";
@@ -15,7 +20,8 @@ import { itemSprite } from "./sprites.ts";
 import { filedCount } from "./desk.ts";
 import { LETTERS } from "../content/mending.ts";
 import { FOX_SIGN } from "../wilds/emblems.ts";
-import { ORCHARD_GATE, ASHA_PLACE } from "../wilds/shrine.ts";
+import { ORCHARD_GATE, ashaAt } from "../wilds/shrine.ts";
+import { CHUCK_AT, chuckHere } from "../life/chuck.ts";
 import "./wayfinder.css";
 
 interface MapOptions {
@@ -46,17 +52,25 @@ const pos = (point: Point) => {
   return `left:${x / 7.2}%;top:${y / 6.1}%`;
 };
 
+/** A mallet over a plank, ticked once the thing is standing. */
+const projectSign = (done: boolean) => `<svg viewBox="0 0 32 32" class="map-jewel" aria-hidden="true">
+  <path d="M4 23h24v5H4Z" fill="#c98a4b" stroke="#6f3c23" stroke-width="1.6"/>
+  <path d="m9 21 9-10 3 3-9 9Z" fill="#8f522e" stroke="#5b2f1c"/><path d="m15 7 5-4 8 8-4 5Z" fill="${done ? "#7fc48f" : "#f2ab42"}" stroke="#5b2f1c" stroke-width="1.6"/>
+  ${done ? '<path d="m4 11 4 4 7-9" fill="none" stroke="#173d37" stroke-width="4"/><path d="m4 11 4 4 7-9" fill="none" stroke="#fff" stroke-width="2"/>' : ""}
+</svg>`;
+
 export function wayfinder(o: MapOptions) {
   const w = o.world;
   const me = w.indoors ? doors[w.indoors] : w.playerPos;
   const shown = (id: string) => w.stagesShown(id);
   const minutes = Math.floor(clock.timeOfDay * 1440) % 1440;
   const time = `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, "0")}`;
+  const wilds = wildsOpen(store.data);
   const places: Destination[] = [
-    { id:"order-door",name:"Order of the Venom",mark:"spire",point:SPIRE_DOOR,pin:SPIRE,
-      description:"A blue spire beyond the forge. Write a Python function to duel the seven teachers.",action:"Walk to the tower",go:()=>w.visit("order-door") },
-    { id:"orchard-gate",name:"The Lanternwild",mark:"fox",point:ORCHARD_GATE,
-      description:"Follow Wick through five regions. Write Python to bring the orchard lights home.",action:"Walk to the arch",go:()=>w.visit("orchard-gate") },
+    { id:"order-door",name:towerOpen() ? "Order of the Venom" : "The old tower",mark:"spire",point:SPIRE_DOOR,pin:SPIRE,
+      description:towerOpen() ? "A blue spire beyond the forge. Meet the seven wizards who moved back in, and write Python functions to duel them." : "Boarded up and half ivy. Whoever lived here left a very long time ago.",action:"Walk to the tower",go:()=>w.visit("order-door") },
+    { id:"orchard-gate",name:wilds ? "The Lanternwild" : "The stone arch",mark:wilds ? "fox" : "rock_large",point:ORCHARD_GATE,
+      description:wilds ? "Follow Wick through five regions. Write Python to bring the orchard lights home." : "Two posts and a keystone, with nothing on the other side but more grass.",action:"Walk to the arch",go:()=>w.visit("orchard-gate") },
     { id: "rune", name: "Rune stone", point: RUNE_POS, mark: "rune_stone", description: "Speak Python to the stone. Start your next lesson or revisit an old plan.", go: () => w.seek("rune") },
     { id: "grove", name: "West Grove", point: { x:-12, z:4.5 }, mark: "log_pile", description: "Oaks and pines with a view of the inn. Hold E at a trunk or tap it to chop.", action: "Find wood", go: () => w.seek("wood") },
     { id: "quarry", name: "East Quarry", point: { x:15, z:-7.5 }, mark: "rock_large", description: "The exposed grey rock east of the green is good building stone.", action: "Find stone", go: () => w.seek("stone") },
@@ -76,8 +90,9 @@ export function wayfinder(o: MapOptions) {
     description:w.withPip ? "Travelling with you, curled around your scarf." : "Keeper of the Old Tongue",
     action: w.withPip ? "Talk to Pip" : "Go say hello", go: () => w.visit("pip"),
   }];
-  people.push({id:"orchard-asha",name:"Asha",person:"orchard_keeper",point:ASHA_PLACE,
-    description:"Orchard keeper · Lanternwild arch",action:"Go say hello",go:()=>w.visit("orchard-asha")});
+  if (wilds) people.push({id:"orchard-asha",name:"Asha",person:"orchard_keeper",point:ashaAt().pos,
+    description:orchardLit(store.data) ? `Orchard keeper · ${ashaAt().inside ? "Asleep in the" : "Outside the"} Antler House` : "Orchard keeper · Lanternwild arch",action:"Go say hello",go:()=>w.visit(ashaAt().inside ? "asha-home" : "orchard-asha")});
+  if (chuckHere()) people.push({id:"chuck",name:"Chuck",person:"lord_vane",point:CHUCK_AT,description:"By Market Square",action:"Go say hello",go:()=>w.visit("chuck")});
   for (const b of BUILDINGS) {
     const n = shown(b.id);
     if (!n && b !== o.current) continue;
@@ -95,6 +110,15 @@ export function wayfinder(o: MapOptions) {
         action: room ? "Walk to the door" : "Go say hello", go: () => w.visit(b.id),
       });
     }
+  }
+  for (const p of PROJECTS) {
+    const done = runeSolved(p.id), opener = BUILDINGS.find(b => b.id === p.requires)!;
+    if (!done && shown(p.requires) < opener.challenges.length) continue;
+    places.push({
+      id:p.id, name:done ? p.part : p.before, point:placeById.get(p.id)!, mark:"project",found:done,
+      description:done ? p.reward : `${p.who} would like a hand here. ${p.repair ? "Mend it" : "Build it"} with ${p.topic}.`,
+      action:done ? "Walk there" : "Go and look", go:() => w.visit(p.id),
+    });
   }
   const root = el(`<div class="sheet modal wayfinder" role="dialog" aria-label="Valley map">
     <div class="modal-head">
@@ -186,7 +210,7 @@ export function wayfinder(o: MapOptions) {
         <path d="M16 5 24 15 16 26 8 15Z" fill="${d.keepsake}" stroke="#8f522e"/>
         <path d="M16 5 16 15 8 15Z" fill="#fff" opacity=".68"/>
         ${d.found ? '<path d="m8 16 6 6L26 9" fill="none" stroke="#173d37" stroke-width="4"/><path d="m8 16 6 6L26 9" fill="none" stroke="#fff" stroke-width="2"/>' : ""}
-      </svg>` : d.person ? '<img alt="">' : d.mark==="fox" ? FOX_SIGN : d.mark==="spire" ? ORDER_SIGN : d.mark ? itemSprite(d.mark) : `<b>${BUILDINGS.findIndex(b => b.id === d.id) + 1}</b>`;
+      </svg>` : d.person ? '<img alt="">' : d.mark==="fox" ? FOX_SIGN : d.mark==="spire" ? ORDER_SIGN : d.mark==="project" ? projectSign(!!d.found) : d.mark ? itemSprite(d.mark) : `<b>${BUILDINGS.findIndex(b => b.id === d.id) + 1}</b>`;
       const pin = el<HTMLButtonElement>(`<button class="map-pin${persons ? " face" : ""}${d.mark ? " spot" : ""}" title="${esc(d.name)}" aria-label="${esc(d.name)}" style="left:${x/7.2}%;top:${y/6.1}%">${mark}</button>`);
       const name = el<HTMLButtonElement>(`<button class="map-name"><span>${mark}</span>${esc(d.name)}</button>`);
       paper.append(pin);

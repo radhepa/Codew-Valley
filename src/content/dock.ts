@@ -86,7 +86,7 @@ export const DOCK: Building = {
     "Marlo: Bell rang four times this morning. You must've been busy. ...The heron's stopped flinching. He's used to you now.",
     "Marlo: Gran's cord said *ring it*. So I ring it, every morning, once. Just to let the valley know we're still here.",
     "Marlo: Two lanterns on the pier head, two more in the water underneath. Four lanterns for the price of two. Gran would've liked that sum.",
-    "Marlo: Pip sits by the bell some evenings, very still, like listening for something far off. I don't ask. Folk are allowed their quiet.",
+    "Marlo: Some evenings Pip turns round on that stone to face the bell. Very still, like listening for something far off. I don't ask. Folk are allowed their quiet.",
   ],
   chronicle: {
     title: "The Bell",

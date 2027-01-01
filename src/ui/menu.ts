@@ -2,6 +2,7 @@ import type { World } from "../game/world.ts";
 import type { PythonRunner } from "../python/runner.ts";
 import { store, GAME_TITLE, SHOWCASE } from "../state.ts";
 import { savePanel } from "./saves.ts";
+import { towerOpen } from "../order/journal.ts";
 import { sfx } from "../game/audio.ts";
 import { el, esc } from "./md.ts";
 import { icon } from "./icons.ts";
@@ -19,7 +20,7 @@ function controls() {
     ["N", "Pip’s Logbook · adventures and skills"],
     ["Q", "Find or talk to Pip"],
     ["H", "Pip’s Firsts · after the Observatory"],
-    ["O", "Order of the Venom"],
+    ...(towerOpen() ? [["O", "Order of the Venom"]] : []),
     ["P", "Field Desk · code and repairs"],
     // the tools hanging on the rail: only the ones unlocked so far
     ...Array.from(document.querySelectorAll<HTMLElement>(".hud-buttons .icon-btn:not([hidden])"), (b) => [b.dataset.key!, b.dataset.name!]).filter(([k]) => k !== "M" && k !== "Esc"),
@@ -146,10 +147,8 @@ export function showTitle(ui: HTMLElement, world: World, runner: PythonRunner, c
     status.title = s.detail ?? "";
     status.classList.toggle("ready", s.state === "ready");
   });
-  const player = world.playerObject;
   const camera = world.camera;
   const { fov, near } = camera;
-  const pose = player.rotation.y;
   const start = world.playerPos;
   const cast = world.titleCast();
   // A path lantern hangs right in front of this shot; clip it so it can't cover the crest.
@@ -163,7 +162,6 @@ export function showTitle(ui: HTMLElement, world: World, runner: PythonRunner, c
     const offset = narrow ? 0 : Math.min(camera.aspect, 2.24) * .99;
     camera.position.set(start.x - .93, 1.31, start.z + distance);
     camera.lookAt(start.x - offset, narrow ? .58 : 1.02, start.z);
-    player.rotation.y = -.46;
     const lens = narrow ? 42 : 40;
     if (camera.fov !== lens) {
       camera.fov = lens;
@@ -176,7 +174,6 @@ export function showTitle(ui: HTMLElement, world: World, runner: PythonRunner, c
     release();
     cast.release();
     unsubscribe();
-    player.rotation.y = pose;
     camera.fov = fov;
     camera.near = near;
     camera.updateProjectionMatrix();

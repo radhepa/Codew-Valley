@@ -33,7 +33,6 @@ export const BRAM: Person = {
       "You're family here, friend. Not 'like family'. Family. There's a mug on the shelf with your name on it. Well, a snake on it. Pip painted it.",
       "If I ever find the old crew, the first thing I'll do is cook for them. The second thing is tell them about you.",
       "You built me a home with your own words. I'm not a crying man, but I've cut a lot of onions lately and I'm not cutting any right now.",
-      "When my sister... never mind. Another time. Maybe soon. You make a fellow want to be braver.",
     ],
   ],
   rain: [
@@ -92,7 +91,7 @@ export const BRAM: Person = {
       choices: [
         { label: "Yes, even if it's hard", reply: "Even if it's hard. Aye. That's what I'd tell anyone else, isn't it? Funny how it sounds different when it's you.", points: 50 },
         { label: "Only if they were wrong too", reply: "Maybe. We were both stubborn as old bread. Still. Somebody has to break first.", points: 20 },
-        { label: "Is this about your sister?", reply: "...You're sharper than you look, friend. Yes. Her name's Hazel. Let's leave it there for now.", points: 35 },
+        { label: "Is this about your sister?", reply: "...You're sharper than you look, friend. Yes. Hazel. It's always Hazel. Let's leave it there for now.", points: 35 },
       ],
     },
     {
@@ -108,11 +107,12 @@ export const BRAM: Person = {
   ],
   milestones: [
     "Here, I've started setting a bowl aside for you every evening. Don't argue. It's done.",
-    "I told you about the Saltgrass Flats, didn't I? Well, now you're one of the few who knows the whole true version.",
-    "You know, I've got a letter I never sent. Ten years old. Maybe one day I'll show you.",
-    "I carved your name into the beam above the fire. Everyone who sits there will know who built this place.",
-    "Whatever road brought you here, I'm grateful to it. You're the best thing that's happened to this old cook.",
+    "See those hooks? Six. One for each of the crew, in case they ever walk in with wet coats. I put them up before I put up the shelves. You've been using Tamsin's. ...No, leave it there. She'd say it was about time somebody did.",
+    "Here's a letter I never sent. Ten years old. It's to my sister. It says, 'You were right,' and then it's two pages about the weather. She'd said I always run. ...I got as far as the stamp.",
+    "That winter I got lost. I've never told it right. Ninth day, I saw their smoke. Half a day off, plain as that lamp. I'd had enough of walking, friend. So I put my pot on and thought, let them come to me. They'd gone back two days for Gorran. ...Next morning there wasn't any smoke. Snow was coming. They'd stayed as long as they could.",
+    "I've written to the crew. One copy for every driver over the pass. 'I saw your smoke. I should have walked.' My sister's had hers as well. She says I can't spell 'weather'. Then I put up a seventh hook. If Tamsin does come in, she'll be wanting hers, and you'll want your own. ...Go and look. Your coat's on it.",
   ],
+  milestoneAfter: { 10: "bakery" },
   sayings: [
     { say: "'Lord Chuck.' I've tried saying it with a straight face, friend. Nine times. By the end the stew was laughing.", after: "market", max: 6 },
     // 0–1 hearts: a big welcome to a stranger
@@ -191,9 +191,9 @@ export const BRAM: Person = {
         "Every night I kept a pot on the fire, so the crew could find my smoke if they came looking.",
         "Nobody came. But I'll tell you, friend: I've never let a fire go out since.",
       ],
-      min: 5,
+      min: 5, max: 7,
     },
-    { say: "Daria asked me once why I never went looking for the crew. Truth is, I never knew which road. A man can only stand at so many crossroads before he starts cooking at one.", min: 5 },
+    { say: "Daria asked me once why I never went looking for the crew. Truth is, I never knew which road. A man can only stand at so many crossroads before he starts cooking at one.", min: 5, max: 7 },
     { say: "You've a way of listening that makes a fellow get to the end of his stories. Most folk only ever hear the middle. The middle's the boring bit.", min: 5, max: 8 },
     { say: "Folk think I'm loud because I like noise. I'm loud because a quiet kitchen reminds me of that winter. You're the first I've told.", min: 5 },
     { say: "Watched you show Daria a bit of your Python by the well. You told it like a recipe: this, then this, then that. That's how I'd want to learn it.", after: "mill", min: 5 },
@@ -219,7 +219,6 @@ export const BRAM: Person = {
     { say: "You're early. Good. Grab a knife; these onions won't chop themselves. ...Well. They might, with a rune. Don't you dare.", when: "morning", min: 5 },
 
     // 8–10 hearts: crew, family, and the founder at his table
-    { say: "When I got lost I thought the road had made a mistake. Now I reckon it was slow-cooking me. Twenty years on a low heat, and then this valley. And you.", min: 8 },
     { say: "There's a stool by the hearth nobody sits on but you. I never said a word. Folk just leave it empty when you're out. That's how you know you belong somewhere.", min: 8 },
     { say: "Whatever road the old crew's on, I hope there's a kitchen at the end of it, and someone in it who feeds them right.", min: 8 },
     { say: "You write your Python like I cook now. A bit, a taste, a bit more. I've watched you. Proudest I've been of a thing I didn't make myself.", min: 8 },
@@ -246,5 +245,8 @@ export const BRAM: Person = {
     { say: "Pip naps on my bar now. Three hundred years on a cold stone, and the first thing that serpent does with freedom is find the warmest spot in the valley. Can't fault it.", after: "observatory" },
     { say: "Pip was waiting for us the whole time. Three hundred years minding a stone for somebody to come and learn. And I used to grumble about waiting for a pot to boil.", after: "observatory", min: 5 },
     { say: "Pip teaches the little ones indentation at my corner table now. Very strict. I'm learning too, from behind the bar. Don't tell Pip I'm behind.", after: "observatory", min: 5 },
+    { say: "My sister says I tell a story like a man walking round a puddle. She's right. You make a fellow want to walk through it.", after: "bakery", min: 8 },
+    { say: "That Fig came in to tell me something. Got two words out. I know what it was. I gave her a bowl so she wouldn't have to stand up to say it.", after: "order", min: 2 },
+    { say: "Noon sits by the door like they're waiting to be asked to leave. So I've moved the good chair. Let's see them sit by the door now.", after: "order", min: 3 },
   ],
 };

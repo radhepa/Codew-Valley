@@ -131,7 +131,7 @@ function board(width: number, height: number) {
   const canvas = document.createElement("canvas");
   canvas.width = width;
   canvas.height = height;
-  return canvas.getContext("2d", { willReadFrequently: height < 128 })!;
+  return canvas.getContext("2d", { willReadFrequently: height <= 128 })!;
 }
 
 /** Part of the atlas as pixels. */

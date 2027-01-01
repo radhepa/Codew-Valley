@@ -30,7 +30,7 @@ export const ASHA: Person = {
     ],
     [
       "I planted a row for you today. Put your name on a stake at one end and mine at the other. We’ll have to meet in the middle to pick the fruit.",
-      "When I first came here I counted the days until I could leave. I tried remembering the number. Can’t do it.",
+      "I took Bram the windfalls, the bruised ones nobody wants. He sent back a crumble and a whole page of questions about Gran. I answered every one. It took till the lamps went out.",
       "The best part of a good harvest? The walk through town with a full apron. You get to knock on everybody’s door.",
       "If you hear a whistle from the top of the hill, it’s me. If it sounds any good, it’s probably a bird.",
     ],
@@ -84,7 +84,7 @@ export const ASHA: Person = {
   ],
   milestones: [
     "I made you a whistle out of a pear twig. It’s a bit flat. Wick likes it anyway.",
-    "My first year here I labelled every tree. The labels are gone now, but you’ve learnt their names. I’m glad somebody else knows.",
+    "Gran could walk the rows with her eyes shut and name every tree. I tried it last night. I said, ‘Evening, Bess,’ to the gatepost. She’d have told that one for a week. I turned round to tell her.",
     "Gran used to say you can’t eat the fruit of half the trees you plant. I thought that was sad. Now I think I’d like to be somebody’s Gran.",
     "I found a pip in the pocket of my old coat. Must be ten years old. I put it in a pot on your windowsill. We’ll see.",
     "Remember that pip? Two leaves this morning. I saved you the job of planting it out. Any spot you like. We’ll be here to watch it grow.",

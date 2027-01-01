@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { existsSync } from "node:fs";
 import { Group, Scene, Vector3 } from "three";
-import { cast, ids, readRoom, timeAt, village, villageSolids } from "./village-sim.mjs";
+import { cast, ids, readRoom, timeAt, timeOf, village, villageSolids } from "./village-sim.mjs";
 import { installRodLesson } from "../src/life/fishing/lesson.ts";
 import { characterModel, realModels } from "../src/game/models.ts";
 import { Animator } from "../src/game/anim.ts";
@@ -10,8 +10,12 @@ import { COUNCIL, masterModel } from "../src/order/council.ts";
 import { steer } from "../src/game/rig.ts";
 import { DAY_S, weatherState } from "../src/game/weather-state.ts";
 import { BUILDINGS } from "../src/content/index.ts";
+import { PLACES, placeById } from "../src/life/projects/places.ts";
+import { PROJECTS } from "../src/life/projects/runes.ts";
+import { LINES } from "../src/life/projects/lines.ts";
+import { store } from "../src/state.ts";
 import { schedule, guestSpots, capacity } from "../src/life/schedule.ts";
-import { playerGrid, villageGrid, SITES, doors, landmarks, scenery } from "../src/game/layout.ts";
+import { playerGrid, villageGrid, SITES, doors, landmarks, pathDist, scenery } from "../src/game/layout.ts";
 import { distance, Pursuit, WalkGrid } from "../src/game/navigation.ts";
 import { Villagers } from "../src/game/villagers.ts";
 import { Room, placeholder } from "../src/game/interiors.ts";
@@ -99,6 +103,115 @@ test("midday completion and arrival, deterministic even if models finish loading
   assert.deepEqual(plans(1),plans(1).map((_,h) => schedule(h/24,1,false,all,new Set([...all].reverse()))));
 });
 
+const projects = PLACES.map(p => p.id);
+test("the town projects match their runes, stay off the paths and leave the Antler House its ground", () => {
+  assert.deepEqual(new Set(projects), new Set(PROJECTS.map(p => p.id)));
+  assert(projects.length >= 8 && new Set(PROJECTS.map(p => p.requires)).size === projects.length);
+  const solids = villageSolids();
+  for (const p of PLACES) {
+    assert.deepEqual(new Set(p.fans), new Set(Object.keys(LINES[p.id])), p.id);
+    for (const fan of p.fans) assert(cast.includes(fan), p.id);
+    for (const s of p.solids) {
+      assert(pathDist(s.x, s.z) > s.r + .6, p.id + " stands on a path");
+      assert(distance(s, { x: -9.2, z: 12.9 }) >= 4.5, p.id);
+      for (const o of solids) assert(distance(s, o) > s.r + o.r + .3, JSON.stringify({ id: p.id, s, o }));
+      for (const d of Object.values(doors)) assert(distance(s, d) > 2, p.id);
+      for (const l of Object.values(landmarks).flat()) assert(distance(s, l) > s.r + .7, p.id);
+    }
+  }
+});
+
+test("projects join the day only once built, and nobody shares a seat", () => {
+  const all = new Set(ids), people = new Set(cast), visits = new Map();
+  const some = new Set(projects.filter((_, i) => i % 3 === 0));
+  for (const rain of [false, true]) for (let day = 1; day <= 14; day++) for (let minute = 0; minute < 1440; minute += 10) {
+    const at = [minute / 1440, day, rain, all, people];
+    assert.deepEqual(schedule(...at, new Set()), schedule(...at));
+    for (const built of [some, new Set(projects)]) {
+      const plan = schedule(...at, built), used = new Set();
+      assert.deepEqual(new Set(plan.keys()), people);
+      for (const [id, { place, spot, inside }] of plan) {
+        const key = place + "/" + spot;
+        assert(!used.has(key), key);
+        used.add(key);
+        if (!placeById.has(place)) continue;
+        const p = placeById.get(place);
+        assert(built.has(place) && !rain && !inside && p.fans.includes(id) && p.uses[spot], key);
+        if (p.evening) assert(minute >= 1020, key);
+        if (built.size === projects.length) visits.set(key, (visits.get(key) ?? 0) + 1);
+      }
+    }
+  }
+  for (const p of PLACES) for (const i of p.uses.keys()) assert(visits.get(p.id + "/" + i) >= 3, p.id + "/" + i + " is hardly used");
+  // Two people do meet over the board, and side by side on the bench.
+  for (const id of ["project-draughts", "project-bench"]) {
+    let together = 0;
+    for (let day = 1; day <= 14; day++) for (let minute = 0; minute < 1440; minute += 10) {
+      const stops = [...schedule(minute / 1440, day, false, all, people, new Set(projects)).values()];
+      if (stops.filter(s => s.place === id).length === 2) together++;
+    }
+    assert(together, id);
+  }
+});
+
+test("villagers walk to every project, settle in place, leave when the day moves on and get home", t => {
+  const old = store.data.life.runes;
+  t.after(() => { store.data.life.runes = old; });
+  store.data.life.runes = { solved: projects };
+  const solids = [...villageSolids(), ...PLACES.flatMap(p => p.solids)], used = new Set();
+  let settled = 0;
+  for (const day of [1, 2, 3, 4, 5, 6]) {
+    store.data.life.clock = { day };
+    weatherState.timeOfDay = 7 / 24;
+    const sim = new Villagers(new Scene(), solids);
+    sim.sync(new Set(ids), new Set(cast));
+    for (const id of cast) {
+      const obj = new Group();
+      obj.userData.heading = {};
+      sim.add(id, obj);
+    }
+    for (let i = 0; ; i++) {
+      const hour = 24 * (weatherState.timeOfDay = timeAt(i / 10 + timeOf(7)));
+      if (hour >= 23.25 || hour < 6.9) break;
+      sim.update(.1, { x: 0, z: 9 }, null);
+      const seats = [];
+      for (const id of cast) {
+        const place = sim.at(id);
+        if (!place) continue;
+        const w = sim.walkers.get(id), at = place + "/" + w.goal.spot;
+        assert(!seats.includes(at), at);
+        seats.push(at);
+        used.add(at);
+        assert.equal(sim.clip(id), w.use.clip);
+        if (w.settled === 1) {
+          settled++;
+          assert(distance(w.obj.position, w.use.seat) < 1e-6 && w.obj.userData.rot === w.use.rot && !w.speed, at);
+        }
+      }
+    }
+    for (const w of sim.walkers.values()) assert.equal(w.room, w.id, day + " " + w.id + " never got home");
+  }
+  assert(settled > 1000);
+  for (const p of PLACES) assert([...used].some(u => u.startsWith(p.id + "/")), p.id + " had no visitors in six days");
+});
+
+test("somebody waits beside a seat the player has taken, then sits down", t => {
+  const old = store.data.life.runes;
+  t.after(() => { store.data.life.runes = old; });
+  store.data.life.runes = { solved: projects };
+  const { sim, models } = village(1, 12, ids.length, ["tavern"]), [w] = sim.walkers.values();
+  const use = placeById.get("project-swing").uses[0];
+  w.goal = { place: "project-swing", spot: "0", inside: false };
+  w.room = null;
+  w.route = [];
+  w.use = use;
+  for (let i = 0; i < 30; i++) sim.update(.05, use.seat, null);
+  assert(distance(models[0].position, use.at) < 1e-6 && !sim.clip("tavern"));
+  for (let i = 0; i < 30; i++) sim.update(.05, { x: 0, z: 9 }, null);
+  assert(distance(models[0].position, use.seat) < 1e-6);
+  assert.equal(sim.clip("tavern"), use.clip);
+});
+
 function checkRoutes(grid, positions, solids) {
   const points = positions.map(p => {
     const result = grid.near(p);
@@ -136,6 +249,12 @@ test("all doorsteps, worksites and landmarks connect with every plot solid", () 
   const solids = villageSolids();
   checkRoutes(villageGrid(solids), [...Object.values(doors), ...ids.map(id => SITES[id].villager),
     ...Object.values(landmarks).flat()], [...solids,...scenery]);
+});
+
+test("finished projects leave every path open and can all be reached", () => {
+  const solids = [...villageSolids(), ...PLACES.flatMap(p => p.solids)];
+  checkRoutes(villageGrid(solids), [...Object.values(doors), ...ids.map(id => SITES[id].villager),
+    ...Object.values(landmarks).flat(), ...PLACES.flatMap(p => p.uses.map(u => u.at))], [...solids, ...scenery]);
 });
 
 test("a blocked trip waits safely, a detour leaves the grid reusable", () => {

@@ -151,9 +151,8 @@ export class KitchenFx {
         m.opacity = m.userData.base * fadeIn * Math.min(1, b.life / (b.max * 0.5));
       }
       if (b.life <= 0) {
+        // Its paint is not disposed: with the last one three.js would drop the shader, and compile it again for the next.
         this.scene.remove(b.obj);
-        const mt = (b.obj as THREE.Mesh).material as THREE.Material;
-        if (mt !== this.bubbleMat && b.kind !== "piece") mt.dispose();
         this.bits.splice(i, 1);
       }
     }

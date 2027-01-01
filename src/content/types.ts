@@ -127,6 +127,11 @@ export interface Person {
   questions: Question[];
   /** Said once on reaching 2, 4, 6, 8 and 10 hearts. */
   milestones: [string, string, string, string, string];
+  /**
+   * Moments that wait for the story, by their heart. The value is a building id,
+   * "order" (the wizards are back), "drop" (this teacher's own drop) or "dawn" (the end of Act V).
+   */
+  milestoneAfter?: Partial<Record<2 | 4 | 6 | 8 | 10, string>>;
   /** The big pool of everyday lines, each with the moments it fits (see Saying). */
   sayings?: Saying[];
 }
@@ -143,7 +148,7 @@ export interface Saying {
   max?: number;
   /** Only in this weather or time of day (morning, day, evening, night). */
   when?: "rain" | "clear" | "morning" | "day" | "evening" | "night";
-  /** Only once this building (id) is finished, or only while it isn't yet. */
+  /** Only once this building (id) is finished, or only while it isn't yet. "order": the wizards are back. "dawn": Act V is over. */
   after?: string;
   before?: string;
 }
@@ -172,6 +177,10 @@ export interface Chronicle {
   title: string;
   /** Paragraphs in Dot Quine's own voice. Supports **bold** and *italics*. */
   text: string[];
+  /** Who signs it, when it isn't Dot. */
+  sign?: string;
+  /** Print the player's own program for this challenge under the text, and sign with the name on their tavern door. */
+  program?: string;
 }
 
 // methods that set the capitals a program prints; lower and casefold usually just

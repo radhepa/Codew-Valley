@@ -98,7 +98,7 @@ const chopBody = keyed([
 const chopArms = keyed([
   [0, { hand_r: [-30, 670, 370, 0.2], arm_l: [-0.7, -0.4, 0.1], head: [0.1, -0.2, 0.02] }],
   // the axe comes up over the right shoulder, eyes stay on the trunk
-  [0.145, { hand_r: [-290, 1040, 235, 0.5], arm_l: [-1.2, -0.7, 0.1], head: [0.04, 0.5, -0.05] }],
+  [0.145, { hand_r: [-265, 1025, 250, 0.5], arm_l: [-1.2, -0.7, 0.1], head: [0.04, 0.5, -0.05] }],
   // down and across, accelerating into the trunk
   [0.215, { hand_r: [-110, 830, 420, 0.3], arm_l: [-1.1, -0.5, 0.1], head: [0.12, 0, 0.03] }, strike],
   // a beat on the hit, bouncing back a little
@@ -122,8 +122,8 @@ const mineBody = keyed([
 const mineArms = keyed([
   [0, { hand_r: [-90, 690, 360, 0.2], arm_l: [-0.9, -0.7, 0], head: [0.12, 0.16] }],
   // both hands lift the pick high and it hangs there for a moment
-  [0.19, { hand_r: [-245, 1225, 215, 0.5], arm_l: [-2.5, -0.5, 0.2], head: [-0.2, 0.3] }],
-  [0.215, { hand_r: [-245, 1230, 205, 0.5], arm_l: [-2.5, -0.5, 0.2], head: [-0.2, 0.31] }],
+  [0.19, { hand_r: [-235, 1190, 225, 0.5], arm_l: [-2.5, -0.5, 0.2], head: [-0.2, 0.3] }],
+  [0.215, { hand_r: [-235, 1195, 215, 0.5], arm_l: [-2.5, -0.5, 0.2], head: [-0.2, 0.31] }],
   // down into the rock
   [0.285, { hand_r: [-90, 730, 400, 0.2], arm_l: [-0.95, -0.8, 0], head: [0.2, 0.3] }, strike],
   // the rock is hard: the pick bounces back up

@@ -108,7 +108,8 @@ export const CLOCKTOWER: Building = {
   blurb: "The valley's clock, stopped for three hundred years.",
   villager: { name: "Emil", model: "tinker", arrives: "start" },
   opening: [
-    "Hello hello, founder. Don't mind Pip. Pip is a little... see-through this morning. It's the light. Don't look at Pip's tail. The tail is fine.",
+    "Morning, founder. The Hush came as far as the mill path and stopped. Everybody sat up and talked at it. Marlo told the one about the eel four times. It's the most he's ever said.",
+    "Don't mind Pip. Pip is a little... see-through. It's the light. Don't look at the tail. The tail is fine.",
     "Emil: Hello! Hold this. No, the other end. Ah! Perfect. You're a natural. Don't let go.",
     "Emil: Emil. Tinkerer. I heard there was a new town with a charter and no clock. A town without a clock is just a lot of people being late together.",
     "Emil: And then, up on the knoll, in the long grass: dial stones. Old ones. And two iron hands, rusted solid. Stopped at a quarter past four.",
@@ -145,10 +146,10 @@ export const CLOCKTOWER: Building = {
   chronicle: {
     title: "The Binding",
     text: [
-      "The last of the speakers left in the spring. By the autumn the stones answered no one but me, and only in a whisper. On the twenty-first of September, at a quarter past four in the afternoon, the great stone on the green went dark, and every clock in Offby stopped with it, as if the valley had decided to hold its breath until somebody came back.",
-      "I am old now, and I cannot hold my breath that long. But a language does not die while one voice still keeps it. So I have asked the bravest small heart I know to keep it for me. With the last true rune I had, I bound my familiar to the last stone: to keep it warm, to keep the Old Tongue in it, and to wait for a new speaker, however long that takes.",
-      "It argued, of course. It has never once in its life let me have the last word. I am told it will forget a great deal over so many years, and grow faint when no one speaks. Let it forget whatever it must. I do not think it will forget how to talk.",
-      "Forgive me, little one. When they come, and they will come, teach them everything. Then let them set you free.",
+      "The last of the speakers left in the spring. By the autumn the stones answered no one but me, and only in a whisper. On the twenty-first of September I walked up to the old tower, where the seven keepers of the sky clock live, and knocked until my hand was sore. Nobody came down. At a quarter past four that afternoon the great stone on the green went dark, and every clock in Offby stopped with it, as if the valley had decided to hold its breath until somebody came back.",
+      "By the clocks it is still that afternoon. By my knees it has been thirty years. I am old, and I cannot hold my breath as long as a valley can. But a language does not die while one voice still keeps it. So I have asked the bravest small heart I know to keep it for me. With the last true rune I had, I bound my familiar to the last stone: to keep it warm, to keep the Old Tongue in it, and to wait for a new speaker, however long that takes.",
+      "He argued, of course. He has never once in his life let me have the last word. I am told he will forget a great deal over so many years, and grow faint when no one speaks. Let him forget whatever he must. I do not think he will forget how to talk.",
+      "Forgive me, little one. When they come, and they will come, teach them everything.",
     ],
   },
   challenges: [
@@ -1429,7 +1430,7 @@ print("Chimes:", ["06:00", "07:30", "09:00", "10:30", "12:00", "13:30", "15:00",
       cost: { wood: 8, stone: 3 },
       intro: [
         "Emil: Roof on, walls up, and an iron stove with a glowing door. I light it when it's cold out. I don't when it isn't. One decision, one line. Ah! I love a one-line decision.",
-        "Ooh, a stove. Pip might just sit by it for a minute. Pip has been cold for... a while. A long while.",
+        "Ooh, a stove. What's it like, sitting by one? No, no, Pip's all right out here. Pip has been cold for... a while. A long while.",
         "Emil: The dial has a little sun and a little moon on a wheel. Every hour of the day shows one or the other. I want a list for all twenty-four, so I can cut the wheel.",
         "Python has a **one-line if** for choosing a value: `a if test else b`. It's a value itself, so it fits on the right of `=`, or at the front of a comprehension, where it chooses for every item.",
       ],
@@ -1544,7 +1545,7 @@ print("The stove is", stove)
 sky = ["sun" if sunrise <= h < sunset else "moon" for h in range(24)]
 print(sky)
 print("Sun hours: 12")`],
-      done: "Emil: Stove lit, kettle on, and twelve suns and twelve moons on the little wheel. Pip's curled up by the stove door. Pip looks a bit less see-through. Warmth helps everything. Especially springs.",
+      done: "Emil: Stove lit, kettle on, and twelve suns and twelve moons on the little wheel. And I've run a pipe from the stove, under the grass, all the way to Pip's stone. Don't say what it's for. Pip looks a bit less see-through. Warmth helps everything. Especially springs.",
     },
     {
       id: "c13-the-gear-train",

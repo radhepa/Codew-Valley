@@ -684,7 +684,7 @@ export const GUILDHALL: Building = {
   blurb: "Banners, a training yard and a lookout over the north hill.",
   villager: { name: "Rook", model: "captain", arrives: "start" },
   opening: [
-    "Tick... tock. The clock tower chimes roll down the valley, and for the first time in three hundred years, evening comes on time.",
+    "You read the page. I saw you close the book. ...You don't have to say anything. I'm going to talk about the weather now. Tick, tock. Lovely evening. Right on time.",
     "Someone comes up the road with the evening: boots worn soft, a pack on one shoulder, a scar from eyebrow to ear, and a map case held like a precious loaf.",
     "Rook: Captain Rook. Not retired. Resting between adventures. Heard there's a village here that talks to stones. Heard there's a storm on the hill that doesn't move.",
     "Rook: Three days it's sat up there. Doesn't drift. Doesn't rain. Just sits. Grey as old porridge, and twice as friendly.",
@@ -718,7 +718,7 @@ export const GUILDHALL: Building = {
   chronicle: {
     title: "The Last Speaker",
     text: [
-      "They left the way snow leaves: not all at once, but a little more gone every morning. One spring there were fourteen of us who could speak to the stones. By the autumn there were three.",
+      "They left the way snow leaves: not all at once, but a little more gone every morning. One spring there were twelve of us who could speak to the stones. By the autumn there were three.",
       "Edric Chuck went last of all. He kept our ledgers in the finest hand I have ever seen, and he could make a stone sing a column of numbers. I asked him to stay and teach the children. He said the city would listen to him as the valley never could, and that he would come back when he had made something of himself. I do not think he was wicked. I think he was young, and afraid of being ordinary, and the city paid well.",
       "The ones who stayed could not speak to the stones, but they stayed anyway: the miller's family, a fisher and her children, a cook who fed whoever was left. They listened to me kindly. But I had waited too long to teach them, and now the stones answered more slowly every day.",
       "So I am the last speaker in Offby, and I am writing that down plainly, because it is true and I am tired of softer words. My small companion sits on the stone beside me as I write, and will not leave it. If you are reading this, someone has learned to speak again, and I was wrong to call myself the last. I have never been so glad to be wrong.",

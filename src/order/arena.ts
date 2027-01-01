@@ -31,8 +31,8 @@ function motes(){
   return p;
 }
 
-/** A visit owns one renderer. Actors share the valley's immutable geometry
- * and diffuse atlas, but wear private materials, eyelids, poses and uniforms. */
+/** A visit owns one renderer. Actors copy the valley's geometry and diffuse
+ * atlas (one shared image), so closing the visit can free all it used. */
 export class Arena {
   private scene=new T.Scene();
   private mist=new T.FogExp2(0xe3a38b,.036);
@@ -61,12 +61,13 @@ export class Arena {
   private master=-1;
   private masters=new Map<number,Promise<Actor>>();
   private hero?:Promise<Actor>;
-  private library=new Set<T.BufferGeometry|T.Texture|T.Material>();
   private fraction=0;
   private turn?:Turn;
   private entry=0;
   private ticket=0;
   private ready=false;
+  /** A duel's replay waits until then for the picture, and runs without it after. */
+  private patience=0;
   private cancelled=false;
   advance?:(dt:number)=>void;
   constructor(private mount:HTMLElement,private keepsakes:(number|null)[]|null){
@@ -90,18 +91,17 @@ export class Arena {
     this.size.observe(mount);
     this.tick=requestAnimationFrame(this.draw);
   }
-  get loaded(){return this.ready;}
   get canvas(){return this.renderer.domElement;}
   private local(o:T.Object3D){
     const copies=new Map<T.Material,T.Material>();
     o.traverse(m=>{
       if(!(m instanceof T.Mesh))return;
-      this.library.add(m.geometry);
+      m.geometry=m.geometry.clone();
       const original=m.material as T.MeshStandardMaterial;
-      if(original.map)this.library.add(original.map);
       if(!copies.has(original)){
         const own=original.clone();
         own.userData={};
+        if(own.map)own.map=own.map.clone();
         copies.set(original,own);
       }
       m.material=copies.get(original)!;
@@ -116,6 +116,7 @@ export class Arena {
     if(snake&&this.keepsakes) {
       this.local(snake);
       this.pip=new Traveller(body,snake);
+      anim.riding=true;
       this.pip.arrive(false);
       this.pip.keepsakes(this.keepsakes);
     }
@@ -127,6 +128,7 @@ export class Arena {
   async show(index:number,mode:Mode,words=""){
     const id=++this.ticket;
     this.ready=false;
+    this.patience=mode==="duel"?performance.now()+5000:Infinity;
     this.turn=undefined;
     this.fraction=0;
     this.entry=0;
@@ -134,7 +136,13 @@ export class Arena {
     this.mount.classList.add("casting");
     if(!this.masters.has(index))this.masters.set(index,this.actor(index));
     const duel=mode==="duel";
-    const [npc,hero]=await Promise.all([this.masters.get(index)!,duel?(this.hero??=this.actor(-1)):null]);
+    const [npc,hero]=await Promise.all([this.masters.get(index)!,duel?(this.hero??=this.actor(-1)):null]).catch(e=>{
+      // Ask for them again next time.
+      this.masters.delete(index);
+      this.hero=undefined;
+      if(id===this.ticket)this.patience=0;
+      throw e;
+    });
     if(this.cancelled||id!==this.ticket)return;
     const moved=this.guide!==npc || this.mode!==mode;
     for(const m of [this.guide,this.visitor]){
@@ -210,6 +218,8 @@ export class Arena {
       this.lastW=w;
       this.lastH=h;
       this.camera.aspect=w/h;
+      // Resizing clears the canvas after this frame has already drawn.
+      if(this.ready){this.look(0);this.renderer.render(this.scene,this.camera);}
     }
     this.dirty=true;
   }
@@ -260,14 +270,16 @@ export class Arena {
     if(this.cancelled)return;
     this.tick=requestAnimationFrame(this.draw);
     const elapsed=now-this.then;
-    if(document.hidden || elapsed<16 || !this.lastW || !this.ready)return;
+    if(document.hidden || elapsed<16 || !this.lastW || (!this.ready&&now<this.patience))return;
     this.then=now;
     const dt=min(elapsed*.001,.1);
     this.advance?.(dt);
     if(!this.ready||this.cancelled||(this.reduced.matches&&!this.dirty))return;
     if(!this.reduced.matches)this.time+=dt;
     this.entry+=dt;
-    this.look(dt);
+    // A still has no later frames for the arm springs to settle in.
+    const steps=this.reduced.matches&&this.mode==="duel"?6:1;
+    for(let i=0;i<steps;i++)this.look(steps>1?.1:dt);
     if(this.reduced.matches){
       this.guide?.anim.eyes?.openForStill();
       this.visitor?.anim.eyes?.openForStill();
@@ -299,7 +311,7 @@ export class Arena {
         if(m.map)retired.add(m.map);
       }
     });
-    for(const asset of retired)if(!this.library.has(asset))asset.dispose();
+    for(const asset of retired)asset.dispose();
     this.renderer.dispose();
     this.renderer.forceContextLoss();
     this.canvas.remove();

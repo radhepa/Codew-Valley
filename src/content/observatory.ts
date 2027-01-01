@@ -564,7 +564,7 @@ export const OBSERVATORY: Building = {
   name: "The Observatory",
   blurb: "On the north hill, where the Great Rune sleeps.",
   opening: [
-    "Rook: Road's clear, recruit, right to the top of the north hill. Took the whole guild and most of a week, and the Hush sat up there watching us the entire time, like a cat on a fence.",
+    "Rook: Road's clear, recruit, right to the top of the north hill. Took the whole guild and a whole day, and the Hush sat up there watching us the entire time, like a cat on a fence.",
     "Rook: Funny thing at the summit. A ring of old survey stakes, still standing, and a flat stone with a drawing on it, held down by four pebbles. The pebbles were warm.",
     "...Warm. Yes. They would be.",
     "That's Dot's observatory. The plan for it, anyway. She drew it the spring before the Long Quiet, and she never got to build it. The Hush came down off that hill first.",
@@ -575,7 +575,7 @@ export const OBSERVATORY: Building = {
   finale: [
     "It's lit. The Great Rune is burning on the north hill like a second moon, and every stone in the valley is answering it. The tavern. The mill. The bell's ringing all on its own. Can you hear it?",
     "And the Hush is lifting. Look at the hill now: grass, rocks, a view. It was always just a hill. It only needed someone to speak up there.",
-    "Oh. Oh! I'm sliding. I'm off the stone. My tail is on the grass. Real grass! Nobody told me grass was wet. It's wonderful. It's cold. It's wonderful!",
+    "Oh. Oh! I'm sliding. I'm off the stone. My tail is on the grass. Real grass! I'd forgotten it was wet. It's wonderful. It's cold. It's wonderful!",
     "Bram: Pip? You're off your rock!",
     "Daria: PIP'S OFF THE ROCK! Everyone! Come and look!",
     "Rook: Steady, all of you. Give the serpent a moment. Three hundred years is a long time to sit still.",
@@ -598,10 +598,11 @@ export const OBSERVATORY: Building = {
     text: [
       "This is the last page I will write, and the first that is not mine. If you are reading it, the lens is lit, my small friend is off the stone, and this book belongs to you.",
       "I kept the Old Tongue the way a miser keeps gold, and so did the others, and that is how we lost it. You did the opposite. You learned it with your hands, out loud, wrong and then right, and you taught it to a cook and a miller and a mayor without ever once calling it teaching. That is how a language comes back: not in a vault, but in a village.",
-      "Look after Pip. Pip will tell you that Pip is looking after you. Let them.",
+      "Look after Pip. Pip will tell you that Pip is looking after you. Let him.",
       "The rest of this page is yours. Write what you built, and who you built it with, and what you would tell the next speaker who comes over the east ridge with a deed and no idea what they are doing. They will come. Someone always does.",
-      "*Here the handwriting stops, and the page waits for yours.*",
+      "*Here the handwriting stops. Underneath, in the light of the lens, your own program has begun to write itself down, one line at a time.*",
     ],
+    program: "o16-great-rune",
   },
   challenges: [
     {
@@ -1097,7 +1098,7 @@ check(_in_order([12, 14, 15, 19, 20, 21, 25, 28, 30, 33], out), "Print the start
         mistake(S06, ["        slot_in(row, card)\n    return row", "        slot_in(row, card)"]),
         mistake(S06, ["    row.insert(spot, card)", "    row = row[:spot] + [card] + row[spot:]\n    return row"]),
       ],
-      done: "Every card in its place, and the late ones barely moved. And look at that door. Night-blue, with a brass star. She always said a door should look like the sky it opens onto. ...I'm told. I read it. Somewhere.",
+      done: "Every card in its place, and the late ones barely moved. And look at that door. Night-blue, with a brass star. She always said a door should look like the sky it opens onto.",
     },
     {
       id: "o07-window-order",
@@ -1174,7 +1175,7 @@ check(all(s >= 0 for s in spots) and spots == sorted(spots), "Print the starter'
         mistake(S07, ["    return [star[\"name\"] for star in sorted(stars, key=chart_key)]", "    stars.sort(key=chart_key)\n    return [star[\"name\"] for star in stars]"]),
         mistake(S07, ["    return (star[\"constellation\"], -star[\"glow\"], star[\"name\"])", "    return (star[\"constellation\"], -star[\"glow\"])"]),
       ],
-      done: "Six lancet windows, four buttresses, and every window facing exactly the right patch of sky. Dot would have cried. She cried at windows. Allegedly. I've heard. From the windows.",
+      done: "Six lancet windows, four buttresses, and every window facing exactly the right patch of sky. Dot would have stood in every one of them. Then she'd have asked me which was best, and not listened.",
     },
     {
       id: "o08-railing",
@@ -1594,8 +1595,10 @@ check(49 in nums, "Print how many of the first 100 readings of sweep(0) glow abo
       cost: { wood: 0, stone: 10 },
       intro: [
         "Sit down. No, closer. I want to say this right, and I've had three hundred years to practise, and I still don't know how it starts.",
-        "I'm not just a serpent who happened to stay. I'm Dot's familiar. Hers. The night the Hush came down off that hill, the last speakers had gone, and nobody was left who could teach the Old Tongue. So she bound me to the last rune stone, to keep the words alive until a new speaker came.",
+        "You read it in her book weeks ago. You never said. You just kept coming back and asking me about indentation. ...Thank you for that.",
+        "So. I'm Dot's familiar. Hers. The others had gone, and the stones had stopped answering even her. She was old, and there was nobody left to hand it to but me. She bound me to the last rune stone, to keep the words until somebody came.",
         "And she hid the Great Rune, the lens, inside this stone. Under me. You all thought I was keeping the stone warm. I was keeping *it* warm. For three hundred years.",
+        "The four pebbles on her plan were chips off this stone. That's why they were warm. That was me as well.",
         "Up on the terrace, the rune circle is going in, with its four standing stones. That's her binding, carved round the ring and cut into numbered pieces across the four stones. I've never been able to read it. Not allowed. But you can.",
         "A big job like this is three small jobs in a long coat: pull the pieces out of one carving, put pieces in order, put the whole verse together. Give each job its own function, test each one on its own, then let one function use the others.",
       ],
@@ -1689,7 +1692,7 @@ check(len(text.split()) in _nums(out.replace(text, "")), "Print how many words t
       intro: [
         "Lanterns at the top of the stairs, and a signpost at the bottom with a painted star. Now the real work: the Great Rune will only wake if every rune stone in the valley is lit when it's set, and the Hush has dimmed them all.",
         "Thistle: Every stone has a keeper, and every keeper has signed my register: the stone, how brightly it glows, and how many minutes' walk it is from the hill. I have the file. I always have the file.",
-        "Half the village has offered to help. Did you notice they all speak a little Python now? Bram adds up his stew bill in it. Hazel times her loaves. You've been teaching them all along without calling it teaching.",
+        "The bell went this morning, and you were nowhere near the stone. It was Bram. He'd added up his stew bill in Python, out loud, to see if he could. He dropped the ladle. Then Hazel had a go, because Bram had. It's rung nine times since breakfast, founder, and not one of those was you.",
         "This is the first part of a bigger program, so build it to be built on: one function to read the register into tidy records, one to put them in order.",
       ],
       codex: ["big-programs", "sort-keys", "errors"],
@@ -1861,7 +1864,7 @@ check("Bram" in out and "Myriam" in out, "Print which keepers relight their own 
         mistake(S15, ["round_trip = list(lighting_round(stones, 120))", "round_trip = list(lighting_round(stones, 180))"]),
         mistake(S15, ["with open(\"night_plan.txt\", \"w\") as f:\n    for minute, stone, keeper in round_trip:\n        f.write(f\"{clock(minute)} {stone} ({keeper})\\n\")", "for minute, stone, keeper in round_trip:\n    print(f\"{clock(minute)} {stone} ({keeper})\")"]),
       ],
-      done: "Everything up there looks lived in now: the orrery turning, blankets on the bench, star charts rolled in a crate. And a plan for tonight, with you on the round, every keeper at their stone, and the whole village speaking at once. She'd have loved tonight.",
+      done: "Everything up there looks lived in now: the orrery turning, star charts rolled in a crate, that blanket on the bench. It's yours, you know. Bram walked it up himself. He says you never sit down. And there's a plan for tonight, with every keeper at their stone and the whole village speaking at once. She'd have loved tonight.",
     },
     {
       id: "o16-great-rune",
@@ -1873,7 +1876,7 @@ check("Bram" in out and "Myriam" in out, "Print which keepers relight their own 
         "It's time. Lift me up a little. There. Underneath. That's it: the Great Rune. It's warm, isn't it? I kept it warm.",
         "Carry it up the hill and set it in the telescope. Every stone in the valley is lit, the keepers are at their posts, the whole town is holding its breath, and Rook is pretending not to.",
         "And then the program. Yours. The verse said *written by their own hand*, and it meant it: I can't help with this one. Not one word. Dot left three notes in the margin of her last page. If you're stuck, I'll read you those, and nothing else.",
-        "Her page says the Great Rune is a lens for the Old Tongue itself. To wake, it has to hear how the Tongue is *taught*: every rune, each one only after the runes it's built on. A language lives while it is taught. Teach it to the lens.",
+        "Her page says the Great Rune is a lens for the Old Tongue itself. To wake, it has to hear how the Tongue is *taught*: every rune, each one only after the runes it's built on. So don't show off to it. Teach it.",
       ],
       codex: ["big-programs", "recursion-data", "recursion"],
       quiz: {

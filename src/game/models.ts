@@ -7,6 +7,29 @@ import { PLACEHOLDERS } from "./placeholders.ts";
 // procedural placeholder with the same node names.
 
 const loader = new GLTFLoader();
+// Most files carry the same wood, stone and cloth tiles. Equal ones are decoded and uploaded once, and each texture keeps its own filters.
+const tiles = new Map<string, Promise<THREE.Texture>>();
+// A tile never changes, but every copy marks it as changed, and a second upload comes out with slightly different mipmaps.
+const deaf = { set() {} };
+loader.register(parser => {
+  const read = parser.loadImageSource;
+  let all: Promise<PromiseSettledResult<THREE.Texture>[]> | undefined;
+  parser.loadImageSource = async (index, images) => {
+    // A model gets its tiles all at once, so that it makes its paints in the same order on every load.
+    const found = (await (all ??= Promise.allSettled(parser.json.images.map(async (image: { bufferView: number }, i: number) => {
+      const key = new TextDecoder("latin1").decode(await parser.getDependency("bufferView", image.bufferView));
+      let tile = tiles.get(key);
+      if (!tile) {
+        tiles.set(key, tile = read.call(parser, i, images));
+        tile.then(t => Object.defineProperty(t.source, "needsUpdate", deaf), () => tiles.delete(key));
+      }
+      return tile;
+    }))))[index];
+    if (found.status === "rejected") throw found.reason;
+    return found.value.clone();
+  };
+  return { name: "shared_tiles" };
+});
 const cache = new Map<string, Promise<THREE.Object3D | null>>();
 const retryAt = new Map<string, number>();
 
@@ -83,13 +106,25 @@ export async function preload(names: string[], progress?: (fraction: number) => 
   );
 }
 
+/** three.js gives each part of a copied character a skeleton of its own, then works out and uploads every one of them each frame. Parts of one skin move alike, so they share. */
+function cloneCharacter(source: THREE.Object3D) {
+  const copy = cloneSkinned(source), skins = new Map<THREE.Matrix4[], THREE.Skeleton>();
+  copy.traverse(o => {
+    if (!(o instanceof THREE.SkinnedMesh)) return;
+    const { boneInverses } = o.skeleton;
+    o.skeleton = skins.get(boneInverses) ?? o.skeleton;
+    skins.set(boneInverses, o.skeleton);
+  });
+  return copy;
+}
+
 /**
  * A fresh instance of a model. Call preload() first; seed varies the
  * placeholder's shape and colours so repeated trees and rocks differ.
  */
 export async function model(name: string, seed = 1): Promise<THREE.Object3D> {
   const real = await load(name);
-  if (real) return real.getObjectByName("ValleyRig") ? cloneSkinned(real) : real.clone(true);
+  if (real) return real.getObjectByName("ValleyRig") ? cloneCharacter(real) : real.clone(true);
   const make = PLACEHOLDERS[name];
   if (!make) throw new Error(`no model or placeholder for ${name}`);
   return make(seed);

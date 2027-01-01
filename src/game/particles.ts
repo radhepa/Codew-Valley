@@ -12,16 +12,19 @@ interface P {
 
 const geoBox = new THREE.BoxGeometry(1, 1, 1);
 const geoBall = new THREE.IcosahedronGeometry(1, 0);
+const paint = (color: string, opacity: number) => new THREE.MeshStandardMaterial({ color, roughness: 0.9, flatShading: true, transparent: true, opacity });
 
 /** A small pool of short-lived chips, puffs and sparkles. */
 export class Particles {
   private live: P[] = [];
+  /** Never drawn. It keeps their shader, which three.js drops with the last puff and compiles again, in the way of the picture, for the next. */
+  readonly spare = new THREE.Mesh(geoBox, paint("#F2F0EC", 1));
   /** Wind velocity: smoke, dust and sparkles drift along with it. */
   wind = new THREE.Vector3();
   constructor(private scene: THREE.Scene) {}
 
   private spawn(shape: "box" | "ball", color: string, size: number, pos: THREE.Vector3, vel: THREE.Vector3, life: number, gravity: number, grow = 0, opacity = 1) {
-    const m = new THREE.MeshStandardMaterial({ color, roughness: 0.9, flatShading: true, transparent: true, opacity });
+    const m = paint(color, opacity);
     if (color === "#FFE58A") (m.emissive = new THREE.Color(color)), (m.emissiveIntensity = 1);
     const mesh = new THREE.Mesh(shape === "box" ? geoBox : geoBall, m);
     mesh.scale.setScalar(size);

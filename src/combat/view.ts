@@ -116,6 +116,8 @@ function opponent(f: Fighter) {
   const shield = flat(new T.RingGeometry(.65, .73, 18, 1, -1.3, 2.6).rotateX(-PI / 2).rotateY(-PI / 2), 0x93edfa, .8);
   shield.position.y = .23;
   root.add(body, shadow, telegraph.root, bar, shield);
+  const joints: { part: T.Object3D; at: T.Vector3; tilt: T.Euler }[] = [];
+  body.traverse(part => joints.push({ part, at: part.position.clone(), tilt: part.rotation.clone() }));
   let stride = 0;
   let gait = 0;
   function draw(camera: T.Camera, t: number, dt: number, preview: boolean, ending: number) {
@@ -133,27 +135,39 @@ function opponent(f: Fighter) {
     root.position.set(f.x + sin(f.pushYaw) * death * .59, 0, f.z + cos(f.pushYaw) * death * .59);
     root.rotation.y = f.yaw;
     body.rotation.y = preview ? .25 * sin(t * 1.68 + f.side) : 0;
-    body.rotation.z = death * 2 + (f.phase === "stun" ? .16 * sin(21 * t) : 0);
+    body.rotation.z = death * 2 + (f.phase === "stun" ? .16 * sin(21 * f.time) * (1 - unit(f.time / .66)) : 0);
     body.position.y = hover + hop + .43 * sin(death * PI) + .1 * hurt;
+    gait += (travel - gait) * (1 - Math.exp(-22 * dt));
     if (body instanceof Carving) {
-      gait += (travel - gait) * (1 - Math.exp(-22 * dt));
       body.rotation.x = -.18 * hurt;
       body.scale.setScalar(1 - smooth(death));
       body.pose(f, t, stride, gait);
     } else {
       body.rotation.x = -.32 * tell + .42 * thrust - .35 * hurt;
-      if (f.phase !== "stun") body.rotation.z += .064 * travel * sin(stride);
-      body.position.y += .075 * travel * Math.abs(sin(stride));
+      if (f.phase !== "stun") body.rotation.z += .064 * gait * sin(stride);
+      body.position.y += .075 * gait * Math.abs(sin(stride));
       const soft = f.spec.id === "cap" || f.spec.id === "morel";
       const flex = soft ? .075 : .015;
       body.scale.set(1 + flex * .5 * tell, 1 - flex * tell + .01 * sin(t * 4.4) + .018 * thrust, 1)
         .multiplyScalar(1 - smooth(death));
       for (const part of body.children) {
         const sign = part.name.endsWith("_r") ? -1 : 1;
-        if (part.name.startsWith("leg_")) part.rotation.x = sign * .46 * travel * sin(stride);
+        if (part.name.startsWith("leg_")) part.rotation.x = sign * .46 * gait * sin(stride);
         if (part.name.startsWith("wing_")) part.rotation.z = sign * (.13 + .55 * sin(t * (f.spec.id === "crown" ? 7 : 24)));
         if (part.name === "tail") part.rotation.y = .37 * sin(stride);
         if (part.name === "head") part.rotation.x = -.11 + .072 * sin(3.7 * t) + .32 * tell;
+      }
+    }
+    // A parry stops the blow where it met the blade. Let the limbs drop from there.
+    const drop = f.phase === "stun" && !f.flash ? smooth(f.time / .12) : 1;
+    for (const { part, at, tilt } of joints) {
+      if (drop < 1) {
+        part.position.lerpVectors(at, part.position, drop);
+        part.rotation.set(T.MathUtils.lerp(tilt.x, part.rotation.x, drop),
+          T.MathUtils.lerp(tilt.y, part.rotation.y, drop), T.MathUtils.lerp(tilt.z, part.rotation.z, drop));
+      } else {
+        at.copy(part.position);
+        tilt.copy(part.rotation);
       }
     }
     const glow = f.hp ? .5 * hurt : hurt;

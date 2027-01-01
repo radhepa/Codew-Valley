@@ -63,6 +63,7 @@ const shade = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: tru
 
 export function footShadow(actor: THREE.Object3D, radius = .49) {
   const shadow = new THREE.Mesh(footprint, shade);
+  shadow.name = "foot shadow";
   shadow.scale.set(radius, 1, radius * .83);
   shadow.position.y = .013;
   shadow.raycast = () => {};

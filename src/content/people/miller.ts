@@ -30,7 +30,7 @@ export const DARIA: Person = {
       "Some days I stand on the gallery and just watch the valley. Don't tell anyone. They'll think I've gone soft.",
     ],
     [
-      "I still have the key to our old blue door. I carry it everywhere. One day I'll tell you the whole story.",
+      "I still carry the key to our old blue door. It's worn through two pockets. I mend the pocket.",
       "If I'm ever tempted to leave and chase the old mill, will you remind me that I have this one? And you?",
       "You're the stubbornest person I know, after me. That's the nicest thing I've ever said to anyone.",
       "Grandmother would have liked you. She liked people who finished what they started.",
@@ -108,11 +108,12 @@ export const DARIA: Person = {
   ],
   milestones: [
     "I saved you the first loaf from this week's flour. Well, the first loaf Bram didn't eat.",
-    "I showed you my grandmother's weather notes, didn't I? Nobody else has seen those.",
-    "Here's a secret: the debt collector who took our mill has a name. Chuck. I'll tell you more one day.",
-    "I named the third sail after you. The others are named after the four winds. Yours is the one that never stops.",
-    "You're my family now. The kind you choose. I'm terrible at saying soft things, so that's all you get.",
+    "Here. Grandmother's weather notes. Nobody else has held them. Dates and winds, dates and winds, every day for thirty years. Then this page. See? It stops. That's the day they came about the mill. West wind, dry. She'd have milled till dark.",
+    "I was nine. A man read a paper out in our yard. Grandmother locked the blue door behind us, out of habit, and gave me the key to hold. Nobody ever asked me for it. The name at the bottom of the paper was Chuck. I'd only just learned to read.",
+    "A letter's come from the Chuck Company. The old mill's mine if I sign. Blue door and all. I had the pen out. Then I read the last page. There's a miller in it now, with a girl. She's nine. ...I put the pen back. I've been milling since four this morning and it hasn't helped.",
+    "I signed. Then I crossed my name out and put hers. The girl's. So nobody can ever come and read a paper out in her yard. I tried to send the key, but they changed the lock years ago. It doesn't open anything. ...Feel it. It's only a key. Right. Wind's up. You're holding the sacks.",
   ],
+  milestoneAfter: { 8: "townhall" },
   sayings: [
     { say: "I practised shouting at Lord Chuck. 'How DARE you, Chuck!' It doesn't work. You can't stay furious at a Chuck. It's very unfair.", after: "market", max: 7 },
     // 0–1 hearts: brisk, busy, weather first
@@ -237,5 +238,6 @@ export const DARIA: Person = {
     { say: "Come and watch the sails stop. Slower, slower, then they just... rest. I'm learning from them. Slowly. Don't rush me.", when: "evening", min: 8, after: "mill" },
     { say: "Rain's coming in sideways. Sit here, out of it. Closer. I haven't got a spare blanket, I've got half a blanket. You can have the half.", when: "rain", min: 8 },
     { say: "Can't sleep. The wind's perfect and I'm too happy to waste it. Happy, at night, about wind. You've made me ridiculous.", when: "night", min: 8 },
+    { say: "Docket gave me back a thimble! It was in his ledger for three hundred years! It fits! I don't even sew! I'm learning to sew!", after: "order", min: 2 },
   ],
 };

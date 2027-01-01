@@ -48,6 +48,9 @@ export class Hearth {
 
   constructor(private world: World) {
     this.fx = new KitchenFx(world.scene);
+    // Dark until the hearth is lit. A light that joins later makes three.js compile every shader again.
+    this.light.position.copy(at(0, 0, 0.9));
+    world.scene.add(this.light);
   }
 
   async load() {
@@ -89,8 +92,6 @@ export class Hearth {
     });
     if (this.soupMat) this.baseSoup.copy(this.soupMat.color);
     this.soupGoal.copy(this.baseSoup);
-    this.light.position.copy(at(0, 0, 0.9));
-    this.world.scene.add(this.light);
     this.world.onFrame((dt) => this.update(dt));
   }
 

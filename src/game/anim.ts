@@ -54,7 +54,7 @@ export interface ToolGrip {
   /** Defaults to TOOL_SCALE. */
   scale?: number;
 }
-const TOOL_GRIPS: Record<string, ToolGrip> = {
+export const TOOL_GRIPS: Record<string, ToolGrip> = {
   axe: { beta: 0.61, lead: "side" },
   pickaxe: { beta: 0.35, lead: "down" },
 };
@@ -92,6 +92,8 @@ export class Animator {
   readonly build: Build;
   /** Character size relative to the player (scales bobs and hops). */
   readonly size: number;
+  /** Pip is on the left shoulder. That arm stays below him. */
+  riding = false;
   /** The current action is the big version (celebrate: a building is finished). */
   big = false;
   /** How far up (m) the current swing has to land: a tall boulder is struck high, a pebble low. */
@@ -114,6 +116,7 @@ export class Animator {
   private loop: LoopName = "idle";
   private loopT = 0;
   private action: { name: ClipName; clip: Clip; t: number } | null = null;
+  private held: string | null = null;
   private outP = new Pose();
   private tmpP = new Pose();
   // the blend: what is left of the last pose (offset and speed when the change came)
@@ -193,6 +196,11 @@ export class Animator {
     this.nextIdle = this.wait();
   }
 
+  /** Take a point from the world to the millimetres that hand keys use, so a palm can meet a thing outside the body. */
+  handKey(p: THREE.Vector3) {
+    return this.rig ? this.rig.inChest(p).multiplyScalar(557 / this.hipY) : p;
+  }
+
   private wait() {
     const [least, most] = this.moves.every;
     return least + Math.random() * (most - least);
@@ -233,6 +241,7 @@ export class Animator {
       this.setLoop(name as LoopName);
       return;
     }
+    if (this.held && name !== this.held) return;
     const clip = name === "fidget" ? this.pickIdle() : name === "work" ? WORK[this.id] :
       this.moves.clips[name as keyof MoveSet["clips"]] ?? EXTRA_CLIPS[name] ?? REPLIES[name];
     if (!clip) return;
@@ -242,6 +251,14 @@ export class Animator {
     this.action = { name: name as ClipName, clip, t: 0 };
     this.idleT = 0;
     if (clip.tool) this.showTool(clip.tool);
+  }
+
+  /** Stay in one clip (sitting on a bench) until told otherwise. Waves and fidgets wait. */
+  hold(name: string | null) {
+    if (this.held === name) return;
+    this.held = name;
+    if (name) this.play(name);
+    else this.stop();
   }
 
   /** One of the character's personal touches, never the same twice in a row. */
@@ -406,7 +423,7 @@ export class Animator {
       this.queued = null;
       this.play(q.name, { big: q.big });
     }
-    if (this.forceMove) speed = this.forceMove === "run" ? 7.4 : 1.3;
+    if (this.forceMove) speed = this.forceMove === "run" ? 7.4 : 2.6;
     const moving = speed > 0.1;
     this.follow(dt, speed);
     // One continuous clock drives the entire stride, including transitions.
@@ -425,7 +442,9 @@ export class Animator {
     const cadence = travel ? lerp(walkRate, (1.75 + .27 * sprint) * s.cadence, flight)
       : lerp(1.52, 2.12, run) * s.cadence;
     // Coming to a halt the legs wind down instead of marching on the spot.
-    if (this.moveW.x > 0) this.phase = (this.phase + dt * Math.PI * 2 * cadence * (moving ? 1 : moveW)) % (Math.PI * 2);
+    // Setting off again, everyone but the player has turned first and can pick their leading boot.
+    if (this.rig && this.id !== "player" && travel && moving && m.speed <= .1 && moveW < .3) this.phase = this.rig.first();
+    else if (this.moveW.x > 0) this.phase = (this.phase + dt * Math.PI * 2 * cadence * (moving ? 1 : moveW)) % (Math.PI * 2);
     else this.phase = 0;
 
     // loop layer
@@ -515,7 +534,8 @@ export class Animator {
       m.armed = !!a?.clip.tool;
       m.footwork = !!a?.clip.footwork;
       m.tool = this.tool ? (this.tools.get(this.tool.name) ?? null) : null;
-      m.grab = this.grab;
+      m.grab = clamp01(m.grab + clamp(this.grab - m.grab, -dt / .16, dt / .1));
+      m.riding = this.riding;
       this.rig.apply(O, dt, m);
     } else this.apply(O);
 
@@ -556,7 +576,7 @@ export class Animator {
     this.lastZ = position.z;
     this.lastYaw = rotation.y;
     // put somewhere else rather than walked there
-    if (x * x + z * z > 1) x = z = turn = 0;
+    if (x * x + z * z > 1 || Math.abs(turn) > 1.5) x = z = turn = 0;
     const c = Math.cos(rotation.y), s = Math.sin(rotation.y);
     m.dx = x * c - z * s;
     m.dz = x * s + z * c;
@@ -602,6 +622,8 @@ export class Animator {
       -.58 * pose[2] + .11 * Math.sin(t * .8), pose[3] + .054 * Math.sin(cycle - .64));
     if (!this.action && !this.queued && !this.moveW.x) this.smallGesture(P, dt);
     else if (this.smallT) {
+      // A clip that started this frame already has its own blend.
+      if (this.blendT) this.blend(.25);
       this.smallT = 0;
       this.nextSmall = 1.5;
     }

@@ -260,7 +260,7 @@ export function villageChat(personId: string): string[] {
     got.push(...draw(g, Math.max(h, 5), Math.random));
     for (const [id, n] of got) bag.add(id, n);
     store.changed();
-    afterChat(personId, got, 60);
+    afterChat(personId, got, 35);
     return out;
   }
   // once a valley day: a little something from their life

@@ -52,5 +52,17 @@ export const TRAVELLING_PIP: Person = {
         { label:"A secret", reply:"Right against my heart. I promise.", points:35 },
       ] },
   ],
-  sayings: PIP.sayings?.filter(s => s.after === "observatory"),
+  sayings: [
+    ...PIP.sayings!.filter(s => s.after === "observatory"),
+    // The Order moved back in once the hard part was over. Pip noticed.
+    { say: "There’s a light on in the tower again. Lovely. Three hundred years I kept a light on. Nobody wrote a song about that one.", after: "order" },
+    { say: "Did you see? The wizards were at Bram’s table. Eating the stew. The stew YOU built the kitchen for.", after: "order" },
+    { say: "‘What a charming little town,’ that Kite said. Charming! It was a FIELD. I was there. Where was Kite?", after: "order" },
+    { say: "When the stones went dim, Dot walked up to that tower and knocked. I was in her pocket. We knocked for a long time.", after: "order", min: 2 },
+    { say: ["They’ll teach you a thing or two, I’ll give them that. Duel them. Beat them. Take all seven of their drops.", "Pip will cheer. Pip will cheer very loudly in the direction of their faces."], after: "order", min: 2 },
+    { say: "Wizards. They leave when the roof’s falling in and come home when there’s curtains. You did the roof. You did the CURTAINS.", after: "order", min: 3 },
+    { say: "You can be friends with them if you like. I’m not the boss of your shoulder. I only live here.", after: "order", min: 4 },
+    { say: "One of them said sorry to me. A proper one. I didn’t know where to put it. I’ve got it under my chin for now.", after: "order", min: 6 },
+    { say: "I’m still cross with them. I want that written down. But they do keep their lamps lit now, all night. I looked. ...I look most nights.", when: "night", after: "order", min: 7 },
+  ],
 };

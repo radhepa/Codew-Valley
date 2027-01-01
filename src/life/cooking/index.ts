@@ -260,7 +260,7 @@ async function afterCook(r: Recipe, host: string) {
     markSeen("first_bake");
     await wait(1.2);
     await ctx.app.say(L("baker", "Hm. Listen. Hear it crackle as it cools? That's the bread telling you it's done right.", "...Not bad. Come back tomorrow. Bring flour."));
-    ctx.app.befriend("baker", 30);
+    ctx.app.befriend("baker", 20);
     return;
   }
   const askers = openAsks().filter(([, dish]) => dish === r.id).map(([who]) => sayer(who));
@@ -285,7 +285,7 @@ async function tasteStew() {
   );
   const at = ctx.world.villagerPos("tavern");
   if (at && !world.indoors) hearth.fx.hearts(at.clone().setY(1.7), 4);
-  ctx.app.befriend("innkeeper", 50);
+  ctx.app.befriend("innkeeper", 30);
 }
 
 const wait = (s: number) => new Promise<void>((r) => window.setTimeout(r, s * 1000));

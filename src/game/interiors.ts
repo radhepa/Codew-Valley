@@ -26,12 +26,20 @@ export function entrance(id: string, name: string, use: () => void): Spot {
 async function readRoom(id: string) {
   const root = await model("interior_" + id).catch(() => null);
   const valid = root && ["room", "door", "spot_host", "spot_bed", ...guestSpots.slice(0,capacity(id))].every(n => root.getObjectByName(n));
+  // A failed download gets another chance at the next visit.
+  if (!valid) rooms.delete(id);
   return new Room(id, valid ? root : placeholder());
+}
+
+export function prepareRoom(id: string) {
+  let room = rooms.get(id);
+  if (!room) rooms.set(id, room = readRoom(id));
+  return room;
 }
 
 // The download can finish after a cancelled visit or a night in the spare room.
 export async function loadRoom(id: string) {
-  if (!rooms.has(id)) rooms.set(id, readRoom(id));
+  const ready = prepareRoom(id);
   const notice = document.createElement("button");
   notice.className = "plate";
   notice.style.cssText = "position:fixed;left:50%;top:65%;transform:translateX(-50%);z-index:9999;padding:12px 22px";
@@ -45,7 +53,7 @@ export async function loadRoom(id: string) {
     const spare = new Promise<Room>(resolve => {
       timeout = window.setTimeout(() => resolve(new Room(id, placeholder())), 2500);
     });
-    return await Promise.race([rooms.get(id)!, spare, cancel]);
+    return await Promise.race([ready, spare, cancel]);
   } finally {
     window.clearTimeout(show);
     window.clearTimeout(timeout!);

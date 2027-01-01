@@ -21,10 +21,12 @@ export interface SaveData {
   /** Quiz answered correctly, per challenge. */
   quiz: Record<string, boolean>;
   introSeen: boolean;
-  /** Buildings whose chapter opening has been shown. */
+  /** Buildings whose chapter opening has been shown, and "order" once Pip has told you about the tower. */
   opened: string[];
   /** Friendship with each villager, by person id (see friends.ts). */
   friends: Record<string, Bond>;
+  /** Which heart curve the points in friends use (heart-curve.ts). */
+  curve: number;
   /** The bag: how many of each item (src/life/items.ts) the founder carries. */
   items: Record<string, number>;
   /** Each village-life system's own save, by system id (src/life/save.ts). */
@@ -38,7 +40,7 @@ export interface Bond {
   talkedOn: string;
   /** Question ids already asked. */
   asked: string[];
-  /** Milestone lines already said (one each at 2, 4, 6, 8 and 10 hearts). */
+  /** Moments already shared (one each at 2, 4, 6, 8 and 10 hearts). */
   milestones: number;
   /** How many lines they've said, to cycle through them. */
   heard: number;

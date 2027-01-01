@@ -27,13 +27,16 @@ step. The little books beside each task open the relevant Codex lesson.
 | Adventure | Tasks | What you do |
 | --- | ---: | --- |
 | Rebuild Offby | 169 | Write Python to raise twelve buildings. |
-| The Lanternwild | 25 | Program Wick the fox across 71 island layouts. Build and share your own from the workshop. |
-| Order of the Venom | 21 | Write a spell function, watch the fight, then inspect which line chose each spell. |
-| Repair letters | 13 | Reproduce a villager’s bug and mend the program. |
+| The Lanternwild | 25 | Finish the town and Asha comes asking for help. Program Wick the fox across 78 island layouts. Build and share your own from the workshop. |
+| Order of the Venom | 35 | Finish the town, light the orchard, and the wizards move back in. Write a spell function, watch the fight, then inspect which line chose each spell. |
+| Repair letters | 13 | Follow a villager’s small story over three letters. Mend the program, then keep up with what happens next. |
 | Catch Me Out | 17 | Give Pip a counterexample, then repair his function and trace your test. |
 | Pip’s Firsts | 6 | Follow the golden moths after finishing the Observatory and collect six keepsakes. |
 
-The logbook counts each of the **251 tasks** once, even when it belongs to several skills.
+Ten **town projects** wait around Offby as well: a broken bench, a swing with one rope,
+a plot for a book box. Mend or build them with Python and the villagers start using them.
+
+The logbook counts each of the **265 tasks** once, even when it belongs to several skills.
 
 ## Learning Python
 
@@ -44,7 +47,7 @@ From the second lesson on, a book link takes you back to a related idea.
 
 For a change of pace, open a side activity. Its first visit teaches any
 missing concepts with a small example, a prediction and an explanation.
-The 54 short lessons share one record with all the activities. A concept
+The 57 short lessons share one record with all the activities. A concept
 you’ve already practised in the village can be reviewed on demand. You can
 also go straight to a task without receiving credit for the skipped lessons.
 
@@ -73,7 +76,8 @@ ideas like queues, memoization and planning several moves ahead to work.
   Daria's daily practice that keeps old topics fresh. Python questions turn up
   at the pond and the kitchen too.
 - **Villagers to befriend.** About a hundred everyday sayings each, gifts,
-  questions and heart levels.
+  questions and ten slow hearts. Every second heart brings a moment and a parcel.
+  Asha joins in once the town is finished, and the seven wizards once the orchard is lit.
 - **A living valley.** Day and night, weather, wind in the grass, music and
   sound.
 - **[Sword trials](COMBAT.md).** Twenty nonhuman opponents in twelve optional
@@ -131,6 +135,7 @@ npm run test:catches # counterexamples and Python fixes
 npm run test:wilds   # all authored island layouts
 npm run test:order   # spell strategies and rematches
 npm run test:models  # wizard rigs and tower exports
+npm run test:friends # hearts, moments, wizards and shoulder talk
 npm run test:saves   # save compatibility, import and recovery
 npm run test:village # walks, doors, routines and gatherings
 npm run test:combat  # checks sword timing, encounters and enemy geometry

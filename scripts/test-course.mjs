@@ -6,11 +6,13 @@ import { codexById } from "../src/content/codex.ts";
 import { TRIALS } from "../src/order/syllabus.ts";
 import { PATHS } from "../src/wilds/paths.ts";
 import { CATCHES } from "../src/guide/catches.ts";
-import { LETTERS } from "../src/content/mending.ts";
+import { LETTERS, stepKey } from "../src/content/mending.ts";
+import { ANSWERS } from "./letter-answers.mjs";
 import { FIRSTS } from "../src/life/firsts/runes.ts";
 import { COOKING_RUNES } from "../src/life/cooking/runes.ts";
 import { FORECAST_RUNE } from "../src/life/fishing/runes.ts";
 import { BUILDINGS } from "../src/content/index.ts";
+import { PROJECTS } from "../src/life/projects/runes.ts";
 import { TEMPLATES, makeQuestion } from "../src/life/review/question.ts";
 import { CARDS } from "../src/guide/cards.ts";
 import { lessons, priorLesson, ideas, practiceIds, prerequisites, foundation, remaining } from "../src/guide/course.ts";
@@ -21,11 +23,13 @@ const tasks = adventures.flatMap(r => r.tasks);
 const main = tasks.filter(t=>t.home==="village");
 const side = tasks.filter(t=>t.home!=="village");
 assert.deepEqual(main.map(t=>t.key),lessons.map(c=>c.id));
-const extraRunes = [...COOKING_RUNES,FORECAST_RUNE];
+// The later steps of each letter have lessons of their own, but share one task.
+const laterSteps = LETTERS.flatMap(l => l.next.map((s,i) => ({id:stepKey(l,i+1),starter:s.starter,solution:ANSWERS[s.id][0]})));
+const extraRunes = [...COOKING_RUNES,FORECAST_RUNE,...PROJECTS];
 const used = new Set();
 for (const t of side) assert.ok(prerequisites(t.key).length, `No introduction for ${t.key}`);
 for (const key of practiceIds) {
-  assert.ok(side.some(t=>t.key===key) || extraRunes.some(r=>r.id===key),key);
+  assert.ok(side.some(t=>t.key===key) || [...extraRunes,...laterSteps].some(r=>r.id===key),key);
   const ready = new Set();
   for (const id of prerequisites(key)) {
     assert.ok(!ready.has(id),key);
@@ -66,15 +70,16 @@ for (const c of lessons) {
   }
 }
 for (const id of ideas) assert.equal(foundation(d).has(id),!CARDS[id].extension,id);
-console.log(`✓ ${lessons.length-1} backward links, ${side.length} optional challenges and ${practiceIds.length-side.length} village activities. Study records survive export.`);
+console.log(`✓ ${lessons.length-1} backward links, ${side.length} optional challenges and ${extraRunes.length} village activities. Study records survive export.`);
 
 // Exercises with building gates may also draw on the required chapters.
 const source = {trails:PATHS,tower:TRIALS,catches:CATCHES,repairs:LETTERS,walks:FIRSTS};
 const optional = [
   ...side.map(t => [t.key,source[t.home][t.index]]),
-  ...extraRunes.map(c => [c.id,c]),
+  ...[...extraRunes,...laterSteps].map(c => [c.id,c]),
 ].map(([key,c])=>{
-  const stage = c.requires ? BUILDINGS.findIndex(b=>b.id===c.requires) : -1;
+  // The trails and the tower wait for a finished town.
+  const stage = /^(wild|tower)-/.test(key) ? BUILDINGS.length-1 : c.requires ? BUILDINGS.findIndex(b=>b.id===c.requires) : -1;
   assert.ok(!c.requires || stage >= 0,key);
   const taught = BUILDINGS.slice(0,stage+1).reduce((n,b)=>n+b.challenges.length,0);
   const programs = [c.starter ?? c.broken,c.quiz?.code,c.solution].filter(Boolean);

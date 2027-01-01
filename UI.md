@@ -12,7 +12,8 @@ The village builds its own interface. Every panel is made from something that al
 | `.btn` | Panel actions | Painted boards: `.rune` emerald, `.gold`, `.line` pale, `.red` for destructive actions, `.quiet` text only |
 | `.icon-btn` | HUD shortcuts | Wooden tags on a rail. The name shows on hover and focus, and replaces the key letter on touch screens. |
 | `.sign` | Title and pause menus | Planks on a signpost |
-| `.window` and the dialogue speaker | Portraits | Inn window with emerald shutters |
+| `.window` | Portraits, and the dialogue speaker on a phone | Inn window with emerald shutters |
+| `.dialog .speaker` | Dialogue speaker on wider screens | Fills the left end of the sign, behind a cedar post |
 
 ## Rules
 

@@ -81,6 +81,8 @@ export function friendlyError(e: PyErrorInfo, source: string): Friendly {
         return { title: "Mixing text and numbers", explain: `You used \`+\` between a string and a number${at}. Python won't guess what you mean. Turn the number into text with \`str()\`, or the text into a number with \`int()\`, or use an f-string.`, codex: "types" };
       if (/unsupported operand type/.test(m))
         return { title: "That maths doesn't work on these types", explain: `${m}${at}. One of the values probably isn't the type you expect. Check for text where you wanted a number.`, codex: "types" };
+      if (/'NoneType' object/.test(m))
+        return { title: "There was nothing there", explain: `A value was \`None\`${at}. Either a function ended without a \`return\`, or a search found nothing. Check for \`None\` before you use the answer.`, codex: "none-guards" };
       if (/'str' object is not callable|'int' object is not callable/.test(m))
         return { title: "Something isn't a function", explain: `You put \`()\` after a value that isn't a function${at}. Did you name a variable \`print\`, \`str\` or \`int\` earlier?`, codex: "variables" };
       if (/takes \d+ positional argument|missing \d+ required/.test(m))
@@ -93,7 +95,11 @@ export function friendlyError(e: PyErrorInfo, source: string): Friendly {
       return { title: "Bad value", explain: `The type was right but the value wasn't${at}: ${m}.`, codex: "types" };
     case "IndexError":
       return { title: "Past the end", explain: `You asked for a position that doesn't exist${at}. Remember counting starts at 0, so the last position is one less than the length.`, codex: "indexing" };
+    case "KeyError":
+      return { title: "No such key", explain: `The dictionary has no key \`${m.replace(/^KeyError: /, "")}\`${at}. Check the spelling, the capitals and any spaces inside the quotes. \`.get()\` copes with a missing key.`, codex: "dict-safe" };
     case "AttributeError": {
+      if (/'NoneType' object/.test(m))
+        return { title: "There was nothing there", explain: `A value was \`None\`${at}. Either a function ended without a \`return\`, or a search found nothing. Check for \`None\` before you use the answer.`, codex: "none-guards" };
       const meth = /has no attribute '(\w+)'/.exec(m)?.[1];
       return { title: "No such method", explain: `${meth ? `\`.${meth}\` isn't` : "That isn't"} something this value has${at}. Check the spelling (methods are lowercase) and the type of the value.`, codex: "string-methods" };
     }

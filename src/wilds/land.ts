@@ -263,10 +263,15 @@ export function carve(field: Field, s:Season){
         flower(solid,false);
         trinket.glow=j.joint("bloom"+at,[0,0,0]);
         flower(trinket.glow,true);
-        trinket.glow.position.set(X/1000,0,Z/1000);
+        // Wick crosses the middle of the tile, whichever way he comes.
+        trinket.glow.position.set(X/1000-.36,0,Z/1000+.32);
       } else if(type==="k") key(solid);
       else lock(solid);
       solid.position.set(X/1000,0,Z/1000);
+      if(trinket.glow){
+        solid.position.copy(trinket.glow.position);
+        solid.scale.setScalar(.8);
+      }
       items.push(trinket);
     }
   }

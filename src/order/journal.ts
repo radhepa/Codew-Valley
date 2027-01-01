@@ -5,6 +5,8 @@ import { TRIALS } from "./syllabus.ts";
 import { victory, type Bout, type Fight } from "./rules.ts";
 import { canStudy, restoredDrop, newLedger } from "./progress.ts";
 
+/** The tower stands shut until the orchard is lit (src/acts.ts) and Pip has told you who moved in. */
+export const towerOpen=()=>store.data.opened.includes("order");
 export const ledger=()=>lifeSave("order",newLedger);
 export function record(index:number,bouts:Bout[],fights:Fight[]) {
   const l=ledger(),m=masterOf(index);

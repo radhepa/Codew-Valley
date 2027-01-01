@@ -9,7 +9,7 @@ export const HAZEL: Person = {
   voice: "Quiet, dry and exact; short, tidy sentences; measures everything in minutes, grams and steps; notices what people eat and how they hold their hands; teases with a straight face; when Bram comes up she turns careful and a little too precise, but never unkind.",
   likes: ["dough that springs back", "a properly hot oven", "the hour before anyone else is awake", "bread for dipping"],
   dislikes: ["slammed oven doors", "guessing instead of measuring", "being told she 'never leaves'", "loud entrances (Bram's especially)"],
-  want: "To mend things with Bram. Ten years ago he left on the caravans the week she opened her first bakery; she said he always runs, he said she'd never once left their street. They were both a little right, which is the worst way to be.",
+  want: "To mend things with Bram. Ten years ago he went back to the caravans the week she opened her first bakery; she said he always runs, he said she'd never once left their street. They were both a little right, which is the worst way to be.",
   talk: [
     [
       "Oven's lit. Forty minutes to come up to heat. Good. I like things that can't be hurried.",
@@ -234,5 +234,6 @@ export const HAZEL: Person = {
     { say: "Sit on the bench a while and watch the lamps come on. I count them every evening. There's always one more than last time.", when: "evening", min: 8 },
     { say: "Rain on the roof, the oven ticking, and you dripping on my clean floor again. I've stopped minding the floor. Don't tell anyone.", when: "rain", min: 8 },
     { say: "Starter's fed, oven's banked, and I'm not tired. I'm content. I had to look the feeling up. It had been a while.", when: "night", min: 8 },
+    { say: "Io leaves me notes at four in the morning. Small, neat, no spelling mistakes. I leave a roll on top so they don't blow away. ...The notes. Not Io.", after: "order", min: 2 },
   ],
 };

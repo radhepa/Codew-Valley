@@ -1,13 +1,31 @@
 import * as T from "three";
 import { Joint, Sculpture, sides, type Point } from "../combat/sculpt.ts";
 
-const { abs, acos, atan2, cos, hypot, max, min, sin, PI } = Math;
+const { abs, acos, atan2, cos, floor, hypot, max, min, sin, PI } = Math;
 const cinnamon = 0xea6426, apricot = 0xff9637, russet = 0xb13e20, cocoa = 0x4d2530;
 const cream = 0xffedc4, honey = 0xffbf59, ink = 0x241822, turquoise = 0x12c4b3;
 
 // A smooth, short-lived gesture in a longer cycle.
 function pulse(t: number, period: number, length: number) {
   return max(0, 1 - abs((t % period) - length) / length) ** 2;
+}
+
+/** How far along a walk is, in steps of one diagonal pair, and what a step covers. */
+export interface Gait { at: number; last: number; /** mm */ length: number; /** mm to his left */ side?: number; /** radians */ turn: number }
+
+// Where a pair's paws are, in steps from under the hips, and how high. They keep
+// their spot of ground while the trunk passes over, then swing to the next. The
+// leg reaches 125 mm either way, so a longer step has all four paws off the ground.
+function pace({ at, last, length, side = 0 }: Gait, odd: number): [number, number] {
+  const hold = min(0.5, 125 / hypot(length, side));
+  const near = 2 * floor((at - odd) / 2) + odd;
+  const from = max(near, 0), to = min(near + 2, last);
+  // The walk starts and ends with both pairs under the hips.
+  const leave = from + (from % 2 === odd ? hold : 0), land = to - (to % 2 === odd ? hold : 0);
+  if (at <= leave) return [from - at, 0];
+  if (at >= land) return [to - at, 0];
+  const w = (at - leave) / (land - leave), swing = w * w * (3 - 2 * w);
+  return [(from - leave) * (1 - swing) + (to - land) * swing, sin(PI * w)];
 }
 
 // Solve from the planted ankle up. Opposite diagonals step together. The
@@ -34,15 +52,21 @@ function foxLeg(root: Sculpture, s: number, front: boolean) {
     foot.oval(0x985043, [x + 16 * k, -7, z + 59], 19, 13, 19, "fur", 5);
 
   const dir = front ? 1 : -1;
-  return (phase: number, walk: number, jump: number, bob: number) => {
-    const step = s * dir * walk, lift = max(0, cos(phase) * step);
+  upper.rotation.order = "ZXY";
+  return (gait: Gait, jump: number, bob: number) => {
+    const [reach, swing] = pace(gait, s * dir > 0 ? 0 : 1);
+    const lift = swing * min(1, hypot(gait.length, gait.side ?? 0) / 200 + abs(gait.turn));
+    const yaw = reach * gait.turn, stand = z + dir * 19;
+    const dx = x * cos(yaw) + stand * sin(yaw) - x + reach * (gait.side ?? 0);
     const dy = 239 + bob - 68 * lift - (front ? 75 : 96) * jump;
-    const dz = dir * (19 + 115 * jump) + sin(phase) * 98 * step;
-    const bend = dir * acos(min(1, hypot(dy, dz) / 260));
+    const dz = stand * cos(yaw) - x * sin(yaw) - z + reach * gait.length + dir * 115 * jump;
+    const down = hypot(dx, dy), splay = atan2(dx, dy);
+    const bend = dir * acos(min(1, hypot(down, dz) / 260));
     upper.position.y = upper.rest.y + bob * 0.001;
-    upper.rotation.x = atan2(-dz, dy) + bend;
+    upper.rotation.x = atan2(-dz, down) + bend;
+    upper.rotation.z = splay;
     shin.rotation.x = -2 * bend;
-    foot.rotation.x = bend * 2 - upper.rotation.x + lift * 0.42 + jump * (front ? 0.27 : 0.93);
+    foot.rotation.set(bend * 2 - upper.rotation.x + lift * 0.42 + jump * (front ? 0.27 : 0.93), yaw, -splay);
   };
 }
 
@@ -132,10 +156,13 @@ export class Wick {
     this.update(0, 0, 0, 0);
   }
 
-  update(t: number, stride: number, jump: number, light: number, affection=0) {
+  /** Pass the gait on a replay, so the paws hold the ground and stop on pause. */
+  update(t: number, stride: number, jump: number, light: number, affection=0,
+    gait: Gait = { at: t * 16 / PI, last: Infinity, length: 196 * stride, turn: 0 }) {
     const walk = stride * (1 - jump), idle = (1 - stride) * (1 - jump) * (1 - light);
-    const phase = t * 16, bob = 4 * sin(t * 3.9) + (10 * cos(phase * 2) - 7) * walk - 19 * light;
-    for (const leg of this.legs) leg(phase, walk, jump, bob);
+    const phase = gait.at * PI;
+    const bob = 4 * sin(t * 3.9) - (30 + 14 * cos(phase * 2)) * walk - 19 * light;
+    for (const leg of this.legs) leg(gait, jump, bob);
     this.root.body.position.y = this.root.body.rest.y + bob * 0.001;
     this.head.rotation.set(
       -0.13 + 0.035 * sin(3 * t) + 0.055 * walk * sin(phase * 2) - 0.16 * jump + 0.58 * light,

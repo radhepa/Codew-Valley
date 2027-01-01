@@ -1,6 +1,8 @@
 import * as THREE from "three";
 import { clock } from "../life/clock.ts";
 import { schedule, type Stop } from "../life/schedule.ts";
+import { PLACES, placeById, type Use } from "../life/projects/places.ts";
+import { runeSolved } from "../life/save.ts";
 import { BUILDINGS } from "../content/index.ts";
 import { doors, outdoors, SITES, villageGrid } from "./layout.ts";
 import { distance, remaining, type WalkGrid, type Point, type Solid } from "./navigation.ts";
@@ -19,12 +21,56 @@ interface Walker {
   speed: number;
   ambling: boolean;
   turn: number;
+  /** The town project they have walked up to, and how far (0..1) they are from there into their seat. */
+  use?: Use;
+  settled: number;
+  /** Seconds they have been turning on the spot. */
+  spun: number;
+  /** 1 at a doorstep, 0 in the open. */
+  gone: number;
 }
+const { smoothstep, clamp } = THREE.MathUtils;
 
 const names: Record<string, string> = {
   ...Object.fromEntries(BUILDINGS.map(b => [b.id, b.name.replace(/^The /, "the ")])),
   green: "the village green", lane: "the village path", pond: "the pond", square: "Market Square",
+  ...Object.fromEntries(PLACES.map(p => [p.id, p.name])),
 };
+
+/** The fastest anyone turns (rad/s). Quicker than this and the feet can't step round with the body. */
+export const TURN = 5;
+/** Turn someone toward the way they are going. Returns how much of their pace they keep: none until they nearly face it. */
+export function veer({ rotation, userData }: THREE.Object3D, way: number, dt: number) {
+  const { heading } = userData, left = Math.atan2(Math.sin(way-rotation.y),Math.cos(way-rotation.y));
+  // Lean into the turn, and out of it.
+  const most = Math.min(TURN, Math.abs(heading.v || 0) + 25*dt);
+  heading.v = clamp(left*(1-Math.exp(-12*dt))/(dt || 1),-most,most);
+  rotation.y = userData.rot = heading.x = rotation.y + heading.v*dt;
+  return 1 - smoothstep(Math.abs(left),.3,.55);
+}
+
+/** Doors stay shut, so people fade out over the last step to one and fade in on their way from it. */
+function fade(obj: THREE.Object3D, gone: number) {
+  const was = obj.userData.gone ?? 0;
+  if (was === gone) return;
+  obj.userData.gone = gone;
+  // The shadow pass skips alphaHash, so the shadow needs a material that fades as well.
+  const cast = obj.userData.cast ??= new THREE.MeshDepthMaterial({ alphaHash: true });
+  // Squared: front and back both cast, which doubles what is left.
+  cast.opacity = (1 - gone) ** 2;
+  obj.traverse(o => {
+    if (o.name === "foot shadow") o.scale.copy(o.userData.full ??= o.scale.clone()).multiplyScalar(1 - gone);
+    else if (o instanceof THREE.Mesh) {
+      o.customDepthMaterial = gone ? cast : undefined;
+      for (const m of [o.material].flat()) {
+        m.opacity = 1 - gone;
+        if (!was === !gone) continue;
+        m.alphaHash = gone > 0;
+        m.needsUpdate = true;
+      }
+    }
+  });
+}
 
 /** Only the occupied room needs a simulation. Outside, the trip always starts
  * or ends at its doorstep, even if no-one has loaded the GLB yet. */
@@ -60,36 +106,52 @@ export class Villagers {
     this.last = "";
   }
 
-  private refresh(arrived?: Set<string>) {
+  private refresh(arrived?: Set<string>, talking?: string | null) {
     const key = Math.floor(clock.timeOfDay * 1440) + "/" + clock.day + "/" + clock.raining;
     if (this.last === key) return;
     this.last = key;
-    this.plan = schedule(clock.timeOfDay, clock.day, clock.raining, this.finished, arrived ?? new Set(this.plan.keys()));
+    this.plan = schedule(clock.timeOfDay, clock.day, clock.raining, this.finished, arrived ?? new Set(this.plan.keys()),
+      new Set(PLACES.filter(p => runeSolved(p.id)).map(p => p.id)));
     for (const id of this.welcome.keys()) {
       if (this.plan.has(id)) this.plan.set(id, { place: id, spot: "yard", inside: false });
       else this.welcome.delete(id);
     }
     for (const [id, w] of this.walkers) {
+      // They keep their seat until the conversation is over.
+      if (w.use && talking === "v:" + id) continue;
       const goal = this.plan.get(id);
       if (goal && (goal.place !== w.goal.place || goal.spot !== w.goal.spot)) {
         w.goal = goal;
         w.route = null;
         w.ambling = false;
-        w.retry = w.blocked = 0;
+        w.blocked = 0;
+        // Long enough to get to their feet before they set off.
+        w.retry = w.use ? .45 : 0;
       }
     }
   }
 
-  add(id: string, obj: THREE.Object3D) {
+  /** Still to be introduced: their scene is about to start. */
+  isNew(id: string) {
+    return this.welcome.has(id);
+  }
+
+  /** Put someone where the day has them. A newcomer may walk there from somewhere else. */
+  add(id: string, obj: THREE.Object3D, from?: Point) {
     const goal = this.plan.get(id);
     if (!goal) return;
     const w: Walker = {
-      id, obj, goal, room: goal.inside ? goal.place : null, route: null, retry: 0, best: Infinity, blocked: 0, amble: 0, speed: 0,
+      id, obj, goal, room: goal.inside ? goal.place : null, route: null, retry: 0, best: Infinity, blocked: 0, amble: 0, speed: 0, settled: 0, spun: 0, gone: 0,
       ambling: false, turn: BUILDINGS.findIndex(b => b.id === id) * 3.7,
     };
     this.walkers.set(id, w);
     this.place(w);
     if (!w.room) w.amble = 2 + w.turn % 5;
+    if (from) {
+      obj.position.set(from.x,0,from.z);
+      w.route = null;
+      fade(obj,w.gone = 1);
+    }
   }
 
   switchRoom(room?: Room) {
@@ -113,7 +175,8 @@ export class Villagers {
     w.route = null;
     w.ambling = false;
     w.blocked = 0;
-    w.speed = 0;
+    w.speed = w.gone = 0;
+    w.use = undefined;
     if (room && !obj.visible) {
       obj.removeFromParent();
       return;
@@ -128,6 +191,12 @@ export class Villagers {
     obj.rotation.y = obj.userData.heading.x = obj.userData.rot;
     obj.userData.heading.v = 0;
     if (settled) this.rest(w);
+    const use = w.use as Use | undefined; // set by rest
+    if (use) {
+      w.settled = 1;
+      obj.position.set(use.seat.x,0,use.seat.z);
+      obj.rotation.y = obj.userData.heading.x = obj.userData.rot;
+    }
   }
 
   get streets() {
@@ -147,7 +216,41 @@ export class Villagers {
     w.blocked = 0;
     w.route = [];
     w.amble = w.room ? 9 + w.turn % 9 : 3 + w.turn % 3;
-    w.obj.userData.rot = w.room ? this.room!.facing(w.goal.spot) : SITES[w.id].villagerRot ?? 0;
+    w.use = w.room || w.goal.inside ? undefined : placeById.get(w.goal.place)?.uses[Number(w.goal.spot)];
+    w.settled = 0;
+    w.obj.userData.rot = w.room ? this.room!.facing(w.goal.spot) : w.use?.rot ?? SITES[w.id].villagerRot ?? 0;
+  }
+
+  private staying({ goal, use }: Walker) {
+    return !goal.inside && placeById.get(goal.place)?.uses[Number(goal.spot)] === use;
+  }
+
+  /** Settle from the approach into the seat. False once the day has moved on. */
+  private using(w: Walker, dt: number, player: Point) {
+    const { use, obj } = w;
+    if (!use || !this.staying(w)) return false;
+    // The player may have taken the seat first. Wait politely beside it.
+    const taken = !w.settled && !this.room && distance(player,use.seat) < .5;
+    w.settled = Math.min(1, w.settled + Number(!taken) * dt / .7);
+    const u = smoothstep(w.settled,0,1);
+    obj.position.set(use.at.x + (use.seat.x-use.at.x)*u, 0, use.at.z + (use.seat.z-use.at.z)*u);
+    return true;
+  }
+
+  /** Who is settled at a project right now, and at which of its places. */
+  user(place: string, spot: number) {
+    for (const w of this.walkers.values())
+      if (w.use && w.settled > .35 && w.use === placeById.get(place)!.uses[spot] && w.obj.visible) return w;
+  }
+  /** The project this person is using. */
+  at(id: string) {
+    const w = this.walkers.get(id);
+    return w?.use && w.settled > .35 && this.staying(w) ? w.goal.place : null;
+  }
+  /** What they are doing there. Someone on their feet stops and turns to whoever talks to them. */
+  clip(id: string, talking = false) {
+    const use = this.at(id) ? this.walkers.get(id)!.use! : null;
+    return use && !(talking && distance(use.at,use.seat) < .2) ? use.clip : null;
   }
 
   location(id: string) {
@@ -155,6 +258,7 @@ export class Villagers {
     if (!w) return "";
     if (w.room) return "Inside " + (w.room === "market" ? "Myriam's trading pavilion" : names[w.room]);
     const place = names[w.goal.place];
+    if (w.use) return "At " + place;
     if (w.route === null || (w.route.length && !w.ambling)) return "Walking to " + place;
     return (w.goal.spot === "yard" ? "Outside " : "At ") + place;
   }
@@ -201,11 +305,14 @@ export class Villagers {
       if (left > dt) this.welcome.set(id, left-dt);
       else { this.welcome.delete(id); this.last = ""; }
     }
-    this.refresh();
+    this.refresh(undefined, talking);
     let searched = false;
     for (const w of this.walkers.values()) {
       w.speed = 0;
-      if (talking === "v:" + w.id || this.welcome.has(w.id)) continue;
+      fade(w.obj,w.gone);
+      w.gone = Math.max(0,w.gone - dt/.35);
+      // Nobody stops halfway into a seat, even to talk.
+      if (this.using(w,dt,player) || talking === "v:" + w.id || (this.welcome.has(w.id) && w.route?.length === 0)) continue;
       const { goal, room, obj } = w;
       const destination = goal.inside ? goal.place : null;
       const doorway = room === destination ? null : room ?? destination;
@@ -218,8 +325,11 @@ export class Villagers {
         if (searched || (w.retry -= dt) > 0) continue;
         searched = true;
         w.ambling = false;
-        w.route = this.floor(w).route(from, this.destination(w));
+        // Seats are off the walking grid. Leave the way they came.
+        w.route = this.floor(w).route(w.use?.at ?? from, this.destination(w));
         if (!w.route) { w.retry = 1; continue; }
+        if (w.use) w.route.unshift(w.use.at);
+        w.use = undefined;
       }
       if (!w.route.length) {
         if (goal.spot === "spot_bed" || (room && (clock.timeOfDay < .20 || clock.timeOfDay > .92))) continue;
@@ -239,26 +349,39 @@ export class Villagers {
         w.route = route;
       }
       const next = w.route[0], d = distance(from,next);
+      if (doorway && w.route.length === 1) w.gone = Math.max(w.gone,1 - d/.5);
       // A detour only counts if it beats the remaining length before the
       // blockage. After three seconds, brush past people on the same path.
       if (d > .001 && w.blocked > 0 && w.blocked < 3) {
         w.blocked = remaining(from,w.route) < w.best - .05 ? 0 : w.blocked + dt;
       }
       const pace = room ? 1.08 : 1.38;
-      const step = Math.min(d, dt * pace);
+      let step = Math.min(d, dt * pace);
       if (d > .001) {
-        const dx = next.x-from.x, dz = next.z-from.z;
-        obj.userData.rot = Math.atan2(dx,dz);
+        const dx = next.x-from.x, dz = next.z-from.z, bend = w.route[1];
+        let way = Math.atan2(dx,dz);
+        // Look round an ordinary bend a stride early. Sharper than that, they stop and turn.
+        if (bend && d < .55) {
+          const bx = bend.x-next.x, bz = bend.z-next.z, b = Math.hypot(bx,bz);
+          if ((bx*dx + bz*dz) > .5*b*d) way = Math.atan2(dx + bx*(.55-d)/b, dz + bz*(.55-d)/b);
+        }
         const p = { x: from.x + dx*step/d, z: from.z + dz*step/d };
         const near = this.occupied(w,room,p,player);
         const block = w.blocked < 3 && near;
         // Past them: give way again to the next person.
         if (w.blocked >= 3 && !near) w.blocked = 0;
         if (block && distance(block,p) <= distance(block,from)) {
+          obj.userData.rot = way;
+          // Whoever they were looking at, they face their way by the time they go.
+          if (w.blocked > 2) {
+            veer(obj,way,dt);
+            w.speed = .01;
+          }
           if (w.ambling) this.rest(w);
           else if (!w.blocked) {
             w.best = remaining(from,w.route);
-            w.blocked = dt;
+            // Three seconds in all, with the turn before the wait and the one after it.
+            w.blocked = dt + w.spun + .3;
             const end = w.route[w.route.length-1];
             if (!searched && distance(end,block) > .86) {
               searched = true;
@@ -273,8 +396,13 @@ export class Villagers {
           }
           continue;
         }
-        from.set(p.x,0,p.z);
-        w.speed = step/dt;
+        // They faced their way while they waited, so go at once.
+        const ahead = Math.max(veer(obj,way,dt),Number(w.blocked >= 3));
+        step *= ahead;
+        w.spun = ahead ? 0 : w.spun + dt;
+        from.set(from.x + (p.x-from.x)*ahead, 0, from.z + (p.z-from.z)*ahead);
+        // Turning on the spot is still on the way somewhere.
+        w.speed = Math.max(.01,step/(dt || 1));
       }
       if (d > step) continue;
       if (w.route.length > 1) w.route.shift();
@@ -290,6 +418,7 @@ export class Villagers {
     if (p === null && (w.blocked += dt) < 3) return;
     w.room = room;
     this.place(w,p ?? door);
+    if (w.obj.visible) fade(w.obj,w.gone = 1);
     if (!room) w.obj.rotation.y = w.obj.userData.heading.x = w.obj.userData.rot = 0;
   }
 }

@@ -36,7 +36,7 @@
   content: "Opening the gallery…"; position: absolute; inset: 0; display: grid; place-items: center;
   font: 800 1.3rem var(--display); color: #ffdfaf; text-shadow: 0 2px #401d1f;
 }
-.order-fallback { margin: 8% 10%; color:var(--cream); }
+.order-fallback { position: absolute; inset: 0; margin: 0; padding: 0 12%; display: grid; place-content: center; text-align: center; color:var(--cream); }
 .order-leaf {
   grid-area: paper; display: flex; flex-direction: column; min-height: 0; min-width: 0;
   padding: var(--air); gap: 13px; border-left: var(--rule); position: relative; overflow: auto;
@@ -57,7 +57,7 @@
 .order-overline { color: var(--order-ink); font: 800 1.06rem/1.15 var(--read); }
 .order h3 { font: 800 1.68rem/1.12 var(--display); margin: 3px 0 6px; }
 .order-topic p { margin: 0; color: var(--ink-2); }
-.order-trials { display: grid; gap: 8px; flex: 1; grid-template-rows: repeat(3,minmax(77px,1fr)); }
+.order-trials { display: grid; gap: 8px; flex: 1; grid-template-rows: repeat(5,minmax(58px,1fr)); }
 .order .order-trial {
   border: 0; padding: 11px 17px; border-image: var(--card); background: none;
   text-align: left; font: 500 1.11rem var(--read); color: var(--ink);
@@ -158,10 +158,13 @@
 .order-timeline .order-inspect { padding: 0 11px; }
 .order-clock { min-width: 44px; flex: 1; accent-color: var(--door); }
 .order-output { border-top: var(--rule); margin-top: 12px; padding-top: 9px; min-height: 86px; }
-.order-report { flex: 1; min-width: 0; font-size: 1.05rem; max-height: 99px; overflow: auto; overflow-wrap: anywhere; }
+.order-report { --tall: 102px; flex: 1; min-width: 0; font-size: 1.05rem; max-height: var(--tall); overflow: auto; overflow-wrap: anywhere; }
 .order-report strong { display: block; color: var(--door); font-size: 1.14rem; }
 .order-report.error strong { color: #983525; }
-.order-report > div { margin-top: 3px; }
+.order-report > div { margin-top: 3px; white-space: pre-line; }
+/* Inspect has every clue in full. One height for every turn keeps the page still in a replay. */
+.order-report:has(.order-clue) { min-height: var(--tall); }
+.order-report .order-clue { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
 .order .order-continue { max-width: 43%; padding-inline: 14px; }
 .order-overlay { position: absolute; inset: 0; z-index: 4; background: var(--plaster); display: flex; flex-direction: column; padding: var(--air); }
 .order-overlay-head { flex-shrink: 0; justify-content: space-between; padding-bottom: 8px; border-bottom: var(--rule); }
@@ -192,16 +195,27 @@
   .order h3 { font-size: 1.42rem; }
   .order-line { font-size: 1.06rem; }
   .order .order-trial { padding: 8px 13px; grid-template-columns: 39px minmax(0,1fr) 20px; gap: 10px; }
-  .order-trials { grid-template-rows: repeat(3,minmax(66px,1fr)); gap: 6px; }
+  .order-trials { grid-template-rows: repeat(5,minmax(50px,1fr)); gap: 6px; }
   .order-trial b { font-size: 1.15rem; }
   .order-trial small { font-size: 1.03rem; }
   .order-output { margin-top: 7px; padding-top: 4px; min-height: 72px; }
   .order-caption { padding-top: 8px; }
-  .order-report { font-size: 1rem; max-height: 87px; }
+  .order-report { --tall: 96px; font-size: 1rem; }
   .order-output .order-report strong { font-size: 1.03rem; }
   .order-timeline { gap: 4px; }
   .order-task { font-size: 1.04rem; }
   .order-inscription > .order-pin { width: 105px; }
+}
+/* Five duels and the footer stay on one page beside the gallery. */
+@media (max-height: 744px) and (min-width: 901px) {
+  .order-topic { display: grid; grid-template-columns: 1fr auto; align-items: baseline; padding-top: 7px; }
+  .order-topic h3 { order: -1; margin: 0 0 2px; }
+  .order-topic p { grid-column: 1 / -1; }
+  .order-trials { grid-template-rows: repeat(5,minmax(44px,1fr)); gap: 4px; }
+  .order .order-trial { padding: 1px 12px; grid-template-columns: 32px minmax(0,1fr) 20px; }
+  .order-trial .ordinal { font-size: 1rem; }
+  .order-trial b { font-size: 1.08rem; line-height: 1.05; }
+  .order-trial small { display: block; font-size: .96rem; line-height: 1.1; }
 }
 @media (max-width: 900px), (max-height: 538px) {
   .order.modal { height: calc(var(--vh) - 46px); max-height: calc(var(--vh) - 46px); width: calc(var(--vw) - 30px); }
@@ -211,6 +225,7 @@
     grid-template-rows: clamp(248px,34vh,446px) max-content max-content; grid-template-columns: minmax(0,1fr);
   }
   .order .order-leaf { border-left: none; border-top: var(--rule); overflow: visible; min-height: max-content; }
+  .order .order-task { max-height: none; }
   .order[data-view=duel] .order-leaf { height: max(59vh,470px); gap: 7px; min-height: 0; }
   .order[data-view=duel] .order-body { grid-template-rows: clamp(215px,32vh,420px) max-content auto; }
   .order[data-view=story] .order-inscription { padding: 5px; }
@@ -229,10 +244,16 @@
   .order { --air: 8px; }
   .order .modal-head { margin-inline: -20px; border-width: 0 29px; border-image-width: 0 29px; }
   .order .modal-head .mark { display: none; }
-  .order .modal-head h2 { font-size: 1.18rem; }
+  .order .modal-head h2 { font-size: 1.18rem; white-space: normal; }
   .order .modal-head .eyebrow { font-size: .82rem; }
   .order .order-back { font: 800 1.64rem/1 var(--display); min-width: 39px; padding: 0 5px 4px; }
   .order-back span { display: none; }
+  /* The title and Close share the first row, Back and Lesson the second. */
+  .order[data-view=duel] .modal-head { flex-wrap: wrap; gap: 4px 9px; padding-top: 9px; border-image-repeat: round stretch; }
+  .order[data-view=duel] .modal-head .titles { flex-basis: calc(100% - 60px); }
+  .order[data-view=duel] .modal-head .close { order: 1; }
+  .order[data-view=duel] .modal-head .btn { order: 2; }
+  .order[data-view=duel] .modal-head .study-open { flex: 1; }
   .order-roll { gap: 1px; }
   .order .teacher { font-size: clamp(.72rem,3.5vw,.92rem); }
   .order .teacher .order-pin { width: 37px; }
@@ -247,6 +268,7 @@
   .order-standings .order-symbol { width: 18px; height: 18px; }
   .order-health,.order-points { min-height: 19px; }
   .order-caption, .order-task, .order-line { font-size: .98rem; }
+  .order-report { --tall: 142px; }
   .order-timeline button,.order-tabs button { min-width: 30px; min-height: 32px; padding-inline: 4px; }
   .order-timeline .order-inspect { padding-inline: 4px; }
   .order-timeline .order-clock { margin-inline: 0; }
@@ -258,7 +280,7 @@
   .order .order-editor .cm-editor { font-size: .9rem; }
 }
 @media (max-width: 369px) {
-  .order .modal-head h2 { font-size: 1.04rem; white-space: normal; line-height: 1.07; }
+  .order .modal-head h2 { font-size: 1.04rem; line-height: 1.07; }
   .order .modal-head .eyebrow { font-size: .77rem; }
   .order .order-controls .btn { min-width: 93px; font-size: .9rem; }
   .order-tabs button { min-width: 29px; padding-inline: 2px; font-size: .875rem; gap: 1px; }

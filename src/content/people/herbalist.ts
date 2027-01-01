@@ -108,10 +108,10 @@ export const LUCIANA: Person = {
   ],
   milestones: [
     "The mint asked after you today. I told it you were busy building things. It sulked. Mint sulks, you know.",
-    "Here, I've potted a cutting for your windowsill. Talk to it now and then. It'll tell me if you don't.",
-    "I showed you my pressed-leaf book, didn't I? I don't show anyone. Even the plants only get to see their own pages.",
-    "I've named the new rose after you. It's a little prickly at first, and then it's the sweetest thing in the garden. I didn't plan that. It just grew that way.",
-    "I came to this valley to grow a garden. I never thought I'd grow a home as well. You're the best thing that's ever taken root here. The plants agree. It was unanimous.",
+    "Here, I've potted a cutting for your windowsill. It's off my mother's rosemary, the stubborn one. Talk to it now and then. It'll tell me if you don't.",
+    "My mother never once said she was poorly. She'd say, 'The basil's a bit low today,' and I'd put the kettle on. I was ten. I knew exactly what the basil meant.",
+    "One morning I asked how the basil was. 'The basil's fine, off you go.' So I went. ...It wasn't fine. I'd looked at the basil, you see. I hadn't looked at her. I've looked very hard at everything since.",
+    "I had something ready for the mint to tell you. We practised it. Then I thought, no. ...So this isn't the mint, dear. It's me. I was a bit low today, and then I heard you on the path, and now I'm not. There. Nobody with roots said any of that.",
   ],
   sayings: [
     { say: "I said 'Lord Chuck' to the mint and it shook for an hour. I'm almost sure that was the wind.", after: "apothecary" },
@@ -174,7 +174,7 @@ export const LUCIANA: Person = {
     { say: "Late. I'm potting cuttings by lamplight. They root better planted in the dark. Nobody believes me. Nobody's tried.", when: "night", min: 2, max: 6 },
 
     // 5–7 hearts: her mother, the theme, things coming back
-    { say: "My mother's windowsill had basil, thyme and a stubborn rosemary that outlived two landlords. I've brought a cutting. It's in the corner. Still stubborn.", min: 5 },
+    { say: "My mother's windowsill had basil, thyme and a stubborn rosemary that outlived two landlords. I've brought a cutting. It's in the corner. Still stubborn.", min: 2 },
     { say: "I used to think plants were easier than people. They aren't. They're just more honest about what they need. You're honest like that. It's rare.", min: 5 },
     { say: "Why do I talk to them? Because someone has to. That's the whole of it. A garden nobody speaks to goes quiet. So does a valley.", after: "apothecary", min: 5 },
     { say: "The tonic card said lavender, rain and something she wouldn't name. I think the something was talking. I think it always is.", after: "apothecary", min: 5 },
@@ -232,5 +232,6 @@ export const LUCIANA: Person = {
     { say: "Rain! Come and stand in it with me. Just a moment. ...See? Now we're both part of the garden.", when: "rain", min: 8 },
     { say: "Sit with me while the bees go home. Count them if you like. I never can. I always lose count smiling.", when: "evening", min: 8 },
     { say: "Stars over the greenhouse, and the glass catches every one. Some nights I lie on the floor between the pots and look up. There's room for two. Mind the mint.", when: "night", min: 8 },
+    { say: "Fig came to look at my mint. She kept her hands behind her back the whole time. So I've moved it to the front of the shelf.", after: "order", min: 2 },
   ],
 };

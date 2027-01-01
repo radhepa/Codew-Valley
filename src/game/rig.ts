@@ -217,6 +217,8 @@ export class Motion {
   /** Whether each arm may hang the way the character likes to carry it. */
   restL = true;
   restR = true;
+  /** Pip rides on the left shoulder. */
+  riding = false;
   /** Turns the whole character about its feet (a spin in the air). */
   spin = 0;
   /** Additional pelvis yaw independent of the chest's final orientation. */
@@ -264,7 +266,7 @@ function limb(model: THREE.Object3D, side: "l" | "r", id: string, hipY: number) 
   }
   return {
     front,
-    prop: item ? model.getObjectByName(item) : undefined,
+    prop: item ? model.getObjectByName(item) as THREE.SkinnedMesh | undefined : undefined, stowed: 0,
     rest: restingArm(upper, fore, grip, hipY, rests[id]?.[side]),
     sign: side === "l" ? 1 : -1, side,
     collar: joint("collar"), upper, fore, hand: joint("hand"), grip,
@@ -544,10 +546,14 @@ export class HumanRig {
       l.roll = l.foot.rest.y * sin(l.pitch);
     }
 
-    const grounded = air < .05 * size && leg[4] < .004;
+    const grounded = air < .05 * size && leg[4] < .012;
     const standing = m.travel ? moving < .35 && m.speed < .1 : moving < .35;
     const contact = grounded && (standing || low);
+    // Setting off, the boot that swings first leaves the ground before the body moves.
+    if (m.travel && l.held && grounded && !contact && l.rise < .012 * size) l.offY.v = .7 * size;
     if (!contact) l.spent = l.held = false;
+    // Coming to a stop, a boot let go of mid-turn finds the ground again.
+    if (standing) l.spent = false;
     if (l.step >= 0) {
       // A step in place: lift, swing over, set down.
       if (!standing || !grounded) l.step = -1;
@@ -563,9 +569,10 @@ export class HumanRig {
         const ahead = clamp(yawRate * .09, -.45, .45);
         const tx = wantX * cos(ahead) + wantZ * sin(ahead), tz = wantZ * cos(ahead) - wantX * sin(ahead);
         const far = hypot(tx - fx, tz - fz);
-        l.x = lerp(fx, tx, k);
-        l.z = lerp(fz, tz, k);
-        l.yaw = lerp(l.fromYaw, leg[1] + ahead, k);
+        // Once over the spot, stay there: the body may still be turning.
+        l.x = k < 1 ? lerp(fx, tx, k) : x;
+        l.z = k < 1 ? lerp(fz, tz, k) : z;
+        l.yaw = k < 1 ? lerp(l.fromYaw, leg[1] + ahead, k) : yaw;
         const up = sin(Math.PI * u) ** 1.5;
         l.offY.x = up * min(.075 * size, .022 * size + far * .22);
         l.offY.v = 0;
@@ -588,11 +595,15 @@ export class HumanRig {
       if (!standing) {
         // Release before the knee locks, even when the character has
         // accelerated faster than the clock of the outgoing step.
-        const extended = m.travel && (z + l.roll < -.24 * size || Math.abs(x - wantX) > .063 * size || Math.abs(yaw) > .34);
+        // A stroll keeps its weight on the boot long enough to twist over it.
+        const give = m.speed < 2 ? 2.3 : 1;
+        const extended = m.travel && (z + l.roll < -.24 * size || Math.abs(x - wantX) > .063 * size * give || Math.abs(yaw) > .34 * give);
         if (extended || off > .3 * size || Math.abs(l.offYaw.x) > .9) {
           l.held = false;
           l.spent = true;
           if (m.travel && extended) l.offX.v = 0;
+          // Let go twisted or trailing on a sharp start, it steps round instead of dragging.
+          if (m.travel && (Math.abs(yaw) > .1 || off > .25 * size)) l.offY.v = size;
         }
         return;
       }
@@ -613,6 +624,12 @@ export class HumanRig {
     if (contact && !l.spent) l.held = true;
   }
 
+  /** Where the stride clock starts when they set off: the boot with the most ground to make up swings first. */
+  first() {
+    const [r, l] = this.legs.map(({ offX, offZ, offYaw }) => hypot(offX.x, offZ.x) + Math.abs(offYaw.x) * .35);
+    return r > l ? Math.PI : 0;
+  }
+
   /** Remember how far a planted foot is off its pose, and how fast that grows, for when it lets go. */
   private track(l: Limb, x: number, z: number, yaw: number, dt: number) {
     l.offX.drag(l.x - x, dt);
@@ -628,8 +645,15 @@ export class HumanRig {
     const tool = side === "r" && m.armed;
     // The founder's swing and grip were authored together. Do not
     // retarget either hand away from the handle during a strike.
-    const strike = m.armed && m.grab > .001 && this.id === "player";
-    if (l.prop) l.prop.visible = !(aimed > .001 || (side === "r" ? tool || m.tool : m.grab > .001));
+    const strike = m.grab > .001 && this.id === "player";
+    if (l.prop) {
+      // It shrinks into the palm and grows back out of it, like the tools. The bind matrix scales it about the grip.
+      const away = aimed > .001 || (side === "r" ? tool || m.tool : m.grab > .001);
+      l.stowed = clamp(l.stowed + (away ? dt / .16 : -dt / .24), 0, 1);
+      const k = 1 - smoothstep(l.stowed, 0, 1), { x, y, z } = l.grip.rest;
+      l.prop.visible = k > 0;
+      l.prop.bindMatrix.makeScale(k, k, k).setPosition(x * (1 - k), y * (1 - k), z * (1 - k));
+    }
     const rod = this.id === "fisher" && side === "r" && !tool;
     const order = this.id.startsWith("wizard_");
     const cane = (this.id === "mayor" || order) && side === "r" && !tool;
@@ -642,11 +666,12 @@ export class HumanRig {
     const loose = tool || level ? 0 : carry ? .35 : 1;
     // Keep a carried hammer, rod or box out of the overhead arc on
     // borrowed clips. The free arm still completes the gesture.
-    const limit = carry && !tool ? (this.id === "fisher" ? -.61 : -1.42) : -Infinity;
+    const under = m.riding && side === "l" && !m.armed;
+    const limit = under ? -.95 : carry && !tool ? (this.id === "fisher" ? -.61 : -1.42) : -Infinity;
     const ax = l.ax.to(max(limit, a[0]) + surge * 1.5 * loose, dt, tool ? 400 : 30);
     const ay = l.ay.to(a[1], dt, tool ? 400 : 30);
     const catchStep = this.id === "player" && !tool ? max(0, -surge) * .74 + max(0, sign * this.bank.x) * .91 : 0;
-    const az = l.az.to(a[2] + sign * (Math.abs(surge) * .9 * loose + catchStep), dt, tool ? 400 : 30);
+    const az = l.az.to((under ? min(a[2], 1.05) : a[2]) + sign * (Math.abs(surge) * .9 * loose + catchStep), dt, tool ? 400 : 30);
     const raised = clamp((-ax + Math.abs(az) - .48) * .64, 0, 1);
     const pump = -sign * sin(phase + .42);
     const overhead = smoothstep(-ax, 1.7, 2.6);
@@ -698,12 +723,16 @@ export class HumanRig {
       this.reach(l, vd.set(spot[0] * k, spot[1] * k, spot[2] * k), spot[3] / w, spot[4] / w, spot[5] / w, spot[6] / w, aimed * aimed * (3 - 2 * aimed), strike);
     }
     if (side === "l" && m.tool && m.grab > .001) {
-      // The helping hand holds the end of the handle, as far as it can reach.
+      // The helping hand holds the end of the handle, as far as it can reach. In a strike it never lets go.
       m.tool.updateWorldMatrix(true, false);
-      m4.copy(this.chest.object.matrixWorld).invert().multiply(m.tool.matrixWorld);
-      vd.set(0, -.1 * size, 0).applyMatrix4(m4).applyQuaternion(this.chest.basis).add(this.chest.rest);
-      const far = vb.copy(vd).sub(l.upper.rest).length() / (l.armLength + l.foreLength);
-      const w = m.grab * (1 - smoothstep(far, 1.02, 1.32));
+      this.inChest(vd.set(0, -.1 * size, 0).applyMatrix4(m.tool.matrixWorld));
+      const span = l.armLength + l.foreLength, far = vb.copy(vd).sub(l.upper.rest).length() / span;
+      const w = m.grab * (strike ? 1 : 1 - smoothstep(far, 1.02, 1.32));
+      if (strike) {
+        // The shoulder comes along for the last few centimetres.
+        vb.multiplyScalar(m.grab * clamp(1 - .985 / far, 0, .042 * size / (far * span)));
+        l.upper.offset(vb.x, vb.y, vb.z);
+      }
       // Leave two palms of space along the handle as it comes
       // across the torso and the supporting elbow starts to fold.
       if (!strike) vd.x = max(vd.x, .04 * size);
@@ -716,6 +745,12 @@ export class HumanRig {
       q0.copy(j.object.quaternion);
     }
     if (!strike && (!tool || aimed < .95)) this.clearCoat(l, size);
+  }
+
+  /** Take a point from the world to the chest's space, where the hand keys live. */
+  inChest(p: THREE.Vector3) {
+    this.chest.object.updateWorldMatrix(true, false);
+    return p.applyMatrix4(m4.copy(this.chest.object.matrixWorld).invert()).applyQuaternion(this.chest.basis).add(this.chest.rest);
   }
 
   /** A blended reach can cut across the ribs even when both endpoints

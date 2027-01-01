@@ -71,6 +71,12 @@ export function timeAt(seconds) {
   return (c + (cycle-a)*(d-c)/(b-a)) % 1;
 }
 
+/** Seconds into the cycle at a given hour. */
+export function timeOf(hour) {
+  for (let s = 0; s < DAY_S; s++) if (Math.abs(timeAt(s) * 24 - hour) < .06) return s;
+  throw Error("no such hour " + hour);
+}
+
 // Follow actual positions and route lengths through the fast sunset. Measure the
 // longest interval without beating the previous best, including attempted detours.
 export function evening(room, day, fps, order, player, offset) {

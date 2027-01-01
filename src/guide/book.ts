@@ -3,6 +3,8 @@ import { icon } from "../ui/icons.ts";
 import { el, esc } from "../ui/md.ts";
 import { itemSprite } from "../ui/sprites.ts";
 import { ORDER_SIGN } from "../order/emblems.ts";
+import { towerOpen } from "../order/journal.ts";
+import { wildsOpen } from "../acts.ts";
 import { FOX_SIGN } from "../wilds/emblems.ts";
 import { play } from "../game/audio.ts";
 import picture from "./logbook.svg";
@@ -26,6 +28,13 @@ const activity: Record<Home,string> = {
   village:"Village", trails:"Trail", tower:"Duel", repairs:"Letter", walks:"Walk",
   catches:"Catch",
 };
+/** Nobody knows about the Lanternwild or the wizards until each act begins. */
+const hidden = (home: string) => home === "tower" ? !towerOpen() : home === "trails" && !wildsOpen(store.data);
+const known = (r: Route) => !hidden(r.id) ? r : r.id === "trails" ? {
+  title: "The stone arch", note: "It doesn’t go anywhere. I’ve been watching it for three hundred years. Nothing has ever come out of it. Not even a bee. Let’s get on with the village.",
+} : {
+  title: "The old tower", note: "That one? Boarded up. Nobody’s home. Nobody’s been home for a very long time. Let’s get on with the village.",
+};
 const mark = `<img src="${picture}" alt="" class="guide-cover">`;
 
 export const bookTab = `<button class="guide-tab" title="Pip’s Logbook · N" aria-label="Pip’s Logbook (N)" data-action="logbook">${mark}<b>N</b></button>`;
@@ -45,7 +54,7 @@ export function trackedGoal(r: Route): string {
   const action = !play ? "More practice" : lock ? "Unlock next" : play.home === "walks" ? "Walk with Pip" : reg.draft(play) ? "Resume" : reg.needed(play) ? "Learn" : "Start";
   const nbar = Math.min(16,n);
   const bar = Array.from({length:nbar},(_,i) => `<i class="${i < Math.floor(count*nbar/n) ? "on" : i === Math.floor(count*nbar/n) ? "next" : ""}"></i>`).join("");
-  return `<div class="eyebrow"><span>${esc(r.title)}</span><b>${count} / ${n}</b></div>
+  return `<div class="eyebrow"><span>${esc(known(r).title)}</span><b>${count} / ${n}</b></div>
     <div class="goal">${esc(play?.title ?? "All done!")}</div><div class="sub">${esc(msg)}</div>
     <div class="plan-actions"><button data-action="follow" class="link">${icon("play")} ${action}</button>
     <button data-action="logbook" class="link"><kbd>N</kbd> Logbook</button>
@@ -120,7 +129,7 @@ export function guide(o: Options) {
       const n = reg.count(r), all = n === r.tasks.length;
       return `<button data-route="${r.id}" class="${all ? "complete" : ""}">
         <span class="guide-seal">${tab === adventures ? crests[r.tasks[0].home] : all ? icon("check") : String(i+1).padStart(2,"0")}</span>
-        <span>${esc(r.title)}</span>
+        <span>${esc(known(r).title)}</span>
         <small>${n}/${r.tasks.length}</small>
       </button>`;
     }).join("");
@@ -144,12 +153,12 @@ export function guide(o: Options) {
     }
     paintPin();
     get(".guide-tally").textContent = `${tab === adventures ? "Adventure" : "Practice"} · ${n} of ${page.tasks.length} complete`;
-    get("h3").textContent = page.title;
+    get("h3").textContent = known(page).title;
     get(".guide-note").textContent = "“" + (page.id === "walks" && reg.open(page.tasks[0])
       ? n === 0 ? "Six lights, six little things I’ve never tried. Let’s start with the one nearest the water."
         : "I like how the beads click together when you run. Shall we go back to the spot where we found one?"
       : page.id === "village" && n === page.tasks.length
-        ? "All those lines, and now a whole town! We can go back and try a new solution whenever you like." : page.note) + "”";
+        ? "All those lines, and now a whole town! We can go back and try a new solution whenever you like." : known(page).note) + "”";
     list.innerHTML = page.tasks.map((t,i) => {
       const block = reg.gate(t);
       const complete = reg.done(t);
@@ -160,7 +169,7 @@ export function guide(o: Options) {
         <button class="guide-go" data-i="${i}" data-key="${esc(t.key)}" ${block ? `aria-expanded="false" aria-label="${esc(t.title)} · Show how to unlock"` : ""}>
           <span class="guide-number">${complete ? icon("check") : block ? icon("lock") : i+1}</span>
           <span class="guide-name"><b>${esc(t.title)}</b>
-            <small>${esc(tab === skills ? activity[t.home] : t.place)} · ${esc(t.topic)}</small></span>
+            <small>${esc(tab === skills ? activity[t.home] : hidden(t.home) ? "Locked away" : t.place)} · ${esc(t.topic)}</small></span>
           <span class="guide-verb">${status}${block ? "" : icon("arrow")}</span>
         </button>
         <button class="guide-read" title="Read the Codex · ${esc(t.topic)}" aria-label="Read the Codex · ${esc(t.topic)}">${itemSprite("ui_book")}</button>

@@ -21,6 +21,7 @@ interface Options {
   arena:Arena;
   codex(id:string):void;
   advance():void;
+  won(reward:NonNullable<ReturnType<typeof record>>):void;
 }
 const syntax=(v:Value):string=>{
   if(typeof v==="string")return JSON.stringify(v);
@@ -36,7 +37,7 @@ const stacked=()=>matchMedia("(max-width:900px),(max-height:538px)").matches;
 const units=(n:number,word:string)=>`${n} ${word}${n===1?"":"s"}`;
 const badge=(value:number,symbol:"star"|"heart")=>`<span class="order-pips" aria-label="${units(value,symbol)}">${emblem(symbol).repeat(value)}</span>`;
 
-export function duel({i,root,arena,runner,codex,advance}:Options) {
+export function duel({i,root,arena,runner,codex,advance,won}:Options) {
   const trial=TRIALS[i],key=trialKey(i),master=COUNCIL[masterOf(i)];
   const log=ledger(),repeat=isWon(log,i);
   let bouts=boutsFor(i),fights:Fight[]=[],bout=0,rate=0;
@@ -89,9 +90,10 @@ export function duel({i,root,arena,runner,codex,advance}:Options) {
   // when a deeply indented expression is wider than the editor.
   const editor=createEditor(find(".order-editor"),store.data.drafts[key]??trial.starter,edit,execute);
   const battle=()=>bouts[bout],history=()=>fights[bout]?.turns??[];
-  function message(title:string,body:string,tone=""){
+  function message(title:string,body:string,tone="",clue?:string){
     report.className="order-report "+tone;
-    report.innerHTML=`<strong>${esc(title)}</strong><div>${esc(body)}</div>`;
+    report.innerHTML=`<strong>${esc(title)}</strong><div>${esc(body)}</div>`+
+      (clue===undefined?"":`<div class="order-clue">${esc(clue)}</div>`);
     report.scrollTop=0;
   }
   function showScore(s:State){
@@ -106,7 +108,7 @@ export function duel({i,root,arena,runner,codex,advance}:Options) {
     start.setAttribute("aria-label","Play");
   }
   function playFrom(){
-    if(!history().length||!arena.loaded)return;
+    if(!history().length)return;
     if(time>=history().length-.001)seek(0);
     playing=true;
     start.textContent="Ⅱ";
@@ -135,8 +137,11 @@ export function duel({i,root,arena,runner,codex,advance}:Options) {
       return;
     }
     editor.markStep(turn.reply.line||null,stacked());
-    const title=`${at+1}/${n} · ${call(turn.args)} → ${turn.reply.returned}`;
-    message(title,turn.note,["fizzle","miss","draw"].includes(turn.impact)?"error":"good");
+    const {won,stopped}=fights[bout],{stars}=turn.after;
+    const lost=hit&&at===n-1&&stopped&&!won;
+    message(`${at+1}/${n} · cast(…) → ${turn.reply.returned}`,
+      turn.note+(lost?`\nBout lost: ${stars} of ${units(battle().target,"star")}. ${stopped}. Look for a turn that could have gone better.`:""),
+      lost||["fizzle","miss","draw"].includes(turn.impact)?"error":"good",lost?"":call(turn.args));
     if(playing&&hit) {
       if(turn.impact==="counter"||turn.impact==="burst")play("glass",{vol:.23,rate:turn.impact==="burst"?.91:1.38});
       else play("cloth",{vol:.52,rate:.67});
@@ -213,6 +218,7 @@ export function duel({i,root,arena,runner,codex,advance}:Options) {
       const failed=fights.findIndex(f=>!f.won);
       if(r.status==="ok")reward=record(i,bouts,fights);
       done=!!reward;
+      if(reward)won(reward);
       const incomplete=fights.length!==bouts.length || fights.some(f=>!f.stopped);
       const which=r.error||incomplete?Math.max(0,fights.length-1):failed>=0?failed:bout;
       select(which,!r.error&&!incomplete);

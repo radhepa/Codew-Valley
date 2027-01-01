@@ -26,6 +26,28 @@
 .experiment-list { display: grid; gap: 6px; grid-template-columns: repeat(auto-fit, minmax(148px, 1fr)); }
 .letter-from img { width: 72px; height: 72px; background: #e9b866; border: 4px double var(--gold-deep); border-radius: 50%; }
 .letter-from h3 { margin: 2px 0 0; }
+.letter-steps { display: flex; align-items: center; gap: 8px; margin: 12px 0 4px; font-weight: 800; color: var(--ink-2); }
+.letter-steps button {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  font: 800 1.05rem var(--display);
+  color: var(--ink-2);
+  background: #fff2cf;
+  border: 2px solid #b0814a;
+  border-radius: 50%;
+}
+.letter-steps button + button { margin-left: 14px; position: relative; }
+.letter-steps button + button::before { content: ""; position: absolute; right: calc(100% + 2px); width: 20px; border-top: 2px dashed #b0814a; }
+.letter-steps button.done { color: #fff6dd; background: var(--rune-deep); border-color: var(--rune-deep); }
+.letter-steps button:disabled { opacity: .5; }
+.letter-steps button[aria-current] { box-shadow: 0 0 0 3px var(--gold); }
+.letter-steps .ico { width: 18px; }
+.letter-steps span { margin-left: 8px; }
+.letter-note.answered { font-size: 1rem; opacity: .78; }
+.field-desk .onward { margin: 8px 0 2px; }
 .letter-note { font-style: italic; font-size: 1.12rem; color: var(--ink-2); }
 .desk-pay { gap: 5px; padding: 7px 10px; border-image: var(--card-on); font-weight: 800; color: var(--rune-deep); }
 .desk-pay .sprite { height: 30px; width: 30px; }

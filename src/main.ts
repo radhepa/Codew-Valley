@@ -16,15 +16,17 @@ import { music } from "./game/music.ts";
 import { soundscape } from "./game/soundscape.ts";
 import { allItems, bag } from "./life/items.ts";
 import { clock } from "./life/clock.ts";
-import { bond, hearts, PER_HEART } from "./friends.ts";
+import { bond, hearts } from "./friends.ts";
+import { heartTotal } from "./heart-curve.ts";
 import { opening } from "./ui/opening.ts";
+import { PATHS } from "./wilds/paths.ts";
+import { logbook } from "./wilds/journal.ts";
 
 if (SHOWCASE) {
   store.data.introSeen = true;
-  store.data.opened = BUILDINGS.map((b) => b.id);
+  store.data.opened = [...BUILDINGS.map((b) => b.id), "wilds", "asha-home", "order"];
   store.data.done = BUILDINGS.flatMap((b) => b.challenges.map((c) => c.id));
-  // Lord Chuck has no building of his own, and nobody lives at the observatory.
-  BUILDINGS.find((b) => b.id === "observatory")!.villager = { name: "Chuck", model: "lord_vane", arrives: "start" };
+  logbook().solved = PATHS.map(p => p.id);
 }
 
 // Python starts loading straight away (in its worker) while the world builds.
@@ -47,7 +49,6 @@ const world = new World(document.getElementById("scene") as HTMLCanvasElement, {
 await world.build(app.progress(), opening);
 app.attach(world);
 opening(.94);
-world.start();
 if (SHOWCASE) {
   app.resume();
 } else
@@ -99,13 +100,16 @@ window.__pv = {
   item: (id: string, n = 1) => bag.add(id, n),
   items: () => allItems().map((d) => d.id),
   day: () => clock.advance(),
-  /** Friendship: hearts("innkeeper", 6) sets hearts with a villager (milestone lines up to there count as said). */
+  /** Friendship: hearts("innkeeper", 6) sets hearts with a villager (moments up to there count as shared). */
   hearts(id: string, n: number) {
     const b = bond(id);
-    b.points = Math.max(0, Math.min(10, n)) * PER_HEART;
+    b.points = heartTotal(Math.max(0, Math.min(10, n)));
     b.milestones = Math.min(5, Math.floor(n / 2));
     b.met = true;
     store.changed();
     return hearts(id);
   },
 };
+
+// The cover lifts when this is done (boot.ts).
+await world.start();

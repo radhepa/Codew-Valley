@@ -5,8 +5,9 @@ import { icon } from "../ui/icons.ts";
 import { el, esc } from "../ui/md.ts";
 import { COUNCIL, PER_MASTER, masterOf } from "./council.ts";
 import { TRIALS } from "./syllabus.ts";
-import { canStudy, canVisit, drops, isWon, recommend, restoredDrop, score } from "./progress.ts";
+import { canStudy, canVisit, drops, FOR_DROP, isWon, recommend, restoredDrop, score, type Ledger } from "./progress.ts";
 import { ledger } from "./journal.ts";
+import { STORY } from "./story.ts";
 import { ORDER_SIGN, emblem, pin } from "./emblems.ts";
 import { Arena } from "./arena.ts";
 import { duel } from "./duel.ts";
@@ -17,10 +18,17 @@ export interface OrderOptions {
   close():void;
   codex(id:string):void;
   keepsakes:(number|null)[]|null;
-  briar?:boolean;
+  /** The teacher to open at. */
+  guide?:number;
+  talk(master:number):void;
+  won(master:number,first:boolean,drop:boolean):void;
+  /** Leave the hall for a scene of the story (story.ts). */
+  scene(n:number):void;
   trial?:number;
 }
-const short=(i:number)=>["I","II","III"][i];
+/** Where this teacher is in the story. */
+export const greeting=(l:Ledger,i:number)=>COUNCIL[i][l.finale?"since":restoredDrop(l,i)?"parting":"intro"];
+const short=(i:number)=>["I","II","III","IV","V"][i];
 const last=COUNCIL.length-1;
 
 export function order(o:OrderOptions) {
@@ -44,7 +52,7 @@ export function order(o:OrderOptions) {
   const arena=new Arena(find(".order-arena"),o.keepsakes);
   const leaf=find(".order-leaf"),glass=find(".order-plate"),caption=find(".order-caption");
   const log=ledger();
-  let guide=o.briar?0:masterOf(log.current);
+  let guide=o.guide??masterOf(log.current);
   let cleanup:(()=>void)|undefined;
   let retired=false;
 
@@ -64,7 +72,7 @@ export function order(o:OrderOptions) {
     glass.replaceChildren();
     back.hidden=view==="hall";
     back.onclick=()=>hall(guide);
-    const words=view==="story"?m.secret:view==="hall"?(restoredDrop(log,guide)?m.parting:m.intro):"";
+    const words=view==="story"?m.secret:view==="hall"?greeting(log,guide):"";
     void arena.show(guide,view,words).catch(err=>{
       if(retired)return;
       console.warn("Could not prepare the tower gallery",err);
@@ -76,14 +84,15 @@ export function order(o:OrderOptions) {
     guide=index;
     const m=COUNCIL[guide],got=restoredDrop(log,guide),n=drops(log);
     const open=canVisit(log,guide);
-    reset("hall","Order of the Venom",`The sky clock  ·  ${n} / 7 drops  ·  ${log.wins.length} / ${TRIALS.length} duels`);
+    reset("hall","Order of the Venom",`Act V · The Long Afternoon  ·  ${n} / 7 drops  ·  ${log.wins.length} / ${TRIALS.length} duels`);
     const first=index*PER_MASTER;
+    const fresh=TRIALS.filter((_,i)=>masterOf(i)===index&&!isWon(log,i));
     const next=recommend(log);
     const nextTeacher=next>=0?masterOf(next):-1;
     const finale=n===COUNCIL.length;
     caption.innerHTML=`<div class="order-speaker">
         <b>${m.name}</b><span>${m.title}</span></div>
-      <p class="order-line">${esc(got?m.parting:m.intro)}</p>`;
+      <p class="order-line">${esc(greeting(log,guide))}</p>`;
     leaf.innerHTML=`<div class="order-roll" role="group" aria-label="Teachers">${COUNCIL.map((c,i)=>`
       <button class="teacher" data-teacher="${i}" aria-label="${c.name}${restoredDrop(log,i)?", drop earned":""}"
         title="${c.name} · ${c.focus}" aria-pressed="${i===guide}">${pin(i,restoredDrop(log,i))}<span>${c.name}</span></button>`).join("")}</div>
@@ -91,11 +100,11 @@ export function order(o:OrderOptions) {
         <div class="order-overline">Floor ${index+1} · ${m.art}</div>
         <h3>${m.focus}</h3>
         <p>${!open?`Earn ${COUNCIL[index-1].name}’s drop to duel ${m.name}.`:got?
-          `${score(log,index)} of 3 won · ${m.art} drop restored`:
-          index===last?"Win The branching crown and The price of dawn to free the clock.":
-          "Win two duels for a drop. The first win opens both remaining lessons."}</p>
+          `${m.art} drop restored. `+(fresh.length?`Still new here: ${fresh.map(t=>t.topic.toLowerCase()).join(", ")}.`:"You’ve won all five."):
+          index===last?"Win three duels, with The price of dawn among them, to free the clock. Enough light is the same idea, smaller.":
+          "Win three duels for a drop. The first win opens the other four."}</p>
       </div>
-      <div class="order-trials">${TRIALS.slice(first,first+3).map((t,i)=>{
+      <div class="order-trials">${TRIALS.slice(first,first+PER_MASTER).map((t,i)=>{
         const id=first+i,won=isWon(log,id),available=canStudy(log,id);
         const perfect=log.perfect.includes(t.id);
         return `<button class="order-trial" data-trial="${id}" ${available?"":"disabled"}
@@ -104,7 +113,8 @@ export function order(o:OrderOptions) {
           <span class="order-arrow">${available?"›":icon("lock")}</span></button>`;
       }).join("")}</div>
       <div class="order-footer">
-        ${got?'<button class="btn line small order-tale">Memory</button>':`<span>${open?`${score(log,index)} / 3 won`:"Floor locked"}</span>`}
+        <button class="btn line small order-chat">Talk to ${m.name}</button>
+        ${got?'<button class="btn line small order-tale">Memory</button>':`<span>${open?`${Math.min(score(log,index),FOR_DROP)} / ${FOR_DROP} to a drop`:"Floor locked"}</span>`}
         ${finale?`<button class="btn rune order-finale">${log.finale?"Replay the dawn":"Call Old When"} ›</button>`:
           nextTeacher>=0&&nextTeacher!==guide?`<button class="btn rune order-recommend">Go to ${COUNCIL[nextTeacher].name} ›</button>`:
           next!==-1?`<button class="btn rune order-recommend">${log.wins.length?"Next duel":"First duel"} ›</button>`:""}
@@ -116,6 +126,7 @@ export function order(o:OrderOptions) {
     for(const b of leaf.querySelectorAll<HTMLButtonElement>(".order-trial"))b.onclick=()=>openTrial(Number(b.dataset.trial));
     const go=find(".order-recommend");
     if(go)go.onclick=()=>nextTeacher===guide?openTrial(next):hall(nextTeacher);
+    find(".order-chat").onclick=()=>o.talk(guide);
     if(got)find(".order-tale").onclick=()=>memory(guide);
     if(finale)find(".order-finale").onclick=()=>ending();
   }
@@ -125,8 +136,8 @@ export function order(o:OrderOptions) {
     log.current=i;
     store.changed();
     play("page",{vol:.47});
-    reset("duel",TRIALS[i].name,`${COUNCIL[guide].name} · Duel ${short(i%3)} · ${TRIALS[i].topic}`);
-    cleanup=duel({i,root,arena,runner:o.runner,codex:o.codex,advance:()=>{
+    reset("duel",TRIALS[i].name,`${COUNCIL[guide].name} · Duel ${short(i%PER_MASTER)} · ${TRIALS[i].topic}`);
+    cleanup=duel({i,root,arena,runner:o.runner,codex:o.codex,won:r=>o.won(masterOf(i),r.first,r.drop),advance:()=>{
       if(restoredDrop(log,guide)&&!log.tales.includes(COUNCIL[guide].id)){memory(guide);return;}
       const next=recommend(log);
       if(next>=0 && masterOf(next)===guide)openTrial(next);
@@ -147,8 +158,8 @@ export function order(o:OrderOptions) {
       <h3>${m.art} drop</h3>
       <p>${esc(m.parting)}</p></div>
       <div class="order-path">${COUNCIL.map((_,i)=>`<span class="${restoredDrop(log,i)?"found":""}">${pin(i,true)}</span>`).join("")}</div>
-      <button class="btn rune order-next">${guide===last?"Call Old When":`Meet ${COUNCIL[guide+1].name}`} ›</button>`;
-    find(".order-next").onclick=()=>guide===last?ending():hall(guide+1);
+      <button class="btn rune order-next">Scene ${guide+1} · ${STORY[guide].title} ›</button>`;
+    find(".order-next").onclick=()=>o.scene(guide);
   }
   function ending(){
     guide=last;
@@ -175,7 +186,7 @@ export function order(o:OrderOptions) {
     }
     find(".order-skip").onclick=()=>{u=1;draw();};
     find(".order-rewatch").onclick=()=>{u=0;draw();};
-    find(".order-return").onclick=o.close;
+    find(".order-return").onclick=()=>o.scene(STORY.length-1);
     arena.advance=dt=>{
       if(u>=1)return;
       const old=u;u=Math.min(1,u+dt/10.35);

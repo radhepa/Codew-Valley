@@ -111,7 +111,7 @@ export const MYRIAM: Person = {
     "I let you see the real ledger today. Not the one I show customers. That's more trust than I give my own mother, partner.",
     "I wrote to Fennick. A short note. Very businesslike. Two lines. Took me nine drafts.",
     "Bought a hammer and nails today. For a shelf. In a house. That I'm staying in. Do you know how strange that is for me?",
-    "Twenty years on the road and I never kept a thing I couldn't sell. Then you gave me somewhere to stay, and I found the one thing I'd never part with at any price. It's you, partner. Obviously. Don't make me say it twice.",
+    "Fennick wrote back. No letter, partner, just a list. 'Spoon. Blue ribbon. Teapot lid, no teapot.' I sold those! Last night of every fair, to some child with the right money! ...Fennick sent the child. So I'd have the toll to the next one. Ten years I've had that down under losses. Sit down. You're helping me write more than two lines.",
   ],
   sayings: [
     { say: "Offered to sell Lord Chuck a better name, partner. Had three in stock. He said his is hereditary. That's what people say about bad knees.", after: "market" },
@@ -233,5 +233,6 @@ export const MYRIAM: Person = {
     { say: "Morning, partner! Saved you a honey cake. Only ate a third of it. A small third. A third-ish.", when: "morning", min: 8 },
     { say: "When I was young, evening was for counting the till. Now it's for counting who's still in the square. You, always. Best tally there is.", when: "evening", min: 8 },
     { say: "Can't sleep for happy, partner. Is that a thing? It's a thing. I've stocked up on it.", when: "night", min: 8 },
+    { say: "Sold Skim two hats with strings on, partner. Full price. Saw one go by on a frog this morning. That's what I call advertising.", after: "order", min: 2 },
   ],
 };

@@ -1,7 +1,7 @@
 {
   "name": "codew-valley",
   "private": true,
-  "version": "3.3.2",
+  "version": "4.0.0",
   "type": "module",
   "scripts": {
     "predev": "node scripts/copy-pyodide.mjs",
@@ -9,6 +9,7 @@
     "prebuild": "node scripts/copy-pyodide.mjs",
     "build": "tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit",
+    "characters": "node scripts/characters.mjs",
     "test": "node scripts/test-content.mjs",
     "test:study": "node scripts/test-study.mjs",
     "test:wilds": "node scripts/test-wilds.mjs",
@@ -17,6 +18,7 @@
     "test:guide": "node --test scripts/test-guide.mjs",
     "test:course": "node scripts/test-course.mjs",
     "test:catches": "node scripts/test-catches.mjs",
+    "test:friends": "node --test scripts/test-friends.mjs",
     "test:saves": "node --test scripts/test-saves.mjs",
     "test:village": "node --experimental-transform-types --test scripts/test-village.mjs scripts/test-village-doors.mjs scripts/test-village-supper.mjs",
     "test:combat": "node --experimental-transform-types --test scripts/test-combat.mjs"

@@ -30,16 +30,22 @@ export function pet(world:World,wick:Wick,den:T.Vector3) {
   const stride=turn(facing-start);
   const away=wick.root.rotation.y, sweep=turn(facing+Math.PI-away);
   const under=player.position.clone().add(new T.Vector3(-.146,0,.762).applyAxisAngle(new T.Vector3(0,1,0),facing));
-  const distance=under.distanceTo(den);
+  const distance=under.distanceTo(den), way=under.clone().sub(den);
+  const steps=Math.max(2,Math.ceil(distance/.2));
   let time=0,played=false;
   const release=world.takeStage("pet_wick",(dt,a)=>{
     time+=dt;
     player.rotation.y=start+stride*smooth(time/.38);
     const approach=smooth(Math.min(time/.535,(SECONDS-time)/.68));
     wick.root.position.lerpVectors(den,under,approach);
-    wick.root.rotation.y=away+sweep*smooth(time/.43);
+    // He turns as he comes, and backs off without turning round.
+    const back=time>1, yaw=wick.root.rotation.y=away+sweep*(back?1:approach);
+    const each=1000/steps;
     const affection=smooth((time-.38)*4)*smooth((1.83-time)*4);
-    wick.update(world.now,Math.sin(Math.PI*approach)*Math.min(1,distance*2),0,0,affection);
+    wick.update(world.now,Math.sin(Math.PI*approach)*Math.min(1,distance*2),0,0,affection,{
+      at:approach*steps,last:steps,turn:back?0:sweep/steps,
+      length:way.dot(new T.Vector3(Math.sin(yaw),0,Math.cos(yaw)))*each,
+      side:way.dot(new T.Vector3(Math.cos(yaw),0,-Math.sin(yaw)))*each});
     a.update(dt);
     if(!played && time>.91) {
       played=true;

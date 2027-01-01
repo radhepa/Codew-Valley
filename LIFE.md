@@ -11,6 +11,16 @@ the same game as the buildings: the field-journal UI, the painterly
 Legends-Arceus look, Animal Crossing softness, gentle sound, and Python woven
 in without ever blocking play.
 
+## Town projects
+
+`src/life/projects/`: ten small things to mend or build with Python, from a bench
+after the tavern to Dot's telescope after the Observatory. `runes.ts` holds the
+tasks, `places.ts` the spots and who uses them, `lines.ts` what they say there,
+`sculpt.ts` the before and after. A project appears once its `requires` building is
+finished. `schedule()` takes the finished ones and sends their regulars over; an
+unfinished project never changes anyone's day. They reserve no ground, so adding
+one doesn't move the seeded scenery.
+
 ## Villagers and rooms
 
 Finishing the last challenge opens that building's door immediately. The market
@@ -102,12 +112,18 @@ follow CHALLENGES.md. Mark progress with `runeSolved(id)` (`src/life/save.ts`).
   sheet opens with **B**. Each system's items live in its own `items.ts`; the
   ids there are the contract between systems (cooking's recipes name
   "potato", gifts match tags).
-- `src/life/gifts.ts`: tastes for all 13 villagers by tag or id, one gift a
+- `src/life/gifts.ts`: tastes for every villager and wizard by tag or id, one gift a
   day, the gift picker after a chat. Loved tags to cover with items: Pip
   stew/warm, Bram garlic/cider/hearty, Daria grain/wheat, Marlo rare/old, Myriam
   honey/shiny, Hazel grain/dairy, Ingrid hearty/spicy, Otto tea/old, Luciana
   herb/flower/chamomile, Thistle peppermint/sweet, Emil oil/shiny/old, Rook
-  tea/hearty, Chuck fancy/rare.
+  tea/hearty, Chuck fancy/rare. `parcel(id, n)` is what a friend sends home with
+  you after their nth moment.
+- `src/friends.ts`, `src/heart-curve.ts`: friendship. The nth heart costs
+  100 + 20n points (2,100 for all ten), so a friend visited every day still takes
+  weeks. Hearts 2, 4, 6, 8 and 10 are **moments**: the points are kept, but the
+  heart stays empty until you talk to them. Saves from before 4.0 used 100 points
+  a heart and are rescaled once (`curve` in the save).
 - `src/life/save.ts`: `lifeSave(key, init)` for a system's own save (call it
   each time; don't keep the object), `runeSolved`, `markRune`.
 - `src/life/clock.ts`: `clock.day`, `clock.onDawn(fn)`, `clock.timeOfDay`,

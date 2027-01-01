@@ -87,7 +87,7 @@ export const INGRID: Person = {
     },
     {
       id: "ingrid-crew",
-      minHearts: 6,
+      minHearts: 4,
       ask: "I could write to my old crew. Might be they don't want to hear from me. Should I?",
       choices: [
         { label: "Write. Tonight", reply: "Tonight. Right. No sense letting the metal cool. ...You'll check the spelling? Smiths aren't scribes.", points: 50 },
@@ -234,5 +234,6 @@ export const INGRID: Person = {
     { say: "Coals going dark. Stay. Don't talk. ...Good. Best conversation I've had all week.", when: "evening", min: 8 },
     { say: "Rain. Hand me the small hammer. We'll make nails together. Fifty. Count out loud. I like the counting.", when: "rain", min: 8 },
     { say: "Can't sleep? Me neither. Walk the hinges with me. Every door in the valley. Now you know. Now you're on watch too.", when: "night", min: 8 },
+    { say: "Lent Tonko my second-best tongs. He carried them home like eggs. ...They're my best. He doesn't need to know.", after: "order", min: 2 },
   ],
 };

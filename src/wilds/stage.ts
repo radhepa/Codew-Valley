@@ -273,7 +273,8 @@ export class Theatre {
     const w=this.mount.clientWidth,h=this.mount.clientHeight;
     if(!w||!h) return;
     this.dirty=true;
-    if(w!==this.lastWidth || h!==this.lastHeight) {
+    const resized=w!==this.lastWidth || h!==this.lastHeight;
+    if(resized) {
       this.renderer.setPixelRatio(min(devicePixelRatio,1.75,Math.sqrt(1344000/(w*h))));
       this.renderer.setSize(w,h,false);
       this.lastWidth=w;
@@ -303,6 +304,8 @@ export class Theatre {
     this.sun.target.position.set(wide/2,0,deep/2);
     Object.assign(this.sun.shadow.camera,{left:-a,right:a,top:a,bottom:-a,near:.3,far:42});
     this.sun.shadow.camera.updateProjectionMatrix();
+    // Resizing clears the canvas after this frame has already drawn.
+    if(resized)this.paint(0);
   }
 
   /** Progress is measured from the fox approaching to the keeper waking.
@@ -332,11 +335,13 @@ export class Theatre {
   private court(t:number) {
     const p=this.story;
     const approach=ease(clamp(p*3.35)), wake=ease(clamp((p-.31)/.46));
-    const stride=sin(approach*PI)*.86;
+    const spin=ease(clamp((p-.72)*6));
+    const stride=sin(approach*PI)*.86+sin(spin*PI)*.4;
     this.aravel!.update(t,wake);
     this.wick.root.position.set(4.44-approach*.49,.02,5.86-approach*.86);
-    this.wick.root.rotation.y=-2.79+ease(clamp((p-.72)*6))*2.06;
-    this.wick.update(t,stride,0,sin(PI*clamp((p-.19)*3)));
+    this.wick.root.rotation.y=-2.62+spin*1.89;
+    this.wick.update(t,stride,0,sin(PI*clamp((p-.19)*3)),0,spin?
+      {at:spin*3,last:3,length:0,turn:.63}:{at:approach*4,last:4,length:247,turn:0});
     this.arrow.visible=false;
     this.ground.position.copy(this.wick.root.position);
     this.ground.position.y=.007;
@@ -378,10 +383,13 @@ export class Theatre {
     const z=mix(a.z,b.z,e)*TILE+DELTA[a.dir][1]*wall;
     const atEnd=i===this.frames.length-1;
     const cheer=this.celebration && atEnd;
-    this.bloom=clamp(this.bloom+(cheer?1:-1)*dt*3.3);
-    this.wick.root.position.set(x,.011+jump*.96+(this.reduced.matches?0:.23*sin(PI*this.bloom)),z);
+    this.bloom=!cheer?0:this.reduced.matches?1:clamp(this.bloom+dt*3.3);
+    this.wick.root.position.set(x,.011+jump*.96+.23*sin(PI*this.bloom),z);
     this.wick.root.rotation.y=yaw;
-    this.wick.update(t,sin(PI*u)*min(1,stride+abs(turn)*.37),jump,reach);
+    const steps=b.action==="step"?4:turn?2:b.action==="blocked"?1:0;
+    this.wick.update(t,min(1,sin(PI*u)*(stride*2.2+abs(turn)*.37)),jump,reach,0,{
+      at:b.action==="blocked"?wall/.23:e*steps,last:steps,
+      length:b.action==="step"?TILE*250:b.action==="blocked"?230:0,turn:-turn*PI/4});
     this.ground.position.set(x,.008,z);
     this.ground.material.opacity=.33-jump*.32;
     this.arrow.rotation.y=yaw;
@@ -396,7 +404,7 @@ export class Theatre {
       if (glow) {
         solid.visible=amount<.5;
         glow.visible=!solid.visible;
-        glow.scale.setScalar(.82+.18*amount);
+        glow.scale.setScalar(.66+.14*amount);
         const opened=changed && a.change==="+" && at===a.z*this.board!.rows[0].length+a.x;
         glow.position.y=opened?.02+.03*sin(t*4):.002;
       } else {
@@ -408,7 +416,8 @@ export class Theatre {
         } else solid.position.y=-amount;
       }
     }
-    this.shower(x,.59,z,cheer?1:a.change==="+"?.53:reach*.68,t);
+    const lit=a.change==="+"?1-u:b.change==="+"?u:0;
+    this.shower(x,.59,z,max(this.bloom,reach*.68,lit*.53),t);
   }
   private drawDust(t:number) {
     const g=this.fireflies.geometry.attributes.position;
@@ -433,13 +442,16 @@ export class Theatre {
     this.advance?.(dt);
     if(this.reduced.matches && !this.dirty) return;
     if(!this.reduced.matches) this.time+=dt;
+    this.paint(dt);
+    this.dirty=false;
+  };
+  private paint(dt:number) {
     if(this.story>=0) this.court(this.time);
     else if(this.frames.length) this.walk(this.time,dt);
     this.water.material.uniforms.t.value=this.time;
     this.drawDust(this.time);
     this.renderer.render(this.scene,this.camera);
-    this.dirty=false;
-  };
+  }
   destroy() {
     if(this.destroyed) return;
     this.destroyed=true;

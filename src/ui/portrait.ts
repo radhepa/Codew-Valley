@@ -39,7 +39,7 @@ let release = 0;
 function capture(scene: THREE.Scene, camera: THREE.Camera) {
   if (!renderer) {
     renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
-    renderer.setSize(324, 324, false); // twice the 162 px of the dialogue frame, so skin has no stair-steps
+    renderer.setSize(424, 424, false); // twice the 212 px of the dialogue portrait, so skin has no stair-steps
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
   }
   clearTimeout(release);
@@ -63,8 +63,11 @@ async function render(name: string, mood: Mood): Promise<string> {
   face?.update(0, mood);
   scene.add(obj);
   obj.updateMatrixWorld(true);
-  const dist = face ? 1.12 : PORTRAIT_DISTANCE[name] ?? 1.52;
-  const aim = face ? face.height - .026 : name === "pip" ? .45 : new THREE.Box3().setFromObject(obj, true).max.y - dist * .223;
+  const top = new THREE.Box3().setFromObject(obj, true).max.y;
+  // A tall hat or tall hair would leave the frame: look up by half of what is over, and step back for the rest.
+  const over = face ? Math.max(0, top - face.height - .264) : 0;
+  const dist = face ? 1.12 + over * 1.9 : PORTRAIT_DISTANCE[name] ?? 1.52;
+  const aim = face ? face.height - .026 + over / 2 : name === "pip" ? .45 : top - dist * .223;
   const cam = new THREE.PerspectiveCamera(30, 1, 0.05, 20);
   cam.position.set(0.31, aim + .14, dist);
   cam.lookAt(0, aim, 0);

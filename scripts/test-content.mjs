@@ -372,6 +372,8 @@ for (const p of PEOPLE) {
   count++;
   if (p.talk.length !== 4 || p.talk.some((t) => t.length < 3)) fail(where, "needs 4 talk tiers with at least 3 lines each");
   if (p.milestones.length !== 5) fail(where, "needs 5 milestones (2, 4, 6, 8, 10 hearts)");
+  for (const after of Object.values(p.milestoneAfter ?? {}))
+    if (!["order", "drop", "dawn"].includes(after) && !BUILDINGS.some((b) => b.id === after)) fail(where, `a moment waits for "${after}", which is not a building`);
   if (!p.rain.length || !p.evening.length) fail(where, "needs rain and evening lines");
   if (p.home && !BUILDINGS.some((b) => b.id === p.home)) fail(where, `home "${p.home}" is not a building`);
   const said = (p.sayings ?? []).flatMap((s) => (typeof s.say === "string" ? [s.say] : s.say));
@@ -383,7 +385,7 @@ for (const p of PEOPLE) {
     else if (firsts.has(first.slice(0, 48))) fail(where, `two sayings start the same way: "${first.slice(0, 48)}"`);
     firsts.add(first?.slice(0, 48));
     if ((s.min ?? 0) > (s.max ?? 10)) fail(where, `saying "${first}" has min hearts above max`);
-    for (const id of [s.after, s.before]) if (id && !BUILDINGS.some((b) => b.id === id)) fail(where, `saying "${first}" names "${id}", which is not a building`);
+    for (const id of [s.after, s.before]) if (id && id !== "order" && id !== "dawn" && !BUILDINGS.some((b) => b.id === id)) fail(where, `saying "${first}" names "${id}", which is not a building`);
   }
   if (lines.some((l) => !l.trim())) fail(where, "has an empty line");
   if (lines.some((l) => l.startsWith(p.name + ":"))) fail(where, "lines are in their own voice; drop the 'Name:' prefix");

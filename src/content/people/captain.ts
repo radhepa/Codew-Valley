@@ -108,10 +108,10 @@ export const ROOK: Person = {
   ],
   milestones: [
     "Here. Guild badge. Tin, slightly bent. Means you're one of us. Don't polish it. It's meant to look lived in.",
-    "Showed you my old map, didn't I? Every pin's a place I've been. Put a new pin in last night. This valley. It's staying.",
-    "Told you the whole mule story. Nobody gets the whole mule story. The mule would be honoured. Probably. Hard to read, mules.",
+    "Old map. Hold that corner. Every pin's a place I've been. Put a new pin in last night. This valley. It's staying.",
+    "The mule. Nobody gets this one. Snow on the pass. I said, leave the mule, we'll come back for it. Toller sat down next to it and sang. Badly. So we all sat down. Come morning the mule walked us out. ...Nearly left behind the only one who knew the way.",
     "The scar. Truth this time. First day as a guard, tripped over a goose and landed in a rose bush. Never told a soul. Keep it that way, recruit.",
-    "Spent my whole life chasing the next horizon. Never thought I'd find a place I didn't want to leave. You did that. Rule one of the road, the real one: find your people. I found you.",
+    "Went on the last adventure, recruit. Midnight. Bag, boots, lantern. Got to the gate and couldn't name one place I'd sooner be come morning. So I walked round the pond, counted the lamps, came home. Forty minutes. All present. ...Bag's back under the bed. Next time I'm knocking for you.",
   ],
   sayings: [
     { say: "Called the roll. Shouted 'Chuck!' Half the recruits threw something. Now I say 'Lord' first. Safer.", after: "guildhall" },
@@ -231,5 +231,6 @@ export const ROOK: Person = {
     { say: "Porch, boots off, map away. Just sitting. You're the only one I let see me just sitting.", when: "evening", min: 8 },
     { say: "Rain. Want the scar story? A new one. I'll make it up as I go. You'll pretend to believe it. Best kind of afternoon.", when: "rain", min: 8 },
     { say: "Night watch. Got company now. Didn't know I wanted company on watch. Turns out it's the whole point.", when: "night", min: 8 },
+    { say: "Noon led six out and brought six back. Can't sleep for it. ...I know that look. I made two cups.", after: "order", min: 5 },
   ],
 };

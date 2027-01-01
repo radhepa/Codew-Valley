@@ -23,9 +23,10 @@ const playerPose=keyed([
 ]);
 // Cast with the free hand. This keeps the book, staff or forge hammer in
 // the other hand, and the tip of each staff clear of the brim.
+// The hand draws back low and wide, under the pearls on Skim's hat.
 const mentorPose=keyed([
   [0,{body:[0,.11],head:[-.03,-.11],arm_l:[-.51,.05,.19],hand_l:[248,787,246,-.33,-.2,-.08]}],
-  [.19,{body:[.048,.31,0,0,-.051],head:[0,-.23],arm_l:[-1.85,.21,.82],hand_l:[483,1367,92,-1.52,.17,.58]}],
+  [.19,{body:[.048,.31,0,0,-.051],head:[0,-.23],arm_l:[-1.3,.21,.95],hand_l:[620,1000,300,-1.3,.17,.4]}],
   [.36,{body:[.12,-.27,0,0,-.02],head:[-.13,.21],arm_l:[-1.77,.32,.28],hand_l:[96,1157,653,-1.58,-.16,.48]}],
   [.59,{body:[.014,-.25],head:[.015,.24],arm_l:[-1.45,.04,.27],hand_l:[164,1016,489,-1.18,.1,.07]}],
   [1,{body:[0,.11],head:[-.03,-.11],arm_l:[-.51,.05,.19],hand_l:[248,787,246,-.33,-.2,-.08]}],

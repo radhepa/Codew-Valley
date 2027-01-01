@@ -8,7 +8,7 @@ import { bag, item, giftable, type ItemDef } from "./items.ts";
 // cruel gift: a disliked one just earns nothing, and they're polite about it.
 
 export type Taste = "loved" | "liked" | "neutral" | "disliked";
-export const GIFT_POINTS: Record<Taste, number> = { loved: 80, liked: 45, neutral: 20, disliked: 0 };
+export const GIFT_POINTS: Record<Taste, number> = { loved: 40, liked: 25, neutral: 10, disliked: 0 };
 
 interface Tastes {
   loved: string[];
@@ -174,6 +174,83 @@ const TASTES: Record<string, Tastes> = {
       disliked: "A {item}. It is... noted. Please don't let it near my boots.",
     },
   },
+  wizard_briar: {
+    loved: ["flower", "herb", "fruit"],
+    liked: ["honey", "veg", "tea"],
+    disliked: ["burnt", "junk"],
+    say: {
+      loved: "Oh, {item}. Did you grow it, or did it follow you? Either way. It’s staying in the good window.",
+      liked: "{item}. That’s thoughtful. I’ll find it a sunny spot.",
+      neutral: "{item}? How curious. I’ll plant it and see.",
+      disliked: "{item}. Mm. I’ll put it on the compost. That’s not an insult. I like the compost.",
+    },
+  },
+  wizard_flint: {
+    loved: ["spicy", "hearty", "garlic"],
+    liked: ["bread", "veg", "fish"],
+    disliked: ["cold", "fancy"],
+    say: {
+      loved: "{item}! HA! Give it here! I’ll have a third of it now, a third of it later, and no, all of it now!",
+      liked: "{item}! Good and solid. Thank you! THANK YOU!",
+      neutral: "{item}, eh? I’ll find a use. I’ll find three.",
+      disliked: "{item}. Hm. Bit dainty for these mitts. Kind of you, though.",
+    },
+  },
+  wizard_kite: {
+    loved: ["fish", "rare"],
+    liked: ["bread", "fruit", "sweet"],
+    disliked: ["mud", "junk"],
+    say: {
+      loved: "{item}! Where did you find that? No, don’t tell me. I’ll work it out from the dust.",
+      liked: "{item}. Fits in one hand. Perfect travelling food. You understand me.",
+      neutral: "{item}, signed for with thanks.",
+      disliked: "{item}. Ah. Not in the satchel, if it’s all the same. I’ll carry it at arm’s length.",
+    },
+  },
+  wizard_maris: {
+    loved: ["soup", "tea"],
+    liked: ["fish", "veg", "warm"],
+    disliked: ["junk", "loud"],
+    say: {
+      loved: "{item}. You remembered. I’m making a face. This is the face.",
+      liked: "{item}. That’ll do very nicely. I mean that a great deal.",
+      neutral: "{item}. All right. Thank you.",
+      disliked: "{item}. I think I threw this in once. It’s come back. They do.",
+    },
+  },
+  wizard_nix: {
+    loved: ["tea", "sweet", "shiny"],
+    liked: ["honey", "dairy", "fruit"],
+    disliked: ["sour", "spicy"],
+    say: {
+      loved: "{item}? For me? I’ll make it last. ...No. I’ll have it tonight, and enjoy it. I’m practising.",
+      liked: "{item}. That’s very kind. I’ll save you half.",
+      neutral: "{item}. Thank you. You didn’t have to.",
+      disliked: "{item}. Oh. It’s a bit sharp for me. It was a lovely thought, though. I’ll keep the thought.",
+    },
+  },
+  wizard_orrin: {
+    loved: ["old", "tea"],
+    liked: ["bread", "sweet", "treasure"],
+    disliked: ["slimy", "junk"],
+    say: {
+      loved: "Item: {item}! Condition: magnificent! I shall give it a page. A whole page! With a border!",
+      liked: "{item}. Received with pleasure and entered in blue ink. Blue is for pleasure.",
+      neutral: "{item}. Filed, with thanks, under ‘Miscellaneous, Kind’.",
+      disliked: "{item}. It’s... moist. I’ll file it outdoors. Thank you.",
+    },
+  },
+  wizard_solenne: {
+    loved: ["honey", "fancy"],
+    liked: ["bread", "grain", "fruit"],
+    disliked: ["rotten", "cold", "junk"],
+    say: {
+      loved: "{item}. Nobody is to know how happy I am about this. Thank you.",
+      liked: "{item}. A good way to start a day. Thank you.",
+      neutral: "{item}. I’ll take it with me. Thank you.",
+      disliked: "{item}. I’ve seen every sort of morning. This is one of them. Thank you all the same.",
+    },
+  },
 };
 
 function matches(list: string[], d: ItemDef) {
@@ -209,6 +286,24 @@ export function give(p: Person, itemId: string): { taste: Taste; line: string; g
   const say = TASTES[p.id]?.say[taste] ?? "Thank you! A {item}.";
   const line = say.replaceAll("{item}", d.name.toLowerCase()).replace(/^./, (c) => c.toUpperCase());
   return { taste, line, gain: befriend(p.id, GIFT_POINTS[taste]) };
+}
+
+/** What each friend packs up for you at a moment (friends.ts): more of it, with wood and stone, every time. */
+const PARCELS: Record<string, string> = {
+  pip: "honey", orchard_keeper: "strawberry", innkeeper: "garlic", miller: "flour", fisher: "perch", merchant: "honey",
+  lord_vane: "strawberry", baker: "butter", smith: "potato", librarian: "mint", herbalist: "chamomile", mayor: "mint_humbug",
+  tinker: "egg", captain: "potato", wizard_briar: "strawberry", wizard_flint: "garlic", wizard_kite: "honey", wizard_maris: "mint",
+  wizard_nix: "chamomile", wizard_orrin: "mint_humbug", wizard_solenne: "honey",
+};
+
+/** Put the parcel for their nth moment in the bag. */
+export function parcel(personId: string, n: number) {
+  const id = PARCELS[personId], supplies = 5 * n;
+  const got = id ? bag.add(id, n + 2) : 0;
+  store.data.wood += supplies;
+  store.data.stone += supplies;
+  store.changed();
+  return { id, n: got, supplies };
 }
 
 /** For the Friends journal: the gifts they've loved so far (known tastes), by item id. */

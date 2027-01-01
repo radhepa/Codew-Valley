@@ -127,8 +127,8 @@ export class WaterFx {
         }
       }
       if (dead) {
+        // Its paint is not disposed: with the last one three.js would drop the shader, and compile it again for the next.
         this.scene.remove(p.obj);
-        p.mat.dispose();
         this.live.splice(i, 1);
       }
     }

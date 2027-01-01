@@ -1,5 +1,6 @@
-import { LETTERS, letterChecks, type Letter } from "../content/mending.ts";
+import { LETTERS, letterChecks, stepKey, stepsOf, type Letter } from "../content/mending.ts";
 import { warmup } from "../guide/warmup.ts";
+import { bestAfter } from "../guide/course.ts";
 import { codexById } from "../content/codex.ts";
 import { personById } from "../content/people/index.ts";
 import { store } from "../state.ts";
@@ -20,7 +21,10 @@ interface Desk {
   pages: Page[];
   active: number;
   letter: number;
+  /** Letters with all three steps done. */
   mended: string[];
+  /** Steps done in the letters still under way. */
+  steps?: Record<string, number>;
   mode: "notes" | "letters";
 }
 const welcome = `# How much honey can each guest have?
@@ -65,7 +69,7 @@ for stride in [1, 2, 3]:
 print(paths(5))
 `),
 ];
-const lesson = (l: Letter) => "letter-" + l.id;
+const stepsDone = (d: Desk, l: Letter) => d.mended.includes(l.id) ? 3 : d.steps?.[l.id] ?? 0;
 const maxPages = 18;
 export function filedCount() { return desk().mended.length; }
 
@@ -85,6 +89,8 @@ interface Options {
   codex(id?: string): void;
   letters?: boolean;
   letter?: number;
+  /** The last step of a letter is done, for the first time. */
+  thanks(from: string): void;
 }
 
 export function fieldDesk(o: Options) {
@@ -131,6 +137,11 @@ export function fieldDesk(o: Options) {
   let busy = false;
   let destroyed = false;
   const letter = () => LETTERS[data.letter];
+  // Each letter opens at its next step, or at the last one when it's finished.
+  const upTo = () => Math.min(stepsDone(data, letter()), 2);
+  let step = upTo();
+  const task = () => stepsOf(letter())[step];
+  const showLetter = (i: number) => { data.letter = i; step = upTo(); load(); };
   const note = () => data.pages[data.active];
   const mail = () => data.mode === "letters";
   function output(heading: string, text: string, tone = "") {
@@ -186,33 +197,49 @@ export function fieldDesk(o: Options) {
       load();
     };
   }
+  /** The building to finish first, while the learner hasn't. */
+  const early = (l: Letter) => {
+    const b = bestAfter(...stepsOf(l).map((_, i) => stepKey(l, i)));
+    return !data.mended.includes(l.id) && b.challenges.some(c => !store.isDone(c.id)) ? b : null;
+  };
   function letters() {
     const l = letter();
     const person = personById.get(l.from)!;
-    const solved = data.mended.includes(l.id);
-    const key = lesson(l);
+    const done = stepsDone(data, l), s = task();
+    const solved = step < done;
+    const key = stepKey(l, step);
     const shown = store.data.hints[key] ?? 0;
     paper.innerHTML = `<div class="desk-row">
-        <select aria-label="Repair letters">${LETTERS.map((it, i) => `<option value="${i}" ${it === l ? "selected" : ""}>${data.mended.includes(it.id) ? "✓ " : ""}${i + 1}. ${esc(it.title)}</option>`).join("")}</select>
+        <select aria-label="Repair letters">${LETTERS.map((it, i) => `<option value="${i}" ${it === l ? "selected" : ""}>${data.mended.includes(it.id) ? "✓ " : ""}${i + 1}. ${esc(it.title)}${data.steps?.[it.id] ? ` · ${data.steps[it.id]}/3` : ""}${early(it) ? ` · best after ${esc(early(it)!.name)}` : ""}</option>`).join("")}</select>
         <button class="btn line small next" title="Next letter">Next ${icon("arrow")}</button>
       </div>
-      <div class="letter-from"><img alt=""><div><div class="eyebrow">${esc(person.name)} · ${esc(l.concept)}</div><h3>${esc(l.title)}</h3></div></div>
-      <p class="letter-note">“${esc(solved ? l.reply : l.note)}”</p>
-      <p>${md(l.goal)}</p>
-      <p class="desk-pay">${solved ? `${icon("check")} Repaired` : `First repair · ${itemSprite("log_pile")} 4 wood &nbsp; ${itemSprite("rock_large")} 4 stone`}</p>
+      <div class="letter-from"><img alt=""><div><div class="eyebrow">${esc(person.name)} · ${esc(s.concept)}</div><h3>${esc(l.title)}</h3></div></div>
+      <nav class="letter-steps" aria-label="Steps in this letter">${stepsOf(l).map((_, i) => `<button class="${i < done ? "done" : ""}" data-step="${i}" ${i === step ? 'aria-current="step"' : ""} ${i > done ? "disabled" : ""} aria-label="Step ${i + 1} of 3${i < done ? ", done" : i > done ? ", not here yet" : ""}">${i < done ? icon("check") : i + 1}</button>`).join("")}<span>Step ${step + 1} of 3</span></nav>
+      ${solved && step < 2 ? `<button class="btn rune small onward">${done === step + 1 ? `A new note from ${esc(person.name)}` : "The next note"} ${icon("arrow")}</button>` : ""}
+      <p class="letter-note${solved ? " answered" : ""}">“${esc(s.note)}”</p>
+      ${solved ? `<p class="letter-note">“${esc(s.reply)}”</p>` : ""}
+      <p>${md(s.goal)}</p>
+      <p class="desk-pay">${solved ? `${icon("check")} ${done === 3 ? "All three steps done" : "Repaired"}` : `For this step · ${itemSprite("log_pile")} 4 wood &nbsp; ${itemSprite("rock_large")} 4 stone${step === 2 ? ` &nbsp; ${itemSprite("ui_heart")} ${esc(person.name)}’s thanks` : ""}`}</p>
       <p class="eyebrow">Keep the function name. The example is yours to change. Test fix tries other inputs too.</p>
       <div class="letter-help">
-        <button class="link lookup">${esc(codexById.get(l.page)!.title)}</button>
-        ${l.page !== "return" ? '<button class="link returns">How functions return values</button>' : ""}
-        ${l.hints.slice(0, shown).map((h,i) => `<p><b>Hint ${i+1}</b> &nbsp;${md(h)}</p>`).join("")}
+        <button class="link lookup">${esc(codexById.get(s.page)!.title)}</button>
+        ${s.page !== "return" ? '<button class="link returns">How functions return values</button>' : ""}
+        ${s.hints.slice(0, shown).map((h,i) => `<p><b>Hint ${i+1}</b> &nbsp;${md(h)}</p>`).join("")}
       </div>
       <footer><button class="btn line small nudge" ${shown >= 3 ? "disabled" : ""}>Hint ${Math.min(3,shown + 1)} of 3</button><button class="link starter">Restore original</button></footer>`;
     const photo = paper.querySelector("img")!;
     void portrait(l.from, solved ? "happy" : "neutral").then(url => { if (url) photo.src = url; });
     const select = paper.querySelector("select")!;
-    select.onchange = () => { data.letter = Number(select.value); load(); };
-    button(".next").onclick = () => { data.letter = (data.letter + 1) % LETTERS.length; load(); };
-    button(".lookup").onclick = () => o.codex(l.page);
+    select.onchange = () => showLetter(Number(select.value));
+    button(".next").onclick = () => showLetter((data.letter + 1) % LETTERS.length);
+    const turn = (i: number) => {
+      step = i;
+      load();
+      if (!root.classList.contains("learning")) button(`[data-step="${i}"]`).focus({ preventScroll: true });
+    };
+    for (const b of paper.querySelectorAll<HTMLButtonElement>("[data-step]")) b.onclick = () => turn(Number(b.dataset.step));
+    if (button(".onward")) button(".onward").onclick = () => turn(step + 1);
+    button(".lookup").onclick = () => o.codex(s.page);
     if (button(".returns")) button(".returns").onclick = () => o.codex("return");
     button(".nudge").onclick = () => {
       store.data.hints[key] = Math.min(3, shown + 1);
@@ -222,7 +249,7 @@ export function fieldDesk(o: Options) {
       button(shown < 2 ? ".nudge" : ".starter").focus();
     };
     button(".starter").onclick = () => {
-      if (editor.get() !== l.starter && confirm("Put the faulty program back in the editor?")) editor.set(l.starter);
+      if (editor.get() !== s.starter && confirm("Put the original program back in the editor?")) editor.set(s.starter);
     };
   }
   function draw() {
@@ -238,8 +265,8 @@ export function fieldDesk(o: Options) {
     ticket++;
     if (busy) o.runner.stop();
     if (editor) editor.view.destroy();
-    const key = lesson(letter());
-    const value = mail() ? store.data.drafts[key] ?? letter().starter : note().source;
+    const key = stepKey(letter(), step);
+    const value = mail() ? store.data.drafts[key] ?? task().starter : note().source;
     editor = createEditor(edit, value, code => {
       ticket++;
       if (mail()) store.data.drafts[key] = code;
@@ -249,13 +276,13 @@ export function fieldDesk(o: Options) {
     }, () => void run("run"));
     draw();
     if (mail()) leaveLesson = warmup({root,key,codex:o.codex,
-      fresh:!data.mended.includes(letter().id) && !Object.hasOwn(store.data.drafts,key)});
+      fresh:step >= stepsDone(data, letter()) && !Object.hasOwn(store.data.drafts,key)});
     output(mail() ? "Repair bench" : "Python console", mail() ? "Run the sample. Trace the bug. Test your fix." : "Try a program here. Ctrl+Enter runs it.", "dim");
     store.changed();
   }
   async function run(kind: "run" | "trace" | "test") {
     if (o.runner.isRunning || busy) return;
-    const stamp = ++ticket, source = editor.get(), l = letter();
+    const stamp = ++ticket, source = editor.get(), l = letter(), s = task();
     busy = true;
     for (const b of runButtons) b.disabled = true;
     button(".stop").hidden = false;
@@ -266,7 +293,7 @@ export function fieldDesk(o: Options) {
     output("Running…", "");
     try {
       const res = await o.runner.run(source, !mail() && note().input.length ? note().input.split("\n") : [], {
-        timeoutMs: 6000, trace: kind === "trace", tests: kind === "test" ? letterChecks(l) : undefined,
+        timeoutMs: 6000, trace: kind === "trace", tests: kind === "test" ? letterChecks(s) : undefined,
       });
       if (stamp !== ticket || destroyed) return;
       if (res.status === "timeout" || res.status === "interrupted") {
@@ -282,16 +309,22 @@ export function fieldDesk(o: Options) {
           "\n\n" + transcript, "err");
       } else if (res.grade) {
         if (res.grade.passed) {
-          const first = !data.mended.includes(l.id);
+          const first = step === stepsDone(data, l);
           if (first) {
-            data.mended.push(l.id);
+            data.steps ??= {};
+            if (step < 2) data.steps[l.id] = step + 1;
+            else {
+              delete data.steps[l.id];
+              data.mended.push(l.id);
+            }
             store.data.wood += 4;
             store.data.stone += 4;
             store.changed();
             sfx.solved();
             draw();
+            if (step === 2) o.thanks(l.from);
           } else sfx.pass();
-          output(first ? "Delivered · +4 wood and +4 stone" : "All cases passed", l.reply, "notice");
+          output(first ? `Delivered · +4 wood and +4 stone${step < 2 ? ". A new note has come" : ""}` : "All cases passed", s.reply, "notice");
         } else {
           sfx.fail();
           output("A case to investigate", res.grade.feedback);
@@ -320,7 +353,7 @@ export function fieldDesk(o: Options) {
   }
   button(".notes").onclick = () => { data.mode = "notes"; load(); };
   button(".letters").onclick = () => { data.mode = "letters"; load(); };
-  button(".book").onclick = () => o.codex(mail() ? letter().page : undefined);
+  button(".book").onclick = () => o.codex(mail() ? task().page : undefined);
   button(".close").onclick = o.close;
   button(".run").onclick = () => void run("run");
   button(".trace").onclick = () => void run("trace");
@@ -329,7 +362,7 @@ export function fieldDesk(o: Options) {
   button(".export").onclick = () => {
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([editor.get()], { type: "text/x-python;charset=utf-8" }));
-    a.download = ((mail() ? letter().id : note().title).replace(/[^\p{L}\p{N}_-]/gu, "_") || "offby") + ".py";
+    a.download = ((mail() ? task().id : note().title).replace(/[^\p{L}\p{N}_-]/gu, "_") || "offby") + ".py";
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   };

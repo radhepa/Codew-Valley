@@ -109,9 +109,9 @@ export const THISTLE: Person = {
   milestones: [
     "I've entered you in the town register as 'Founder, Citizen, and Good Egg'. The last part isn't official. It is now. I stamped it.",
     "Here, a humbug. Don't tell anyone, I only give these out after full meetings. You've earned an honorary meeting.",
-    "I read you a page of my old minutes, didn't I? From the turnip committee. Nobody's heard those since the turnips.",
+    "Fifty years of minutes, citizen, and 'any other business' is blank on every page. I always asked. I'd look round the room, and wait. ...There was only ever the duck. Is there any? Other business? I've got the pen out.",
     "A secret from the ballot box. The one vote I didn't get? I cast it myself. I voted for Bram. It felt rude to vote for myself.",
-    "I've given a great many speeches, and I've never known how to give this one. You turned this valley into a town, and you made an old mayor feel needed again. Thank you, citizen. Thank you, friend. Motion carried, unanimously.",
+    "I put it to the town last night. Last item: does Offby want an old mayor? Then I sat on the stairs with the duck, so they could be honest. They were an hour. An hour, citizen! I'd begun packing the humbugs. ...It turned out they'd done me in the first minute. The rest was the bench.",
   ],
   sayings: [
     { say: "My name's a weed, citizen, and Lord Chuck's is a noise. We were both made for politics.", after: "townhall" },
@@ -178,7 +178,7 @@ export const THISTLE: Person = {
     // 5–7 hearts: under the bluster
     { say: "I've been mayor of something since I was thirty. A committee, a club, a turnip show. I don't know who I'd be if nobody needed a chair for a meeting.", min: 5 },
     { say: "I tell everyone I'm unflappable. I flap, citizen. In private. Briefly. Then I put on my hat and go out flapless.", min: 5 },
-    { say: "Seven of eight. Everyone says landslide. I lie awake over the eighth. Not cross. Curious. What did I fail to say?", min: 5 },
+    { say: "Seven of eight. Everyone says landslide. If anybody asks who the eighth was, I tell them about turnips.", min: 5, max: 7 },
     { say: "Being mayor isn't speeches, citizen. It's being the one who stays behind to stack the chairs. I've stacked a great many chairs.", min: 5 },
     { say: "My father was a town crier. Loudest voice in three valleys. I got the voice. I never got the bell. I've been looking for a bell my whole life.", min: 5 },
     { say: "Dot wrote: a town is people who agree to keep something together. Fifty years chairing meetings and I'd never heard it put better. It's framed. Above the duck.", after: "townhall", min: 5 },
@@ -231,5 +231,6 @@ export const THISTLE: Person = {
     { say: "Stand on the balcony with me a minute. No speech. Just the town getting ready for bed. Look at it. We did that. Mostly you. Some me.", when: "evening", after: "townhall", min: 8 },
     { say: "Rain, and you came anyway. Minuted: 'Founder attended in rain.' The most loyal entry in the book.", when: "rain", min: 8 },
     { say: "Late. Sitting up with the charter and a humbug, and I'm happy. Fifty years of meetings, citizen. This is the one I'd have waited for.", when: "night", min: 8 },
+    { say: "The wizards have applied for residency, citizen. Seven forms. Six say 'if it's no trouble'. The seventh has a tide mark on it.", after: "order", min: 2 },
   ],
 };

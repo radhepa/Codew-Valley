@@ -2,6 +2,39 @@
 
 The first number changes for an expansion that changes how you play. The second changes for an individual mechanic or smaller update. The third changes for fixes and content patches. Save format versions are independent of game releases.
 
+## 4.0.0 · One Light After Another
+
+- The story now runs in order. Rebuild Offby, then follow Wick through the Lanternwild, then face the Order of the Venom.
+- The stone arch by the green is only an arch until the town is finished. That night Asha sees the Observatory’s light from the other side and comes to ask for help.
+- Light the orchard and Asha gets a home. The Antler House grows beside the arch, with a door for her and a smaller one for Wick. She’s out front by day and goes in at night.
+- The old tower past the forge starts out boarded up and half ivy. When the orchard’s light reaches it, Pip will notice a lamp in the window. The Order of the Venom has moved back in, and he has opinions about that.
+- The Lanternwild’s 25 trails expect everything you learned in town. Write helpers, read ribbons made of words inside words, leave stones where you’ve been and search a maze.
+- The Order teaches 35 duels, five with each wizard, and a drop takes three wins. The later ones ask for memory between turns, binary search, flood fill and planning ahead.
+- Ten town projects appear as you finish buildings. Mend the bench on the green, hang wind chimes, build a draughts table or put Dot’s telescope back together. Villagers sit, play, read and throw crumbs there, and tell you what they think.
+- Every repair letter is a small story in three parts. Mend the program and somebody writes back, usually with a bigger problem.
+- Fig, Tonko, Kite, Skim, Io, Docket and Noon now stand outside their tower. Talk to them, answer their questions, bring them gifts and win their duels to become friends. Each has their own sayings, tastes and page in the Friends book.
+- The wizards have a full story now: Act V, The Long Afternoon. Each drop you win back brings a new scene about the day every clock in Offby stopped. Find out why they left, where they’ve been for three hundred years and what Pip hasn’t been telling you. It ends with a new last page for the Chronicle. If you’ve already won some drops, open **Memory** in the tower to catch up.
+- Friendship takes longer. The first heart costs 120 points and each one after costs 20 more, up to 300 for the tenth. Daily talks, building parts and favours are worth less than before.
+- Every second heart is a moment. The heart waits until you go and see that friend in person. They’ll tell you something new and send you off with a parcel. The Friends book shows how close the next heart is, keeps the moments you’ve shared and marks anyone with something to tell you.
+- Those moments have been rewritten. Each person now has one real story to tell you, in order, and a few of them belong to each other. Some wait for the right part of the main story.
+- Lord Chuck stands by Market Square once he has nailed up his writ. You can talk to him, bring him gifts and befriend him. Until now he could only be met in the story.
+- The Order’s duels climb more evenly, with loops before searches and searches before grids. After you win a drop, the tower tells you which ideas on that floor are still new to you.
+- The Codex has a new page on searching a map, and there are new lessons on sliding windows and on returning the place where a reader stopped. `KeyError` and `NoneType` errors are explained in plain words. Repair letters say which building’s lessons they lean on.
+- Dot’s last page prints your own Great Rune program, signed with the name you put on the tavern door. Open it again from the Observatory whenever you like, and it shows the program as it is now.
+- The seven wizards have over a hundred new things to say, about the weather, the neighbours, your code and the day they left. The neighbours have a few things to say about them too.
+- Marlo finally finds out what the mark on his gran’s float means, and Pip explains why the pebbles on the north hill were warm.
+- The Errata duel hands you Docket’s ledger as a page of text, so you split it into lines and entries before you correct it.
+- The Three beds duel no longer starts from a program that can’t run.
+- Once Pip rides on your shoulder, people sometimes have a word to say about the pair of you. They use the name you put on the tavern door.
+- When you lose a bout, the report says how many stars you had and why it ended.
+- Animations are steadier across the valley. Heads no longer jerk when somebody says hello, people stand up before they walk off, hands reach the wind chimes and the telescope, and Wick’s paws keep pace with the path. Your left arm stays clear of Pip while he rides on that shoulder.
+- Feet hold the ground on turns, for you, the villagers and Wick. At the draughts table a hand picks up the piece and carries it across, books are the right way up, and people fade in and out at their doors instead of vanishing.
+- The valley opens faster and runs lighter, and looks exactly the same. Doors open at once because a room gets ready as you walk up to it, and the picture no longer stops for a moment on your first visits.
+- Closing a duel, a trail or a workbench frees its memory, so long sessions stay smooth. If the arena can’t load its picture, the duel plays on without it.
+- Resizing the window no longer flashes the duel or the trail dark, and full titles fit on a phone.
+- The founder’s legs stay still on the title screen.
+- Older saves keep every heart, seal, duel, drop and mended letter. The Lanternwild waits until the town is finished, and the tower until the orchard is lit. Your progress in both will be there when they open.
+
 ## 3.3.2 · Check the Edges
 
 - An untouched lesson reopens on Story. Pass its quick check or edit your program and the village sign, Logbook and workbench will take you back to the task.

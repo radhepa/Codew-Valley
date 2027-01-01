@@ -105,12 +105,13 @@ export const PIP: Person = {
     },
   ],
   milestones: [
-    "You know what? I think we're friends. Proper friends. I haven't had one of those in a while.",
-    "I hummed a tune this morning without being nervous at all. I think that's because of you.",
-    "I'm going to tell you a secret: I remember the old village. Not all of it. Just the bells. Don't ask me how.",
-    "When you're near the stone it feels warmer. I used to think that was the sun.",
-    "Whatever I am, and whatever happens next, you are my favourite speaker. Of all of them. Don't tell the others. There aren't any others. Still.",
+    "You know what? I think we're friends. Proper friends. I used to do both halves of every chat myself. You're much better at the other half.",
+    "I had a rule. Don't learn anybody's footsteps, because then you start listening for them. ...Yours go tap, tap, scuff. I didn't mean to. It just happened.",
+    "Can I tell you a secret? When it felt late, I used to say goodnight. Out loud. To the stone, and the pond, and whoever's house that used to be. Nobody said it back. I'm not complaining. I just left a little gap, in case. ...I still do.",
+    "Last night I said goodnight and left the gap, same as always. Nothing. Then today you came and talked to me first, before I'd even thought of a joke. ...I think that was it. I think the answer just takes all night to get here.",
+    "I'm very good at waiting. I might be the best there is. Nobody ever told me what you do when it's finished. ...I think it's this. You say something silly, and I say something silly, and it gets dark, and it's still warm, and nobody has to go. Goodnight. ...There. No gap.",
   ],
+  milestoneAfter: { 10: "observatory" },
   sayings: [
     { say: "Chuck. Chuck. Chuck. Pip keeps saying it. It sounds like a boot coming out of mud. Chuck.", after: "market", before: "townhall" },
     { say: "How much wood would a Lord Chuck chuck, if a Lord Chuck could chuck wood? Pip asked him. He said he would need it in writing.", after: "market", min: 2 },

@@ -18,6 +18,20 @@ const practice: Record<string,Idea[]> = {
   "letter-labels":["function","clean","split","truth","each","change"],
   "letter-bell_time":["arguments","choose","remainder"], "letter-patrol":["defaults"],
   "letter-nested_lights":["best","nested"], "letter-postbag":["function","range","change","format"],
+  // The second and third step of each letter.
+  "letter-supper-2":["arguments","choose"], "letter-supper-3":["arguments","slices","best"],
+  "letter-welcome-2":["arguments","clean","split","tests"], "letter-welcome-3":["function","clean","truth","logic","inside","change","each"],
+  "letter-sails-2":["function","branch"], "letter-sails-3":["function","limits","total","best","choose"],
+  "letter-ferry-2":["arguments","truth","logic","total"], "letter-ferry-3":["arguments","total","run","best"],
+  "letter-crates-2":["arguments","range","change","best","total"], "letter-crates-3":["arguments","copy"],
+  "letter-loaves-2":["function","total","change"], "letter-loaves-3":["arguments","range","total","early"],
+  "letter-temper-2":["arguments","index","early"], "letter-temper-3":["arguments","total","run"],
+  "letter-index_cards-2":["function","strings","slices","count"], "letter-index_cards-3":["function","truth","logic","range","best","inside","change"],
+  "letter-labels-2":["function","clean","split","truth","convert","count"], "letter-labels-3":["arguments","choose","each","ranked"],
+  "letter-bell_time-2":["arguments","pair","remainder"], "letter-bell_time-3":["arguments","range","total","remainder","choose"],
+  "letter-patrol-2":["defaults","each","inside"], "letter-patrol-3":["defaults","nothing","pair","count"],
+  "letter-nested_lights-2":["best","nested"], "letter-nested_lights-3":["index","nested","nothing","slices"],
+  "letter-postbag-2":["arguments","range","slices","change"], "letter-postbag-3":["arguments","index","slices"],
 
   "catch-calls":["function","strings"], "catch-numbers":["function","numbers"],
   "catch-strings":["function","clean"], "catch-boundaries":["function","tests"],
@@ -28,30 +42,48 @@ const practice: Record<string,Idea[]> = {
   "catch-parse":["function","split"], "catch-clock":["function","choose","remainder"],
   "catch-state":["function","flag"], "catch-recursion":["recur"], "catch-search":["index","logic","early"],
 
-  // First slopes introduce the three physical commands directly in the field.
-  "wild-paws":["start"], "wild-kindle":["start"], "wild-elbow":["trail"],
-  "wild-duskbuds":["trail","names"], "wild-return":["trail"],
-  "wild-bridge":["run"], "wild-hops":["range"], "wild-lanes":["range","convert"],
-  "wild-zigzag":["range","convert","trail"], "wild-shore":["run","trail"],
-  "wild-orchard":["run","choose"], "wild-shallows":["run","branch"],
-  "wild-windrose":["run","branch"], "wild-lock":["run","logic","trail"], "wild-sun":["run","logic","branch"],
-  "wild-paths":["function","run","range"], "wild-thread":["each","branch"],
-  "wild-distances":["function","split","each","convert","branch"],
-  "wild-verbs":["action","each","split"], "wild-moon":["function","range","digits","branch"],
-  "wild-nose":["run","trail","logic"], "wild-bearings":["run","each","strings","branch"],
-  "wild-forks":["run","pair","action","logic","range"], "wild-maze":["run","branch","logic"],
-  "wild-crown":["run","retrace","range"],
+  // The trails open after the Observatory. Only the ideas the village never taught
+  // cost a new lesson there: turning, functions as values, undoing and searching.
+  "wild-paws":["start","trail"], "wild-kindle":["start"], "wild-elbow":["trail","function","range"],
+  "wild-duskbuds":["trail","shorthand","action"], "wild-return":["trail","function","run"],
+  "wild-bridge":["run","trail"], "wild-hops":["run","remainder","branch"],
+  "wild-lanes":["range","split","convert","trail"], "wild-zigzag":["range","split","convert","trail"],
+  "wild-shore":["run","backwards","action"],
+  "wild-orchard":["filter","split","convert","pair"], "wild-shallows":["run","pair","branch"],
+  "wild-windrose":["flag","run","branch"], "wild-lock":["run","action","logic"],
+  "wild-sun":["run","sets","branch"],
+  "wild-paths":["function","run","range"], "wild-thread":["digits","range","branch"],
+  "wild-distances":["split","convert","early","branch"],
+  "wild-verbs":["action","split","recur"], "wild-moon":["recur","digits","change","stopped"],
+  "wild-nose":["list","remainder","pair","logic"], "wild-bearings":["run","dict","backwards","strings"],
+  "wild-forks":["action","change","run"], "wild-maze":["queue","pair","backwards"],
+  "wild-crown":["retrace","pair","logic"],
 
-  "tower-first-drop":["function"], "tower-briar-patch":["function","choose"],
-  "tower-garland":["function","branch"], "tower-anneal":["function","branch","limits"],
-  "tower-ratchet":["function","list","remainder"], "tower-bellows":["arguments","logic","branch"],
-  "tower-pennant":["function","dict","strings","split"], "tower-carousel":["arguments","list","dict","remainder"],
-  "tower-crosswind":["function","total","branch"], "tower-undertow":["function","dict","each","inside","choose"],
-  "tower-pearls":["function","safe","total","branch"], "tower-tidebook":["records","backwards","early"],
+  "tower-first-drop":["function"], "tower-briar-patch":["function","dict","each","inside","remainder"],
+  "tower-garland":["function","dict","index","remainder"], "tower-postmarks":["function","records"],
+  "tower-three-beds":["dict","each","sets"], "tower-anneal":["function","branch","slices","best","limits"],
+  "tower-ratchet":["function","each","list","branch","remainder"],
+  "tower-bellows":["function","each","pair","change","logic","branch"],
+  "tower-peal":["arguments","dict","remainder","filter","ranked"],
+  "tower-layers":["function","dict","run","list","remainder"],
+  "tower-pennant":["function","dict","clean","split","backwards"],
+  "tower-carousel":["arguments","list","dict","remainder"],
+  "tower-crosswind":["function","total","best","branch"],
+  "tower-cipher":["arguments","each","inside","dict","remainder"],
+  "tower-echo":["function","dict","change","branch"],
+  "tower-undertow":["function","dict","each","inside","ranked"],
+  "tower-pearls":["arguments","safe","total","branch"],
+  "tower-tidebook":["function","records","backwards","filter"],
+  "tower-calm":["function","records","window"], "tower-patches":["index","pair","queue"],
   "tower-nova":["arguments","dict","logic"], "tower-reserve":["arguments","dict","branch"],
-  "tower-parallax":["arguments","inside","dict","branch","remainder"], "tower-accounts":["function","records","count","ranked"],
-  "tower-footnotes":["arguments","links"], "tower-stacks":["function","dict","stack"],
-  "tower-crown":["dict","nested","pair"], "tower-tomorrow":["arguments","dict","strategy"],
+  "tower-parallax":["arguments","inside","dict","branch","remainder"],
+  "tower-flipside":["arguments","dict","branch","flag"],
+  "tower-lullaby":["arguments","dict","cache","run","remainder"],
+  "tower-accounts":["function","records","count","ranked"], "tower-footnotes":["arguments","links"],
+  "tower-stacks":["function","dict","stack"], "tower-errata":["split","branch","change","ranked"],
+  "tower-cabinet":["dict","nested"], "tower-crown":["dict","nested","pair"],
+  "tower-tomorrow":["arguments","dict","strategy"], "tower-stairs":["dict","list","remainder","queue"],
+  "tower-lanterns":["arguments","dict","list","slices","best","recur"],
   "tower-dawn":["arguments","dict","truth","strategy","choice"],
 
   "pip-first-pond":["function","each","slices","change","backwards","choose"],
@@ -60,6 +92,12 @@ const practice: Record<string,Idea[]> = {
   "pip-first-hill":["arguments","safe","queue"],
   "life-fish-diary":["run","strings","list","format"], "cook-guest-pot":["numbers","format"],
   "cook-batch-bake":["total","index","format"],
+  // Things to mend and build around the town.
+  "project-bench":["numbers","convert","format"], "project-birds":["branch","logic","format"],
+  "project-cart":["run","list","change","index","format"], "project-draughts":["range","total","choose","remainder","format"],
+  "project-swing":["arguments","defaults","best","logic"], "project-books":["arguments","early","safe","count"],
+  "project-board":["records","convert","total","format"], "project-chimes":["arguments","filter","pair","remainder"],
+  "project-rings":["safe","best","function"], "project-telescope":["nested","ranked","filter"],
 };
 
 export const practiceIds = Object.keys(practice);
@@ -92,6 +130,12 @@ export interface StudyLog { understood: Idea[] }
 export function validStudy(data:unknown):data is StudyLog {
   const a = (data as StudyLog|null)?.understood;
   return Array.isArray(a) && new Set(a).size === a.length && a.every(k => typeof k==="string" && Object.hasOwn(CARDS,k));
+}
+/** The building whose lessons cover everything a task leans on. Practising it sooner means more warm-up cards. */
+export function bestAfter(...keys:string[]) {
+  const homes = keys.flatMap(prerequisites).map(id => byPage.get(CARDS[id].page)).filter(c => !!c)
+    .map(c => BUILDINGS.findIndex(b => b.challenges.includes(c)));
+  return BUILDINGS[Math.max(0,...homes)];
 }
 export function foundation(data: SaveData) {
   const learned = new Set((data.life.study as StudyLog | undefined)?.understood);

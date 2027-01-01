@@ -37,7 +37,7 @@ export const TAVERN: Building = {
     text: [
       "I came over the east ridge in the spring of my thirtieth year with a lame mule, a sack of barley and a stone that hummed when I spoke to it. The valley was empty. Willows on the water, wind in the grass, and not one roof.",
       "The stone did not understand my words. It understood only the Old Tongue: plain lines, said one after another, exactly. *print* to speak, a name and an *=* to remember. I made a great many mistakes. The stone told me about every one of them, and never once grew tired of telling me.",
-      "The first thing we built was a hall with a fire, because a valley becomes a home on the first night someone can sit by a fire in it. We called it the Sleepy Serpent, after my small companion, who still insists the name was their idea. It was not.",
+      "The first thing we built was a hall with a fire, because a valley becomes a home on the first night someone can sit by a fire in it. We called it the Sleepy Serpent, after my small companion, who still insists the name was his idea. It was not.",
       "The first postman asked how many of us there were. I counted nine. I’d left out the one holding the pencil.",
       "“Off by one,” said Pip. The postman wrote **OFFBY, ONE SACK** on the label. Our letters still come that way.",
     ],
@@ -189,7 +189,7 @@ print("Nails:", Nails)`],
       topic: "changing variables",
       cost: { wood: 4, stone: 0 },
       intro: [
-        "Time for the four big corner posts. We started with 10 logs, I found 6 more by the river, and the posts will eat 8.",
+        "Time for the four big corner posts. We started with 10 logs, you found 6 more by the river, and the posts will eat 8.",
         "Variables can change! `wood = wood + 1` means: take the old wood, add 1, and store the result back in wood.",
       ],
       codex: ["math", "variables"],
@@ -208,7 +208,7 @@ print(apples)`,
         "Don't just type the answer: change `wood` with `+` and `-` (or `+=` and `-=`).",
       ],
       starter: r`wood = 10
-# Pip found 6 more logs by the river. Add them to wood:
+# You found 6 more logs by the river. Add them to wood:
 
 # The 4 corner posts use up 8 logs. Take them away:
 
@@ -675,7 +675,7 @@ print(count, first, cap, bottom_three)`],
       topic: "True, False and and",
       cost: { wood: 2, stone: 2 },
       intro: [
-        "Night falls fast in the valley. The lanterns should light only if it's dark **and** we have enough oil.",
+        "It gets dark in this valley whenever it likes. The lanterns should light only if it's dark **and** we have enough oil.",
         "Each lantern burns one measure of oil. A comparison like `oil > 0` answers with `True` or `False`, and `and` joins two answers.",
       ],
       codex: ["booleans"],

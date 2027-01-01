@@ -455,7 +455,7 @@ export class FishingTrip {
     const junk = c.id === "old_boot";
     fishSfx.fanfare(f.rarity, junk);
     if (f.rarity >= 2) this.ctx.world.fx.sparkles(this.ctx.world.playerPos.add(V(0, 1.6, 0)), 18, 0.8);
-    if (isNew && !junk) this.ctx.app.befriend("fisher", 12);
+    if (isNew && !junk) this.ctx.app.befriend("fisher", 8);
     this.showCard(c, isNew, best && !isNew);
     if (this.lucky) {
       this.lucky = false;

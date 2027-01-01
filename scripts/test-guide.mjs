@@ -8,8 +8,26 @@ import { TRIALS } from "../src/order/syllabus.ts";
 import { PATHS } from "../src/wilds/paths.ts";
 import { LETTERS } from "../src/content/mending.ts";
 import { CATCHES, emptyLog } from "../src/guide/catches.ts";
+import { orchardLit } from "../src/acts.ts";
 
 const tasks = adventures.flatMap(a => a.tasks);
+test("The acts open in order: Offby, the Lanternwild, then the Order",()=>{
+  const d = all(), at = home => register(d).open(tasks.find(t=>t.home===home));
+  assert.deepEqual([at("trails"),at("tower")],[false,false]);
+  assert.equal(orchardLit(d),false);
+  d.done=tasks.filter(t=>t.home==="village").map(t=>t.key);
+  assert.deepEqual([at("trails"),at("tower")],[true,false]);
+  assert.match(register(d).gate(tasks.find(t=>t.home==="tower")).reason,/orchard/);
+  d.life.lanternwild.solved=PATHS.slice(0,-1).map(p=>p.id);
+  assert.equal(at("tower"),false);
+  d.life.lanternwild.solved.push(PATHS.at(-1).id);
+  assert.deepEqual([orchardLit(d),at("tower")],[true,true]);
+  // An older save that had already followed Wick keeps its seals, and waits for the town.
+  d.done=[];
+  assert.deepEqual([at("trails"),at("tower"),orchardLit(d)],[false,false,false]);
+  assert.equal(register(d).count(adventures[1]),PATHS.length);
+  assert.equal(register(d).gate(tasks.find(t=>t.home==="tower")).lead.key,"t01-first-words");
+});
 const all = () => {
   const d = fresh();
   d.life = {
@@ -123,7 +141,18 @@ test("A saved draft takes precedence, respects unlocks, and keeps its credits ac
   assert.equal(register(d).count(findRoute("repairs")),1);
   assert.equal(register(d).focus(pinned(d)).play.key,"catch-clock");
   finish(d,register(d).focus(pinned(d)).play);
+  // The tower is boarded up until the town stands and the orchard is lit, whatever was won there before.
+  assert.equal(register(d).focus(pinned(d)).play.key,"t01-first-words");
+  assert.equal(register(d).open(tasks.find(t=>t.key==="tower-first-drop")),false);
+  const before=d.done;
+  d.done=tasks.filter(t=>t.home==="village").map(t=>t.key);
+  assert.equal(register(d).focus(pinned(d)).play.key,"pip-first-clock");
+  finish(d,register(d).focus(pinned(d)).play);
+  assert.equal(register(d).focus(pinned(d)).play.key,"wild-paws");
+  d.life.lanternwild.solved=PATHS.map(p=>p.id);
   assert.equal(register(d).focus(pinned(d)).play.key,"tower-first-drop");
+  d.life.lanternwild.solved=[];
+  d.done=before;
   // A typed input opens the card without its short lessons, so the page must say Resume.
   const typed = adventures.flatMap(a=>a.tasks).find(t=>t.home==="catches" && register(d).needed(t));
   d.life.catches.inputs[CATCHES[typed.index].id]="1";

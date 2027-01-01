@@ -111,7 +111,7 @@ export const OTTO: Person = {
     "I read you a page of my book today and you didn't fall asleep. Pip did. You didn't. I've written that down.",
     "I found my old notes for the last chapter. They were in my hat. I've been wearing them for six years.",
     "I wrote three whole pages of the final chapter last night. No footnotes. Well, one. It's about you.",
-    "Thirty-one years I've written about people who handed words down to one another, and I never had anyone to hand mine to. Then you walked into my library and asked how the story ends. I still don't know. But I know who I want to tell first. Footnote: it's you. It was always going to be you.",
+    "Thirty-one years I've written about people who handed words down to one another, and I never had anyone to hand mine to. Then you walked into my library and asked how the story ends. I still don't know. But I know who I want to tell first. Footnote: it's you.",
   ],
   sayings: [
     { say: "I looked up 'Chuck' in nineteen alphabets. In eleven of them it's the noise a hen makes. Footnote: I told him the other eight.", after: "library" },
@@ -230,5 +230,6 @@ export const OTTO: Person = {
     { say: "Rain, a pot of tea, and you across the table reading. If every chapter were like this I'd never want to finish. Footnote: I'm told that's my whole problem.", when: "rain", min: 8 },
     { say: "Stay for the lamplighting. I'll read you the dull bits of my book. Footnote: they're all dull bits. You'll love it.", when: "evening", min: 8 },
     { say: "Late, isn't it? I've been writing. Real writing, not footnotes. I didn't notice the time. I think that means it's going well.", when: "night", min: 8 },
+    { say: "Docket and I disagreed about a shelf today. Politely. For six hours. Footnote: best day I've had since the library opened.", after: "order", min: 2 },
   ],
 };

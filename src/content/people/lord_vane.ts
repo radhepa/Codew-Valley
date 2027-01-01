@@ -13,7 +13,6 @@ export const CRISPIN: Person = {
   talk: [
     [
       "Lord Aldous Chuck, Chuck Trading Company. You may call me 'Your Lordship'. You may also call me Lord Chuck, if you can keep a straight face. There's a form for those who can't.",
-      "Per the writ: no royal charter by midsummer, and the valley reverts to the Company. Nothing personal. It's all in triplicate, which is the very opposite of personal.",
       "I have inspected your market. The stalls are charming. The signage is non-compliant. I've drafted you a pamphlet. Forty pages. Light reading.",
       "The serpent hissed at me. Then it apologised. Then it hissed again, more politely. I've logged it as a formal complaint and a formal apology.",
     ],
@@ -25,13 +24,12 @@ export const CRISPIN: Person = {
     ],
     [
       "I had tea at the tavern. Bram asked how I was. Nobody has asked me that in years. I said 'adequate'. I meant 'better, now'.",
-      "My grandfather (eleven greats in front of that word; the Company counts them) once lived in this very valley. He left. The family never said why. I'm beginning to think I know.",
       "There is a form for nearly everything. There is no form for 'I was wrong'. I have begun drafting one. It is the hardest paperwork of my life.",
       "Your code is clear enough that someone else could read it and learn. Do you know how rare that is? My family kept what it knew locked in a drawer. I'm starting to see the cost.",
     ],
     [
       "My grandfather was one of the speakers who left this valley, and he took the Old Tongue with him. I can't undo that. But I can help you teach it.",
-      "I have written to head office about a certain mill with a blue door. Forty-one forms. I've finished forty. The last needs her signature, and I haven't yet found the courage to ask.",
+      "I sent the miller some papers about a blue door. Forty-one forms, by post. She lives four minutes away. I have thought about that stamp a great deal.",
       "I used to think a man was measured by his ledgers. Now I think it's by who would notice if he stopped visiting. You would. I checked. Informally. Without a form.",
       "Chuck. Call me Chuck. No 'Lord'. There's no form for that either. Go on, you may smile. I've decided I like it when you do.",
     ],
@@ -109,10 +107,11 @@ export const CRISPIN: Person = {
   milestones: [
     "I have issued you a Company pass. It grants access to nothing in particular. But it bears my seal, and I don't give my seal to just anyone.",
     "Here. A fountain pen, my second best. The best is for signing contracts. This one is for writing to friends. It's barely been used. I should like that to change.",
-    "I told you about the ledgers in my family's old hand, didn't I? I've read them now. All of them. I'd rather not discuss it yet. I only wanted you to know I read them.",
-    "I've taken the Company crest off my coat. Not out of shame. I'd simply rather people saw me first. You did. Long before I deserved it.",
-    "My grandfather left this valley and never came back. I came here to take it, and instead it took me in. I've kept records all my life, and you are the one entry I would never let anyone strike out. Thank you, friend. Truly. No form required.",
+    "I have read my family's old ledgers. All of them. I was looking for my grandfather's mistake, and I found one of mine. A mill, a blue door, one page, my signature. I signed it between two others. I don't remember the day. I expect they do.",
+    "I've taken the Company crest off my coat. There are four small holes where the pins were. I had thought of having them mended. I believe I shall leave them. A person ought to be able to see where it was.",
+    "I took the short way this morning, past the mill. It saves nine minutes. I spent them outside her door. I had prepared a statement. Forty lines. What I said was, 'It was my signature. I didn't read it. I'm sorry.' She said the sails wanted greasing, and handed me the bucket. ...I have grease on my cuffs, friend. I may frame them.",
   ],
+  milestoneAfter: { 4: "townhall", 6: "guildhall" },
   sayings: [
     { say: "The name is Chuck. It is a very old name. It is said exactly as it is spelled, which I am told is the problem.", max: 3 },
     { say: "I applied to head office to have the first C in 'Chuck' made silent. It came back stamped 'No'. Underneath, in pencil: 'Nice try, Chuck.'", max: 5 },
@@ -177,14 +176,15 @@ export const CRISPIN: Person = {
     { say: "I keep a candle in my window late. Regulations require a light in an occupied dwelling. There are no such regulations. I checked.", when: "night", min: 2, max: 6 },
 
     // 5–7 hearts: the family ledger
+    { say: "My grandfather (eleven greats in front of that word; the Company counts them) once lived in this very valley. He left. The family never said why. I'm beginning to think I know.", after: "guildhall", min: 4, max: 7 },
     { say: "My father taught me to sign my name before I could read it. 'A Chuck signs first and reads later,' he said. I have found that to be poor advice.", min: 5 },
     { say: "I was raised in rooms with very tall ceilings and very quiet meals. I didn't know supper could be loud. Bram's is deafening. I have come to like the noise.", min: 5 },
     { say: "I am told I say 'per regulation' less often. I have begun saying 'I think' instead. It is a far more frightening phrase.", min: 5 },
     { say: "I have begun reading your programs over your shoulder. Not to audit them. To understand them. I haven't written a line. I am working up to it.", min: 5 },
     { say: "I've removed one 'per regulation' from my speech for every week I've been here. I am down to four. I miss them less than I expected.", min: 6 },
     { say: "Your valley taught me something no ledger did: a thing can be correct and still be wrong. I am trying to be less correct, and more right.", min: 6 },
-    { say: "The miller's family mill. I've heard the story in pieces. A debt, collectors, a blue door. I find I'm afraid to ask whose collectors. I think I know.", after: "market", min: 6 },
-    { say: "You asked once why I avoid the mill. Not today. One day, when I have the paperwork in order. When I have the courage in order.", after: "mill", min: 6 },
+    { say: "The miller's family mill. I've heard the story in pieces. A debt, collectors, a blue door. I find I'm afraid to ask whose collectors. I think I know.", after: "market", min: 4, max: 5 },
+    { say: "You asked once why I avoid the mill. Not today. One day, when I have the paperwork in order. When I have the courage in order.", after: "mill", min: 6, max: 9 },
     { say: "Myriam sets aside the second-best ribbon for me 'at the friend rate'. I asked what the friend rate is. Myriam said, 'Free, don't make it weird.' I am trying not to make it weird.", after: "market", min: 5 },
     { say: "Dot wrote, 'We were proud of being few.' I've heard that sentence before. At every Company dinner I ever attended.", after: "library", min: 5 },
     { say: "At the hearing I asked to see the old charter, and the witnesses' names. One of them I knew, from the oldest ledgers. I put down my pen because my hand would not keep still.", after: "townhall", min: 5 },
@@ -233,5 +233,7 @@ export const CRISPIN: Person = {
     { say: "I waved at the whole square tonight. Everyone waved back. I have stopped counting. Some things ought not to be tallied.", when: "evening", after: "market", min: 8 },
     { say: "Rain, and mud, and my boots are ruined, and I am laughing about it. You'll want to note that in your records. I have noted it in mine.", when: "rain", min: 8 },
     { say: "I sleep well here now. Strange valley, kind people, and I sleep like a well-filed document. Flat, safe, and exactly where I belong.", when: "night", min: 8 },
+    { say: "Per the writ: no royal charter by midsummer, and the valley reverts to the Company. Nothing personal. It's all in triplicate, which is the very opposite of personal.", before: "townhall", max: 4 },
+    { say: "I had tea with Noon. They did not ask about the pond, and I did not ask about the afternoon. We discussed ducks. It was the correct procedure.", after: "order", min: 3 },
   ],
 };

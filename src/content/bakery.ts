@@ -871,7 +871,7 @@ for w in weights:
 print(window)
 print(seconds)
 print("4 of 8 for the window.")`],
-      done: "Hazel: Four in the window, four for dipping. Pip, take the basket over to the Serpent. Don't say who it's from. ...He'll know who it's from.",
+      done: "Hazel: Four in the window, four for dipping. Daria, take the basket over to the Serpent. Don't say who it's from. ...He'll know who it's from.",
     },
     {
       id: "b09-order-board",

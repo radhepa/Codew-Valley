@@ -214,6 +214,52 @@ print(buttons(sewing))`, out: "10" },
     ],
   },
   {
+    id: "map-search",
+    title: "Searching a map",
+    summary: "Rooms, stairs and tiles: a list of places to visit, a set of places seen, and the shortest way.",
+    blocks: [
+      { p: "A list has one way through it. A **map** has many: from each place you can go on to several others, and some of them lead back to where you've been. To search a map, keep two things: a list of places still **to visit**, and a set of places you've **seen**." },
+      { p: "Take one place off the list. Look at its neighbours. Any you haven't seen go into the set and onto the list. When the list is empty, you've been everywhere you can reach." },
+      { code: r`paths = {
+    "stone": ["mill", "dock"],
+    "mill": ["stone", "tower"],
+    "dock": ["stone"],
+    "tower": ["mill"],
+    "island": [],
+}
+to_visit = ["stone"]
+seen = {"stone"}
+while to_visit:
+    here = to_visit.pop()
+    for place in paths[here]:
+        if place not in seen:
+            seen.add(place)
+            to_visit.append(place)
+print(len(seen), "island" in seen)`, out: "4 False" },
+      { tip: "Put a place in `seen` the moment it joins the list, not when you get to it. Otherwise two neighbours can both add it, and in a ring the search never ends." },
+      { h: "The shortest way" },
+      { p: "It matters which end you take from. Taking from the **front**, with `pop(0)`, visits everything one move away, then everything two moves away, and so on. So the first time you reach a place, you've come by the shortest way. Taking from either end finds everything that's joined up." },
+      { p: "To count the moves, keep a dictionary of distances. It can do the job of `seen` as well:" },
+      { code: r`paths = {
+    "stone": ["mill", "dock"],
+    "mill": ["stone", "tower"],
+    "dock": ["stone", "tower"],
+    "tower": ["hill"],
+    "hill": [],
+}
+moves = {"stone": 0}
+waiting = ["stone"]
+while waiting:
+    here = waiting.pop(0)
+    for place in paths[here]:
+        if place not in moves:
+            moves[place] = moves[here] + 1
+            waiting.append(place)
+print(moves["tower"], moves["hill"])`, out: "2 3" },
+      { p: "On a grid, the neighbours are the tiles up, down, left and right. Check that each one is on the map before you look at it. To walk the route afterwards, store the place you **came from** instead of a number, and follow those back from the end." },
+    ],
+  },
+  {
     id: "generators",
     title: "Generators and yield",
     summary: "Functions that hand out values one at a time with yield, pausing in between, even forever.",

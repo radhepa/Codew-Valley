@@ -549,7 +549,7 @@ input[type="range"]::-moz-range-thumb { width: 16px; height: 20px; border-radius
 #ui:has(> .dialog) > .toast { top: 10px; bottom: auto; z-index: 45; }
 #ui:has(> .modal-back) > .toast { display: none; }
 
-/* ---- dialogue: the speaker leans out of an inn window ---- */
+/* ---- dialogue: the speaker fills the sign's left end; on a phone, an inn window above it ---- */
 .dialog {
   --win: 1;
   position: fixed;
@@ -574,7 +574,12 @@ input[type="range"]::-moz-range-thumb { width: 16px; height: 20px; border-radius
 .window::before, .dialog .speaker::before { content: ""; position: absolute; inset: 12% 22% 16%; background: radial-gradient(circle at 50% 35%, #ffdf96, #d98c45 62%, #8a4426); }
 .window::after, .dialog .speaker::after { content: ""; position: absolute; inset: 0; background: url("./ui/kit/window.webp") 0 0 / 100% 100%; filter: drop-shadow(0 5px 4px #2a0f1459); }
 .window > *, .dialog .portrait { position: absolute; left: 23%; top: 13.2%; width: 54%; height: 70%; object-fit: cover; }
-.dialog .speaker { align-self: end; margin: 0 0 -30px -34px; }
+@media (min-width: 721px) {
+  .dialog .speaker { width: auto; height: auto; margin: -5px 0 -13px -5px; background: radial-gradient(circle at 50% 35%, #ffdf96, #d98c45 62%, #8a4426); box-shadow: inset 0 0 0 2px #3a1712; }
+  .dialog .speaker::before { display: none; }
+  .dialog .speaker::after { inset: 0 -8px 0 auto; width: 16px; background: url("./ui/kit/post.webp") 0 0 / 16px 60px repeat-y; filter: none; }
+  .dialog .portrait { inset: 0; width: 100%; height: 100%; object-position: top; }
+}
 .dialog .talk { display: flex; flex-direction: column; min-width: 0; padding-left: 22px; }
 .dialog .heading { display: flex; align-items: center; gap: 8px; margin: -5px 0 0 -32px; }
 .dialog .who { font-size: 1.36rem; }
@@ -873,7 +878,7 @@ pre.code:has(.try) { padding-right: 104px; min-height: 58px; }
 }
 @media (max-width: 720px) {
   .dialog { grid-template-columns: 1fr; width: calc(100vw - 26px); bottom: 14px; padding: 0 9px 8px; }
-  .dialog .speaker { --win: .82; position: absolute; left: 0; bottom: calc(100% - 6px); margin: 0; }
+  .dialog .speaker { --win: .82; position: absolute; left: 0; bottom: calc(100% - 6px); }
   .dialog .talk { padding-left: 4px; }
   .dialog .heading { margin: -28px 0 0; justify-content: flex-end; }
   .dialog .heading .who { font-size: 1.15rem; }
@@ -950,3 +955,15 @@ pre.code:has(.try) { padding-right: 104px; min-height: 58px; }
   .solved-burst b { display: none; }
   .solved-stamp { animation: stampOut .001ms 1.7s forwards !important; }
 }
+
+/* ---- slow friendships: the way to the next heart, moments, and someone waiting to talk ---- */
+.heart-bar { height: 13px; width: min(320px, 100%); margin-top: 8px; overflow: hidden; background: #6d2a1c2e; border: 2px solid #6d2a1c; border-radius: 7px; }
+.heart-bar i { display: block; height: 100%; background: linear-gradient(#f08a78, #c8443c); transition: width .3s; }
+.heart-bar.ready i { background: linear-gradient(#ffe08a, #e0a13a); }
+.moments { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 9px; }
+.moments li { display: grid; grid-template-columns: 34px 1fr; gap: 11px; align-items: start; }
+.moments b { display: grid; place-items: center; height: 28px; color: #fff3d6; background: #c8443c; border-radius: 6px; }
+.moments .locked b { background: #6d2a1c70; }
+.friends-list .today.ready { animation: beat 1.4s 3; }
+.friends-btn .news { display: none; }
+.friends-btn.waiting .news { display: block; position: absolute; top: 2px; right: 2px; z-index: 1; width: 15px; height: 15px; background: #ffd15a; border: 3px solid #6d2a1c; border-radius: 50%; }

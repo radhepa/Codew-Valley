@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { WalkGrid, type Point, type Solid } from "./navigation.ts";
+import { placeById } from "../life/projects/places.ts";
 
 export const PLAY_RADIUS = 46;
 const bounds = { min: { x: -45, z: -45 }, max: { x: 45, z: 45 } };
@@ -197,16 +198,23 @@ export const SITES: Record<string, Site> = {
   observatory: site(0, -37, { x: 0, z: 0.2, hw: 5.9, hd: 6.2 }, { x: 0, z: 0.2, hw: 4.4, hd: 4.4 }, 16, [2.8, 5.8, -0.3]),
 };
 
-function distToSeg(px: number, pz: number, a: [number, number], b: [number, number]) {
-  const dx = b[0] - a[0];
-  const dz = b[1] - a[1];
-  const t = Math.max(0, Math.min(1, ((px - a[0]) * dx + (pz - a[1]) * dz) / (dx * dx + dz * dz)));
-  return Math.hypot(px - (a[0] + dx * t), pz - (a[1] + dz * t));
-}
+/** The grass and the ground ask about the same point three times in a row. */
+const last = { x: NaN, z: NaN, d: 0 };
 export function pathDist(x: number, z: number) {
+  if (x === last.x && z === last.z) return last.d;
   let d = Infinity;
-  for (const p of PATHS) for (let i = 0; i < p.length - 1; i++) d = Math.min(d, distToSeg(x, z, p[i], p[i + 1]));
-  return d;
+  for (const p of PATHS) for (let i = 0; i < p.length - 1; i++) {
+    const a = p[i], b = p[i + 1];
+    const dx = b[0] - a[0];
+    const dz = b[1] - a[1];
+    const t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz)));
+    const u = x - (a[0] + dx * t), v = z - (a[1] + dz * t);
+    // Math.hypot is slow: only for a piece that may be the nearest.
+    if (u * u + v * v <= d * d * 1.000001) d = Math.min(d, Math.hypot(u, v));
+  }
+  last.x = x;
+  last.z = z;
+  return last.d = d;
 }
 
 export const trees: [number, number][] = [
@@ -242,7 +250,7 @@ export const landmarks: Record<string, Point[]> = {
 };
 
 export function outdoors(place: string, spot: string): Point {
-  return spot === "yard" ? SITES[place].villager! : landmarks[place][Number(spot)];
+  return spot === "yard" ? SITES[place].villager! : placeById.get(place)?.uses[Number(spot)].at ?? landmarks[place][Number(spot)];
 }
 
 export function siteCircles(id: string) {

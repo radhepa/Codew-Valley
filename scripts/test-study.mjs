@@ -3,7 +3,8 @@ import { strict as assert } from "node:assert";
 import { loadPyodide } from "pyodide";
 import { HELPER } from "../src/python/helper.ts";
 import { TRACE } from "../src/python/trace.ts";
-import { LETTERS, letterChecks } from "../src/content/mending.ts";
+import { LETTERS, letterChecks, stepsOf } from "../src/content/mending.ts";
+import { ANSWERS } from "./letter-answers.mjs";
 import { codexById } from "../src/content/codex.ts";
 
 const py = await loadPyodide();
@@ -68,4 +69,20 @@ for (const l of LETTERS) {
   assert.ok(res.passed, l.title + " " + res.feedback);
   assert.equal(js(grade(`def ${l.id}(*args): return None`, tests)).passed, false);
 }
-console.log("Verified " + LETTERS.length + " letters with a faulty program, a repair and a blank function for each.");
+const steps = LETTERS.flatMap(l => l.next);
+assert.equal(new Set(LETTERS.flatMap(stepsOf).map(s => s.id)).size, LETTERS.length * 3);
+assert.deepEqual(Object.keys(ANSWERS).sort(), steps.map(s => s.id).sort());
+for (const s of steps) {
+  assert.ok(codexById.has(s.page), s.page);
+  const tests = letterChecks(s);
+  const [right, ...wrong] = ANSWERS[s.id];
+  const starter = js(grade(s.starter, tests));
+  assert.equal(starter.passed, false, s.id);
+  assert.ok(starter.feedback?.includes(s.id), starter.feedback);
+  const res = js(grade(right, tests));
+  assert.ok(res.passed, s.id + " " + res.feedback);
+  assert.ok(wrong.length >= 2, s.id);
+  for (const w of wrong) assert.equal(js(grade(w, tests)).passed, false, w);
+}
+console.log("Verified " + LETTERS.length + " letters of three steps: every faulty or empty start, every repair, and " +
+  steps.reduce((n, s) => n + ANSWERS[s.id].length - 1, 0) + " mistakes in the later steps.");

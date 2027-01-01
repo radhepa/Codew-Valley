@@ -1,3 +1,5 @@
+import { PLACES } from "./projects/places.ts";
+
 // Keys are home building ids, the same keys used by World and the chapter list.
 // The last two columns are errands: alternate suppliers and friends each day.
 const routines: Record<string, [start: number, breakAt: number, first: string, second: string]> = {
@@ -12,7 +14,6 @@ const routines: Record<string, [start: number, breakAt: number, first: string, s
   townhall:    [7.5, 12, "market", "guildhall"],
   clocktower:  [7, 11, "forge", "townhall"],
   guildhall:   [6, 9.5, "library", "forge"],
-  observatory: [8, 12, "townhall", "library"], // Chuck in showcase
 };
 
 export interface Stop {
@@ -27,7 +28,9 @@ export const guestSpots = Array.from({ length: 10 }, (_,i) => "spot_guest_" + St
 export const capacity = (place: string) => place === "tavern" ? 10 : 4;
 
 /** Pure, including the seating order. A caller may supply arrivals in any order. */
-export function schedule(time: number, day: number, rain: boolean, finished: ReadonlySet<string>, arrived: ReadonlySet<string>) {
+export function schedule(time: number, day: number, rain: boolean, finished: ReadonlySet<string>, arrived: ReadonlySet<string>,
+    built: ReadonlySet<string> = new Set()) {
+  const projects = PLACES.filter(p => built.has(p.id));
   const plan = new Map<string, Stop>();
   const booked = new Set<string>();
   const hour = time * 24;
@@ -67,12 +70,19 @@ export function schedule(time: number, day: number, rain: boolean, finished: Rea
       const start = (index + day + Math.floor(h)) % 3;
       return circuit.some((_,i) => outside(circuit[(start+i)%3])) || outside(id);
     };
+    // Everyone starts from the same project, so its regulars tend to meet there. Each
+    // keeps to their own seat: nobody shuffles along when a neighbour goes home.
+    const pastime = (round: number) => !rain && projects.some((_, i) => {
+      const p = projects[(day * 3 + round * 4 + i) % projects.length];
+      const fan = p.fans.indexOf(id);
+      return fan >= 0 && (!p.evening || hour >= 17) && book(p.id, String(fan % p.uses.length), false);
+    });
     const errand = [a, b][(day + index) % 2];
     if (night) {
       if (id === home) book(id, "spot_bed", true);
       else visit(home);
     } else if (h >= 20) {
-      if (id !== "tavern") outside(id);
+      if (id !== "tavern") (hour < 20.75 && pastime(3)) || outside(id);
     } else if (h >= 18) {
       if (id !== "tavern") visit("tavern", (index + day) % capacity("tavern")) || stroll();
     } else if (rain) {
@@ -88,10 +98,10 @@ export function schedule(time: number, day: number, rain: boolean, finished: Rea
       else if (hour < 10.75) outside("square") || outside("lane") || stroll();
       else if (hour < 11.75) visit(errand) || outside(id);
       else if (hour < 12.5) outside("green") || stroll();
-      else if (hour < 13.25) outside("lane") || stroll();
+      else if (hour < 13.25) pastime(0) || outside("lane") || stroll();
       else if (hour < 14.75) work();
       else if (hour < 16) outside("pond") || stroll();
-      else if (hour < 17) outside("green") || stroll();
+      else if (hour < 17) pastime(1) || outside("green") || stroll();
       else outside(id);
     } else if (id === "mill") {
       if (hour < 7) outside("pond");
@@ -100,10 +110,10 @@ export function schedule(time: number, day: number, rain: boolean, finished: Rea
       else if (hour < 11) outside("green") || stroll();
       else if (hour < 12) outside("square") || stroll();
       else if (hour < 13) visit(errand) || visit("tavern", 2);
-      else if (hour < 14) outside("lane") || stroll();
+      else if (hour < 14) pastime(0) || outside("lane") || stroll();
       else if (hour < 15) outside(id);
       else if (hour < 16) id === home ? work() : outside(id);
-      else if (hour < 17) stroll();
+      else if (hour < 17) pastime(1) || stroll();
       else outside(id);
     } else if (h < rise + 1) {
       if (id === "dock") outside("pond") || stroll();
@@ -115,7 +125,7 @@ export function schedule(time: number, day: number, rain: boolean, finished: Rea
     } else if (h < lunch - .5) {
       outside("square") || stroll();
     } else if (h < lunch + .5) {
-      outside("green") || stroll();
+      pastime(0) || outside("green") || stroll();
     } else if (h < lunch + 1.5) {
       visit(errand) || visit("tavern", 2) || stroll();
     } else if (h < 15 + index % 3 * .5) {
@@ -123,10 +133,11 @@ export function schedule(time: number, day: number, rain: boolean, finished: Rea
     } else if (h < 16 + index % 3 * .5 && id === home) {
       work();
     } else if (h < 17) {
+      if (pastime(1)) continue;
       if (id === "forge" || id === "apothecary" || id === "dock") outside("pond") || stroll();
       else stroll();
     } else {
-      outside("lane") || stroll();
+      pastime(2) || outside("lane") || stroll();
     }
     // Rain, a full dining room or an unopened shop sends people home.
     if (!plan.has(id)) work();

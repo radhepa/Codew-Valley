@@ -5,8 +5,9 @@ import { villageLights, lanternStrength } from "./lanterns.ts";
 import { batchArchitecture, constructionView, revealPlayer, roofHeights } from "./architecture.ts";
 import { characterModel, model, preload, realModels } from "./models.ts";
 import { Particles } from "./particles.ts";
-import { Animator, SWING, lineup, type AnyAnim } from "./anim.ts";
+import { Animator, SWING, TOOL_GRIPS, lineup, type AnyAnim } from "./anim.ts";
 import { TalkCamera } from "./talk-camera.ts";
+import { poolShadows } from "./casters.ts";
 import { Traveller } from "./traveller.ts";
 import type { Mood } from "./face.ts";
 import { Blinker } from "./blink.ts";
@@ -17,8 +18,8 @@ import { foliage, joinOakCrown } from "./foliage.ts";
 import { Weather } from "./weather.ts";
 import { weatherState } from "./weather-state.ts";
 import { Pursuit } from "./navigation.ts";
-import { Villagers } from "./villagers.ts";
-import { entrance, fade, loadRoom, type Room } from "./interiors.ts";
+import { TURN, Villagers } from "./villagers.ts";
+import { entrance, fade, loadRoom, prepareRoom, type Room } from "./interiors.ts";
 import { BUILDINGS } from "../content/index.ts";
 
 export { POND, HEARTH } from "./layout.ts";
@@ -214,13 +215,13 @@ export class World {
   private heading = new Spring(22);
   /** Animations: the player's, and each villager's by building id (dev lineup: "dev:<model>"). */
   private anim!: Animator;
-  private animators = new Map<string, Animator>();
+  readonly animators = new Map<string, Animator>();
   private playerLoop = "idle";
   private onCover = false;
   /** A swing that lands on this node at this time, in sync with the chop/mine animation. */
   private pendingHit: { node: Node; at: number } | null = null;
   /** A short step in to striking distance before the swing. */
-  private stepIn: { from: THREE.Vector3; to: THREE.Vector3; t: number } | null = null;
+  private stepIn: { from: THREE.Vector3; to: THREE.Vector3; t: number; dur: number; push: number; strike?: () => void } | null = null;
   /** Who the player is talking to while a dialogue is open. */
   private talkTo: string | null = null;
   private conversation = new TalkCamera();
@@ -298,6 +299,8 @@ export class World {
   private composer: ReturnType<typeof createComposer>;
   readonly residents = new Villagers(this.scene, this.colliders);
   private room?: Room;
+  /** Rooms read ahead of a visit. */
+  private expected = new Set<string>();
   private finished = new Set<string>();
   private arrived = new Set<string>();
   private tickSky: (t: number, camera: THREE.Camera) => void = () => {};
@@ -308,6 +311,7 @@ export class World {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: "high-performance" });
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
+    poolShadows(this.renderer);
     this.renderer.toneMapping = THREE.AgXToneMapping;
     this.renderer.toneMappingExposure = 1.3;
     this.composer = createComposer(this.renderer, this.scene, this.camera);
@@ -326,7 +330,7 @@ export class World {
     const ready = BUILDINGS.filter(b => progress[b.id] || b === next);
     const assets = [...ready.flatMap(b => b.villager ? [b.id, b.villager.model] : [b.id]),
       "tree_oak", "tree_pine", "tree_stump", "rock_large", "rock_small", "bush", "flowers",
-      "grass_tuft", "fence", "log_pile", "stone_pile", "rune_stone", "signpost", "lantern_post", "player", "pip"];
+      "grass_tuft", "fence", "log_pile", "stone_pile", "rune_stone", "signpost", "lantern_post", "player", "pip", ...Object.keys(TOOL_GRIPS)];
     await Promise.all([loadLandscape(), preload(assets, f => opening(.12 + f * .43))]);
     opening(.57);
     this.tickSky = createSky(this.scene);
@@ -677,7 +681,8 @@ export class World {
     if (!person) return;
     const v = await this.stand(id, person.model, SITES[id].villager!, SITES[id].villagerRot, true);
     if (!v) return;
-    this.residents.add(id, v);
+    // A newcomer steps out of the building they moved into, or walks up from somewhere the player isn't looking.
+    this.residents.add(id, v, this.residents.isNew(id) ? person.arrives === "end" ? doors[id] : this.wayIn(v.position)[0] : undefined);
     this.npcs.push({ id: "v:" + id, obj: v, pos: v.position, radius: .5, label: "Talk to " + person.name });
   }
 
@@ -732,6 +737,19 @@ export class World {
     const v = await characterModel(name);
     if (this.villagers.has(id) || (walking && !this.arrived.has(id))) return null;
     this.villagers.set(id, v);
+    // Walkers fade at doorsteps. The portraits share the model's own paint, so fade a copy (weather goes on below).
+    if (walking) {
+      const paint = new Map<THREE.Material, THREE.Material>();
+      const own = (m: THREE.Material) => {
+        let copy = paint.get(m);
+        if (!copy) {
+          paint.set(m, copy = m.clone());
+          delete copy.userData.weather;
+        }
+        return copy;
+      };
+      v.traverse(o => { if (o instanceof THREE.Mesh) o.material = Array.isArray(o.material) ? o.material.map(own) : own(o.material); });
+    }
     this.animators.set(id, new Animator(v, name));
     v.position.copy(at);
     v.rotation.y = rot;
@@ -746,6 +764,17 @@ export class World {
       this.invalidatePaths();
     }
     return v;
+  }
+
+  /** Move someone placed with `stand`, and the space they take up. */
+  relocate(id: string, at: THREE.Vector3, rot: number) {
+    const v = this.villagers.get(id);
+    if (!v) return;
+    const spot = this.colliders.find(c => c.r === .4 && c.x === v.position.x && c.z === v.position.z);
+    if (spot) Object.assign(spot, { x: at.x, z: at.z });
+    v.position.copy(at);
+    v.rotation.y = v.userData.rot = v.userData.heading.x = rot;
+    this.invalidatePaths();
   }
 
   private async placeCharacters() {
@@ -818,7 +847,10 @@ export class World {
       for (const a of RESERVED) if (Math.abs(x - a.x) < a.hw + pad && Math.abs(z - a.z) < a.hd + pad) return false;
       if (Math.hypot(x - POND.x, z - POND.z) < POND.r + 1 + pad) return false;
       if (Math.hypot(x - RUNE_POS.x, z - RUNE_POS.z) < 2.5 + pad) return false;
-      for (const n of this.nodes) if (Math.hypot(x - n.pos.x, z - n.pos.z) < n.radius + 1.2 + pad) return false;
+      for (const n of this.nodes) {
+        const r = n.radius + 1.2 + pad;
+        if (Math.abs(x - n.pos.x) < r && Math.hypot(x - n.pos.x, z - n.pos.z) < r) return false;
+      }
       return true;
     };
     // a ring of big trees around the valley edge
@@ -1117,6 +1149,7 @@ export class World {
 
   travelWithPip(free: boolean, welcome = false) {
     if (free === this.withPip) return;
+    this.anim.riding = free;
     this.pip.visible = !free;
     const seat = this.colliders.indexOf(this.pipSeat);
     if (free) {
@@ -1170,8 +1203,6 @@ export class World {
     if ("kind" in t) {
       if (this.cooldown > 0 || t.hp <= 0) return;
       const swing = SWING[t.kind === "wood" ? "chop" : "mine"];
-      this.cooldown = swing.dur;
-      this.pendingHit = { node: t, at: this.time + swing.impact };
       // step in (or back) to striking distance: just outside the trunk, or a stride from the rock's face
       const away = this.player.position.clone().sub(t.pos).setY(0);
       const d = Math.max(away.length(), 1e-3);
@@ -1189,7 +1220,10 @@ export class World {
         }
       }
       const stand = Math.abs(d - reach) > 0.04 ? t.pos.clone().addScaledVector(away, reach) : this.player.position.clone();
-      if (!stand.equals(this.player.position)) this.stepIn = { from: this.player.position.clone(), to: stand, t: 0 };
+      // More than a step away, they walk up first and keep the speed they came with.
+      const far = d - reach, walk = far > 0.3 ? far / 3.2 : 0;
+      this.cooldown = walk + swing.dur;
+      this.pendingHit = { node: t, at: this.time + walk + swing.impact };
       // a low stone is struck where its top is, a boulder on its face
       let aim = 0;
       if (t.kind === "stone") {
@@ -1197,7 +1231,12 @@ export class World {
         const top = this.raycaster.intersectObject(t.obj, true)[0]?.point.y ?? 0;
         aim = THREE.MathUtils.clamp((top - 0.25) / 0.8, 0, 0.3);
       }
-      this.anim.play(t.kind === "wood" ? "chop" : "mine", { aim });
+      const strike = () => this.anim.play(t.kind === "wood" ? "chop" : "mine", { aim });
+      if (!stand.equals(this.player.position)) this.stepIn = {
+        from: this.player.position.clone(), to: stand, t: 0, dur: walk || 0.15,
+        push: walk && Math.max(0, -this.velocity.dot(away)) / 3.2, strike: walk ? strike : undefined,
+      };
+      if (!walk) strike();
       return;
     }
     this.keys.clear();
@@ -1286,8 +1325,32 @@ export class World {
     this.camera.updateProjectionMatrix();
   }
 
-  start() {
+  async start() {
+    // One of each kind of thing that fades, see-through: its first fade would stop the picture for a new shader.
+    for (const { obj, mats } of new Map(this.fadeables.map(f => [f.obj.name || f.obj, f])).values()) {
+      for (const m of mats) m.transparent = true;
+      void this.compile(obj);
+      for (const m of mats) m.transparent = false;
+    }
+    void this.compile(this.particles.spare);
+    await this.compile(this.scene);
     this.renderer.setAnimationLoop(() => this.frame());
+  }
+
+  /** Compile the shaders a thing needs in a scene, side by side. Left to the next frame, each one waits for the one before. */
+  private compile(obj: THREE.Object3D, scene = this.scene) {
+    this.renderer.setRenderTarget(this.composer.readBuffer);
+    const done = this.renderer.compileAsync(obj, this.camera, scene);
+    this.renderer.setRenderTarget(null);
+    return done;
+  }
+
+  /** Read the room behind a door the player walks up to, so that it opens at once. */
+  private async expect(id: string) {
+    this.expected.add(id);
+    const { scene } = await prepareRoom(id);
+    void this.compile(scene, scene);
+    void this.compile(this.player, scene);
   }
 
   private frame() {
@@ -1298,9 +1361,12 @@ export class World {
     this.cooldown = Math.max(0, this.cooldown - dt);
     if (this.stepIn) {
       const s = this.stepIn;
-      s.t = Math.min(1, s.t + dt / 0.15);
-      this.player.position.lerpVectors(s.from, s.to, s.t * s.t * (3 - 2 * s.t));
-      if (s.t >= 1) this.stepIn = null;
+      s.t = Math.min(1, s.t + dt / s.dur);
+      this.player.position.lerpVectors(s.from, s.to, s.t * s.t * (3 - 2 * s.t) + s.push * s.t * (1 - s.t) ** 2);
+      if (s.t >= 1) {
+        this.stepIn = null;
+        s.strike?.();
+      }
     }
     if (this.pendingHit && this.time >= this.pendingHit.at) {
       this.hit(this.pendingHit.node);
@@ -1392,7 +1458,7 @@ export class World {
       speed = v.length();
       this.player.position.copy(next);
     }
-    this.animatePlayer(dt, speed);
+    this.animatePlayer(dt, this.stepIn?.strike ? 3.2 : speed);
   }
 
   private resolve(p: THREE.Vector3, dt = 0) {
@@ -1492,15 +1558,22 @@ export class World {
     // hello when the player comes close (the player waves back) and gesture while talking
     for (const [id, v] of this.villagers) {
       if (!v.visible || v.parent !== this.player.parent) continue;
-      const speed = this.residents.speed(id);
+      const speed = v.userData.pace ?? this.residents.speed(id);
       const d = this.player.position.distanceTo(v.position);
       const a = this.animators.get(id);
       if (!a) continue;
       const to = Math.atan2(this.player.position.x - v.position.x, this.player.position.z - v.position.z);
       const attention = speed ? null : a.attend(d, to, this.animators, this.paused || !!this.cinematic);
-      v.rotation.y = (v.userData.heading as Spring).turn(attention ?? v.userData.rot, dt);
-      a.lookAt(attention === null ? null : attention - v.rotation.y);
       const talking = this.talkTo === `v:${id}`;
+      const using = this.residents.clip(id, talking);
+      a.hold(using);
+      if (!speed) {
+        const heading = v.userData.heading as Spring, most = TURN * dt;
+        heading.turn(using ? v.userData.rot : attention ?? v.userData.rot, dt);
+        v.rotation.y = heading.x = THREE.MathUtils.clamp(heading.x, v.rotation.y - most, v.rotation.y + most);
+        heading.v = THREE.MathUtils.clamp(heading.v, -TURN, TURN);
+      }
+      a.lookAt(attention === null ? null : attention - v.rotation.y);
       if (talking !== !!v.userData.talking) a.setLoop((v.userData.talking = talking) ? "talk" : "idle");
       if (d < 4.2 && !talking && !this.paused && !this.cinematic && t - (this.greeted.get(id) ?? -1e9) > 60) {
         this.greeted.set(id, t);
@@ -1557,7 +1630,8 @@ export class World {
       const head = this.pip.getObjectByName("pip_head");
       const toPlayer = Math.atan2(this.player.position.x - PIP_POS.x, this.player.position.z - PIP_POS.z);
       const near = this.player.position.distanceTo(PIP_POS) < 7;
-      this.pip.rotation.y = THREE.MathUtils.lerp(this.pip.rotation.y, near ? toPlayer : -0.6, Math.min(1, dt * 3));
+      const turn = (near ? toPlayer : -0.6) - this.pip.rotation.y;
+      this.pip.rotation.y += Math.atan2(Math.sin(turn), Math.cos(turn)) * Math.min(1, dt * 3);
       if (this.pipRig) this.pipRig.update(t, dt, near);
       else if (head) {
         head.position.y = (head.userData.y ??= head.position.y) + Math.sin(t * 2.2) * 0.015;
@@ -1672,6 +1746,7 @@ export class World {
         if ("kind" in t && t.hp <= 0) continue;
         if ("use" in t && t.label() === null) continue;
         const d = t.pos.distanceTo(pp) - t.radius;
+        if (d < 9 && "use" in t && t.id.startsWith("enter-") && !this.expected.has(t.id.slice(6))) void this.expect(t.id.slice(6));
         if (d < 1.5 && d < bestD) {
           best = t;
           bestD = d;
@@ -1754,6 +1829,28 @@ export class World {
     if (collide > 0) this.block(obj.position.x, obj.position.z, collide);
   }
 
+  /** Whether the walls around a point have faded out, so that the camera sees in. */
+  seesInto(p: THREE.Vector3) {
+    return this.fadeables.some(f => f.opacity < 1 && f.bounds.containsPoint(p));
+  }
+
+  /** Could the player see somebody standing there? */
+  sees(p: THREE.Vector3) {
+    const s = this.screenPos(p.clone().setY(.8));
+    return !this.indoors && !s.behind && p.distanceTo(this.playerPos) < 40 &&
+      Math.abs(s.x / innerWidth - .5) < .62 && Math.abs(s.y / innerHeight - .5) < .62;
+  }
+
+  /** The way to p from the nearest ground nobody is looking at. Empty if nobody can see p either. */
+  wayIn(p: THREE.Vector3) {
+    if (this.sees(p)) for (const r of [6, 9, 12, 16, 22]) for (let k = 0; k < 16; k++) {
+      const from = this.residents.streets.near({ x: p.x + r * Math.sin(k * Math.PI / 8), z: p.z + r * Math.cos(k * Math.PI / 8) });
+      const way = from && !this.sees(new THREE.Vector3(from.x, 0, from.z)) && this.residents.streets.route(from, p);
+      if (way) return [from, ...way, p].map(q => new THREE.Vector3(q.x, 0, q.z));
+    }
+    return [];
+  }
+
   /** A post or buttress with an open walkway alongside. */
   block(x:number,z:number,r:number) {
     this.colliders.push({x,z,r});
@@ -1776,6 +1873,14 @@ export class World {
    * stay put, and the borrowed actors return before the first input. */
   titleCast() {
     this.onCover = true;
+    // Aim the founder through facing. Writing the rotation each frame fights
+    // the turn spring, and the feet step round as if they never stop turning.
+    const pose = this.facing;
+    const aim = (yaw: number) => {
+      this.facing = this.player.rotation.y = yaw;
+      this.heading.v = 0;
+    };
+    aim(-.46);
     const fox = this.spots.get("orchard-fox")?.obj;
     const partner = this.withPip ? fox : this.pip;
     const start = this.playerPos;
@@ -1801,6 +1906,7 @@ export class World {
       },
       release: () => {
         this.onCover = false;
+        aim(pose);
         for (const {o,visible,position,yaw,scale} of saved) {
           o.position.copy(position);
           o.rotation.y = yaw;
